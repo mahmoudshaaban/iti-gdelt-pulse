@@ -92,7 +92,7 @@ iti-gdelt-pulse/
 ├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, Unity pages, metric views
 ├── 4-pipelines/    duckdb/20_silver.sql, duckdb/30_gold.sql (the medallion SQL)
 ├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests)
-├── 6-apps/         newsroom/ (the Streamlit News Hub: 8 pages)
+├── 6-apps/         newsroom/ (the Streamlit News Hub: 7 product pages + an 8-page Academy)
 ├── 7-platforms/    databricks/ (bundle resources, Lakeflow SQL, notebooks, dashboard, Genie, OntoBricks)
 ├── 8-ops/          runbooks/ (one per alarm) and the chaos-lab lesson
 ├── src/pulse/      the engine: Python package used by both platforms
@@ -170,7 +170,7 @@ belongs to *Economy*, `EG` is *Egypt* in *Middle East & North Africa*. These mea
 GKG themes), `regions.yaml` (198 countries in 8 regions).
 
 - **Open:** `3-semantics/README.md`, `domains.yaml`, `regions.yaml` (read the comments).
-- **Try:** in the app, **Learn: project map** -> "Look up a word the way the agent does". Type `protest` or `technology`.
+- **Try:** in the app, **Academy -> Project map** -> "Look up a word the way the agent does" (or **Academy -> Ontologies & knowledge graphs**). Type `protest` or `technology`.
 - **Notice two lessons learned on real data:**
   - *The Norway problem.* YAML reads `NO` as `false`. Unquoted, Norway fell into region "Other", and the check `gold.dim_country.few_unknown_regions` caught it. Always quote codes.
   - *The ICT theme bundle.* GDELT tags any page with a website on it with broad ICT themes, so recipe pages looked like Technology. Technology now uses only specific themes, with `min_hits: 1`.
@@ -259,7 +259,23 @@ dashboard and a Genie space.
 | **Daily briefing** | the supervisor writes a briefing for the chosen scope; past briefings from `sandbox/` | multi-agent |
 | **Chaos lab + Ops** | inject a fault and rebuild, run pipeline-ops, Approve or Decline its request | human in the loop |
 | **Data trust** | contract results per contract and per layer, lineage counts, the ingest ledger, a Rebuild button | data contracts |
-| **Learn: project map** | the folders, the requirements, the metric formulas, an ontology lookup box | requirements engineering |
+
+**Academy** (sidebar group): a self-study course on how this demo was built, for students. Excerpts are read live from
+the repository files and every number is computed from the warehouse, so the pages never go stale. Diagrams use
+Mermaid (loaded from a CDN; offline you see the diagram source instead).
+
+| Academy page | What you see | Lesson |
+|---|---|---|
+| **Start here: how we built it** | 11 steps from spec to ops: goal, files (GitHub links), a live code excerpt, a diagram, why it matters; Previous / Next | the whole journey |
+| **Data engineering foundations** | rows per layer, ingest ledger and file-status state diagram, lineage explorer, schema on read / write, batch vs Auto Loader, ER diagram of gold, quality by layer | data engineering |
+| **Ontologies & knowledge graphs** | the class graph drawn from `ontology.yaml`, explore a class (OWL excerpt, instance count), one real article as triples, metrics, `lookup_ontology`, auto-ontology vs OntoBricks | ontology, semantic layer |
+| **Data contracts** | checks by kind and severity, a contract's YAML next to the SQL generated from it, expectations vs checks, chaos faults | data contracts |
+| **Agentic data engineering** | the agent loop (sequence diagram), tools with risk levels, a SQL guard playground, the approval gate, supervisor / worker, evals, prompts | agentic AI |
+| **Requirements & spec-driven** | Spec Kit and BMAD, constitution, FR / NFR, tasks by phase, a traceability explorer (requirement -> tasks, files, live check status) | requirements engineering |
+| **Project map** | the folders, the requirements, the metric formulas, an ontology lookup box | requirements engineering |
+| **Quiz & discussion** | self-check quizzes per topic, discussion questions, exercises, a searchable glossary, further reading; comments go to GitHub Issues (the app stores nothing) | self-check |
+
+The quiz, glossary and exercises live in `6-apps/newsroom/academy_content.yaml`, so they can be edited without Python.
 
 | Sidebar filter | Values |
 |---|---|

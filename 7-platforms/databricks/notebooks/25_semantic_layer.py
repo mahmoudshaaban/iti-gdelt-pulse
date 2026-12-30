@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 25 · Semantic layer: two Unity Catalog metric views built from the ontology
 # MAGIC
-# MAGIC > **Status:** written for Databricks Free Edition / serverless, **not yet tested on a workspace**.
+# MAGIC > **Status:** tested on Databricks Free Edition (serverless), 2026-12-30.
 # MAGIC > Metric views need a recent runtime (YAML version 1.1, DBR 17.2+); serverless is on a recent one.
 # MAGIC
 # MAGIC **Lesson.** "Average tone" must mean the same thing in the dashboard, in Genie and in the agents' answers.

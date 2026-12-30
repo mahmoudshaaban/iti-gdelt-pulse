@@ -84,10 +84,19 @@ def stage_file(spark: Any, path: Path, vols: Volumes, force: bool = False) -> st
         out_dir = vols.landing / feed
         out_dir.mkdir(parents=True, exist_ok=True)
         # The lines go out exactly as they came in: TAB-joined, no quoting. Bronze splits them on TAB again.
-        with gzip.open(out_dir / f"{path.name}.tsv.gz", "wt", encoding="utf-8", newline="\n") as f:
-            f.writelines("\t".join(r) + "\n" for r in rows)
+        text = "".join("\t".join(r) + "\n" for r in rows)
+        (out_dir / f"{path.name}.tsv.gz").write_bytes(gzip.compress(text.encode("utf-8")))   # one whole-file write
     record(spark, path.name, feed, status, len(rows), reason)
     return status
+
+
+def zip_bytes(inner_name: str, data: bytes) -> bytes:
+    """Build a zip in memory. Volumes accept whole-file writes only: zipfile writing straight to /Volumes
+    fails with 'Input/output error', because it jumps back to fix the header. So build it here, write once."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(inner_name, data)
+    return buf.getvalue()
 
 
 def repack_sample(sample_dir: Path, vols: Volumes) -> int:
@@ -100,11 +109,10 @@ def repack_sample(sample_dir: Path, vols: Volumes) -> int:
         inner_suffix = feed.suffix.removesuffix(".zip")                # .export.CSV or .gkg.csv
         for plain in sorted((sample_dir / feed.name).glob(f"*{inner_suffix}")):
             target = vols.raw / feed.name / f"{plain.name}.zip"        # back to the GDELT name
-            if target.exists():
+            if target.exists() and zipfile.is_zipfile(target):
                 continue                                               # already re-packed on an earlier run
             target.parent.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
-                zf.write(plain, arcname=plain.name)                     # same inner name as the original zip
+            target.write_bytes(zip_bytes(plain.name, plain.read_bytes()))   # same inner name as the original zip
             count += 1
     return count
 
@@ -137,8 +145,7 @@ def inject_fault(spark: Any, fault: str, sample_dir: Path, vols: Volumes) -> str
             inner = zf.namelist()[0]
             lines = zf.read(inner).decode("utf-8").splitlines()
         short = "\n".join("\t".join(line.split("\t")[:-1]) for line in lines)   # drop the last column
-        with zipfile.ZipFile(out_dir / src.name, "w", zipfile.ZIP_DEFLATED) as zf:
-            zf.writestr(inner, short + "\n")
+        (out_dir / src.name).write_bytes(zip_bytes(inner, (short + "\n").encode("utf-8")))   # one write: see zip_bytes
     else:
         raise ValueError(f"unknown fault {fault!r}: use corrupt_zip or schema_drift")
     spark.sql("DELETE FROM meta.ingest_log WHERE file = :f", args={"f": src.name})   # so staging looks at it again

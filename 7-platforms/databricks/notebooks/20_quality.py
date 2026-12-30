@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 20 · Data contracts: the same checks as the laptop demo
 # MAGIC
-# MAGIC > **Status:** written for Databricks Free Edition / serverless, **not yet tested on a workspace**.
+# MAGIC > **Status:** tested on Databricks Free Edition (serverless), 2026-12-30.
 # MAGIC
 # MAGIC **Lesson.** The pipeline's expectations already dropped bad rows *inside* silver. These checks look at the
 # MAGIC result from the outside: is bronze complete, did any file fail, does gold reconcile with silver, is every

@@ -199,3 +199,38 @@ def test_ops_pending_declined_approved(world: dict[str, Path]) -> None:
     assert "passing now" in approved.answer
     assert not (world["faults"] / "events" / broken).exists()                 # the broken copy is gone
     assert "data quality checks pass" in ask(world, "pipeline-ops", task).answer   # healthy again
+
+
+# ----------------------------------------------------------------------------- bound parameters on every engine
+def test_spark_binds_parameters_natively() -> None:
+    """On Databricks, search_news values go to spark.sql(args=...): never into the SQL text."""
+    from pulse.warehouse import SparkWarehouse
+
+    class FakeSpark:                                    # records what SparkWarehouse sends; returns no rows
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, Any]] = []
+
+        def sql(self, text: str, args: Any = None) -> Any:
+            self.calls.append((text, args))
+            return type("Result", (), {"collect": lambda _self: []})()
+
+    spark = FakeSpark()
+    evil = "x\\' OR 1=1 --"
+    agents.query_bound(SparkWarehouse(spark, "workspace"), "SELECT 1 WHERE ? = ?", [evil, evil])
+    text, args = spark.calls[-1]
+    assert args == [evil, evil] and evil not in text      # the value is data, not SQL
+
+
+def test_inline_fallback_escapes_quotes_and_backslashes() -> None:
+    """An engine without a bind API gets inlined literals; a backslash must not be able to end the string."""
+
+    class NoBind:                                       # a warehouse with only query(): the fallback path
+        name = "other"
+        sql = ""
+
+        def query(self, sql: str) -> list[dict[str, Any]]:
+            NoBind.sql = sql
+            return []
+
+    agents.query_bound(NoBind(), "SELECT ?", ["a\\'b"])
+    assert NoBind.sql == "SELECT 'a\\\\''b'"             # backslash doubled, quote doubled

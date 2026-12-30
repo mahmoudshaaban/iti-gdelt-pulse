@@ -72,3 +72,7 @@ class SparkWarehouse:
 
     def query(self, sql: str) -> list[dict[str, Any]]:
         return [r.asDict() for r in self.spark.sql(sql).collect()]
+
+    def query_bound(self, sql: str, params: list[Any]) -> list[dict[str, Any]]:
+        """Bound parameters: each ? in the SQL takes the next value, as data, never as SQL text (Spark 3.5+)."""
+        return [r.asDict() for r in self.spark.sql(sql, args=params).collect()]

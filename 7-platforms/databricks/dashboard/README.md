@@ -1,6 +1,6 @@
 # AI/BI dashboard as code: the GDELT Pulse News Hub (Databricks track)
 
-> **Status:** written for Databricks Free Edition / serverless, **NOT yet tested on a workspace.**
+> **Status:** deployed to Databricks Free Edition (2026-12-30); its data is verified, the rendering is not yet checked by eye.
 > Every dataset query and every widget field was run on the local DuckDB warehouse (same gold tables,
 > same column names). The JSON follows the structure of the `databricks-aibi-dashboards` skill, but it
 > has never been rendered by Databricks. Expect to fix a widget or two the first time.

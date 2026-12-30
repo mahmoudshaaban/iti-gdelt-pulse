@@ -72,29 +72,33 @@ WHERE (? = '' OR a.title ILIKE '%' || ? || '%')
 """
 # Order: articles MAINLY about the requested place first (their primary country is that country, or in that region),
 # then newest. Without a place filter nothing matches the first rule, so the order is simply "latest first".
-SEARCH_HEADLINES = ("SELECT a.published_date, a.source_name, a.title, a.url, a.primary_domain, ROUND(a.tone, 1) AS tone"
+# The rank is computed in SELECT (as about_place), not inside ORDER BY: Spark allows an IN (subquery) in a
+# projection but not in a sort, and DuckDB accepts both. Portable SQL runs on both engines unchanged.
+SEARCH_HEADLINES = ("""SELECT a.published_date, a.source_name, a.title, a.url, a.primary_domain, ROUND(a.tone, 1) AS tone,
+       (a.primary_country_fips = ?
+        OR a.primary_country_fips IN (SELECT c.country_fips FROM gold.dim_country c WHERE c.region = ?)) AS about_place"""
                     + SEARCH_FILTERS
-                    + """ORDER BY CASE WHEN a.primary_country_fips = ?
-                    OR a.primary_country_fips IN (SELECT c.country_fips FROM gold.dim_country c WHERE c.region = ?)
-                  THEN 0 ELSE 1 END,
-         a.published_at DESC, a.article_id
+                    + """ORDER BY about_place DESC, a.published_at DESC, a.article_id
 LIMIT ?""")
 SEARCH_COUNT = "SELECT COUNT(DISTINCT a.article_id) AS article_count" + SEARCH_FILTERS
 
 
 def query_bound(wh: Warehouse, sql: str, params: list[Any]) -> list[dict[str, Any]]:
-    """Run SQL with bound parameters.
+    """Run SQL with bound parameters: the values travel as data, never as SQL text.
 
-    DuckDB binds `?` natively. For an engine without a bind API in our tiny Warehouse interface, we inline
-    the values, which is only safe because search_news validated every value first (see below).
+    DuckDB and Spark (SparkWarehouse.query_bound) bind `?` natively. Only an engine without a bind API falls back
+    to inlining, escaping both quotes and backslashes (in Spark SQL a backslash escapes the next quote).
     """
     con = getattr(wh, "con", None)
     if getattr(wh, "name", "") == "duckdb" and con is not None:
         cur = con.execute(sql, params)
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, row, strict=True)) for row in cur.fetchall()]
+    if hasattr(wh, "query_bound"):
+        return list(wh.query_bound(sql, params))
     parts = sql.split("?")
-    literal = [str(p) if isinstance(p, int) else "'" + str(p).replace("'", "''") + "'" for p in params]
+    literal = [str(p) if isinstance(p, int) else "'" + str(p).replace("\\", "\\\\").replace("'", "''") + "'"
+               for p in params]
     return wh.query("".join(part + (literal[i] if i < len(literal) else "") for i, part in enumerate(parts)))
 
 
@@ -141,7 +145,7 @@ def analyst_tools(ctx: Context) -> list[Tool]:
         n_days = min(max(int(days), 1), 31) if days.strip() else 31      # the window ends at the LATEST date in data
         # 2. Bind: the same five filters, in the order of the ? marks in SEARCH_FILTERS.
         params: list[Any] = [keyword, keyword, domain, domain, region, region, fips, fips, n_days]
-        headlines = query_bound(ctx.wh, SEARCH_HEADLINES, params + [fips, region, 10])
+        headlines = query_bound(ctx.wh, SEARCH_HEADLINES, [fips, region] + params + [10])   # ? marks in text order
         total = query_bound(ctx.wh, SEARCH_COUNT, params)[0]["article_count"]
         for h in headlines:
             h["title"] = clean_title(h["title"])

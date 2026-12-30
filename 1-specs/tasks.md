@@ -83,7 +83,8 @@
 - [x] **T49** [FR-18, FR-07] Add the GKG feed to Lakeflow: `bronze.gkg`, `silver.articles`, bridges, `gold.fct_articles`. -> `7-platforms/databricks/pipeline/`
 - [x] **T50** [FR-18] Genie space definition, instructions and example queries. -> `7-platforms/databricks/genie/`
 - [x] **T51** [FR-18, FR-10] AI/BI dashboard with domain, region and country filters (exported definition, not only a README). -> `7-platforms/databricks/dashboard/`
-- [ ] **T52** [FR-18] Run the whole job on a live workspace and record the result (`meta.dq_results` all passing).
+- [x] **T52** [FR-18] Run the whole job on a live workspace and record the result (`meta.dq_results` all passing).
+  Done 2026-12-30 on Free Edition: 101/101 checks, counts equal to DuckDB (see `7-platforms/databricks/README.md`).
 - [ ] **T53** [FR-01, FR-18] Schedule the job every 15 minutes with `online_files` > 0. -> `7-platforms/databricks/resources/job.yml`
 
 ## Phase 9: Packaging

@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 00 · Setup: catalog, schemas, volume, reference tables
 # MAGIC
-# MAGIC > **Status:** written for Databricks Free Edition / serverless, **not yet tested on a workspace**.
+# MAGIC > **Status:** tested on Databricks Free Edition (serverless), 2026-12-30.
 # MAGIC
 # MAGIC **Lesson.** Unity Catalog organises data as `catalog.schema.table`. We use one catalog with one schema per layer,
 # MAGIC the same names as the DuckDB file, so every SQL file and data contract works on both engines:

@@ -167,3 +167,43 @@ def show_trace(trace: Any) -> None:
                 st.code(json.dumps(s.get("input", {}), ensure_ascii=False, default=str)[:800], language="json")
         for q in getattr(trace, "sql", []) or []:
             st.code(q, language="sql")
+
+
+# ----------------------------------------------------------------------------- diagrams
+# Mermaid turns a few lines of text into a diagram (flowcharts, sequence, ER and state diagrams). The text lives in
+# the code, so a diagram is reviewed and diffed like code. Streamlit has no Mermaid widget, so we load mermaid.js
+# from a CDN inside a small HTML frame (st.iframe). Offline (no CDN), the frame shows the source text instead.
+MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
+MERMAID_THEME = {                      # white background, ITI red lines and borders, light red boxes
+    "background": "#ffffff", "primaryColor": "#fdf0f0", "primaryBorderColor": "#C3272E", "primaryTextColor": "#1f1f1f",
+    "lineColor": "#C3272E", "secondaryColor": "#f5f7fa", "tertiaryColor": "#ffffff", "fontFamily": "Helvetica, Arial",
+    "fontSize": "14px", "actorBorder": "#C3272E", "actorBkg": "#fdf0f0", "signalColor": "#333333",
+    "noteBkgColor": "#fff8e1", "noteBorderColor": "#f2a600",
+}
+
+
+def mermaid(code: str, height: int = 360, source: bool = True) -> None:
+    """Draw a Mermaid diagram, with an expander that shows its source (students learn the syntax from it)."""
+    natural = {"useMaxWidth": False}                   # natural size; the CSS below shrinks it to fit the frame
+    config = json.dumps({"startOnLoad": False, "theme": "base", "themeVariables": MERMAID_THEME, "securityLevel": "strict",
+                         "flowchart": natural, "sequence": natural, "er": natural, "state": natural})
+    page = f"""
+<style>body {{ margin: 0; }} #box svg {{ max-width: 100%; max-height: {height - 16}px; height: auto; }}</style>
+<div id="box" style="background:#fff;display:flex;justify-content:center"><pre class="mermaid">{html.escape(code)}</pre></div>
+<pre id="fallback" style="display:none;font-size:12px;color:#555;white-space:pre-wrap">{html.escape(code)}</pre>
+<script type="module">
+  try {{
+    const {{ default: mm }} = await import("{MERMAID_CDN}");
+    // Wait until the frame is laid out: text measured in a hidden frame comes out tiny.
+    while (document.body.clientWidth === 0) {{ await new Promise((r) => setTimeout(r, 50)); }}
+    mm.initialize({config});
+    await mm.run({{ querySelector: ".mermaid" }});
+  }} catch (err) {{                                   // no network or a syntax error: show the text, never a blank box
+    document.getElementById("box").style.display = "none";
+    document.getElementById("fallback").style.display = "block";
+  }}
+</script>"""
+    st.iframe(page, height=height)                     # our own HTML (never user input), so an iframe is safe
+    if source:
+        with st.expander("Diagram source (Mermaid)"):
+            st.code(code.strip(), language="text")

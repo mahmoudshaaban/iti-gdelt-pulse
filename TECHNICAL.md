@@ -31,7 +31,7 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 | Local wiring | `src/pulse/local.py` | builds the `Context` for DuckDB, runs an agent once |
 | Chaos lab | `src/pulse/chaos.py` | 5 faults on a copy of a file, `clear()` |
 | Evals | `src/pulse/evals.py`, `5-agents/evals/cases.yaml` | grade agent traces offline |
-| App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `views/` (8 pages) |
+| App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `academy.py`, `views/` (15 pages) |
 | Databricks | `databricks.yml`, `7-platforms/databricks/`, `src/pulse/spark_ingest.py` | bundle, Lakeflow SQL, notebooks, dashboard, Genie |
 | Ops | `8-ops/runbooks/*.md` | one procedure per alarm, read by people and by the ops agent |
 
@@ -217,7 +217,7 @@ Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_sp
 ### 3.2 The app
 
 `6-apps/newsroom/app.py` sets up the page, draws the global sidebar (`filters.sidebar()` returns a frozen
-`Filters` object), and runs one of 8 pages from `views/`. Pages read data only through `queries.py`:
+`Filters` object), and runs one of 15 pages from `views/` (7 product pages, 8 Academy pages). Pages read data only through `queries.py`:
 
 - every query opens a **short-lived read-only** DuckDB connection and closes it (the pipeline may write the file);
 - user input goes in as **bound parameters** (`?`);
@@ -291,7 +291,7 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 58 passed, about 23 s, offline
+.venv/bin/python -m pytest tests -q                  # 57 passed, about 23 s, offline
 .venv/bin/python run.py evals                         # 26/26, a few seconds, offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
 .venv/bin/python -m mypy src                          # no issues in 17 source files
@@ -301,7 +301,7 @@ With a virtual environment in `.venv/` (`python -m venv .venv`), the commands be
 |---|---|---|
 | `tests/test_pipeline.py` | 11 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
 | `tests/test_agents.py` | 34 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved |
-| `tests/test_app.py` | 12 | Streamlit `AppTest`: app loads with live mode off; every page renders; scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow |
+| `tests/test_app.py` | 23 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
 
 Run all of these before you commit. Add a test for new code and an eval case for new agent behaviour.
 
@@ -371,7 +371,8 @@ When you change the laptop track, check the cloud track too:
   (warn threshold 40%), and Technology is small on purpose (precise rules).
 - The sample under-counts the world outside MENA (1 in 4) and covers one week.
 - One writer at a time on the DuckDB file.
-- The Databricks track, auto-ontology, OntoBricks and Unity Ontology steps are untested.
+- The Databricks main job is tested on Free Edition (2026-12-30). Genie, Unity Ontology, OntoBricks, auto-ontology
+  and live Claude on Databricks are untested.
 
 ---
 
@@ -514,6 +515,12 @@ app trace.
 3. Add the page name to `PAGES` in `tests/test_app.py`.
 
 **Verify by:** `pytest tests/test_app.py -q` (the page renders); open it with `python run.py`.
+
+**An Academy page** (`views/academy_<topic>.py`) follows the same steps, plus three rules: read excerpts live with
+`academy.show_excerpt(path, start_marker, end_marker)` (markers are text, not line numbers, so excerpts follow the
+code); compute every number from the warehouse or the YAML, never type it; draw diagrams with `ui.mermaid(code, height)`,
+which also shows the Mermaid source. Quiz questions, glossary terms and exercises go in
+`6-apps/newsroom/academy_content.yaml`.
 
 ### 5.10 Add a new GDELT feed (example: Mentions)
 

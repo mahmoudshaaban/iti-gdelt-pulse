@@ -6,13 +6,16 @@ How this app is organised (read in this order):
     app.py        this file: page setup, the global sidebar, the page list (st.navigation)
     filters.py    the sidebar filters -> a Filters object every page reads
     queries.py    every SQL query: read-only connections, bound parameters, metric formulas from the ontology
-    ui.py         colours per domain, lesson line, headline cards, agent traces (defined once)
+    ui.py         colours per domain, lesson line, headline cards, agent traces, Mermaid diagrams (defined once)
+    academy.py    helpers for the Academy pages: live excerpts from the repo, GitHub links, callouts, quizzes
     views/*.py    one file per page
 
 Pages, grouped the way the lecture runs:
     News         News Hub · Domain explorer · Events radar        (data engineering + semantic layer)
     Agents       Ask the analyst · Daily briefing · Chaos lab + Ops  (agentic AI, human in the loop)
-    Trust        Data trust · Learn                                 (data contracts, requirements)
+    Trust        Data trust                                         (data contracts)
+    Academy      Start here · Foundations · Ontologies · Contracts · Agentic · Specs · Project map · Quiz
+                 (self-study: how the demo was built end to end, with live excerpts, diagrams and quizzes)
 """
 from __future__ import annotations
 
@@ -52,12 +55,21 @@ pages = {
         st.Page("views/daily_briefing.py", title="Daily briefing"),
         st.Page("views/chaos_ops.py", title="Chaos lab + Ops"),
     ],
-    "Trust and learning": [
+    "Trust": [
         st.Page("views/data_trust.py", title="Data trust"),
-        st.Page("views/learn.py", title="Learn: project map"),
+    ],
+    "Academy": [                                         # self-study: how the demo was built, and the ideas behind it
+        st.Page("views/academy_start.py", title="Start here: how we built it"),
+        st.Page("views/academy_foundations.py", title="Data engineering foundations"),
+        st.Page("views/academy_ontology.py", title="Ontologies & knowledge graphs"),
+        st.Page("views/academy_contracts.py", title="Data contracts"),
+        st.Page("views/academy_agents.py", title="Agentic data engineering"),
+        st.Page("views/academy_specs.py", title="Requirements & spec-driven"),
+        st.Page("views/learn.py", title="Project map"),
+        st.Page("views/academy_quiz.py", title="Quiz & discussion"),
     ],
 }
-page = st.navigation(pages)
+page = st.navigation(pages, expanded=True)            # show every page: the Academy has eight
 
 with st.sidebar:
     st.markdown("### GDELT Pulse News Hub")

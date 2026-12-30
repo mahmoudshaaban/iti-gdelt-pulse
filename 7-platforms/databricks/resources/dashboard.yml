@@ -1,5 +1,5 @@
 # AI/BI (Lakeview) dashboard as code: the News Hub, the single place to follow the news.
-# STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+# STATUS: deployed to Databricks Free Edition, 2026-12-30. Rendering (charts, filters, the ITI logo widget) not yet checked by eye.
 #
 # The dashboard JSON uses bare gold table names (fct_articles) and two-part names for meta (meta.dq_results).
 # dataset_catalog / dataset_schema fill in the missing parts at deploy time, so the same JSON works for any catalog.

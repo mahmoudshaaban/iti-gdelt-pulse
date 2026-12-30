@@ -1,4 +1,4 @@
--- STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+-- STATUS: TESTED on Databricks Free Edition (serverless), 2026-12-30: the whole job passed, 101/101 checks, row counts equal to DuckDB.
 --
 -- SILVER: typed, cleaned, de-duplicated. One table per business thing. SAME logic as 4-pipelines/duckdb/20_silver.sql.
 --   silver.events            one row per event      (from bronze.events, 61 text columns)

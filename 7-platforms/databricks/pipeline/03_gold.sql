@@ -1,4 +1,4 @@
--- STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+-- STATUS: TESTED on Databricks Free Edition (serverless), 2026-12-30: the whole job passed, 101/101 checks, row counts equal to DuckDB.
 --
 -- GOLD: a star schema built for questions. The ONLY layer agents, the dashboard, the metric views and Genie read.
 -- SAME tables, columns and logic as 4-pipelines/duckdb/30_gold.sql, so 2-contracts/*.yaml runs unchanged on both engines.

@@ -1,5 +1,6 @@
 # Declarative Automation Bundle (formerly Databricks Asset Bundle) for the GDELT Pulse Databricks track.
-# STATUS: written for Databricks Free Edition (serverless only), NOT yet tested on a workspace.
+# STATUS: TESTED on Databricks Free Edition (serverless), 2026-12-30: the whole job passed, 101/101 checks, row counts equal to DuckDB.
+#         Deploy with CLI 1.x (0.267 fails). Free Edition cannot create catalogs by API: use --var catalog=workspace.
 # Step-by-step tutorial: 7-platforms/databricks/README.md
 #
 #   databricks auth login --host https://<your-workspace>.cloud.databricks.com

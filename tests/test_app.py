@@ -21,7 +21,9 @@ from pulse import chaos, local, pipeline  # noqa: E402
 from pulse.config import WAREHOUSE  # noqa: E402
 
 APP = str(ROOT / "6-apps" / "newsroom" / "app.py")
-PAGES = ["domain_explorer", "events_radar", "ask_analyst", "daily_briefing", "data_trust", "chaos_ops", "learn"]
+PAGES = ["domain_explorer", "events_radar", "ask_analyst", "daily_briefing", "data_trust", "chaos_ops", "learn",
+         "academy_start", "academy_foundations", "academy_ontology", "academy_contracts", "academy_agents",
+         "academy_specs", "academy_quiz"]
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -95,6 +97,39 @@ def test_chart_click_sets_filters() -> None:
     assert not at.exception
     assert at.multiselect(key="f_domains").value == ["Health"]
     assert at.radio(key="f_scope").value == "world"
+
+
+def test_academy_step_selector_and_next() -> None:
+    """The journey selector shows the chosen step; Next moves on. Excerpts are read live from the repo files."""
+    at = start()
+    at.switch_page("views/academy_start.py").run()
+    at.session_state["academy_step"] = "5. Silver"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("ROW_NUMBER()" in c.value for c in at.code)          # the live excerpt from 20_silver.sql
+    button(at, "Next").click().run()
+    assert at.session_state["academy_step"] == "6. Gold"
+    assert any("gold.fct_events_daily" in c.value for c in at.code)
+
+
+def test_academy_quiz_gives_feedback() -> None:
+    at = start()
+    at.switch_page("views/academy_quiz.py").run()
+    first = at.radio(key="quiz_Data engineering foundations_1")
+    first.set_value(first.options[0]).run()                         # a wrong answer
+    assert any(e.value.startswith("Not quite.") for e in at.error)
+    first.set_value(first.options[1]).run()                         # the right one (answer: 1 in academy_content.yaml)
+    assert any(s.value.startswith("Correct.") for s in at.success)
+
+
+def test_academy_sql_guard_playground() -> None:
+    at = start()
+    at.switch_page("views/academy_agents.py").run()
+    example = at.selectbox(key="acad_guard_example")
+    drop = next(o for o in example.options if o.startswith("guard-drop"))
+    example.set_value(drop).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any(e.value.startswith("Refused:") for e in at.error)    # the real guard_sql refused DROP TABLE
 
 
 def dq_failing() -> int:

@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # 30 · Agents on Databricks: the same three agents, a different warehouse
 # MAGIC
-# MAGIC > **Status:** written for Databricks Free Edition / serverless, **not yet tested on a workspace**.
+# MAGIC > **Status:** tested on Databricks Free Edition (serverless), 2026-12-30 (offline agents; live Claude not run).
 # MAGIC
 # MAGIC **Lesson.** The agent code (`src/pulse/agents.py`, `src/pulse/harness.py`, prompts in `5-agents/prompts/`) does not
 # MAGIC know which engine it talks to. On the laptop it gets a DuckDB connection; here it gets `SparkWarehouse(spark)`.

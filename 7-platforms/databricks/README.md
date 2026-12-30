@@ -1,7 +1,9 @@
 # GDELT Pulse on Databricks: the same data product, a managed platform
 
-> **Status: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.**
-> What was verified offline, and what was not, is listed at the end ([What is tested](#what-is-tested-and-what-is-not)).
+> **Status: tested on Databricks Free Edition (serverless), 2026-12-30.** `gdelt_pulse_job` passed end to end: 56 files staged,
+> 101/101 contract checks, row counts and metric-view numbers equal to DuckDB, offline agents ran on Spark.
+> Not yet run: live Claude, Genie, Unity Ontology, OntoBricks; the dashboard is deployed but not checked by eye.
+> Details at the end ([What is tested](#what-is-tested-and-what-is-not)).
 > If a step fails, the [Troubleshooting](#troubleshooting) table is the first place to look.
 
 The DuckDB track runs on a laptop. This track runs the **same** data product on Databricks: the same data
@@ -163,6 +165,11 @@ The key never appears in code or in the job definition: the notebook reads it wi
 |---|---|---|
 | `bundle validate`: warehouse lookup fails | no warehouse named *Serverless Starter Warehouse* | `--var warehouse_id=<id>` (`databricks warehouses list`) |
 | `setup`: cannot create catalog | Free Edition / no `CREATE CATALOG` | deploy and run with `--var catalog=workspace` |
+| `bundle validate`: unknown field `parameters` / Terraform `openpgp: key expired` | CLI too old (0.267) | install Databricks CLI 1.x |
+| `catalogs create`: *Metastore storage root URL does not exist* | Free Edition: catalogs only from the UI (Default Storage) | use `--var catalog=workspace`, or create the catalog in the UI |
+| pipeline create: *Single asterisk glob pattern is not supported* | `*.sql` glob | use `../pipeline/**` (already fixed) |
+| `stage_files`: `OSError: [Errno 5] Input/output error` on `/Volumes` | a library seeks back while writing | build the file in memory, then one `write_bytes()` (already fixed) |
+| job succeeds but every table is empty | the workspace unpacked the sample zips | `repack_sample()` (already fixed); staging now fails loudly if it finds no files |
 | `ModuleNotFoundError: pulse` | notebook not in `7-platforms/databricks/notebooks/` of the deployed bundle | run notebooks from the bundle folder (`.bundle/gdelt_pulse/dev/files/...`), not a copy |
 | `stage_files`: `{'skipped': 56}` and nothing new | already staged (idempotency) | expected; to restage everything, `DELETE FROM meta.ingest_log` and remove `landing/` |
 | pipeline: `UNBOUND_SQL_PARAMETER` / unknown `:events_landing_path` | pipeline parameters not applied or old runtime | check `parameters` in `resources/pipeline.yml`; keep `channel: CURRENT` |
@@ -184,7 +191,15 @@ Verified **offline** (no workspace, no credentials):
 - every gold table and column named in `2-contracts/*.yaml` exists in `pipeline/03_gold.sql`;
 - every dashboard dataset and widget query runs on the local DuckDB warehouse; the Genie example SQL without `MEASURE()` too.
 
-**Not tested** (needs a workspace): `bundle validate/deploy`; Auto Loader with `format => 'text'` and the `get()`/`split()`
-bronze projection; pipeline parameters; expectations; `information_schema` on streaming tables and materialized views;
-the metric views and every `MEASURE()` query; the dashboard rendering (widget specs, the text filter, links, the map);
-the Genie payload; the Unity Ontology API; `%pip` on serverless; internet access for `online_files`; the agents on Spark SQL.
+**Tested on a live workspace** (Databricks Free Edition, serverless, 2026-12-30, CLI 1.34.0, `--var catalog=workspace`):
+`bundle validate` and `deploy`; the whole `gdelt_pulse_job` (setup, staging, pipeline, quality, semantic layer, agents);
+Auto Loader with `format => 'text'` and the bronze `split()` projection; pipeline parameters; expectations; `information_schema`
+on streaming tables and materialized views; both metric views with `MEASURE()`; `%pip` on serverless; the offline agents on
+Spark SQL. Result: 56 files staged, **101/101** contract checks, every row count and metric equal to DuckDB.
+
+Fixed on the way (each is a lesson): pipelines accept only `**` globs; the workspace **unpacks .zip files** on upload
+(`spark_ingest.repack_sample` zips them again); volumes take whole-file writes only (zips are built in memory);
+Spark rejects `IN (subquery)` inside `ORDER BY` (moved into `SELECT`); Spark binds `?` with `spark.sql(sql, args=...)`.
+
+**Not tested yet:** the dashboard rendering by eye (it is deployed); the Genie space; the Unity Ontology job;
+OntoBricks; internet access for `online_files`; live Claude on Databricks.

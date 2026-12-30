@@ -1,5 +1,6 @@
 # One job = the whole demo, end to end. Each task is one lesson; they run in order.
-# STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+# STATUS: gdelt_pulse_job TESTED on Databricks Free Edition (serverless), 2026-12-30: the whole job passed, 101/101 checks, row counts equal to DuckDB.
+#         gdelt_pulse_publish_ontology (Unity Ontology) is deployed but NOT yet run.
 #
 # Notebook tasks without a cluster run on serverless compute (the only compute on Free Edition).
 # Job parameters are pushed into every notebook as widgets of the same name (dbutils.widgets.get("catalog")).

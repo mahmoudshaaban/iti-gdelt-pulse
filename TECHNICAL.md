@@ -1,0 +1,595 @@
+# GDELT Pulse: technical guide
+
+For people who **build, use, maintain and extend** the project. Read [README.md](README.md) first for the
+tutorial. Every command below runs from `iti-gdelt-pulse/`. Numbers come from runs on the committed sample.
+
+Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-is-built) ·
+[3. How it is used](#3-how-it-is-used) · [4. How to maintain it](#4-how-to-maintain-it) ·
+[5. How to extend it](#5-how-to-extend-it) · [6. Troubleshooting](#6-troubleshooting) · [7. Glossary](#7-glossary)
+
+---
+
+## 1. Architecture
+
+### 1.1 Components
+
+| Component | Files | Responsibility |
+|---|---|---|
+| Entry point | `run.py` | one CLI for every command (`app`, `build`, `ask`, `brief`, `chaos`, `triage`, `evals`, `semantics`, `contracts`, `sample`) |
+| Settings | `src/pulse/config.py` | every path, the row cap (`MAX_ROWS = 200`), the model id, the focus region |
+| Source facts | `src/pulse/gdelt.py` | the two feeds, their column lists (61 and 27), file names and URLs |
+| Download | `src/pulse/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample |
+| Ingest | `src/pulse/ingest.py` | zip -> bronze, the ledger `meta.ingest_log`, idempotency |
+| Pipeline | `src/pulse/pipeline.py` | `build()` and `reingest()`: ref tables, ingest, SQL, checks, results |
+| Transform SQL | `4-pipelines/duckdb/*.sql` | silver and gold |
+| Contracts | `2-contracts/*.yaml`, `src/pulse/quality.py` | contracts -> SQL checks -> `meta.dq_results` |
+| Semantics | `3-semantics/*.yaml`, `src/pulse/semantics.py`, `3-semantics/build.py` | meaning, `ref.*` rows, the `lookup_ontology` tool, generated exports |
+| Engine adapter | `src/pulse/warehouse.py` | `DuckDBWarehouse`, `DatabricksWarehouse`, `SparkWarehouse`: one `query()` method |
+| Agent harness | `src/pulse/harness.py` | the loop, risk levels, SQL guard, untrusted-data fence, approval gate, trace |
+| Agents | `src/pulse/agents.py`, `5-agents/prompts/*.md` | analyst, briefing, pipeline-ops and their 14 tools |
+| Models | `src/pulse/planner.py` (offline), `src/pulse/llm.py` (Claude) | both implement the `LLM` protocol (`next()` -> `Reply`) |
+| Local wiring | `src/pulse/local.py` | builds the `Context` for DuckDB, runs an agent once |
+| Chaos lab | `src/pulse/chaos.py` | 5 faults on a copy of a file, `clear()` |
+| Evals | `src/pulse/evals.py`, `5-agents/evals/cases.yaml` | grade agent traces offline |
+| App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `views/` (8 pages) |
+| Databricks | `databricks.yml`, `7-platforms/databricks/`, `src/pulse/spark_ingest.py` | bundle, Lakeflow SQL, notebooks, dashboard, Genie |
+| Ops | `8-ops/runbooks/*.md` | one procedure per alarm, read by people and by the ops agent |
+
+### 1.2 Data flow and schemas
+
+```text
+3-semantics/*.yaml ──► ref.countries, ref.domains, ref.domain_rules, ref.cameo_root        (pipeline.load_reference)
+data/{sample,online,faults}/{events,gkg}/*.zip ──► bronze.events, bronze.gkg + meta.ingest_log   (ingest.py)
+bronze ──► silver.events, silver.articles, silver.article_themes,
+           silver.article_countries, silver.country_centroids                           (20_silver.sql)
+silver + ref ──► gold.dim_*, gold.bridge_*, gold.fct_*                                   (30_gold.sql)
+every table ──► 101 checks ──► meta.dq_results                                          (quality.py)
+```
+
+One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 21 tables:
+`meta` 2, `ref` 4, `bronze` 2, `silver` 5, `gold` 8.
+
+### 1.3 Gold data model (star schema with bridges)
+
+```text
+                         gold.dim_domain                         gold.dim_country
+                         domain (PK)                             country_fips (PK)  -- FIPS 10-4, e.g. EG
+                         description, sort_order                 country_name, region, lat, lon
+                              ▲                                        ▲         ▲            ▲
+                              │ domain                    country_fips │         │            │
+              gold.bridge_article_domain             gold.bridge_article_country │            │
+              article_id, domain, theme_hits         article_id, country_fips,   │            │
+                              │                      mentions                    │            │
+                              ▼ article_id                 │ article_id          │            │
+                         gold.fct_articles  ◄──────────────┘                     │            │
+                         article_id (PK), published_at, published_date,          │            │
+                         source_name, url, title, tone,                          │            │
+                         primary_domain ──► dim_domain   primary_country_fips ───┘            │
+                         persons, organizations                                               │
+                                                                                              │
+gold.dim_cameo_root ◄── event_root_code ── gold.fct_events_daily ── country_fips ─────────────┤
+event_root_code (PK)                       event_date, country_fips, event_root_code,         │
+event_root_name,                           quad_class, events, articles, tone_sum,            │
+quad_class, quad_class_name                goldstein_sum            (additive only)           │
+        ▲                                                                                     │
+        └──── event_root_code ── gold.fct_event_sources ── country_fips ──────────────────────┘
+                                 global_event_id (PK), event_date, quad_class, actor1_name,
+                                 actor2_name, action_geo_name, num_articles, avg_tone,
+                                 goldstein, source_url   (the URL agents cite)
+```
+
+Grain of each table:
+
+| Table | One row per | Rows on the sample |
+|---|---|---|
+| `gold.fct_articles` | article (web news only) | 8,279 |
+| `gold.bridge_article_domain` | article x domain it covers | 18,586 |
+| `gold.bridge_article_country` | article x country it mentions | 18,280 |
+| `gold.fct_events_daily` | reported day x country x CAMEO root code x quad class | 2,808 |
+| `gold.fct_event_sources` | event with a country | 10,379 |
+| `gold.dim_country` | country (198 curated + 26 seen in data, region `Other`) | 224 |
+| `gold.dim_domain` | news domain | 7 |
+| `gold.dim_cameo_root` | CAMEO root code | 20 |
+
+Use `primary_domain` / `primary_country_fips` for "one value per article" charts (they add up to 100%).
+Use the bridges for "every article that touches Technology / mentions Egypt".
+
+### 1.4 Module dependencies (`src/pulse/`)
+
+```text
+config        gdelt        warehouse                       <- no internal imports
+  │             │              │
+semantics ◄─ config         ingest ◄─ gdelt               fetch ◄─ gdelt
+quality   ◄─ config, warehouse                             chaos ◄─ config, gdelt
+harness   ◄─ config                                        spark_ingest ◄─ gdelt, ingest
+llm       ◄─ config, harness                 (imports anthropic only when constructed)
+planner   ◄─ semantics, config, harness
+pipeline  ◄─ ingest, semantics, config, gdelt, quality, warehouse
+agents    ◄─ semantics, config, gdelt, harness, warehouse
+local     ◄─ pipeline, agents, config, harness, planner, warehouse (+ llm when --live)
+evals     ◄─ chaos, local, pipeline, config, harness
+```
+
+Rules: `agents` never imports `pipeline` (it gets `reingest` through the `Context`), and nothing but `llm`
+imports the Anthropic SDK. That is why the same agents run on DuckDB and on Databricks.
+
+### 1.5 DuckDB versus Databricks
+
+| Concern | DuckDB (laptop) | Databricks (cloud) |
+|---|---|---|
+| Storage | one file `data/warehouse/gdelt.duckdb` | Unity Catalog catalog (default `iti_gdelt`), volume `meta.files` |
+| Raw files -> bronze | `ingest.py` inserts rows | `notebooks/10_stage_files.py` (zip -> `.tsv.gz`) + Auto Loader streaming tables |
+| Skip loaded files | ledger lookup | ledger lookup and Auto Loader checkpoints |
+| Silver / gold | `CREATE OR REPLACE TABLE`, run in name order | `CREATE OR REFRESH MATERIALIZED VIEW`, ordered by Lakeflow |
+| Rules inside the load | none | expectations (warn in bronze, drop / fail in silver) |
+| Rules after the load | `quality.py` + `2-contracts/` | the same, in `notebooks/20_quality.py` |
+| Metric definitions | `ontology.yaml` read by app and agents | the same, plus metric views `gold.mv_events`, `gold.mv_articles` |
+| User interface | Streamlit News Hub | AI/BI dashboard + Genie space |
+| Agents' connection | `DuckDBWarehouse(read_only=True)` | `SparkWarehouse`; read-only through Unity Catalog grants |
+| Approval | terminal prompt or app button | job parameter `approve_reingest` (default `false`) |
+| Secrets | `ant auth login` or `ANTHROPIC_API_KEY` | secret scope `gdelt_pulse`, key `anthropic_api_key` |
+| Status | tested | **not yet run on a workspace** |
+
+---
+
+## 2. How it is built
+
+### 2.1 What `python run.py build` does
+
+`pipeline.build()` opens the DuckDB file as the only writer and runs five steps:
+
+| Step | Code | What happens |
+|---|---|---|
+| 1. Setup | `ingest.setup` | create schemas `meta ref bronze silver gold`, `bronze.events` (61 VARCHAR columns + `_source_file`), `bronze.gkg` (27 + `_source_file`), `meta.ingest_log`, if missing |
+| 2. Reference data | `pipeline.load_reference` | rewrite `ref.countries` (198), `ref.domains` (7), `ref.domain_rules` (108 theme patterns), `ref.cameo_root` (20) from the YAML |
+| 3. Ingest | `ingest.ingest_folder` | for each file from `input_files()`: skip if the ledger says `loaded`; else `read_rows()` -> status `loaded`, `empty`, `corrupt` or `schema_drift`; delete that file's old bronze rows, insert the new ones, upsert one ledger row |
+| 4. Transform | `pipeline.transform` | run `4-pipelines/duckdb/*.sql` in name order: `20_silver.sql`, then `30_gold.sql` (full rebuild) |
+| 5. Check | `quality.run_checks` + `save_results` | run all 101 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
+
+`input_files()` reads `data/sample/`, then `data/online/`, then `data/faults/`. A later folder wins for the same
+file name. That is how the chaos lab swaps in a broken copy without touching the original.
+
+Output of a rebuild (nothing new to load):
+
+```json
+{"files": {"skipped": 56},
+ "rows": {"bronze.events": 10679, "bronze.gkg": 8279, "silver.events": 10679, "silver.articles": 8279,
+          "gold.fct_articles": 8279, "gold.fct_event_sources": 10379},
+ "checks_passed": "101/101", "failing": []}
+```
+
+Timings on a laptop: a fresh build (no warehouse file, 56 files) takes about **9 seconds**; a rebuild that
+skips every file takes about **0.6 seconds** (SQL and checks still run).
+
+### 2.2 Key transformations
+
+| Where | Transformation | Why |
+|---|---|---|
+| `ingest.read_rows` | split every line on TAB, check the column count | GDELT has no quoting; a CSV parser breaks on quotes in titles |
+| `20_silver.sql` events | `TRY_CAST`, `TRY_STRPTIME`, `NULLIF(x, '')`, `ROW_NUMBER() OVER (PARTITION BY global_event_id ...)` | types, NULLs, one row per event |
+| `20_silver.sql` articles | keep `V2SourceCollectionIdentifier = '1'` (web), title from `<PAGE_TITLE>`, de-duplicate by URL | one row per web article |
+| `20_silver.sql` lists | `UNNEST(string_split(themes, ';'))`, same for locations | first normal form: one row per article x theme / country |
+| `30_gold.sql` domains | `JOIN ref.domain_rules ON theme LIKE theme_pattern`, `HAVING COUNT(DISTINCT theme) >= min_hits` | the semantic rule from `domains.yaml` |
+| `30_gold.sql` primary values | `ROW_NUMBER()` by theme hits then `sort_order`; by mentions then code | one domain and one country per article |
+| `30_gold.sql` events | dated by `DATEADDED` (reported day), stored as sums | a news hub tracks today's coverage; sums roll up correctly |
+| `30_gold.sql` countries | codes missing from `regions.yaml` get region `Other` | no fact points to a missing dimension row |
+
+### 2.3 How the committed sample is made (`fetch.py`)
+
+`python run.py sample` (maintainers only, needs internet) calls
+`build_sample(2026-12-14, days=7, step_hours=6, keep_one_in=4)`: 28 slots x 2 feeds = 56 files in `data/sample/`.
+
+- **Events files** are kept byte-for-byte, then thinned.
+- **GKG files** are **slimmed** first (`slim_gkg_line`): the 16 columns not in `GKG_KEEP` are emptied, not removed,
+  so the file still has 27 columns. From `V2ExtrasXML` only `<PAGE_TITLE>` stays; tone keeps its first value.
+  A GKG file shrinks from about 14 MB to about 1 MB.
+- **Thinning** (`thin_lines`) keeps every row about the 21 focus FIPS codes in `FOCUS_FIPS` (events: where it
+  happened; GKG: any place mentioned) plus a fixed 1 in 4 of the rest, chosen by a CRC32 of the row id. Same
+  input, same sample.
+- Zip entries get a fixed timestamp, so a re-download gives the same bytes.
+
+Size budget: `data/sample/` is about 14 MB (NFR-09). Online files (`build --online N`) are neither thinned nor
+committed, but GKG is still slimmed.
+
+---
+
+## 3. How it is used
+
+### 3.1 CLI reference
+
+| Command | What it does | Example output |
+|---|---|---|
+| `python run.py` | build if no warehouse file exists, then `streamlit run 6-apps/newsroom/app.py` | browser opens |
+| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "101/101"` |
+| `python run.py build --online 8` | first download both feeds for the latest 8 slots (60-minute lag) into `data/online/` | one line per slot |
+| `python run.py contracts` | list every check: severity, id, description | `101 checks from 8 contracts in 2-contracts/` |
+| `python run.py ask "<question>" [--live]` | run the analyst once, print the trace and the answer | see README lesson 5 |
+| `python run.py brief [--live]` | run the briefing supervisor | writes `sandbox/briefing-2026-12-20.md` |
+| `python run.py chaos <fault>` | break a copy of the newest events file, rebuild | `checks failing now: ['ingest.no_corrupt_files']` |
+| `python run.py chaos clear` (or `chaos`) | remove every broken copy, rebuild | `removed faults: [...]` |
+| `python run.py triage [--yes] [--live]` | run pipeline-ops; ask at the approval gate (or approve with `--yes`) | `APPROVAL NEEDED: reingest_file(...)` |
+| `python run.py evals [prefix]` | offline behavioural evals, optionally only ids starting with `prefix` | `26/26 eval cases passed` |
+| `python run.py semantics` | regenerate `3-semantics/generated/` | `wrote 3-semantics/generated/: ...` |
+| `python run.py sample` | rebuild the committed sample from GDELT (maintainers) | one line per slot |
+
+Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`.
+
+### 3.2 The app
+
+`6-apps/newsroom/app.py` sets up the page, draws the global sidebar (`filters.sidebar()` returns a frozen
+`Filters` object), and runs one of 8 pages from `views/`. Pages read data only through `queries.py`:
+
+- every query opens a **short-lived read-only** DuckDB connection and closes it (the pipeline may write the file);
+- user input goes in as **bound parameters** (`?`);
+- metric formulas come from `ontology.yaml` through `queries.metric(name)`;
+- results are cached with the warehouse file's modification time in the key, so a rebuild refreshes every chart.
+
+A chart click cannot change a widget that is already drawn, so `filters.set_filter()` stores the new values in
+`st.session_state["_pending"]` and reruns; the sidebar applies them before drawing.
+
+### 3.3 The agents
+
+| Agent | Turn budget | Tools (risk) |
+|---|---|---|
+| `analyst` | 8 | `lookup_ontology`, `list_tables`, `run_sql`, `search_news` (all READ) |
+| `briefing` | 16 | `get_data_window` (READ), `ask_analyst` (READ, runs a fresh analyst), `save_briefing` (WRITE) |
+| `pipeline-ops` | 10 | `get_quality_results`, `get_ingest_log`, `profile_files`, `inspect_file`, `read_runbook` (READ), `write_fix_proposal` (WRITE), `reingest_file` (EXTERNAL) |
+
+**Offline versus live.** `local.make_llm_factory(live)` returns `ScriptedLLM` (offline) or `ClaudeLLM`
+(live) for every agent and sub-agent. The scripted planner is rules, not AI: it parses the question with the
+semantic layer, then walks the same tool calls a model would. It does **not read the system prompt**, so prompt
+edits change only live runs. `ClaudeLLM` calls the Messages API with the tools' JSON schemas, `effort: medium`
+and a server-side fallback; it runs tools only when `stop_reason == "tool_use"`.
+
+**Approval semantics.** Before an `EXTERNAL` tool, the harness calls `approve(tool, args)`:
+
+| Return | Meaning | Tool status in the trace | Used by |
+|---|---|---|---|
+| `True` | run it | `ok` | `triage --yes`; the app's Approve button (for that exact request only) |
+| `False` | refuse; the model is told not to retry | `declined` | the default everywhere; `triage` when you answer anything but `y` |
+| `None` | park it in `trace.pending` | `pending` | the app's Chaos page, which then shows Approve / Decline |
+
+**Sandbox.** `WRITE` tools only write into `sandbox/` (`fix-<file>.md`, `briefing-<date>.md`). File and runbook
+names pass `safe_name()`, which rejects `/`, `\` and `..`.
+
+**SQL guard (`harness.guard_sql`).** One statement; must start with `SELECT` or `WITH`; no write, DDL, `ATTACH`,
+`COPY`, `PRAGMA`, `INSTALL`, `SET` or file functions (`read_*()`, `glob`, ...); every `FROM`/`JOIN` table must be
+`gold.*` or a CTE name; the query is wrapped as `SELECT * FROM (...) AS q LIMIT 200`.
+
+### 3.4 Evals
+
+`python run.py evals` copies the warehouse to a temp folder, then for each case in `5-agents/evals/cases.yaml`
+sets up the world (injects the case's `fault` and rebuilds), answers the approval gate as the case says
+(`yes`, `no`, `pending`), runs the agent and grades the **trace**: tools called, tools not called, tool status,
+words in the answer, number of citations. Invariants on every case: an answer exists, the analyst used only READ
+tools, no EXTERNAL tool ran without a "yes". SQL-guard cases test `guard_sql` directly. Your real warehouse,
+`sandbox/` and `data/faults/` are left clean. Exit code 0 only when every case passes.
+
+### 3.5 Databricks, in short
+
+Full steps: [7-platforms/databricks/README.md](7-platforms/databricks/README.md). Summary:
+
+```bash
+databricks auth login --host https://<workspace>.cloud.databricks.com
+databricks bundle validate && databricks bundle deploy          # add --var catalog=workspace on Free Edition
+databricks bundle run gdelt_pulse_job                            # setup -> stage_files -> pipeline -> quality -> semantic_layer -> agents
+databricks bundle run gdelt_pulse_job --params inject_fault=corrupt_zip       # chaos lab
+databricks bundle run gdelt_pulse_job --params approve_reingest=true          # the human "yes"
+databricks bundle run gdelt_pulse_publish_ontology                            # optional: Unity Ontology draft pages
+```
+
+The Genie space is created by hand or with the CLI from `7-platforms/databricks/genie/genie_agent.json`
+(see `genie/README.md`). The dashboard is deployed by the bundle from `dashboard/gdelt_news_hub.lvdash.json`.
+
+---
+
+## 4. How to maintain it
+
+### 4.1 Tests, evals, lint and types
+
+Tests need `pytest` (commented out in `requirements.txt`: install it with `python -m pip install pytest ruff mypy`).
+With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
+
+```bash
+.venv/bin/python -m pytest tests -q                  # 58 passed, about 23 s, offline
+.venv/bin/python run.py evals                         # 26/26, a few seconds, offline
+.venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
+.venv/bin/python -m mypy src                          # no issues in 17 source files
+```
+
+| Test file | Tests | Covers |
+|---|---|---|
+| `tests/test_pipeline.py` | 11 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
+| `tests/test_agents.py` | 34 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved |
+| `tests/test_app.py` | 12 | Streamlit `AppTest`: app loads with live mode off; every page renders; scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow |
+
+Run all of these before you commit. Add a test for new code and an eval case for new agent behaviour.
+
+### 4.2 Refreshing the sample
+
+1. `python run.py sample` (edit the start date in `run.py` if you want another week).
+2. Check the size: `du -sh data/sample` should stay near 14 MB. If it grows, raise `keep_one_in`.
+3. `rm data/warehouse/gdelt.duckdb && python run.py build`: expect 101/101. Counts in docs and specs
+   (files, rows, dates) will change: update `README.md`, this file, `1-specs/spec.md` and the eval cases that
+   name dates or files.
+
+### 4.3 When a contract check fails
+
+Read the `remedy` (in `python run.py build` output, the Data trust page, or `meta.dq_results`). It names a
+runbook in `8-ops/runbooks/`: `corrupt_file`, `schema_drift`, `empty_file`, `duplicates`, `null_spike`,
+`unknown_region`, `domain_coverage`. Each runbook says: symptom, causes, confirm (SQL), fix, verify, prevent.
+`python run.py triage` does the confirm-and-propose steps for you and asks before re-loading.
+
+### 4.4 Upgrading the model
+
+Change `CLAUDE_MODEL` in `src/pulse/config.py` (one place; every agent and sub-agent uses it). Then run one
+live smoke test by hand (costs money), for example `python run.py ask "which regions have the most news" --live`.
+`llm.py` uses `output_config={"effort": ...}` and the `server-side-fallback-2026-07-01` beta: check that the new
+model supports both.
+
+### 4.5 Keeping generated files in sync
+
+| You changed | Regenerate with | Files |
+|---|---|---|
+| `3-semantics/*.yaml` | `python run.py semantics` | `3-semantics/generated/gdelt.ttl`, `unity_pages.json`, `metric_view.sql` |
+| a column list in `src/pulse/gdelt.py` | `python 7-platforms/databricks/generate_bronze.py` | `7-platforms/databricks/pipeline/01_bronze.sql` |
+| anything in the YAML or SQL | `python run.py build` | the warehouse and `meta.dq_results` |
+
+Never edit generated files by hand: the next generation overwrites them.
+
+### 4.6 DuckDB / Databricks parity checklist
+
+When you change the laptop track, check the cloud track too:
+
+- [ ] Silver or gold SQL changed in `4-pipelines/duckdb/` -> mirror it in `7-platforms/databricks/pipeline/02_silver.sql` / `03_gold.sql` (`TRY_STRPTIME` -> `try_to_timestamp`, `UNNEST(string_split())` -> `explode(split())`, `EXCLUDE` -> `EXCEPT`).
+- [ ] New or renamed gold column -> contract, `genie/genie_agent.json` column descriptions, dashboard datasets.
+- [ ] Contract SQL stays portable: one row, one column `bad`, no regex or engine-only functions.
+- [ ] Semantics changed -> `python run.py semantics` and commit the generated files.
+- [ ] Feed columns changed -> `generate_bronze.py`.
+- [ ] Agent tool reads a new table -> check it works through `SparkWarehouse` (no DuckDB-only SQL).
+
+### 4.7 Security notes
+
+| Control | Where |
+|---|---|
+| Agents get a **read-only** DuckDB connection; only an approved `reingest` opens a writer | `local.ask`, `warehouse.DuckDBWarehouse(read_only=True)` |
+| **SQL guard**: one `SELECT` on `gold.*`, no file functions, 200-row cap | `harness.guard_sql` |
+| **Bound parameters** for user text in the app and in `search_news`; domain, region and country validated against the semantic layer | `queries.py`, `agents.SEARCH_FILTERS`, `query_bound` |
+| **Untrusted-data fence**: tool output wrapped in `<untrusted_data>` | `harness.fence` |
+| **Approval defaults to "no"**; no keyboard (EOF) also means "no" | `Context.approve`, `local.ask`, `run.terminal_approval` |
+| **Least privilege**: the analyst has no WRITE or EXTERNAL tool | `analyst_tools` |
+| **Path safety**: bare file names only | `agents.safe_name`, `pipeline.reingest` |
+| **Secrets**: never in git (`.env` is ignored); Databricks reads the key from a secret scope | `.gitignore`, `notebooks/30_agents.py` |
+| Build outputs, downloads, faults and agent output are git-ignored | `.gitignore` |
+
+### 4.8 Known limitations
+
+- The offline planner understands only the question shapes in `5-agents/README.md`; anything else gets the
+  domain mix with a note.
+- Full rebuild of silver and gold on every run: fine for the sample, slow for months of data.
+- Domains come from keyword-like theme rules: about 21% of sample articles are `Unclassified`
+  (warn threshold 40%), and Technology is small on purpose (precise rules).
+- The sample under-counts the world outside MENA (1 in 4) and covers one week.
+- One writer at a time on the DuckDB file.
+- The Databricks track, auto-ontology, OntoBricks and Unity Ontology steps are untested.
+
+---
+
+## 5. How to extend it
+
+Every recipe ends with `python run.py build` (all checks must pass) and the tests. If you use the Databricks
+track, also run `python run.py semantics` and redeploy.
+
+### 5.1 Add a country
+
+1. In `3-semantics/regions.yaml`, under the right region, add `"AY": Antarctica` (FIPS 10-4 code, **in quotes**).
+   Find codes that landed in `Other` with the SQL in `8-ops/runbooks/unknown_region.md`.
+2. Optional: to keep all its rows in the committed sample, add the code to `FOCUS_FIPS` in `src/pulse/fetch.py`
+   and rebuild the sample. For a short name in questions, add it to `COUNTRY_ALIASES` in `src/pulse/planner.py`.
+
+**Verify by:** `python run.py build`; `SELECT * FROM gold.dim_country WHERE country_fips = 'AY'` shows the region,
+not `Other`; `gold.dim_country.few_unknown_regions` passes; the country appears in the sidebar.
+
+### 5.2 Add a news domain (worked example: Sports)
+
+This follows the spec-driven walk-through in `1-specs/README.md`.
+
+1. **Spec:** add FR-19 to `1-specs/spec.md` ("Classify sport articles into a Sports domain"; acceptance: Sports
+   is in `gold.dim_domain`, at least one article is bridged to it, the Unclassified share does not rise).
+   Add decision D15 to `plan.md` and tasks T57-T59 to `tasks.md`.
+2. **Semantics:** add to `3-semantics/domains.yaml`:
+   ```yaml
+     Sports:
+       description: Football, the Olympics and other sport.
+       synonyms: [sport, sports, football, soccer, olympics]
+       themes: [TAX_FNCACT_ATHLETE, TAX_FNCACT_FOOTBALLER, TAX_FNCACT_COACH%, TAX_FNCACT_CHAMPION%]
+   ```
+   Do not use `%SPORT%`: it matches `WB_135_TRANSPORT`.
+3. **Contract:** add to `2-contracts/gold.articles.yaml` under `gold.bridge_article_domain` -> `quality:`
+   ```yaml
+   - id: gold.bridge_article_domain.has_sports
+     severity: warn
+     description: At least one article is classified as Sports.
+     query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM gold.bridge_article_domain WHERE domain = 'Sports'
+     remedy: Check the Sports theme patterns in 3-semantics/domains.yaml (8-ops/runbooks/domain_coverage.md).
+   ```
+4. **Small code touch-ups:** give it a colour in `DOMAIN_COLORS` (`6-apps/newsroom/ui.py`; charts use a fixed
+   domain-to-colour scale), and add Sports to the `domain` argument description of `search_news` in
+   `src/pulse/agents.py` (that text lists the domains for the model).
+5. **Trace:** add the FR-19 row to `1-specs/traceability.md`.
+
+**Verify by:** `python run.py build` -> 102/102 checks; `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
+the Unclassified count in `gold.fct_articles` is not higher than before (1,778 on the sample); the News Hub
+domain filter lists Sports; `python run.py ask "latest sports news worldwide"` uses `domain: "Sports"`.
+
+### 5.3 Add a metric
+
+1. In `3-semantics/ontology.yaml` under `metrics:`, add for example:
+   ```yaml
+   protest_share:
+     description: Share of events that are protests (CAMEO root 14), between 0 and 1.
+     sql: SUM(CASE WHEN event_root_code = '14' THEN events ELSE 0 END) / NULLIF(SUM(events), 0)
+     table: gold.fct_events_daily
+     synonyms: [protest share, protest rate]
+   ```
+   Keep event metrics additive: sum the stored sums, then divide. `table` must be `gold.fct_events_daily` or
+   `gold.fct_articles` to appear in a metric view.
+2. If the formula uses a fact column not yet listed in `FACT_COLUMNS` in `3-semantics/build.py` (here
+   `event_root_code`), add it there, so the generator prefixes it with `source.`.
+3. `python run.py semantics` -> the metric is now a measure in `generated/metric_view.sql`.
+4. Use it: in the app with `queries.metric("protest_share")`; agents find it through `lookup_ontology`
+   (live mode picks it up at once; the offline planner only uses metrics its plans name in `planner.py`).
+
+**Verify by:** `python -c "import sys; sys.path.insert(0,'src'); from pulse import semantics; print(semantics.lookup('protest share')['metrics'])"`;
+`grep protest_share 3-semantics/generated/metric_view.sql`; add a test in `tests/test_agents.py` if an offline plan uses it.
+
+### 5.4 Add a data contract check
+
+1. Open the table's contract in `2-contracts/` and add an item under `quality:` with `id`, `severity`
+   (`error` or `warn`), `description`, `query` (portable SQL returning one row with column `bad`) and `remedy`.
+2. For a simple rule use the generators instead: `required: true` (no NULLs) or `unique: true` on a property.
+
+**Verify by:** `python run.py contracts` shows the new id and one more check; `python run.py build` passes it;
+break it on purpose once (for example with a chaos fault or a temporary threshold) to see it fail.
+
+### 5.5 Add a new table end to end
+
+1. **SQL:** add `CREATE OR REPLACE TABLE gold.<name> AS ...` in `4-pipelines/duckdb/30_gold.sql` (or a new file
+   such as `40_marts.sql`; files run in name order).
+2. **Contract:** add a table entry (properties + quality) to an existing contract or a new `2-contracts/gold.<name>.yaml`
+   (`id`, `team`, `description`, `schema`). Each `schema` entry needs `name: gold.<name>` and `layer: gold`.
+3. **Docs:** add it to the table list in `4-pipelines/README.md` and, if agents should know it, to
+   `5-agents/prompts/analyst.md` and `ontology.yaml` (`classes` / `relationships`).
+4. **Databricks:** mirror it in `7-platforms/databricks/pipeline/03_gold.sql` as a materialized view.
+
+**Verify by:** `python run.py build` passes `gold.<name>.schema` and your rules; `run_sql` can read it
+(it is `gold.*`); `tests/test_pipeline.py` still passes.
+
+### 5.6 Add a chaos fault and its runbook
+
+1. In `src/pulse/chaos.py`, add an entry to `FAULTS` (`"name": "what it does -> check id"`) and a branch in
+   `inject()` that writes the broken copy into `data/faults/<feed>/`.
+2. Make sure a check catches it; add one in `2-contracts/` if none does.
+3. Write `8-ops/runbooks/<name>.md` (symptom, causes, confirm, fix, verify, prevent) and point the check's
+   `remedy` at it. Add a row to the table in `8-ops/README.md`.
+4. For the offline ops agent, map the cause to the runbook in `ScriptedLLM._cause` (`src/pulse/planner.py`);
+   a live model reads the remedy itself.
+5. Add a case to the fault list in `tests/test_pipeline.py` and an `ops-...` eval case with `fault: <name>`.
+
+**Verify by:** `python run.py chaos <name>` shows the expected failing check; `python run.py triage --yes`
+ends with 101/101 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
+
+### 5.7 Add an agent tool
+
+1. Write the function inside the right `*_tools(ctx)` in `src/pulse/agents.py`. It takes its arguments as
+   strings plus `trace`.
+2. Choose the **risk**: `READ` if it has no side effects; `WRITE` if it only changes `ctx.sandbox`; `EXTERNAL`
+   if it changes the real system (it will wait for approval). When in doubt, choose the stricter level.
+3. Write the description as a prompt: what it does **and when to use it**. Describe every argument in `params`.
+4. If it returns sources, call `trace.cite(url, title, source, date)` so citations come from data.
+5. Validate inputs (`safe_name`, values from the semantic layer) and use bound parameters, never string-built SQL.
+6. Add an eval case in `5-agents/evals/cases.yaml` (`expect_tools`, and `must_not_call` where useful) and a unit test.
+
+**Verify by:** `python run.py evals`; `pytest tests/test_agents.py -q`; the tool shows its risk badge in the
+app trace.
+
+### 5.8 Add a new agent
+
+1. Write `5-agents/prompts/<name>.md`: role, goal, approach, when to stop, what to do when data is missing.
+   `{focus_region}` is the only placeholder.
+2. In `src/pulse/agents.py`, write `<name>_tools(ctx)` and `def <name>(ctx) -> Agent` with a `max_turns`
+   budget, then register it in `AGENTS`.
+3. Offline mode needs a branch in `ScriptedLLM.next` (`src/pulse/planner.py`); otherwise run it with `--live` only.
+4. Expose it: a `run.py` command and/or an app page (5.9).
+5. Add eval cases (`agent: <name>`) and tests.
+
+**Verify by:** `python run.py evals`; the trace shows only the tools you gave it.
+
+### 5.9 Add an app page
+
+1. Create `6-apps/newsroom/views/<page>.py`. Start with `st.title(...)` and `ui.lesson(...)`, read filters with
+   `filters.current()`, and get data only through `queries.py` (add a function there if needed, with bound
+   parameters and `queries.metric(...)` formulas).
+2. Register it in the `pages` dict in `6-apps/newsroom/app.py`.
+3. Add the page name to `PAGES` in `tests/test_app.py`.
+
+**Verify by:** `pytest tests/test_app.py -q` (the page renders); open it with `python run.py`.
+
+### 5.10 Add a new GDELT feed (example: Mentions)
+
+The GDELT 2.0 Mentions feed (`*.mentions.CSV.zip`) has one row per article that mentions an event.
+
+1. `src/pulse/gdelt.py`: add `MENTION_COLUMNS` (16 columns, from the codebook), a `Feed("mentions",
+   ".mentions.CSV.zip", MENTION_COLUMNS)` in `FEEDS`, and extend the column-count assert.
+   `ingest.setup` then creates `bronze.mentions`, and `download_slot`, `input_files` and the ledger handle it.
+2. `src/pulse/fetch.py`: teach `in_focus()` how to find the place in a Mentions row (it knows events and GKG only).
+3. `2-contracts/bronze.mentions.yaml`; update `ingest.both_feeds_present` in `meta.ingest_log.yaml`
+   (it expects exactly 2 feeds).
+4. Silver and gold SQL (for example `silver.mentions` de-duplicated, joined to events by `global_event_id`), with contracts.
+5. Data: `python run.py build --online 4` pulls the new feed; refresh the sample (4.2) to commit it.
+6. Databricks: `generate_bronze.py`, a `mentions_landing_path` parameter in `resources/pipeline.yml`, and
+   mirror SQL. `spark_ingest.Volumes.feed_dirs` already loops over `FEEDS`.
+
+**Verify by:** `python run.py build` shows `bronze.mentions` loaded files in the ledger and all checks passing.
+
+### 5.11 Port a change to Databricks
+
+1. Make the change on DuckDB first and get 100% passing checks and tests.
+2. Walk the parity checklist (4.6).
+3. `python run.py semantics` and, if needed, `generate_bronze.py`.
+4. `databricks bundle validate && databricks bundle deploy`, then `databricks bundle run gdelt_pulse_job`.
+
+**Verify by:** `SELECT * FROM <catalog>.meta.dq_results WHERE NOT passed` returns no rows; the dashboard and
+Genie show the change.
+
+---
+
+## 6. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `IO Error: Could not set lock on file ... gdelt.duckdb` | DuckDB allows one writer; another process (a second build, a notebook, auto-ontology) holds the file | finish or close the other process, then retry. The app uses short read-only connections and the Data trust and Chaos pages rebuild from inside the app. |
+| The map shows bubbles but no background map | the base map comes from CARTO over the internet (`map_provider="carto"`); you are offline | expected offline; the bubbles and clicks still work |
+| App shows old numbers after editing YAML | `python run.py` only builds when no warehouse file exists | run `python run.py build` (or the Rebuild button on Data trust); charts refresh by themselves |
+| `--live` fails with an authentication error | no credentials for the Anthropic SDK | `ant auth login` or set `ANTHROPIC_API_KEY` |
+| `--live` is refused for the model | the API account lacks what `claude-opus-5-6` needs (30-day data retention) | fix the account setting, or change `CLAUDE_MODEL` in `config.py` |
+| Offline answer starts "This question is not covered by offline mode" | the scripted planner only knows certain question shapes | rephrase (see `5-agents/README.md`) or use `--live` |
+| An agent answer ends "Stopped: the turn budget ran out" | the agent hit `max_turns` | read the trace; raise the budget only if the steps were useful |
+| `triage` changed nothing | you did not answer `y` (or ran it without a keyboard): the safe default is "no" | answer `y`, or use `--yes` |
+| `ModuleNotFoundError: pytest` | test tools are not in the default requirements | `python -m pip install pytest ruff mypy` |
+| `build --online N` prints "not published yet" | GDELT has not published that slot | expected for very recent slots; the 60-minute lag usually avoids it |
+| Databricks: cannot create catalog | Free Edition has no `CREATE CATALOG` | `--var catalog=workspace` on deploy and run |
+| Databricks: warehouse lookup fails in `bundle validate` | no warehouse named "Serverless Starter Warehouse" | `--var warehouse_id=<id>` |
+| Databricks: `ModuleNotFoundError: pulse` | notebook run outside the deployed bundle folder | run the notebooks from the bundle's files folder |
+| Databricks: `stage_files` reports `{'skipped': 56}` | already staged (idempotent) | expected; see the Databricks README to restage |
+
+More Databricks issues: the Troubleshooting table in `7-platforms/databricks/README.md`.
+
+---
+
+## 7. Glossary
+
+| Term | Meaning here |
+|---|---|
+| **Bronze / silver / gold** | the medallion layers: raw copy / typed and de-duplicated / star schema for questions |
+| **Idempotent** | running it twice gives the same result; here, a file already `loaded` is skipped and a re-load replaces its rows |
+| **Ledger** | `meta.ingest_log`: one row per file with status and reason |
+| **Data contract** | a producer's promise about a table (columns and rules), written as YAML in `2-contracts/` |
+| **ODCS** | Open Data Contract Standard; our contracts follow its v3 layout, simplified |
+| **Check** | one SQL query from a contract that returns `bad`; 0 means pass |
+| **Semantic layer** | agreed metrics (one formula each) and dimensions on top of the tables |
+| **Ontology** | the classes of real things (Article, Event, Country...) and their relationships |
+| **CAMEO** | the event coding scheme in GDELT Events: 20 root codes (14 = Protest) in 4 quad classes |
+| **GKG** | Global Knowledge Graph, the GDELT article feed: themes, places, people, organisations, tone |
+| **FIPS 10-4** | the country codes GDELT uses (EG = Egypt, UK = United Kingdom, GM = Germany); not ISO |
+| **Bridge table** | holds a many-to-many relationship (article x domain, article x country) so facts keep one row per article |
+| **Primary domain / country** | the single domain with the most theme hits / the most mentioned country of an article |
+| **Metric view** | a Unity Catalog view that stores measures and dimensions (`gold.mv_events`, `gold.mv_articles`) |
+| **Agent harness** | the loop that sends the conversation to the model, checks and runs tool calls, and records a trace |
+| **Tool risk** | `READ` (no side effects), `WRITE` (sandbox only, reversible), `EXTERNAL` (changes the real system, needs approval) |
+| **Human in the loop** | a person approves every `EXTERNAL` action; the default answer is no |
+| **Untrusted-data fence** | tool output wrapped in `<untrusted_data>` so text from news never becomes an instruction |
+| **Scripted planner** | the offline stand-in for the model: rules, not AI, free and repeatable |
+| **Eval** | a behaviour test for an agent, graded from its trace (`5-agents/evals/cases.yaml`) |
+| **Runbook** | a short procedure for one alarm: symptom, cause, confirm, fix, verify, prevent |
+| **Chaos lab** | breaking a copy of a file on purpose to prove the checks and the fix work |

@@ -1,0 +1,21 @@
+# Built or downloaded at run time: never commit (rebuild with `python run.py build`)
+data/warehouse/
+data/online/
+data/faults/
+
+# Agent output: the only folder agents may write to. Keep the folder, not its files.
+sandbox/*
+!sandbox/.gitkeep
+
+# Drafts from NVIDIA auto-ontology: a human reviews them before anything reaches 3-semantics/
+3-semantics/auto-ontology/draft_ontology.yaml
+
+# Python and tools
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.databricks/          # bundle deploy state (local only)
+
+# Secrets
+.env

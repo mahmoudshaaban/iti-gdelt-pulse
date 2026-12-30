@@ -1,0 +1,15 @@
+# AI/BI (Lakeview) dashboard as code: the News Hub, the single place to follow the news.
+# STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+#
+# The dashboard JSON uses bare gold table names (fct_articles) and two-part names for meta (meta.dq_results).
+# dataset_catalog / dataset_schema fill in the missing parts at deploy time, so the same JSON works for any catalog.
+# (dataset_catalog / dataset_schema need Databricks CLI 0.281.0 or newer.)
+# Paths are relative to THIS file (7-platforms/databricks/resources/).
+resources:
+  dashboards:
+    gdelt_news_hub:
+      display_name: GDELT Pulse - News Hub
+      file_path: ../dashboard/gdelt_news_hub.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold

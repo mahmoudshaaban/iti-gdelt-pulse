@@ -1,0 +1,74 @@
+# Data contract: gold article facts and bridges, what the News Hub and the analyst read.
+apiVersion: v3.0.2
+kind: DataContract
+id: gold.articles
+version: 1.0.0
+status: active
+team: {owner: data-engineering, steward: news-desk}
+description:
+  purpose: One row per article with its primary domain and country, plus many-to-many bridges to all its domains and countries.
+  usage: The News Hub feed and charts, the analyst agent, the briefing supervisor, AI/BI and Genie.
+  limitations: Domains come from machine themes (domains.yaml); an article can be Unclassified.
+
+schema:
+  - name: gold.fct_articles
+    layer: gold
+    properties:
+      - {name: article_id, logicalType: string, required: true, unique: true}
+      - {name: published_date, logicalType: date, required: true}
+      - {name: url, logicalType: string, required: true}
+      - {name: title, logicalType: string}
+      - {name: source_name, logicalType: string}
+      - {name: tone, logicalType: number}
+      - {name: primary_domain, logicalType: string, required: true}
+      - {name: primary_country_fips, logicalType: string}
+    quality:
+      - id: gold.fct_articles.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM gold.fct_articles
+        remedy: Check silver.articles.
+      - id: gold.fct_articles.reconciles_with_silver
+        severity: error
+        description: Gold has exactly one row per silver article.
+        query: SELECT ABS((SELECT COUNT(*) FROM gold.fct_articles) - (SELECT COUNT(*) FROM silver.articles)) AS bad
+        remedy: A join in 30_gold.sql duplicates or drops rows; check the primary domain/country sub-queries.
+      - id: gold.fct_articles.domain_coverage
+        severity: warn
+        description: At most 40% of articles are Unclassified (no domain matched).
+        query: >-
+          SELECT CASE WHEN SUM(CASE WHEN primary_domain = 'Unclassified' THEN 1 ELSE 0 END) > 0.40 * COUNT(*) THEN 1 ELSE 0 END AS bad
+          FROM gold.fct_articles
+        remedy: "Add theme patterns to 3-semantics/domains.yaml; find candidates with: SELECT theme, COUNT(*) FROM silver.article_themes GROUP BY 1 ORDER BY 2 DESC."
+      - id: gold.fct_articles.country_known
+        severity: error
+        description: Every primary country exists in gold.dim_country.
+        query: >-
+          SELECT COUNT(*) AS bad FROM gold.fct_articles
+          WHERE primary_country_fips IS NOT NULL AND primary_country_fips NOT IN (SELECT country_fips FROM gold.dim_country)
+        remedy: dim_country must include every code seen in the data; check the UNION in 30_gold.sql.
+
+  - name: gold.bridge_article_domain
+    layer: gold
+    properties:
+      - {name: article_id, logicalType: string, required: true}
+      - {name: domain, logicalType: string, required: true}
+      - {name: theme_hits, logicalType: integer, required: true}
+    quality:
+      - id: gold.bridge_article_domain.domain_known
+        severity: error
+        description: Every domain in the bridge exists in gold.dim_domain.
+        query: SELECT COUNT(*) AS bad FROM gold.bridge_article_domain WHERE domain NOT IN (SELECT domain FROM gold.dim_domain)
+        remedy: Rebuild after editing domains.yaml.
+      - id: gold.bridge_article_domain.article_known
+        severity: error
+        description: Every bridged article exists in gold.fct_articles.
+        query: SELECT COUNT(*) AS bad FROM gold.bridge_article_domain WHERE article_id NOT IN (SELECT article_id FROM gold.fct_articles)
+        remedy: The bridge was built from a different silver version; rebuild gold.
+
+  - name: gold.bridge_article_country
+    layer: gold
+    properties:
+      - {name: article_id, logicalType: string, required: true}
+      - {name: country_fips, logicalType: string, required: true}
+      - {name: mentions, logicalType: integer, required: true}

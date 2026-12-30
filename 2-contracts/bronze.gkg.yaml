@@ -1,0 +1,45 @@
+# Data contract: bronze.gkg, the raw copy of the GDELT Global Knowledge Graph (articles) feed.
+apiVersion: v3.0.2
+kind: DataContract
+id: bronze.gkg
+version: 1.0.0
+status: active
+team: {owner: data-engineering}
+description:
+  purpose: Exact raw copy of every GDELT GKG 2.1 file (27 columns as text; heavy unused columns are emptied at download).
+  usage: Only read by the silver step.
+  limitations: Not cleaned, not de-duplicated. One article can appear in several files.
+
+schema:
+  - name: bronze.gkg
+    layer: bronze
+    properties:
+      - {name: GKGRECORDID, logicalType: string, required: true}
+      - {name: V21DATE, logicalType: string, required: true}
+      - {name: V2SourceCollectionIdentifier, logicalType: string}
+      - {name: V2SourceCommonName, logicalType: string}
+      - {name: V2DocumentIdentifier, logicalType: string}
+      - {name: V1Themes, logicalType: string}
+      - {name: V1Locations, logicalType: string}
+      - {name: V15Tone, logicalType: string}
+      - {name: V2ExtrasXML, logicalType: string}
+      - {name: _source_file, logicalType: string, required: true}
+    quality:
+      - id: bronze.gkg.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM bronze.gkg
+        remedy: Check meta.ingest_log for gkg files; re-run the ingest.
+      - id: bronze.gkg.date_is_timestamp
+        severity: error
+        description: V21DATE looks like 20261214000000 (14 digits).
+        query: SELECT COUNT(*) AS bad FROM bronze.gkg WHERE LENGTH(V21DATE) <> 14 OR TRY_CAST(V21DATE AS BIGINT) IS NULL
+        remedy: Columns are shifted; re-ingest the affected file.
+      - id: bronze.gkg.no_duplicate_flood
+        severity: warn
+        description: No file repeats the same article many times.
+        query: >-
+          SELECT COUNT(*) AS bad FROM (
+            SELECT _source_file FROM bronze.gkg GROUP BY _source_file
+            HAVING COUNT(*) > 1.5 * COUNT(DISTINCT GKGRECORDID)) t
+        remedy: Silver keeps one row per URL; re-download the file to keep bronze clean.

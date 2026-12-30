@@ -1,0 +1,2555 @@
+{
+  "datasets": [
+    {
+      "name": "ds_articles",
+      "displayName": "Articles (one row per article, primary domain and country)",
+      "queryLines": [
+        "SELECT a.article_id,\n",
+        "       a.published_at,\n",
+        "       a.published_date,\n",
+        "       a.source_name,\n",
+        "       a.url,\n",
+        "       COALESCE(a.title, a.url) AS title,\n",
+        "       a.tone,\n",
+        "       a.primary_domain AS domain,\n",
+        "       COALESCE(c.country_name, 'Unknown') AS country_name,\n",
+        "       COALESCE(c.region, 'Unknown') AS region\n",
+        "FROM fct_articles a\n",
+        "LEFT JOIN dim_country c ON c.country_fips = a.primary_country_fips\n",
+        "ORDER BY a.published_at DESC\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Articles",
+          "description": "Distinct news articles (ontology metric article_count).",
+          "expression": "COUNT(DISTINCT `article_id`)"
+        },
+        {
+          "displayName": "Outlets",
+          "description": "Distinct news outlets (ontology metric source_count).",
+          "expression": "COUNT(DISTINCT `source_name`)"
+        },
+        {
+          "displayName": "Avg tone",
+          "description": "Average article tone, -100 to +100 (ontology metric article_tone).",
+          "expression": "AVG(`tone`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_domain_reach",
+      "displayName": "Domain reach (one row per article x every domain it covers)",
+      "queryLines": [
+        "SELECT b.domain,\n",
+        "       b.theme_hits,\n",
+        "       a.article_id,\n",
+        "       a.published_date,\n",
+        "       COALESCE(a.title, a.url) AS title,\n",
+        "       COALESCE(c.country_name, 'Unknown') AS country_name,\n",
+        "       COALESCE(c.region, 'Unknown') AS region\n",
+        "FROM bridge_article_domain b\n",
+        "JOIN fct_articles a ON a.article_id = b.article_id\n",
+        "LEFT JOIN dim_country c ON c.country_fips = a.primary_country_fips\n"
+      ]
+    },
+    {
+      "name": "ds_events",
+      "displayName": "Events per day, country and type (additive)",
+      "queryLines": [
+        "SELECT f.event_date,\n",
+        "       k.event_root_name AS event_type,\n",
+        "       k.quad_class_name,\n",
+        "       f.events,\n",
+        "       f.articles,\n",
+        "       f.tone_sum,\n",
+        "       f.goldstein_sum,\n",
+        "       CASE WHEN f.quad_class IN (3, 4) THEN f.events ELSE 0 END AS conflict_events,\n",
+        "       c.country_name,\n",
+        "       c.region,\n",
+        "       c.lat,\n",
+        "       c.lon\n",
+        "FROM fct_events_daily f\n",
+        "JOIN dim_country c ON c.country_fips = f.country_fips\n",
+        "JOIN dim_cameo_root k ON k.event_root_code = f.event_root_code\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Events",
+          "description": "Number of events (ontology metric event_count).",
+          "expression": "SUM(`events`)"
+        },
+        {
+          "displayName": "Conflict share",
+          "description": "Share of events in quad class 3 or 4, 0 to 1 (ontology metric conflict_share).",
+          "expression": "SUM(`conflict_events`) * 1.0 / NULLIF(SUM(`events`), 0)"
+        },
+        {
+          "displayName": "Event tone",
+          "description": "Average tone of the articles about the events (ontology metric avg_tone).",
+          "expression": "SUM(`tone_sum`) / NULLIF(SUM(`events`), 0)"
+        },
+        {
+          "displayName": "Event coverage",
+          "description": "Articles that mention the events (ontology metric event_coverage).",
+          "expression": "SUM(`articles`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_event_sources",
+      "displayName": "Events with their source article (citations)",
+      "queryLines": [
+        "SELECT s.event_date,\n",
+        "       s.global_event_id,\n",
+        "       k.event_root_name AS event_type,\n",
+        "       k.quad_class_name,\n",
+        "       s.actor1_name,\n",
+        "       s.actor2_name,\n",
+        "       s.action_geo_name,\n",
+        "       s.num_articles,\n",
+        "       s.avg_tone,\n",
+        "       s.goldstein,\n",
+        "       s.source_url,\n",
+        "       c.country_name,\n",
+        "       c.region\n",
+        "FROM fct_event_sources s\n",
+        "JOIN dim_country c ON c.country_fips = s.country_fips\n",
+        "JOIN dim_cameo_root k ON k.event_root_code = s.event_root_code\n",
+        "ORDER BY s.num_articles DESC, s.global_event_id\n"
+      ]
+    },
+    {
+      "name": "ds_quality",
+      "displayName": "Data contract check results (meta.dq_results)",
+      "queryLines": [
+        "SELECT id,\n",
+        "       contract,\n",
+        "       layer,\n",
+        "       severity,\n",
+        "       passed,\n",
+        "       bad,\n",
+        "       description,\n",
+        "       remedy,\n",
+        "       CASE WHEN passed THEN 'pass' WHEN severity = 'error' THEN 'fail' ELSE 'warn' END AS outcome\n",
+        "FROM meta.dq_results\n",
+        "ORDER BY passed, severity, id\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Checks",
+          "description": "Number of contract checks.",
+          "expression": "COUNT(`id`)"
+        },
+        {
+          "displayName": "Checks passed",
+          "description": "Checks with 0 violations.",
+          "expression": "SUM(CASE WHEN `passed` THEN 1 ELSE 0 END)"
+        },
+        {
+          "displayName": "Failing errors",
+          "description": "Failed checks with severity error.",
+          "expression": "SUM(CASE WHEN `outcome` = 'fail' THEN 1 ELSE 0 END)"
+        }
+      ]
+    },
+    {
+      "name": "ds_ingest",
+      "displayName": "Ingest ledger (meta.ingest_log)",
+      "queryLines": [
+        "SELECT file,\n",
+        "       feed,\n",
+        "       status,\n",
+        "       rows_loaded,\n",
+        "       reason,\n",
+        "       loaded_at\n",
+        "FROM meta.ingest_log\n",
+        "ORDER BY CASE WHEN status = 'loaded' THEN 1 ELSE 0 END, file DESC\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Files not loaded",
+          "description": "Files recorded as corrupt, empty or schema_drift.",
+          "expression": "SUM(CASE WHEN `status` <> 'loaded' THEN 1 ELSE 0 END)"
+        }
+      ]
+    },
+    {
+      "name": "ds_brand",
+      "displayName": "Brand (ITI logo, one row)",
+      "queryLines": [
+        "SELECT 1 AS one  -- one row so the logo widget has data to draw"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "news_hub",
+      "displayName": "News Hub",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "news_hub-iti-logo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_brand",
+                  "fields": [
+                    {
+                      "name": "one",
+                      "expression": "`one`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "custom-vega-viz",
+              "jsonSpec": {
+                "type": "vega-lite",
+                "spec": "{\"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\", \"data\": {\"name\": \"databricks_query\"}, \"width\": \"container\", \"height\": \"container\", \"config\": {\"autosize\": {\"type\": \"fit\", \"contains\": \"padding\"}, \"view\": {\"stroke\": null}}, \"mark\": {\"type\": \"image\", \"url\": \"data:image/png;base64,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\", \"width\": 72, \"height\": 72, \"align\": \"center\", \"baseline\": \"middle\"}, \"encoding\": {\"x\": {\"value\": 50}, \"y\": {\"value\": 40}, \"tooltip\": {\"value\": \"ITI - Information Technology Institute\"}}}"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "one"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "hub-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# GDELT Pulse · News Hub\n",
+                "**ITI · Information Technology Institute** · Agentic Data Engineering session\n\n",
+                "\n",
+                "Every news article GDELT read worldwide, one place instead of many sites. Use the **Filters** page to browse by **domain** (Technology, Economy, Politics...), **region**, **country**, **date** or a **keyword in the title**. The feed and its charts use each article's **primary** domain and country; the *Domain reach* chart counts **every** domain an article covers. Counts describe news coverage, not ground truth."
+              ]
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 10,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-articles",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "measure(Articles)",
+                      "expression": "MEASURE(`Articles`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Articles)",
+                  "displayName": "Articles"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Articles",
+                "showDescription": true,
+                "description": "Distinct news articles"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-outlets",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "measure(Outlets)",
+                      "expression": "MEASURE(`Outlets`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Outlets)",
+                  "displayName": "Outlets"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Outlets",
+                "showDescription": true,
+                "description": "Distinct news outlets"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-tone",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "measure(Avg tone)",
+                      "expression": "MEASURE(`Avg tone`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg tone)",
+                  "displayName": "Average tone",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average tone",
+                "showDescription": true,
+                "description": "-100 very negative ... +100 very positive"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-latest-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "daily(published_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `published_date`)"
+                    },
+                    {
+                      "name": "measure(Articles)",
+                      "expression": "MEASURE(`Articles`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "DATE_TRUNC(\"DAY\", `published_date`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Articles)",
+                  "displayName": "Articles on the latest day"
+                },
+                "period": {
+                  "fieldName": "daily(published_date)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Articles on the latest day",
+                "showDescription": true,
+                "description": "Latest day in the data, with the daily trend"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "articles-per-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "daily(published_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `published_date`)"
+                    },
+                    {
+                      "name": "countdistinct(article_id)",
+                      "expression": "COUNT(DISTINCT `article_id`)"
+                    },
+                    {
+                      "name": "domain",
+                      "expression": "`domain`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(published_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day"
+                },
+                "y": {
+                  "fieldName": "countdistinct(article_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Articles"
+                },
+                "color": {
+                  "fieldName": "domain",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Politics",
+                        "color": "#2272B4"
+                      },
+                      {
+                        "value": "Economy",
+                        "color": "#00A972"
+                      },
+                      {
+                        "value": "Technology",
+                        "color": "#8F5BB4"
+                      },
+                      {
+                        "value": "Security & Conflict",
+                        "color": "#E2504A"
+                      },
+                      {
+                        "value": "Health",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Environment",
+                        "color": "#5FB5A3"
+                      },
+                      {
+                        "value": "Society",
+                        "color": "#C4789D"
+                      },
+                      {
+                        "value": "Unclassified",
+                        "color": "#B9C0C7"
+                      }
+                    ]
+                  },
+                  "displayName": "Primary domain"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Articles per day by primary domain"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "domain-mix",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "countdistinct(article_id)",
+                      "expression": "COUNT(DISTINCT `article_id`)"
+                    },
+                    {
+                      "name": "domain",
+                      "expression": "`domain`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "countdistinct(article_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Articles"
+                },
+                "color": {
+                  "fieldName": "domain",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Politics",
+                        "color": "#2272B4"
+                      },
+                      {
+                        "value": "Economy",
+                        "color": "#00A972"
+                      },
+                      {
+                        "value": "Technology",
+                        "color": "#8F5BB4"
+                      },
+                      {
+                        "value": "Security & Conflict",
+                        "color": "#E2504A"
+                      },
+                      {
+                        "value": "Health",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Environment",
+                        "color": "#5FB5A3"
+                      },
+                      {
+                        "value": "Society",
+                        "color": "#C4789D"
+                      },
+                      {
+                        "value": "Unclassified",
+                        "color": "#B9C0C7"
+                      }
+                    ]
+                  },
+                  "displayName": "Primary domain"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Domain mix",
+                "showDescription": true,
+                "description": "Share of articles by primary domain (adds up to 100%)"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "domain-reach",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_domain_reach",
+                  "fields": [
+                    {
+                      "name": "countdistinct(article_id)",
+                      "expression": "COUNT(DISTINCT `article_id`)"
+                    },
+                    {
+                      "name": "domain",
+                      "expression": "`domain`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "countdistinct(article_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Articles"
+                },
+                "y": {
+                  "fieldName": "domain",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  },
+                  "displayName": "Domain"
+                },
+                "color": {
+                  "fieldName": "domain",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Politics",
+                        "color": "#2272B4"
+                      },
+                      {
+                        "value": "Economy",
+                        "color": "#00A972"
+                      },
+                      {
+                        "value": "Technology",
+                        "color": "#8F5BB4"
+                      },
+                      {
+                        "value": "Security & Conflict",
+                        "color": "#E2504A"
+                      },
+                      {
+                        "value": "Health",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Environment",
+                        "color": "#5FB5A3"
+                      },
+                      {
+                        "value": "Society",
+                        "color": "#C4789D"
+                      },
+                      {
+                        "value": "Unclassified",
+                        "color": "#B9C0C7"
+                      }
+                    ]
+                  },
+                  "legend": {
+                    "hide": true
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Domain reach",
+                "showDescription": true,
+                "description": "Articles that touch each domain (an article can count in several)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-outlets",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    },
+                    {
+                      "name": "countdistinct(article_id)",
+                      "expression": "COUNT(DISTINCT `article_id`)"
+                    },
+                    {
+                      "name": "avg(tone)",
+                      "expression": "AVG(`tone`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "COUNT(DISTINCT `article_id`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "source_name",
+                    "displayName": "Outlet"
+                  },
+                  {
+                    "fieldName": "countdistinct(article_id)",
+                    "displayName": "Articles"
+                  },
+                  {
+                    "fieldName": "avg(tone)",
+                    "displayName": "Avg tone",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top outlets",
+                "showDescription": true,
+                "description": "Who covers the current selection the most"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "headlines",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "published_at",
+                      "expression": "`published_at`"
+                    },
+                    {
+                      "name": "title",
+                      "expression": "`title`"
+                    },
+                    {
+                      "name": "url",
+                      "expression": "`url`"
+                    },
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    },
+                    {
+                      "name": "domain",
+                      "expression": "`domain`"
+                    },
+                    {
+                      "name": "country_name",
+                      "expression": "`country_name`"
+                    },
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "tone",
+                      "expression": "`tone`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "published_at",
+                    "displayName": "Published (UTC)"
+                  },
+                  {
+                    "fieldName": "title",
+                    "displayName": "Headline (click to open)",
+                    "link": {
+                      "templatedURL": "{{url}}"
+                    }
+                  },
+                  {
+                    "fieldName": "source_name",
+                    "displayName": "Outlet"
+                  },
+                  {
+                    "fieldName": "domain",
+                    "displayName": "Primary domain"
+                  },
+                  {
+                    "fieldName": "country_name",
+                    "displayName": "Country"
+                  },
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region"
+                  },
+                  {
+                    "fieldName": "tone",
+                    "displayName": "Tone",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "url",
+                    "displayName": "URL"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Latest headlines",
+                "showDescription": true,
+                "description": "Newest first. Every row links to the original article."
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 9
+          }
+        }
+      ]
+    },
+    {
+      "name": "events_radar",
+      "displayName": "Events radar",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "events_radar-iti-logo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_brand",
+                  "fields": [
+                    {
+                      "name": "one",
+                      "expression": "`one`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "custom-vega-viz",
+              "jsonSpec": {
+                "type": "vega-lite",
+                "spec": "{\"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\", \"data\": {\"name\": \"databricks_query\"}, \"width\": \"container\", \"height\": \"container\", \"config\": {\"autosize\": {\"type\": \"fit\", \"contains\": \"padding\"}, \"view\": {\"stroke\": null}}, \"mark\": {\"type\": \"image\", \"url\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAe3klEQVR42u19e5Bk5XXf75zv3n7Na5dlF2HxEGjZXZZlMd7Fil4MSKVHkagSSuqpyKSQ8pDkslNJqlJlJ7ai2fkjsSMc20k5UhGXLMsuC2saGSWyZVuRxQ4hMtiMBcMy7ANDUAlhFgQsOzP9uPc7J3/c7872zvb03J5+3WHvV9XFMLU9/fW9v/s7j++c3yGkZCnABAgAzF5xRdGM7nifkNwC0ASAklW84kNfGPfxZx948slnAWAWMFOARba27KI0bCIG0n/dvTt/Za7086r0aYHuKbAhEKAKEAEQxZiVNzzFnwQafv72U4uPNwM3WxkANwG+splCxVb2HDjInvndAvPNdREEqlBVG+NPAd0O4gkQF5hRFVsPLD47eWrh1xwINSLSbGUA7NDs/s6+G39qlPhbBabLlq0NicjQmr15AHYKQIBC1RKzN8aMMzb8lVtPPPlLmTnemssMEXwEALv37btc4H+XmX8iVBsykbcWfApgXIF8/NAQsQIaqNhx403etW3ni3e8evqxWcBUMhbcUouHyb4EaIDcPSPGu2LZ2tAqea0oOQegpOcjiwASkFm2IsbQrz2y5+A1U4DocL9TtrYCAKed6f3q9TfdwKCpZRtaJjIN0AXRhAIYkdYbJYCsipTYjAXQfwNAUS5TdlszALZfk5MMAA2Vf5pj44sqAJAFEOg5+6sAfACldtEFEddEVInufPDqm7ZRpWI1JdF9ttIKwLk5AQALvnltRBQ4FowRNCYbookbqsgRX2lKuhcAKpkZzgDYzvzOAPJH+27Zwaq7GyoA0eo+BEDD+Xu+AsUEuRUCxCOAQuyNflPO7mwGwPZrpbY0KtBxbZEXCkGwAMY7yBMRACW5FADKGf4yAK63jjhCYzI1AlUJLrfXtKxzAJOwX5zSUQDEtAQAlUp2YzMArs9UqgB9/PD1rwD0/zxiKFTXbooIaHTAgAIAyiej/8sQmAGwHQtOThqqVCyRLpg1JKcAPCg8AGcpEQOKR0R1kZc5r4vOA8zOhjMArr9umJuL8i5kvhpCyZUarK48RRtrAKhRexZUVS0SExTfeffCwulZlA1lpyEZANutKcBOY5oPlPgvA7EPFplZVS0A+I79YgQtt0GTAspEqImIKP1mZn4zAHawZnB4fj4wan4hVKkbYlJA8k2MRwACACvrsCApgnFjTKDy65OnnvgrBTgrSMgAmBB+kFnAfOLE9x8ThJ/ymbjAYE81lCbSI8eCzclpBUShdpvn5c6E9luXePaXZ6PCisz0IivHwmaKUb+896a7xlh/a8SYbcvWQlVDIpCCSAGMKjAuKkLEBWb2QFiy4e9VC/RzH15YWBZX3JDd0gyAmy5Kvf/6n7zOJ/0PovrRojElq7oazhKAtyhBVRGIfl9JP//u4wt/GOcBM/BlAEQvjugA4IG9N94IwvsV9C4hXKFQAdDYLvxISfWhPz+58J0ZIHSlV5qBL1s9A+F0Qr90FmWTXbGMAdFtVfSRNXs4ErEZHZmcZMzNyZEmdqugzFEapyJZwJGtvgYmD05OerOAyWr7MgbsK9DM7hsvr7GO+p7HCKVaK+D03QsLy+f9u3LZlCsVyXy9DIA9MbsE6OMHD468UscfnGFMWmCbIUIoWlPgWY/o2VB1gZn+Jxb3zE+hYpuj5ey2ZQDsGoDf27//kjD0FqseX/aqinD0e/KJ4DNDFWioQFX/GsCXhcLfn1pcXJoG+EgW+SI7CelyWWOUCEtjourpak2fNlRlKQztsoQ2UFWP+Za8MV8g9f76D/cd/MczgBCg01nZfQbA7tlQ2QNom57HyBw1pkfN6TURWQpDa4j3lQzfd//1N33lt/bvH50BZLacpWIyAHZp/wVR5fOIti7iI4CZyDRUZEWsLRq++y3wH7rvhhvePlWp2NkhNtdna4sDsLkIdUKjBnRdH6xMIHM2DMMc8c058b59376De6YAW85AmAGwWwAygImNWzBBRN6yDa3HfK1H9M1v7L35J2YByXzCDIBdmWIFUEBU9bJReMtEpio2LBje8zqFvw8AR6ankSWtMwB2zYTjG5jipo17r4U2LBj/fV/ed/Df0cyMVMrljAUzAHbPhtuk/cYIUdlzADJVa4VBn/vKvoN7pioVm5niDIBds2AOwNgGprihBAVIVCVvTMECnyMAN2TiRBkAewHCUQXyLUBITsAoiI9xiLyqtUpEH/vy7ig1k7FgBsDemOIWYn8CoA46L9oQqBTY5MV4dwNYVd/KVgbArk3xeBMLkusVlhZwtZGS9B2z+/fnjszNWWQRcQbAbpc4UxxrxET6gXQBsggwdREAuLlWz1/lzoozAGYA7M2a0Oioo6ZtMSU5Nka88CcB4AZkwchWWF7aN6gAck6g/PU2T4xClUEA0S2zKD/w4u6z3uwzmU5b21UGnqpUdGaIWjreVihYbAAICcirogFaTyVBmQBRbJ9CxeKZTCFhw1XJGDDRWuLI/ysRYDX6uQUIKVSFgV798HU3vpeNYRKxfpefXTPaM1MeYlX/kDp9Tz+WBXyr9NJHji8cG1ZvtZd29qsRUHU/E4AiFEst4UemKoIimw/WWT/IUIgh1C+U9ejQBegef9rkcPsALAg193tK+N5OP0uhoHWsBQCIKsY8D6+HjW8D+NDRyUmDubkwA+CaKHiJzr+4vjPFdbSMhhGo6jLpKm2FGgG4PsQuLHIXmlc/XyEauRZBj3ZEqtZp3vk+RZ9kobAiYcRsxOddMkXYEDVV5SoAHM1M8IU3bYmaTjyaQFh0pjhsASgnNrgqOJhzrwYiIAYDBCEhit5bFSsaisZPWPcwhZvfl6qqFIzxGYRAwrOq9lkCwhyw0zBfBWJUxcbPtIvjlDnaBmc+YCsmQxtZNgBFUiwlcM+0CYg+gJoDovQRiO2Ad0EdJEVuRejOtzvJoMcmvGQ80xD7aIHpv4wZ+zd31us/xDPPhCf2HNp+ghu7GyL/XIk+GRB7YdQAxmmZ7JhaBjxL64NE3cbzpKgpJbph8cUuOjDGZll7DMTzTW3y5QMwpAgUaICS7EsZUI8IqvLZTxx/4lcuCCJOzr8C4BUAj/zFnoP3vcz29+rEb22ICgPIQ1dnU90GYAZZIhoEoEpAfSNpXkQFrD60oyc5rr4eBTCBc7WH2oOpjzn3X9pkoEJOnniEFLmNgxDJM7NA/uVdTz/+n44ANIuymY7YjeLXLGDuxSH//ScXvvu2MPxgUfWlESYeJ8gIAR5lJyEXBB5nKTlYi7T5G+4hmkUy5n7WLoDn9YhJYyAWSFEkbbkvhdqiMaam8keffHrhi/ceOuQfAXQKFRu3rcavKcB+BvPBYzjk/71nFhd3iv3Z7aQWUNbsKK514JHUD1IHgALppiLcmPnyjg1LTe0BSS6c30PgrfeAlEhRhEY6dKuml7gutlow9pcB0Pb5azeULTmM+WAWZXP7yWPfECsP59h4opoBsPmpb7QJPNq9N+9GO0iXebqSA2KhjVmOgecP4OJpU+qpSIp8tCPxmUlFH7/r2LHj0wB1KldShN6XT4m0RKqaks7y5i5KbIpNj7rzYv/QbwLBIIHXzj8sQpAHwNC/BECbKbooCj8eiAgRIYuCm4TIG1048LEpbmhvTi585xuGLiUkKSgwdN9TiwSQ4dOduq1lVBQAjMGyFaz4BqME0otYmiMeThgBsBcFrETaNVhWTbICOwW4TKIeFSAdI5g0qgLPddqGWnH/XqB5kBYilU+li94EdxJ4tGPREG4Q3SYj2viBKGo0pzjuSWFE7QE79dzwbB0S8CyBfCjGrP40ARqzWlIOVIAaimsKJgtCwIiSwSvUvXlTADWFO4LfHOMVHPAKLUAsri5xhwCXut7lQekEN0frO5R4m1VMgG753v79lxxBpK3dybDIZeCjgzySTC0AQxd4dHshyAE56BB8MXjyDnjFDdgzBkLBmebtrlJb+gi8+PTmUgUuFWBUQYGIHTHmssCafzUDyEcOHdow/npwctKbQsU+ct0NN4nhO2sillIAwaEBcGLVl+kNkGtKib/MWuCV4nkPHb5/TIFdEgUrvfIPtSngGQGwy7FuodkHJeJlayVP/IsPXXfwHYfn54N7cchfxyeke3HIv31uLnzh8kOl14z5khDlSWFTEAQPD4BnXKQ5rt2ZMVo1veioMGFUOwceWpzaGADbnVkuduEfatPfG48ZVgBfL/ybBJBL/BU8pvsf3XfzOz+D+SCexawAz6IcC7zrZzAffOeaA5c9MRHcL4YP1cRKdJSMizsNI87hH3VRMG3G9Oo506sbBBe+M5+ebq7Ys61/5hrpVyg6SmwkfLq1KYIvuYfCSwBkAriuonniK0K1Rx/ee/A3imy+SE9///norVG9/WOXHypVR4OPCWMaxlz7qljLIINo+M/FDcAYNGMa9XzUO3SMLYBaa79PmgFmNAKev8ZU0vosSZ0+D/FnjbjPWqJz0T1fiLfVPeQ1MrXFJja2CYtnGYRGlFDOjbD5xRWxn3po78ETDDwq0BpAB1c0OFBgvspCQUEYbCMySwyxIIk0QYebB/TSkNOC0wb8MSdPx8Smd23OjwD4RBzX5OU1zg8mZzyLqFB0s6zOrpW05AorVuIkMhE5MXYUYrC6fy+b9ceIXAZAUGC+xCd6p0f0TsAV7aqi7sguz+wXnIk/S5ozRFiG5i76kxBt8n1ep+Sdcms75CJG1aoVvJBXFd9hqHF+KXD7vRBZqO5gpl1WuysXZI3yh3nHhqHK60ZwuoRzEXez0kO3TlmVSKpRh6q67xK10iiIoNT8OSVQCEihoHgeAG7btUsv6qO4OL0x6liDNmCZ6toEvmpY9DyvEQb/awKNTxWCUfZGg/AlAJcl3MdzRL457TV2jAc/5xvvnpdsEDKR34OvKOPM3JDw3978On/thRHf+/FosNoAdNlApm+c+91LsbtQr/KBWi0AAKoMZ/6Kl0ZVrLCpE65lweo6Z7NOLav6nuMnzqqCnHVKvKanwTMzkP8zcVMtj82fqLR0SAGw6JnLX1pY3szekElzDG6NS+sC0bhXpN6mDF9VWQGaP3zIa64MTvK6obLfU4CsijFOjUF7yUcMb7N76+crA2BCwXIFUNVkx01nR0e1uTI4yeu1YlEpKvhUBZCT3l4g28Xe+vHKGLBDabaaa+qmAV6cvHZ/pxiqFsAysRnmaNzpyUnPzVmm+EEdNhC9NIsSlRQIXBrDbmB6+7VyCjSo+2O22pDiu1mUuQw3abRJ+UABquzfPzLhefqhNdNJMwA2q+YLEDLwqva+hTKpOxCfcGzms+NUix2wuYkni8bl+t+87rq31sV7Dxg3k+qhr4N2+qHuWG4EJx/DoQ8fxnwwDH0YbytESUYHa3pbycPVN8mCiojBcwN6eOLSrClUbBkwP7Pn+o+o4O468L684QmfCaEqQlUUmBFa++ohjGrGgOud9VLEPiXohbm/Ae4jL8BKh6VjMfsFrpZvEAPAp9xJ3jeu23engn7JIz7MBqiroqYitVCFiEgAzVlhXzQ4OglgLgNgS/Y4485TPQA5tBYlGsQ+8gAaCljq7H3VAU6fnwLsfXv3vi0n9BuGzD8CATURIagqiAlgELF7OMQHWIZckp96caI6zh3S5yMByr4LDNE6NyUPYLmDs+r6gMSQYvDd//a9H/KVfzvH5solseJmlzFaPLTsqoIayLri1hUneoMuVMYqkEKU+lKFvGd0NO5wfz2IjlN5rS/YQBSZJ9H1qw2GnQ0BtrL7+n/mM/02AF6yYUhEXnu/Nmpe0Eyao/V6g9adH4xC3wM1OhuoAi0aZ/MpYr8HMenF4MszfSlUpYaqtANffNM9zY7i2vYIV2n9ej1DkTJWv66hqvJ6n+0nGKY4CPabBcztmAsfuPb6O/JM/yOEikSJZd6w51m6qwR/U5tg69gvyUmJYPPN7N2svAABt6lTBLoRnExidpkA+d/X7r9qheVLAjJWIUnEJgmAr5qaSojUiROdSdgjrE4f0GCwFzMWDcqtc0TXb/YjAFPlMimAJdL/7hvvLYGqTQK+mMF5iHLFqRYnqlJnJw6ESBNmGOaklSxB7Pv1k/2+BphKpWL/9Jq9Hy14/A9WxNqksjgx+yEbVNN6/u+ZTShjsWPC6pBYsFlIU7B+HWOvCgoAyPeuuKJ4mnmaVVWb9LCTsJ9RpKoQMTXqWG/Q5mZixEJCw2hsyLuCOm1iv36WFR/BpCFAX/NH7sgZPlBX1U5ExtPGfqkQJ2LnM3Ujz6FO73iQ/mDcx5I/b4xsX/0qAm4TBSg09Cml5KVU6tIuaWO/oQOQ3I07w725MAUCvAG2GcbJaaPnfD/0r8iAZjAjR6/ee7WCbq2JEDqQRPRVUzk+lNNgenuVSuFITXSgDdfGuQDVPkeVsRDlWWNu9w0XJWFxjrpqIi+F7JcKHzDs4V0TBQId7HeiJgHLfq6dk6cJACzJe12vpWx19ksFAMekd8wRAAgHeLpJ7gFaof6mEwjAbXNzVgEWwnWyKt6Q7Aanlf2GDkBx0WsB3QsUCaJJQzToY0MHfL+PJvhz0cmHPnzVjRMArgyjk4xkiWfRVE8l5zSkYEZ7YL/i6UKDZr/lpkR4vzuOXvPsGEDbJKFJTTv7pSYKznfBgnESO0yake0x+4VrApJ+XtAzvi3WCGPSSeoFyBrTk9zMkS5YsKHDZb+1UXG/1giRNqJXsmM30dTLL3BaxnMV2hzwt41Atb9nr+tWa6+T9+M+XtRljZ60OtpP1dwq7JeqahhyujDoMBEcDMH3C1zky21yg/1+YKvE637vrcJ+qZuUVOyABWk17YKhRL7hBheVB1C8USNqKV9itgj7pbIecKQD9htG2mUj9sOAyoyi4ge6YDIApTzxnGoAqhNu9DfWR0agg59a1DzNM8mF7XedYlRDSatSdYpz3W6aAXDzG9rIF5QW6qiDAF+Dkrdlah9HuV7oD9KWOHbbMvJs7ViQXIP4sNhPOpUVGQALBiDUQPCwtdgvtW2Z7AS810tcBwNkP21iv5UOL1h8OkIDkTCJqgMZyBRSe8WCrVRSG0N4wjfDfs3vHVQhaI0pFdM83xSN6WaNL0irs3sH6/txLJDUxcUyA7jQBhqNvTWc+YD9YsFAh6PsvdSlQCVR//Ny3NRZ2Co/mAFwk8xRcogLdTBCP63Yr9qDC8UDAN+qu2AI4RYBIaddnm3EZfXrQxKoXKL0R5VmzQ4FwBJTdhTXi+Uj6mcNhzFMm6KOPepRvq6hzP1kv7U5yxVOPwumHoChm6PGQ2Dfs71iP40E1vvRNLxeSQIhAmCDkGoQctolepfdfcsPsOfXIFJCbfQwUWwBGNN9PeDa/ORGN/Asc6pTM5xm8NmmhvX8AJ9ki+hEodSD/J30USfQJNidpcgfpAyA3aU/GJFGtA54bp3XxVEaudSR7eHtpw5LvghRgrqa0qh4aAAML7nkLECvmeggXVvV+jWLVOqAWTAuJhjpggXPsZ8OzPdb9yTHEMIU+oM8BNOqWi6b2+fmQqj+yIt+c8HVXG4RAJghsGBpkyxIrl5R+nQ2zZt43xJzpg0DAEdPn3YPIj2hgDan+OLZGjVqPawwP8CIOFbe2gwL2j76foTOS65Wy8lS5g8OBYAvz0XTuRV42EJJmxoqoyd1/RseabEMjgXFAbATFqQ+derF6lumC/9xhWlV01AvVgA+hUr03YXnV8Se9qPhKUIu+buRzFluCL7gaAcsGKJ/vSrc5d8lZ4rtxSzROwPILMrm1mcef5mAbxaIAVUVF/kmAYRPg2FBamJBPyFr9KtPOVSlXjx7lqKgJA0cOLQouOxYUAlfWBErTMQ1Su435Qf8BJsELBiXjPWTXXrRhhoXsFaZwXqRAtBN3eJbjz/5fav6QN4YWiK1nZjFQbFg7AuWNmDBuFOvXyvv9hH2AN6EKCBpGMZtF7k4kZagn10WW3PxWWJM5VLEgnGnnh2ELEiPWFAIeIPBmFuii1WcSGZRNodPHjvuCR25lI0RJGdBH4CHwbNgq0lJOsBOvV70xcT5xKJAMMR5wUNnwDIqMouyedfJJ+6R0P7pDvY8C01cfZWn4bDgIJLOG7Gg7VrfWlESwdHJi9wEl1ERAnSHCf+JZ+0T4+x5kgCEw2TBZl9QMPhqbXUg7OYzizL8Hs60aMPoNEAHFhdfzXH4sYLIyTHjeaLJmDBHw2ueHzT79YIFY/bLiWbjWtGUG1SA37W4+My41G4vhvLwJZ7nKWDb9aGvsiANVk6u6HzBcAjstzYts1n2S8OhXNrEiUQxzYdOnPjR6BnvQ561944Tmxwza8SGsh4b5Ac8tDD2BRtDvonhBlqB67FfPiUTM1M4L3hGpgE+/OL8ym1PL/zsiJWP5aw8PW48zydmgQpUbTMYz/mCGPikJAzZjaJNJKdLon0qEnuTFKQ6c0yzgHnPiYWvv03r7yhI+As5kafH2HDJeMYjYmeaLVQtEcKcSggiGRQAlwnI0fDFgCwoUUCiAPKqqxqMlE3LbB+YALCzKJvrT1TOArjn2P79X3zF+h9YJjtFoHeXmK+MniKCQM2Y52G53hjpwWfTxrJoUdFEzpWPhUO8oXFA4m3AaRRHvsjGtSZeU6hYBahSLvOBSmUJwAMAHnhsz6FLf4zg7Rb4qYbqLQFhgi18j/AwALy8a5d2XiY2594jLwdKQpHcnq4FpDYVTcT+ZzhkPrHOFK9XsKsA8qId63Bf9ABcZcOKAyLKjDJwuFJ5BcArAB4F8MULgFup2M7LxBCXif3AstY84lK4plibHfjCJlFIn6ImpmGzYOBYcL09FFM4rnVLAPB8s1yxqETDmysAo1zGztUKa+C2uTnZrJTLjAPgi7794eWh9zITrm7FNMt04c0vQLE8ZBaMRdvXZgQUQEHTx35bDoCtfERUKj29hwoQLS42Htp74yM54qsDFQHIxOwXD9bmtblIx4JBCnxBfw0LptH32zLKCINeRzFpAIAE3wUIzVYrQHuB8jyGHxHrmkKFOPL1s3GtWwWAc5H59u2fLUm4bIiMC0RWVRrWPZGhweYiNzqiI/cqiWbKCFtlxUeC711c/AGAPy8yg1Sl4VIvG12wQopYUADkNRvXuuVWxU0nh/Kv11SViGg5gVCRujNpPyUsKABGrGTqWFttTaFipwG+9eQT/zcU+WPPGK4SLCWuUUwHCxKo77NKMgD2ad3gXKi85X+/LLZqAEpiyVb7VYZ849md9tYzebatyoKws+Uyv+Nvn3gqJzqzgw2LqsUWYEF1zfsGQNW0l2cb9mSHDIDtQFipyGy5bN5z8snPSxh+6xKTrF1g2CxIiDR0VocatpDjIEAjlqSlo3NzokMiygyAG2CpXKkIAIxr/RPGyvw4J6/ULgyBBdWBr9n3q9GFldMKVSYCVE/PAHJ0ctIMQw47A2CCE5cjAB0+efKVS+v273uh/M2E53mqGiSpF8wB0AHWvdMa7Zy4/XItCxJAAgUIfwcAmMtMMNKcG5wFzMHnjr002rB3cBg+POF5vkQ5Q2nfr6JoUtYdGPu1Eqk8Xx/QFaQSPQoAL2OXZgBMeVCiAL/zuWMv7a6+8QEThv9tjJhdu4Bt1S4Q+4K5AfmC1EY5TAFU+TwmNjUrAUL5K+CcVEoGwHSbY5kG+Jrnn6+9//iT/7oQhnfmRZ6c8DzjcVShrarh2nTNIBQc1mO/8/UBI9V8AJInVgEWrhjxntUhqrVlANxku4ACfPvJY9/Yu3Lmpwth+PNF0cURZh71PM9QbHTVimrokYZ5UhtK/24yJ9BNVGeKoaoegYj1gQOLi42jgKEMgFsrMIllRa55/vnarcef/MKB1/1bJkKUObR/4Fn9uzwIJfbMhOd7JWPy29gY3yDXz7wfJ1JJJQ0Nc9XapXqgXwWAoxjeJAcvg1P37QJHJyfNW+fmVvAi7gdw/8JVN24/nafrhO1766RXhcAoWHf5Njyx2XaBbtmvCaxCnjGhyFf+4Q9OPjeLsplCxQ7z3DpbvWGhqF3AAbOXf3sa4BlAZvfu3XtWvEUbKcoqIlcABUiiQEcB9aKi26rV4OBdp049p9Ewz4wB3wxmGQ54zqmno5OTfHJpiX40OqpH5uZsUyV3T9kveQ2i2qLxvNfD8FfvPnXq2dnI97PISvLfjGCEYm5OmoKXvvh+eUiiiheFhiNsvLNh+N3qeOk/6/Q0Y2ZGsp6QbKEbeZAk580C2CIbb0X0B8safOIz8/PBp+fnKQ2TaLMoeOv6nPAhG6shqIZFZtNQeaFh5Y5PP/PMD8tDTLtkAHzTsJ9upFetCg1HjOcFqs8tB/LhT/7t00/NAqYyZL8vA+Cbgv3WrbRRVQ2ZiEbY86piv7MSYvJfPHv82CxgplIEvswH3KLga+H7qQOeMJE34nleXeyZhpX/+PFTi/cAQBrBlwFwi2LQj7qVRaM2emKAfWbKEfGytfWVMPwqjP7qx08dP6kAHQEojeDLALjF1rIqeYApEMBg4zPBQhGIVEXsiZri66MWX/vIs0+filnP5flS25eUAXALrYL4gSX9kYq+EQIvKvFTgD63PZRv73h25MRhzAcx8J4CNK2s17z+P+UYBhLSrmeiAAAAAElFTkSuQmCC\", \"width\": 72, \"height\": 72, \"align\": \"center\", \"baseline\": \"middle\"}, \"encoding\": {\"x\": {\"value\": 50}, \"y\": {\"value\": 40}, \"tooltip\": {\"value\": \"ITI - Information Technology Institute\"}}}"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "one"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "events-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Events radar\n",
+                "**ITI · Information Technology Institute** · Agentic Data Engineering session\n\n",
+                "\n",
+                "Who did what to whom, from the GDELT Events feed (CAMEO codes), dated by the day it was **reported**. Conflict share = events in quad class 3 or 4 (verbal or material conflict). The region, country and date filters apply here too."
+              ]
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 10,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-events",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "measure(Events)",
+                      "expression": "MEASURE(`Events`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Events)",
+                  "displayName": "Events"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Events",
+                "showDescription": true,
+                "description": "Distinct events"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-conflict",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "measure(Conflict share)",
+                      "expression": "MEASURE(`Conflict share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Conflict share)",
+                  "displayName": "Conflict share",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Conflict share",
+                "showDescription": true,
+                "description": "Quad class 3 + 4"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-event-tone",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "measure(Event tone)",
+                      "expression": "MEASURE(`Event tone`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Event tone)",
+                  "displayName": "Event tone",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Event tone",
+                "showDescription": true,
+                "description": "Average tone of the event articles"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-events-latest",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "daily(event_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `event_date`)"
+                    },
+                    {
+                      "name": "measure(Events)",
+                      "expression": "MEASURE(`Events`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "DATE_TRUNC(\"DAY\", `event_date`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Events)",
+                  "displayName": "Events on the latest day"
+                },
+                "period": {
+                  "fieldName": "daily(event_date)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Events on the latest day",
+                "showDescription": true,
+                "description": "With the daily trend"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "events-per-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "daily(event_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `event_date`)"
+                    },
+                    {
+                      "name": "sum(events)",
+                      "expression": "SUM(`events`)"
+                    },
+                    {
+                      "name": "quad_class_name",
+                      "expression": "`quad_class_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(event_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Reported day"
+                },
+                "y": {
+                  "fieldName": "sum(events)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Events"
+                },
+                "color": {
+                  "fieldName": "quad_class_name",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Verbal Cooperation",
+                        "color": "#5FB5A3"
+                      },
+                      {
+                        "value": "Material Cooperation",
+                        "color": "#00A972"
+                      },
+                      {
+                        "value": "Verbal Conflict",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "Material Conflict",
+                        "color": "#E2504A"
+                      }
+                    ]
+                  },
+                  "displayName": "Quad class"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Events per day: cooperation vs conflict"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "event-types",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "sum(events)",
+                      "expression": "SUM(`events`)"
+                    },
+                    {
+                      "name": "event_type",
+                      "expression": "`event_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(events)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Events"
+                },
+                "y": {
+                  "fieldName": "event_type",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  },
+                  "displayName": "CAMEO event type"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "What kind of events",
+                "showDescription": true,
+                "description": "The 20 CAMEO root event types"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 5,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "events-map",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "lat",
+                      "expression": "`lat`"
+                    },
+                    {
+                      "name": "lon",
+                      "expression": "`lon`"
+                    },
+                    {
+                      "name": "sum(events)",
+                      "expression": "SUM(`events`)"
+                    },
+                    {
+                      "name": "measure(Conflict share)",
+                      "expression": "MEASURE(`Conflict share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "lat"
+                  },
+                  "longitude": {
+                    "fieldName": "lon"
+                  }
+                },
+                "size": {
+                  "fieldName": "sum(events)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "measure(Conflict share)",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": {
+                        "start": "#5FB5A3",
+                        "end": "#E2504A"
+                      }
+                    }
+                  }
+                }
+              },
+              "mark": {
+                "opacity": 0.7
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Where the events are",
+                "showDescription": true,
+                "description": "Bubble = events per country (centroid); colour = conflict share"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "event-sources",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_event_sources",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "country_name",
+                      "expression": "`country_name`"
+                    },
+                    {
+                      "name": "event_type",
+                      "expression": "`event_type`"
+                    },
+                    {
+                      "name": "actor1_name",
+                      "expression": "`actor1_name`"
+                    },
+                    {
+                      "name": "actor2_name",
+                      "expression": "`actor2_name`"
+                    },
+                    {
+                      "name": "num_articles",
+                      "expression": "`num_articles`"
+                    },
+                    {
+                      "name": "goldstein",
+                      "expression": "`goldstein`"
+                    },
+                    {
+                      "name": "source_url",
+                      "expression": "`source_url`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "event_date",
+                    "displayName": "Reported"
+                  },
+                  {
+                    "fieldName": "country_name",
+                    "displayName": "Country"
+                  },
+                  {
+                    "fieldName": "event_type",
+                    "displayName": "Event type"
+                  },
+                  {
+                    "fieldName": "actor1_name",
+                    "displayName": "Actor 1"
+                  },
+                  {
+                    "fieldName": "actor2_name",
+                    "displayName": "Actor 2"
+                  },
+                  {
+                    "fieldName": "num_articles",
+                    "displayName": "Articles"
+                  },
+                  {
+                    "fieldName": "goldstein",
+                    "displayName": "Goldstein"
+                  },
+                  {
+                    "fieldName": "source_url",
+                    "displayName": "Source article",
+                    "link": {
+                      "templatedURL": "{{@}}"
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Most covered events, with their source",
+                "showDescription": true,
+                "description": "Click a source to read the article"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "data_trust",
+      "displayName": "Data trust",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "data_trust-iti-logo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_brand",
+                  "fields": [
+                    {
+                      "name": "one",
+                      "expression": "`one`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "custom-vega-viz",
+              "jsonSpec": {
+                "type": "vega-lite",
+                "spec": "{\"$schema\": \"https://vega.github.io/schema/vega-lite/v6.json\", \"data\": {\"name\": \"databricks_query\"}, \"width\": \"container\", \"height\": \"container\", \"config\": {\"autosize\": {\"type\": \"fit\", \"contains\": \"padding\"}, \"view\": {\"stroke\": null}}, \"mark\": {\"type\": \"image\", \"url\": \"data:image/png;base64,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\", \"width\": 72, \"height\": 72, \"align\": \"center\", \"baseline\": \"middle\"}, \"encoding\": {\"x\": {\"value\": 50}, \"y\": {\"value\": 40}, \"tooltip\": {\"value\": \"ITI - Information Technology Institute\"}}}"
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "one"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "trust-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Data trust\n",
+                "**ITI · Information Technology Institute** · Agentic Data Engineering session\n\n",
+                "\n",
+                "Can we trust today's numbers? Every check below is generated from a data contract in `2-contracts/*.yaml` (the same checks run on DuckDB and Databricks). A failed check has a remedy; the pipeline-ops agent reads the same table. Filters do not apply to this page."
+              ]
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 10,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-checks",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "fields": [
+                    {
+                      "name": "measure(Checks)",
+                      "expression": "MEASURE(`Checks`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Checks)",
+                  "displayName": "Contract checks"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Contract checks"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-passed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "fields": [
+                    {
+                      "name": "measure(Checks passed)",
+                      "expression": "MEASURE(`Checks passed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Checks passed)",
+                  "displayName": "Passing"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Passing"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-failing",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "fields": [
+                    {
+                      "name": "measure(Failing errors)",
+                      "expression": "MEASURE(`Failing errors`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Failing errors)",
+                  "displayName": "Failing errors"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Failing errors",
+                "showDescription": true,
+                "description": "Should be 0"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-bad-files",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ingest",
+                  "fields": [
+                    {
+                      "name": "measure(Files not loaded)",
+                      "expression": "MEASURE(`Files not loaded`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Files not loaded)",
+                  "displayName": "Files not loaded"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Files not loaded",
+                "showDescription": true,
+                "description": "corrupt, empty or schema_drift"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "checks-by-layer",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "fields": [
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    },
+                    {
+                      "name": "count(id)",
+                      "expression": "COUNT(`id`)"
+                    },
+                    {
+                      "name": "outcome",
+                      "expression": "`outcome`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "layer",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "ingest",
+                        "bronze",
+                        "silver",
+                        "gold"
+                      ]
+                    }
+                  },
+                  "displayName": "Layer"
+                },
+                "y": {
+                  "fieldName": "count(id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Checks"
+                },
+                "color": {
+                  "fieldName": "outcome",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "pass",
+                        "color": "#00A972"
+                      },
+                      {
+                        "value": "warn",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "fail",
+                        "color": "#E2504A"
+                      }
+                    ]
+                  },
+                  "displayName": "Outcome"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Checks per layer"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "files-by-feed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ingest",
+                  "fields": [
+                    {
+                      "name": "feed",
+                      "expression": "`feed`"
+                    },
+                    {
+                      "name": "count(file)",
+                      "expression": "COUNT(`file`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "feed",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Feed"
+                },
+                "y": {
+                  "fieldName": "count(file)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Files"
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "loaded",
+                        "color": "#00A972"
+                      },
+                      {
+                        "value": "empty",
+                        "color": "#F2A541"
+                      },
+                      {
+                        "value": "corrupt",
+                        "color": "#E2504A"
+                      },
+                      {
+                        "value": "schema_drift",
+                        "color": "#8F5BB4"
+                      }
+                    ]
+                  },
+                  "displayName": "Status"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Files per feed and status",
+                "showDescription": true,
+                "description": "From the ingest ledger"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "check-results",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "fields": [
+                    {
+                      "name": "outcome",
+                      "expression": "`outcome`"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    },
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    },
+                    {
+                      "name": "id",
+                      "expression": "`id`"
+                    },
+                    {
+                      "name": "bad",
+                      "expression": "`bad`"
+                    },
+                    {
+                      "name": "description",
+                      "expression": "`description`"
+                    },
+                    {
+                      "name": "remedy",
+                      "expression": "`remedy`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "outcome",
+                    "displayName": "Outcome"
+                  },
+                  {
+                    "fieldName": "severity",
+                    "displayName": "Severity"
+                  },
+                  {
+                    "fieldName": "layer",
+                    "displayName": "Layer"
+                  },
+                  {
+                    "fieldName": "id",
+                    "displayName": "Check"
+                  },
+                  {
+                    "fieldName": "bad",
+                    "displayName": "Violations"
+                  },
+                  {
+                    "fieldName": "description",
+                    "displayName": "What it promises"
+                  },
+                  {
+                    "fieldName": "remedy",
+                    "displayName": "What to do if it fails"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Every contract check",
+                "showDescription": true,
+                "description": "Failing checks first"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "ingest-log",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ingest",
+                  "fields": [
+                    {
+                      "name": "file",
+                      "expression": "`file`"
+                    },
+                    {
+                      "name": "feed",
+                      "expression": "`feed`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "rows_loaded",
+                      "expression": "`rows_loaded`"
+                    },
+                    {
+                      "name": "reason",
+                      "expression": "`reason`"
+                    },
+                    {
+                      "name": "loaded_at",
+                      "expression": "`loaded_at`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "file",
+                    "displayName": "File"
+                  },
+                  {
+                    "fieldName": "feed",
+                    "displayName": "Feed"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Status"
+                  },
+                  {
+                    "fieldName": "rows_loaded",
+                    "displayName": "Rows"
+                  },
+                  {
+                    "fieldName": "reason",
+                    "displayName": "Reason"
+                  },
+                  {
+                    "fieldName": "loaded_at",
+                    "displayName": "Checked at"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ingest ledger",
+                "showDescription": true,
+                "description": "Files that did not load are listed first"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "filters",
+      "displayName": "Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "filter-date",
+            "queries": [
+              {
+                "name": "ds_articles_published_date",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "published_date",
+                      "expression": "`published_date`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_domain_reach_published_date",
+                "query": {
+                  "datasetName": "ds_domain_reach",
+                  "fields": [
+                    {
+                      "name": "published_date",
+                      "expression": "`published_date`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_events_event_date",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_event_sources_event_date",
+                "query": {
+                  "datasetName": "ds_event_sources",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "published_date",
+                    "displayName": "Date",
+                    "queryName": "ds_articles_published_date"
+                  },
+                  {
+                    "fieldName": "published_date",
+                    "displayName": "Date",
+                    "queryName": "ds_domain_reach_published_date"
+                  },
+                  {
+                    "fieldName": "event_date",
+                    "displayName": "Date",
+                    "queryName": "ds_events_event_date"
+                  },
+                  {
+                    "fieldName": "event_date",
+                    "displayName": "Date",
+                    "queryName": "ds_event_sources_event_date"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Date"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-region",
+            "queries": [
+              {
+                "name": "ds_articles_region",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_domain_reach_region",
+                "query": {
+                  "datasetName": "ds_domain_reach",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_events_region",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_event_sources_region",
+                "query": {
+                  "datasetName": "ds_event_sources",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region",
+                    "queryName": "ds_articles_region"
+                  },
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region",
+                    "queryName": "ds_domain_reach_region"
+                  },
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region",
+                    "queryName": "ds_events_region"
+                  },
+                  {
+                    "fieldName": "region",
+                    "displayName": "Region",
+                    "queryName": "ds_event_sources_region"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Region"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-country",
+            "queries": [
+              {
+                "name": "ds_articles_country_name",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "country_name",
+                      "expression": "`country_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_domain_reach_country_name",
+                "query": {
+                  "datasetName": "ds_domain_reach",
+                  "fields": [
+                    {
+                      "name": "country_name",
+                      "expression": "`country_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_events_country_name",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    {
+                      "name": "country_name",
+                      "expression": "`country_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_event_sources_country_name",
+                "query": {
+                  "datasetName": "ds_event_sources",
+                  "fields": [
+                    {
+                      "name": "country_name",
+                      "expression": "`country_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "country_name",
+                    "displayName": "Country",
+                    "queryName": "ds_articles_country_name"
+                  },
+                  {
+                    "fieldName": "country_name",
+                    "displayName": "Country",
+                    "queryName": "ds_domain_reach_country_name"
+                  },
+                  {
+                    "fieldName": "country_name",
+                    "displayName": "Country",
+                    "queryName": "ds_events_country_name"
+                  },
+                  {
+                    "fieldName": "country_name",
+                    "displayName": "Country",
+                    "queryName": "ds_event_sources_country_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Country"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-domain",
+            "queries": [
+              {
+                "name": "ds_articles_domain",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "domain",
+                      "expression": "`domain`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_domain_reach_domain",
+                "query": {
+                  "datasetName": "ds_domain_reach",
+                  "fields": [
+                    {
+                      "name": "domain",
+                      "expression": "`domain`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "domain",
+                    "displayName": "Domain",
+                    "queryName": "ds_articles_domain"
+                  },
+                  {
+                    "fieldName": "domain",
+                    "displayName": "Domain",
+                    "queryName": "ds_domain_reach_domain"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Domain"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter-keyword",
+            "queries": [
+              {
+                "name": "ds_articles_title",
+                "query": {
+                  "datasetName": "ds_articles",
+                  "fields": [
+                    {
+                      "name": "title",
+                      "expression": "`title`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "ds_domain_reach_title",
+                "query": {
+                  "datasetName": "ds_domain_reach",
+                  "fields": [
+                    {
+                      "name": "title",
+                      "expression": "`title`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-text-entry",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "title",
+                    "displayName": "Keyword in headline",
+                    "queryName": "ds_articles_title"
+                  },
+                  {
+                    "fieldName": "title",
+                    "displayName": "Keyword in headline",
+                    "queryName": "ds_domain_reach_title"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Keyword in headline"
+              },
+              "matchMode": "contains",
+              "isCaseSensitive": false
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F7F8FA",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#1B2733",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#2272B4",
+        "#00A972",
+        "#8F5BB4",
+        "#E2504A",
+        "#F2A541",
+        "#5FB5A3",
+        "#C4789D",
+        "#B9C0C7"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

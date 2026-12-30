@@ -1,0 +1,13 @@
+# GDELT Pulse, laptop track.  Install:  python -m pip install -r requirements.txt
+# Minimum versions are the ones the demo was tested with (Python 3.11+).
+
+duckdb>=2.0.1          # the warehouse: one file, in-process SQL
+pyyaml>=6.0.5          # reads 2-contracts/ and 3-semantics/
+pandas>=3.1.2          # tables in the News Hub
+streamlit>=1.69.0      # the News Hub app (also installs altair and pydeck for charts and the map)
+anthropic>=2.25.0      # only for --live (Claude); the offline planner does not need an API key
+
+# Optional, uncomment what you need:
+# databricks-sql-connector   # query a Databricks SQL warehouse from the laptop (src/pulse/warehouse.py)
+# pytest>=9.2.0              # tests
+# ruff>=0.17.8               # lint

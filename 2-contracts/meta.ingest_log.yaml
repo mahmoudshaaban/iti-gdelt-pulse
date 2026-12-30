@@ -1,0 +1,42 @@
+# Data contract: meta.ingest_log, the ledger of every file the pipeline has seen.
+apiVersion: v3.0.2          # Open Data Contract Standard layout (simplified, see README.md)
+kind: DataContract
+id: meta.ingest_log
+version: 1.0.0
+status: active
+team: {owner: data-engineering, on_call: pipeline-ops agent + a human approver}
+description:
+  purpose: One row per GDELT file, with whether it loaded, how many rows, and why not.
+  usage: Read by the pipeline (skip files already loaded) and by the pipeline-ops agent (which files failed).
+  limitations: A file listed as loaded can still contain bad rows; the bronze and silver contracts catch those.
+
+schema:
+  - name: meta.ingest_log
+    layer: ingest
+    properties:
+      - {name: file, logicalType: string, required: true, unique: true, description: File name, e.g. 20261214000000.gkg.csv.zip}
+      - {name: feed, logicalType: string, required: true, description: events or gkg}
+      - {name: status, logicalType: string, required: true, description: loaded | empty | corrupt | schema_drift}
+      - {name: rows_loaded, logicalType: integer, description: Rows written to bronze}
+      - {name: reason, logicalType: string, description: Why the file did not load}
+    quality:
+      - id: ingest.no_corrupt_files
+        severity: error
+        description: No file failed to open (corrupt or truncated zip).
+        query: SELECT COUNT(*) AS bad FROM meta.ingest_log WHERE status = 'corrupt'
+        remedy: Re-download the file from GDELT or restore the clean copy, then re-ingest it. Runbook 8-ops/runbooks/corrupt_file.md
+      - id: ingest.no_schema_drift
+        severity: error
+        description: Every file has the expected number of columns (61 events, 27 gkg).
+        query: SELECT COUNT(*) AS bad FROM meta.ingest_log WHERE status = 'schema_drift'
+        remedy: Compare the file's column count with the GDELT codebook; restore the clean copy and re-ingest. Runbook 8-ops/runbooks/schema_drift.md
+      - id: ingest.no_empty_files
+        severity: warn
+        description: No file arrived empty.
+        query: SELECT COUNT(*) AS bad FROM meta.ingest_log WHERE status = 'empty'
+        remedy: GDELT sometimes publishes empty slots; if it repeats, re-download the file.
+      - id: ingest.both_feeds_present
+        severity: error
+        description: Both feeds (events and gkg) have loaded files.
+        query: SELECT 2 - COUNT(DISTINCT feed) AS bad FROM meta.ingest_log WHERE status = 'loaded'
+        remedy: One feed is missing entirely; check data/sample/<feed>/ or the download step.

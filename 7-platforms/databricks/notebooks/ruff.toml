@@ -1,0 +1,8 @@
+# Lint settings for Databricks notebooks.
+# In a notebook, Databricks injects `spark`, `dbutils`, `display` and `displayHTML` as globals, and every
+# notebook first adds src/ to sys.path before importing pulse, so imports cannot all sit at the top.
+extend = "../../../ruff.toml"
+builtins = ["spark", "dbutils", "display", "displayHTML"]
+
+[lint.per-file-ignores]
+"*.py" = ["E402", "E501"]   # E501: "# MAGIC %md" lines are markdown prose, not code

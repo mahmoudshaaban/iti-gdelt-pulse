@@ -1,0 +1,8 @@
+# Lint rules for this project (ruff). Kept here, not in a parent folder, so the project also works on its own.
+line-length = 130
+target-version = "py311"
+src = [".", "src"]                           # so `pulse` sorts as our own package, after third-party imports
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]   # pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify
+ignore = ["UP042"]                           # keep (str, Enum): stable str() across Python versions

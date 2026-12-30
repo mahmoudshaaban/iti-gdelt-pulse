@@ -1,0 +1,54 @@
+# Data contract: the gold dimensions, the shared vocabulary of every chart and answer.
+apiVersion: v3.0.2
+kind: DataContract
+id: gold.dimensions
+version: 1.0.0
+status: active
+team: {owner: data-engineering, steward: news-desk (meaning lives in 3-semantics/)}
+description:
+  purpose: Countries with world regions, news domains, and CAMEO event types; loaded from 3-semantics/*.yaml.
+  usage: Every filter in the app, the dashboard and Genie; every agent answer that names a country, region or domain.
+  limitations: Country codes missing from regions.yaml appear with region 'Other' until someone adds them.
+
+schema:
+  - name: gold.dim_country
+    layer: gold
+    properties:
+      - {name: country_fips, logicalType: string, required: true, unique: true}
+      - {name: country_name, logicalType: string, required: true}
+      - {name: region, logicalType: string, required: true}
+      - {name: lat, logicalType: number, description: Country centroid latitude from GDELT locations (for maps)}
+      - {name: lon, logicalType: number, description: Country centroid longitude}
+    quality:
+      - id: gold.dim_country.few_unknown_regions
+        severity: warn
+        description: At most 5% of events happen in countries missing from regions.yaml (region 'Other').
+        query: >-
+          SELECT CASE WHEN SUM(CASE WHEN c.region = 'Other' THEN f.events ELSE 0 END) > 0.05 * SUM(f.events) THEN 1 ELSE 0 END AS bad
+          FROM gold.fct_events_daily f JOIN gold.dim_country c ON f.country_fips = c.country_fips
+        remedy: "Add the most frequent 'Other' codes to 3-semantics/regions.yaml (SELECT country_fips FROM gold.dim_country WHERE region = 'Other')."
+
+  - name: gold.dim_domain
+    layer: gold
+    properties:
+      - {name: domain, logicalType: string, required: true, unique: true}
+      - {name: description, logicalType: string, required: true}
+    quality:
+      - id: gold.dim_domain.matches_semantics
+        severity: error
+        description: Every domain defined in domains.yaml is in the dimension.
+        query: SELECT (SELECT COUNT(*) FROM ref.domains) - (SELECT COUNT(*) FROM gold.dim_domain) AS bad
+        remedy: Rebuild; the gold step did not run after domains.yaml changed.
+
+  - name: gold.dim_cameo_root
+    layer: gold
+    properties:
+      - {name: event_root_code, logicalType: string, required: true, unique: true}
+      - {name: event_root_name, logicalType: string, required: true}
+      - {name: quad_class, logicalType: integer, required: true}
+    quality:
+      - id: gold.dim_cameo_root.has_20_codes
+        severity: error
+        description: All 20 CAMEO root codes are present.
+        query: SELECT ABS(20 - COUNT(*)) AS bad FROM gold.dim_cameo_root
+        remedy: Check cameo_root_codes in 3-semantics/ontology.yaml.

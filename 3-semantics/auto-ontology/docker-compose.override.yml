@@ -1,0 +1,12 @@
+# Copy this file next to NVIDIA auto-ontology's docker-compose.yml (in your clone of
+# https://github.com/NVIDIA/auto-ontology). It lets the containers read our DuckDB warehouse.
+#
+# Change the left side of each volume to the absolute path of iti-gdelt-pulse/data/warehouse.
+# ":ro" = read-only: auto-ontology may look at our data, never change it.
+services:
+  auto-ontology:
+    volumes:
+      - /ABSOLUTE/PATH/TO/iti-gdelt-pulse/data/warehouse:/data:ro
+  ingestion-service:
+    volumes:
+      - /ABSOLUTE/PATH/TO/iti-gdelt-pulse/data/warehouse:/data:ro

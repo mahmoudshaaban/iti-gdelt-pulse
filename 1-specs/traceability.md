@@ -1,0 +1,52 @@
+# Traceability matrix
+
+> The key requirements-engineering lesson: **every requirement is traceable to code and to a test.**
+> Read a row left to right to see where a requirement lives and what proves it. Read it right to left
+> when a check fails: you learn which promise to the user is broken.
+>
+> Check IDs come from `python run.py contracts`. Pages are in the News Hub app (`python run.py`).
+
+## Functional requirements
+
+| Req | Short name | Implemented in | Proven by (contract check, test or command) | Where you see it |
+|---|---|---|---|---|
+| FR-01 | Both feeds, sample or online | `src/pulse/gdelt.py`, `src/pulse/fetch.py`, `src/pulse/ingest.py`, `run.py build --online N` | `ingest.both_feeds_present`, `bronze.events.has_rows`, `bronze.gkg.has_rows` | Data trust (ingest ledger) |
+| FR-02 | Bronze, silver, gold | `src/pulse/ingest.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql` | every `*.schema` check (e.g. `silver.articles.schema`, `gold.fct_articles.schema`) | Learn, Data trust |
+| FR-03 | Idempotent re-runs | `ingest.ingest_file` (skip `loaded`, delete-then-insert) | run `python run.py build` twice: `"skipped": 56`; `meta.ingest_log.file.unique` | CLI output |
+| FR-04 | Bad files recorded | `ingest.read_rows` (status + reason) | `ingest.no_corrupt_files`, `ingest.no_schema_drift`, `ingest.no_empty_files`; chaos faults `corrupt_zip`, `schema_drift`, `empty_file` | Data trust, Chaos lab + Ops |
+| FR-05 | One row per event / article | `20_silver.sql` (`ROW_NUMBER ... rn = 1`) | `silver.events.global_event_id.unique`, `silver.articles.article_id.unique`, `silver.articles.url.unique`; chaos `duplicate_flood` | Data trust |
+| FR-06 | Contracts and stored results | `2-contracts/*.yaml`, `src/pulse/quality.py`, `pipeline.save_results` | `python run.py contracts` (101 checks, 8 contracts); `meta.dq_results` has one row per check | Data trust |
+| FR-07 | News domains | `3-semantics/domains.yaml`, `silver.article_themes`, `gold.bridge_article_domain`, `gold.fct_articles.primary_domain` | `gold.dim_domain.matches_semantics`, `gold.bridge_article_domain.domain_known`, `gold.bridge_article_domain.article_known`, `gold.fct_articles.domain_coverage` | News Hub, Domain explorer |
+| FR-08 | Countries and regions | `3-semantics/regions.yaml`, `gold.dim_country` | `gold.dim_country.country_fips.unique`, `gold.dim_country.few_unknown_regions`, `gold.fct_articles.country_known`, `gold.fct_events_daily.country_known` | sidebar Regions / Countries, map |
+| FR-09 | One formula per metric | `3-semantics/ontology.yaml` (`metrics`), `src/pulse/semantics.py` (`lookup`), `6-apps/newsroom/queries.py` | `gold.fct_events_daily.reconciles_with_silver`, `gold.fct_articles.reconciles_with_silver`; the agent's `lookup_ontology` returns the formula | Learn, Ask the analyst (trace) |
+| FR-10 | Browse and filter news | `6-apps/newsroom/filters.py`, `views/news_hub.py`, `views/domain_explorer.py` | `tests/test_app.py` (`test_scope_and_domain_filters`, `test_keyword_search_uses_parameters`) | News Hub, Domain explorer |
+| FR-11 | Events radar | `gold.fct_events_daily`, `gold.dim_cameo_root`, `views/events_radar.py` | `gold.dim_cameo_root.has_20_codes`, `gold.fct_events_daily.event_type_known`, `silver.events.root_code_known` | Events radar |
+| FR-12 | Data health visible | `views/data_trust.py` reading `meta.dq_results`, `meta.ingest_log` | `tests/test_app.py` (`test_every_page_renders`); any chaos fault shows a failing row | Data trust |
+| FR-13 | Analyst with citations | `src/pulse/agents.py` (analyst), `5-agents/prompts/analyst.md`, `harness.guard_sql` | `python run.py ask "Which MENA countries had the most events?"` shows SQL and URLs; `silver.events.source_url_present`, `gold.fct_event_sources.source_url.required`, `gold.fct_articles.url.required` | Ask the analyst |
+| FR-14 | Daily briefing | `src/pulse/agents.py` (briefing), `5-agents/prompts/briefing.md` | `python run.py brief` writes `sandbox/briefing-<date>.md` with a Sources list | Daily briefing |
+| FR-15 | Ops agent with approval | `src/pulse/agents.py` (pipeline-ops), `pipeline.reingest`, `harness._execute` (EXTERNAL gate), `8-ops/runbooks/` | `python run.py triage` asks `APPROVAL NEEDED`; "n" changes nothing; `tests/test_app.py` (`test_chaos_ops_approve_flow`) | Chaos lab + Ops |
+| FR-16 | Chaos lab | `src/pulse/chaos.py`, `run.py chaos` | each fault fails its check (table in `8-ops/README.md`); `python run.py chaos clear` -> 101/101 | Chaos lab + Ops |
+| FR-17 | Semantic exports | `3-semantics/build.py`, `3-semantics/generated/` | `python run.py semantics` regenerates the files; diff is empty when YAML is unchanged | Learn |
+| FR-18 | Databricks parity | `databricks.yml`, `7-platforms/databricks/` (pipeline, notebooks, genie) | `notebooks/20_quality.py` runs the same `2-contracts/` checks; Lakeflow expectations in `pipeline/02_silver.sql`. **Open:** live run (T52) | AI/BI dashboard, Genie |
+
+## Non-functional requirements
+
+| Req | Short name | Implemented in | Proven by | Where you see it |
+|---|---|---|---|---|
+| NFR-01 | One command | `run.py` (default command `app`), `local.ensure_warehouse` | `python run.py` builds if needed and opens the app | terminal |
+| NFR-02 | Build under 30 s | `pipeline.build`, full rebuild of small SQL | fresh build measured about 9 s on a laptop | CLI |
+| NFR-03 | Offline and free | `src/pulse/planner.py`, `data/sample/`, `--live` and `--online` are opt-in | `build`, `ask`, `brief`, `triage` work with the network off | sidebar mode label |
+| NFR-04 | Row cap 200 | `config.MAX_ROWS`, `harness.guard_sql` | every agent query is wrapped in `LIMIT 200` | agent trace |
+| NFR-05 | Gold-only, read-only agents | `harness.guard_sql`, `DuckDBWarehouse(read_only=True)` | a query on `silver.*` or a `DELETE` returns an error to the model, not a result | agent trace |
+| NFR-06 | Turn budget | `Agent.max_turns` (8, 10 or 16) | a run that hits the budget ends with "Stopped: the turn budget ran out" | agent trace |
+| NFR-07 | Teaching quality | header comments in every file, folder READMEs | review | every file |
+| NFR-08 | Portable check SQL | `2-contracts/README.md` rules | the same YAML runs in `quality.py` (DuckDB) and `notebooks/20_quality.py` (Spark) | Data trust |
+| NFR-09 | Small sample | `fetch.thin_lines` (fixed 1 in 4 outside MENA) | `data/sample/` is about 14 MB | repository size |
+
+## Gaps (what a reviewer should notice)
+
+- **Closed:** pipeline unit tests (T45, `tests/test_pipeline.py`: idempotency, each chaos fault caught by its
+  contract and fixed by re-ingest) and agent evals (T35, `5-agents/evals/cases.yaml`, 26 cases, `python run.py evals`).
+- **FR-18 is not yet proven on a live workspace** (T49, T51, T52).
+
+A matrix with honest gaps is more useful than a matrix that is all green: it tells the team what to do next.

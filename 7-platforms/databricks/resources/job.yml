@@ -1,0 +1,52 @@
+# One job = the whole demo, end to end. Each task is one lesson; they run in order.
+# STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+#
+# Notebook tasks without a cluster run on serverless compute (the only compute on Free Edition).
+# Job parameters are pushed into every notebook as widgets of the same name (dbutils.widgets.get("catalog")).
+# Paths are relative to THIS file (7-platforms/databricks/resources/).
+resources:
+  jobs:
+    gdelt_pulse_job:
+      name: gdelt_pulse_job
+      performance_target: STANDARD                   # a teaching batch job: no deadline, cheaper than PERFORMANCE_OPTIMIZED
+      tags: {project: gdelt_pulse}
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: secret_scope, default: "${var.secret_scope}"}
+        - {name: online_files, default: "0"}        # >0 also pulls the latest N x 15-minute GDELT slots (both feeds, worldwide)
+        - {name: inject_fault, default: "none"}     # chaos lab: none | corrupt_zip | schema_drift
+        - {name: live_agents, default: "false"}     # true = Claude decides (needs the secret); false = scripted planner
+        - {name: approve_reingest, default: "false"}  # the human approval for the pipeline-ops agent's re-load
+      tasks:
+        - task_key: setup                            # catalog, schemas, volume folders, ref.* tables from 3-semantics/
+          notebook_task: {notebook_path: ../notebooks/00_setup.py}
+
+        - task_key: stage_files                      # zip -> tsv.gz per feed in the volume + ingest ledger (+ chaos lab)
+          depends_on: [{task_key: setup}]
+          notebook_task: {notebook_path: ../notebooks/10_stage_files.py}
+
+        - task_key: pipeline                         # bronze -> silver -> gold, with expectations
+          depends_on: [{task_key: stage_files}]
+          pipeline_task: {pipeline_id: "${resources.pipelines.gdelt_pulse_pipeline.id}"}
+
+        - task_key: quality                          # every check generated from 2-contracts/*.yaml -> meta.dq_results
+          depends_on: [{task_key: pipeline}]
+          notebook_task: {notebook_path: ../notebooks/20_quality.py}
+
+        - task_key: semantic_layer                   # gold.mv_events + gold.mv_articles, generated from the ontology
+          depends_on: [{task_key: quality}]
+          notebook_task: {notebook_path: ../notebooks/25_semantic_layer.py}
+
+        - task_key: agents                           # analyst, briefing supervisor, pipeline-ops
+          depends_on: [{task_key: semantic_layer}]
+          notebook_task: {notebook_path: ../notebooks/30_agents.py}
+
+    gdelt_pulse_publish_ontology:                    # separate job: Unity Ontology is new; keep it optional
+      name: gdelt_pulse_publish_ontology
+      performance_target: STANDARD
+      tags: {project: gdelt_pulse}
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+      tasks:
+        - task_key: unity_ontology
+          notebook_task: {notebook_path: ../notebooks/40_unity_ontology.py}

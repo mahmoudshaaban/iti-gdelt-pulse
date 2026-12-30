@@ -1,0 +1,70 @@
+# Data contract: silver.events, one clean row per event, worldwide.
+apiVersion: v3.0.2
+kind: DataContract
+id: silver.events
+version: 2.0.0
+status: active
+team: {owner: data-engineering}
+description:
+  purpose: Typed, de-duplicated GDELT events (latest DATEADDED wins), with readable column names.
+  usage: Source of gold.fct_events_daily and gold.fct_event_sources.
+  limitations: GDELT codes events from news text by machine; actors and places can be wrong.
+
+schema:
+  - name: silver.events
+    layer: silver
+    properties:
+      - {name: global_event_id, logicalType: integer, required: true, unique: true}
+      - {name: event_date, logicalType: date, required: true}
+      - {name: event_root_code, logicalType: string, description: CAMEO root code 01-20}
+      - {name: quad_class, logicalType: integer, description: 1-4}
+      - {name: goldstein, logicalType: number}
+      - {name: avg_tone, logicalType: number}
+      - {name: country_fips, logicalType: string, description: Where it happened (FIPS); NULL when GDELT could not place it}
+      - {name: source_url, logicalType: string}
+      - {name: actor1_country, logicalType: string}
+      - {name: _source_file, logicalType: string, required: true}
+    quality:
+      - id: silver.events.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM silver.events
+        remedy: Bronze may be empty or every row failed typing; check the bronze contracts first.
+      - id: silver.events.event_date_not_in_future
+        severity: error
+        description: No event is dated in the future.
+        query: SELECT COUNT(*) AS bad FROM silver.events WHERE event_date > CURRENT_DATE
+        remedy: Check the Day column parsing in 4-pipelines/duckdb/20_silver.sql.
+      - id: silver.events.quad_class_valid
+        severity: error
+        description: QuadClass is between 1 and 4.
+        query: SELECT COUNT(*) AS bad FROM silver.events WHERE quad_class IS NULL OR quad_class NOT BETWEEN 1 AND 4
+        remedy: Columns are shifted in a source file; find it by _source_file and re-ingest.
+      - id: silver.events.goldstein_in_range
+        severity: error
+        description: Goldstein score is between -10 and +10.
+        query: SELECT COUNT(*) AS bad FROM silver.events WHERE goldstein NOT BETWEEN -10 AND 10
+        remedy: Columns are shifted in a source file; re-ingest it.
+      - id: silver.events.tone_in_range
+        severity: error
+        description: Average tone is between -100 and +100.
+        query: SELECT COUNT(*) AS bad FROM silver.events WHERE avg_tone NOT BETWEEN -100 AND 100
+        remedy: Columns are shifted in a source file; re-ingest it.
+      - id: silver.events.root_code_known
+        severity: error
+        description: Every CAMEO root code exists in the ontology (01-20).
+        query: SELECT COUNT(*) AS bad FROM silver.events WHERE event_root_code NOT IN (SELECT event_root_code FROM ref.cameo_root)
+        remedy: Add the missing code to 3-semantics/ontology.yaml, or re-ingest a shifted file.
+      - id: silver.events.source_url_present
+        severity: error
+        description: Every event has an article URL we can cite.
+        query: SELECT COUNT(*) AS bad FROM silver.events WHERE source_url IS NULL OR source_url NOT LIKE 'http%'
+        remedy: Columns are shifted in a source file; re-ingest it.
+      - id: silver.events.actor_country_null_spike
+        severity: warn
+        description: No file has Actor1 country missing in almost every row.
+        query: >-
+          SELECT COUNT(*) AS bad FROM (
+            SELECT _source_file FROM silver.events GROUP BY _source_file
+            HAVING COUNT(*) >= 20 AND SUM(CASE WHEN actor1_country IS NULL THEN 1 ELSE 0 END) > 0.95 * COUNT(*)) t
+        remedy: The source dropped a column's values; re-download the file. Runbook 8-ops/runbooks/null_spike.md

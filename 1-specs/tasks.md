@@ -1,0 +1,93 @@
+# Tasks 001: GDELT Pulse, step by step
+
+> Spec Kit step: `/speckit-tasks`. Input: [plan.md](plan.md).
+>
+> One task = one small, checkable step. Each names the requirement it serves (FR / NFR from
+> [spec.md](spec.md)) and the file that implements it. `[x]` = exists in the repository today,
+> `[ ]` = still open. A phase is an epic; it is done when all its tasks are ticked and its checks pass.
+
+## Phase 0: Requirements
+
+- [x] **T01** Write the constitution (10 principles). -> `1-specs/constitution.md`
+- [x] **T02** Write the spec: problem, users, stories, FR/NFR with acceptance tests. -> `1-specs/spec.md`
+- [x] **T03** Write the plan: architecture, decisions D1-D14, risks. -> `1-specs/plan.md`
+- [x] **T04** Write this task list and the traceability matrix. -> `1-specs/tasks.md`, `1-specs/traceability.md`
+- [x] **T05** Map the project to BMAD personas. -> `1-specs/bmad-mapping.md`
+
+## Phase 1: Sources and bronze (ingest)
+
+- [x] **T06** [FR-01] Describe both feeds: file suffix and all columns (61 events, 27 GKG). -> `src/pulse/gdelt.py`
+- [x] **T07** [FR-01, NFR-09] Build the committed sample: 28 slots per feed, all MENA rows, 1 in 4 of the rest of the world. -> `src/pulse/fetch.py` (`build_sample`), `data/sample/`
+- [x] **T08** [FR-01] Pull the latest N 15-minute files on request, both feeds, whole world. -> `src/pulse/fetch.py`, `run.py build --online N`
+- [x] **T09** [FR-02] Create bronze tables: every raw column as text plus `_source_file`. -> `src/pulse/ingest.py` (`setup`)
+- [x] **T10** [FR-03, FR-04] Keep a ledger, skip loaded files, record bad files with a reason. -> `src/pulse/ingest.py`, `meta.ingest_log`
+
+## Phase 2: Data contracts
+
+- [x] **T11** [FR-06] One ODCS-style contract per table (8 files). -> `2-contracts/*.yaml`
+- [x] **T12** [FR-06, NFR-08] Generate checks from contracts (schema, required, unique, quality SQL). -> `src/pulse/quality.py`
+- [x] **T13** [FR-06] Store results in `meta.dq_results`; list checks with `python run.py contracts`. -> `src/pulse/pipeline.py`, `run.py`
+- [x] **T14** [FR-06] Explain contracts for students. -> `2-contracts/README.md`
+
+## Phase 3: Semantic layer and ontology
+
+- [x] **T15** [FR-08] Countries and world regions, FIPS codes in quotes (the Norway problem). -> `3-semantics/regions.yaml`
+- [x] **T16** [FR-07] Seven news domains from GKG theme patterns, `min_hits` (the ICT theme bundle lesson). -> `3-semantics/domains.yaml`
+- [x] **T17** [FR-09] Classes, relationships, CAMEO codes with synonyms, metrics with one formula, caveat. -> `3-semantics/ontology.yaml`
+- [x] **T18** [FR-07, FR-08, FR-09] Load the YAML into `ref.*` tables; `lookup()` for agents. -> `src/pulse/semantics.py`, `src/pulse/pipeline.py`
+- [x] **T19** [FR-17] Generate OWL, Unity Ontology pages and metric views. -> `3-semantics/build.py`, `3-semantics/generated/`
+- [x] **T20** [FR-17] Make `build.py` write every output into `3-semantics/generated/` (done: TTL, Unity pages and both metric views). -> `3-semantics/build.py`
+- [x] **T21** [FR-17] NVIDIA auto-ontology instructions and comparison script. -> `3-semantics/auto-ontology/`
+- [ ] **T22** [FR-17] Run auto-ontology against a live stack and record the comparison. -> `3-semantics/auto-ontology/`
+- [x] **T23** Explain the semantic layer for students. -> `3-semantics/README.md`
+
+## Phase 4: Silver and gold (DuckDB)
+
+- [x] **T24** [FR-02, FR-05] Silver events and articles: typing, `NULLIF`, `ROW_NUMBER` de-duplication, web news only. -> `4-pipelines/duckdb/20_silver.sql`
+- [x] **T25** [FR-07, FR-08] Unnest themes and locations into `silver.article_themes`, `silver.article_countries`. -> `4-pipelines/duckdb/20_silver.sql`
+- [x] **T26** [FR-07, FR-08, FR-11] Gold dims, bridges and facts (additive daily events, reported date). -> `4-pipelines/duckdb/30_gold.sql`
+- [x] **T27** [FR-02, NFR-01, NFR-02] Orchestrate ingest -> ref -> SQL -> checks in one call. -> `src/pulse/pipeline.py`
+- [x] **T28** Explain the medallion pipeline for students. -> `4-pipelines/README.md`
+
+## Phase 5: Agents
+
+- [x] **T29** [FR-13, NFR-04, NFR-05, NFR-06] Agent loop: risk-labelled tools, `guard_sql`, fenced results, approvals, turn budget. -> `src/pulse/harness.py`
+- [x] **T30** [FR-13] Analyst: ontology lookup, gold-only SQL, news search, citations. -> `src/pulse/agents.py`
+- [x] **T31** [FR-14] Briefing supervisor: delegates to the analyst, saves to `sandbox/`. -> `src/pulse/agents.py`
+- [x] **T32** [FR-15] Pipeline-ops: results, ledger, profile, inspect, runbook, proposal, re-ingest with approval. -> `src/pulse/agents.py`, `src/pulse/pipeline.py` (`reingest`)
+- [x] **T33** [FR-13, NFR-03] Scripted offline planner; Claude with `--live`. -> `src/pulse/planner.py`, `src/pulse/llm.py`
+- [x] **T34** [FR-13, FR-14, FR-15] System prompts as markdown, one per agent. -> `5-agents/prompts/`
+- [x] **T35** [FR-13, FR-14, FR-15] Behavioural eval cases per agent (cites sources, refuses to write, waits for approval). -> `5-agents/evals/cases.yaml` (26 cases, `python run.py evals`)
+
+## Phase 6: News Hub app
+
+- [x] **T36** [FR-10] Sidebar filters: region, country, domain, dates, keyword, source, tone. -> `6-apps/newsroom/filters.py`
+- [x] **T37** [FR-10] News Hub and Domain explorer pages. -> `6-apps/newsroom/views/news_hub.py`, `domain_explorer.py`
+- [x] **T38** [FR-11] Events radar page. -> `6-apps/newsroom/views/events_radar.py`
+- [x] **T39** [FR-12] Data trust page: contract results and ingest ledger. -> `6-apps/newsroom/views/data_trust.py`
+- [x] **T40** [FR-13, FR-14, FR-15, FR-16] Agent pages and the chaos lab with an Approve button. -> `6-apps/newsroom/views/ask_analyst.py`, `daily_briefing.py`, `chaos_ops.py`
+- [x] **T41** [FR-10, FR-15] UI tests with Streamlit AppTest (filters, keyword, approve flow). -> `tests/test_app.py`
+
+## Phase 7: Operations
+
+- [x] **T42** [FR-16] Chaos lab: five faults on a copy, `chaos clear`. -> `src/pulse/chaos.py`
+- [x] **T43** [FR-15, FR-16] One runbook per alarm, readable by people and by the ops agent. -> `8-ops/runbooks/`
+- [x] **T44** [FR-16] Operations lesson: fault -> check -> runbook -> who acts. -> `8-ops/README.md`
+- [x] **T45** [FR-03, FR-04, FR-05, FR-16] Unit tests for the pipeline: idempotent re-run, each fault caught by its check. -> `tests/test_pipeline.py`
+
+## Phase 8: Databricks parity
+
+- [x] **T46** [FR-18] Bundle, job and pipeline resources. -> `databricks.yml`, `7-platforms/databricks/resources/`
+- [x] **T47** [FR-18] Notebooks: setup, stage files, quality, semantic layer, agents, Unity Ontology. -> `7-platforms/databricks/notebooks/`
+- [x] **T48** [FR-18] Lakeflow pipeline for the Events feed with expectations. -> `7-platforms/databricks/pipeline/`
+- [x] **T49** [FR-18, FR-07] Add the GKG feed to Lakeflow: `bronze.gkg`, `silver.articles`, bridges, `gold.fct_articles`. -> `7-platforms/databricks/pipeline/`
+- [x] **T50** [FR-18] Genie space definition, instructions and example queries. -> `7-platforms/databricks/genie/`
+- [x] **T51** [FR-18, FR-10] AI/BI dashboard with domain, region and country filters (exported definition, not only a README). -> `7-platforms/databricks/dashboard/`
+- [ ] **T52** [FR-18] Run the whole job on a live workspace and record the result (`meta.dq_results` all passing).
+- [ ] **T53** [FR-01, FR-18] Schedule the job every 15 minutes with `online_files` > 0. -> `7-platforms/databricks/resources/job.yml`
+
+## Phase 9: Packaging
+
+- [x] **T54** [NFR-01, NFR-03] Pinned minimum dependencies. -> `requirements.txt`
+- [x] **T55** Keep build outputs, downloads, faults, agent output and secrets out of git. -> `.gitignore`, `sandbox/.gitkeep`
+- [x] **T56** Project README and technical guide. -> `README.md`, `TECHNICAL.md`

@@ -1,0 +1,164 @@
+# GDELT Pulse ontology + semantic layer: the ONE place where business meaning lives.
+#
+# Who reads this file:
+#   - the agents (tool `lookup_ontology`) to learn what words like "protest", "tone" or "technology" mean
+#   - 3-semantics/build.py, which turns it (with domains.yaml and regions.yaml) into:
+#       generated/gdelt.ttl          OWL ontology          -> imported into OntoBricks (Databricks)
+#       generated/unity_pages.json   Unity Ontology Pages  -> published by 7-platforms/databricks/notebooks/40_unity_ontology.py
+#       generated/metric_view.sql    UC metric views       -> the semantic layer for the AI/BI dashboard and Genie
+#   - the pipelines, which load the CAMEO codes as gold.dim_cameo_root
+#
+# Companion files: domains.yaml (GKG themes -> news domains), regions.yaml (countries -> world regions).
+# NVIDIA auto-ontology (3-semantics/auto-ontology/) DRAFTS an ontology from the database by itself;
+# this file is the expert-reviewed version we compare that draft against.
+
+namespace: https://example.org/gdelt-pulse#     # base IRI for the OWL export
+version: 2.0.0
+
+# ---------------------------------------------------------------------------
+# 1. Classes: the real-world things in the news data
+# ---------------------------------------------------------------------------
+classes:
+  Article:
+    description: One news article GDELT read (from the GKG feed), with its title, outlet, themes, places and tone.
+    table: gold.fct_articles
+    key: article_id
+  Event:
+    description: Something one actor did to another, extracted by GDELT from news articles (from the Events feed).
+    table: gold.fct_event_sources
+    key: global_event_id
+  Actor:
+    description: A person, group, organisation or country that takes part in an event (Actor1 does, Actor2 receives).
+    table: gold.fct_event_sources
+    key: actor1_name
+  Country:
+    description: A country, identified by its GDELT FIPS 10-4 code (EG = Egypt, UK = United Kingdom).
+    table: gold.dim_country
+    key: country_fips
+  Region:
+    description: A world region grouping countries, e.g. Middle East & North Africa (regions.yaml).
+    table: gold.dim_country
+    key: region
+  Domain:
+    description: A news domain such as Technology, Economy or Politics, derived from GKG themes (domains.yaml).
+    table: gold.dim_domain
+    key: domain
+  Source:
+    description: The news outlet that published an article, e.g. ahram.org.eg.
+    table: gold.fct_articles
+    key: source_name
+  EventType:
+    description: One of the 20 CAMEO root codes, e.g. 14 = Protest. Grouped into 4 quad classes.
+    table: gold.dim_cameo_root
+    key: event_root_code
+  QuadClass:
+    description: The 4 broad families of events (verbal/material x cooperation/conflict).
+    table: gold.dim_cameo_root
+    key: quad_class
+
+# ---------------------------------------------------------------------------
+# 2. Relationships between classes (become OWL object properties)
+# ---------------------------------------------------------------------------
+relationships:
+  - {name: coversDomain, from: Article,   to: Domain,    via: gold.bridge_article_domain}
+  - {name: mentions,     from: Article,   to: Country,   via: gold.bridge_article_country}
+  - {name: publishedBy,  from: Article,   to: Source,    via: source_name}
+  - {name: inRegion,     from: Country,   to: Region,    via: region}
+  - {name: occurredIn,   from: Event,     to: Country,   via: country_fips}
+  - {name: hasType,      from: Event,     to: EventType, via: event_root_code}
+  - {name: citedIn,      from: Event,     to: Article,   via: source_url}
+  - {name: belongsTo,    from: EventType, to: QuadClass, via: quad_class}
+  - {name: initiatedBy,  from: Event,     to: Actor,     via: actor1_name}
+  - {name: targets,      from: Event,     to: Actor,     via: actor2_name}
+
+# ---------------------------------------------------------------------------
+# 3. Controlled vocabulary: CAMEO root codes and quad classes
+# ---------------------------------------------------------------------------
+quad_classes:
+  1: {name: Verbal Cooperation,   codes: "01-05"}
+  2: {name: Material Cooperation, codes: "06-08"}
+  3: {name: Verbal Conflict,      codes: "09-13"}
+  4: {name: Material Conflict,    codes: "14-20"}
+
+cameo_root_codes:                 # code: [name, quad_class, synonyms people use]
+  "01": [Make public statement, 1, [statement, announce, comment]]
+  "02": [Appeal, 1, [appeal, request, call for]]
+  "03": [Express intent to cooperate, 1, [pledge, promise, intent]]
+  "04": [Consult, 1, [meeting, talks, visit, consultation]]
+  "05": [Engage in diplomatic cooperation, 1, [diplomacy, agreement, praise]]
+  "06": [Engage in material cooperation, 2, [cooperation, joint operation]]
+  "07": [Provide aid, 2, [aid, humanitarian, assistance]]
+  "08": [Yield, 2, [concession, release, ceasefire]]
+  "09": [Investigate, 3, [investigation, inquiry]]
+  "10": [Demand, 3, [demand]]
+  "11": [Disapprove, 3, [criticize, accuse, condemn]]
+  "12": [Reject, 3, [reject, refuse]]
+  "13": [Threaten, 3, [threat, warning, ultimatum]]
+  "14": [Protest, 4, [protest, demonstration, rally, strike]]
+  "15": [Exhibit force posture, 4, [mobilize, military posture]]
+  "16": [Reduce relations, 4, [sanction, cut ties, expel]]
+  "17": [Coerce, 4, [arrest, coerce, crackdown]]
+  "18": [Assault, 4, [attack, assault, abduct]]
+  "19": [Fight, 4, [fight, clash, airstrike, battle]]
+  "20": [Use unconventional mass violence, 4, [mass violence, massacre]]
+
+# ---------------------------------------------------------------------------
+# 4. Semantic layer: ONE formula per metric, used by agents, the app, the metric views and Genie
+# ---------------------------------------------------------------------------
+metrics:
+  # ---- on articles (GKG feed): "what is the news talking about?"
+  article_count:
+    description: Number of distinct news articles.
+    sql: COUNT(DISTINCT article_id)
+    table: gold.fct_articles
+    synonyms: [articles, news, stories, coverage, how much news]
+  source_count:
+    description: Number of distinct news outlets (diversity of coverage).
+    sql: COUNT(DISTINCT source_name)
+    table: gold.fct_articles
+    synonyms: [sources, outlets, publishers, media diversity]
+  article_tone:
+    description: Average tone of the articles, from -100 (very negative) to +100 (very positive). Most news sits between -10 and +5.
+    sql: AVG(tone)
+    table: gold.fct_articles
+    synonyms: [tone, sentiment, mood, negative, positive]
+  # ---- on events (Events feed): "what is happening between actors?"
+  event_count:
+    description: Number of distinct events.
+    sql: SUM(events)
+    table: gold.fct_events_daily
+    synonyms: [events, how many events, activity, volume, most events]
+  event_coverage:
+    description: Number of news articles that mention the events (coverage, not importance).
+    sql: SUM(articles)
+    table: gold.fct_events_daily
+    synonyms: [event coverage, mentions]
+  avg_tone:
+    description: Average tone of the articles about the events, -100 to +100.
+    sql: SUM(tone_sum) / NULLIF(SUM(events), 0)
+    table: gold.fct_events_daily
+    synonyms: [event tone]
+  avg_goldstein:
+    description: Average Goldstein score, from -10 (most destabilising) to +10 (most stabilising) for the event type.
+    sql: SUM(goldstein_sum) / NULLIF(SUM(events), 0)
+    table: gold.fct_events_daily
+    synonyms: [goldstein, stability, impact]
+  conflict_share:
+    description: Share of events that are conflict (quad class 3 or 4), between 0 and 1.
+    sql: SUM(CASE WHEN quad_class IN (3, 4) THEN events ELSE 0 END) / NULLIF(SUM(events), 0)
+    table: gold.fct_events_daily
+    synonyms: [conflict, tension, violence, conflict share]
+
+dimensions:
+  date:         {column: event_date / published_date, description: "Day of the event (Events) or of publication (GKG), UTC."}
+  country:      {column: country_name, table: gold.dim_country, description: Country where it happened or that the article mentions.}
+  region:       {column: region, table: gold.dim_country, description: "World region, e.g. Middle East & North Africa (regions.yaml)."}
+  domain:       {column: domain, table: gold.dim_domain, description: "News domain: Politics, Economy, Technology, Security & Conflict, Health, Environment, Society."}
+  source:       {column: source_name, table: gold.fct_articles, description: News outlet.}
+  event_type:   {column: event_root_name, table: gold.dim_cameo_root, description: CAMEO root event type.}
+  quad_class:   {column: quad_class_name, table: gold.dim_cameo_root, description: Cooperation/conflict family.}
+
+# Caveat every answer must respect.
+caveat: >-
+  GDELT is generated by machines reading news. Counts describe news coverage, not ground truth:
+  locations can be wrong, stories duplicated, actors mis-coded.

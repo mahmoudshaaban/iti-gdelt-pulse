@@ -1,0 +1,187 @@
+"""Data access for the News Hub: every number on every page comes through this file.
+
+Three ideas students should take away:
+
+1. Read-only, short-lived connections. The pipeline writes the same DuckDB file and DuckDB allows
+   one writer, so we open, read and close for every query instead of holding a connection open.
+2. Bound parameters (`?`) for anything a user typed or picked. User text is never formatted into SQL,
+   so a search for `'; DROP TABLE ...` is just a search that finds nothing.
+3. One definition per metric. Formulas such as `article_count` are read from the semantic layer
+   (3-semantics/ontology.yaml), so this dashboard, the agents and the Databricks metric view agree.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass
+from typing import Any
+
+import duckdb
+import pandas as pd
+import streamlit as st
+
+from pulse import semantics
+from pulse.config import WAREHOUSE
+
+# Tone slider bounds. GDELT tone runs from -100 to +100 but news sits between about -25 and +25.
+# A slider pushed to an end means "no limit on that side" (so extreme or missing tone is not hidden).
+TONE_MIN, TONE_MAX = -30.0, 30.0
+
+
+# ----------------------------------------------------------------------------- running SQL
+def warehouse_stamp() -> tuple[int, int]:
+    """Changes whenever the pipeline rewrites the file. Part of the cache key, so a rebuild refreshes every chart."""
+    stamp = (0, 0)
+    for path in (WAREHOUSE, WAREHOUSE.with_name(WAREHOUSE.name + ".wal")):
+        if path.exists():
+            s = path.stat()
+            stamp = (stamp[0] + s.st_mtime_ns, stamp[1] + s.st_size)
+    return stamp
+
+
+@st.cache_data(show_spinner=False, max_entries=1000)
+def _cached_query(query: str, params: tuple[Any, ...], stamp: tuple[int, int]) -> pd.DataFrame:
+    # `stamp` is not used in the body: it only makes the cache key change after a rebuild.
+    con = duckdb.connect(str(WAREHOUSE), read_only=True)
+    try:
+        return con.execute(query, list(params)).df()
+    finally:
+        con.close()
+
+
+def run(query: str, params: tuple[Any, ...] | list[Any] = ()) -> pd.DataFrame:
+    """Run one read-only query with bound parameters and return a DataFrame (cached until the next rebuild)."""
+    return _cached_query(query, tuple(params), warehouse_stamp())
+
+
+def marks(values: tuple[str, ...] | list[str]) -> str:
+    """`?, ?, ?` for an IN list. Only question marks are generated: the values themselves stay parameters."""
+    return ", ".join("?" for _ in values)
+
+
+# ----------------------------------------------------------------------------- the semantic layer
+def metric(name: str) -> str:
+    """The SQL formula of a metric, exactly as written in 3-semantics/ontology.yaml."""
+    return str(semantics.load()["metrics"][name]["sql"])
+
+
+def metric_help(name: str) -> str:
+    m = semantics.load()["metrics"][name]
+    return f"{m['description']}  Formula: {m['sql']}"
+
+
+# ----------------------------------------------------------------------------- filters
+@dataclass(frozen=True)
+class Filters:
+    """What the sidebar selected. Frozen (hashable) so it can be part of a cache key."""
+
+    regions: tuple[str, ...] = ()          # empty = the whole world
+    countries: tuple[str, ...] = ()        # FIPS codes; empty = every country in the regions
+    domains: tuple[str, ...] = ()          # empty = every domain
+    start: dt.date | None = None
+    end: dt.date | None = None
+    keyword: str = ""
+    sources: tuple[str, ...] = ()
+    tone: tuple[float, float] = (TONE_MIN, TONE_MAX)
+
+
+def article_where(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[str, list[Any]]:
+    """The WHERE clause (on alias `a` = gold.fct_articles) for the current filters, plus its parameters.
+
+    `domains` overrides the sidebar domains (the Domain explorer looks at one domain at a time).
+    """
+    clauses: list[str] = []
+    params: list[Any] = []
+    if f.start and f.end:
+        clauses.append("a.published_date BETWEEN ? AND ?")
+        params += [f.start, f.end]
+    doms = f.domains if domains is None else domains
+    if doms:  # many-to-many: an article can be Politics AND Economy, so filter through the bridge table
+        clauses.append(f"a.article_id IN (SELECT article_id FROM gold.bridge_article_domain WHERE domain IN ({marks(doms)}))")
+        params += list(doms)
+    if f.countries:  # an article belongs to every country it mentions
+        clauses.append("a.article_id IN (SELECT article_id FROM gold.bridge_article_country "
+                       f"WHERE country_fips IN ({marks(f.countries)}))")
+        params += list(f.countries)
+    elif f.regions:
+        clauses.append("a.article_id IN (SELECT b.article_id FROM gold.bridge_article_country b "
+                       f"JOIN gold.dim_country c USING (country_fips) WHERE c.region IN ({marks(f.regions)}))")
+        params += list(f.regions)
+    if f.sources:
+        clauses.append(f"a.source_name IN ({marks(f.sources)})")
+        params += list(f.sources)
+    if f.keyword.strip():  # contains() has no wildcards, so a typed % or _ means itself
+        kw = f.keyword.strip().lower()
+        clauses.append("(contains(lower(coalesce(a.title, '')), ?) OR contains(coalesce(a.persons, ''), ?) "
+                       "OR contains(coalesce(a.organizations, ''), ?))")
+        params += [kw, kw, kw]
+    if f.tone[0] > TONE_MIN:
+        clauses.append("a.tone >= ?")
+        params.append(f.tone[0])
+    if f.tone[1] < TONE_MAX:
+        clauses.append("a.tone <= ?")
+        params.append(f.tone[1])
+    return (" AND ".join(clauses) or "TRUE"), params
+
+
+def articles_cte(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[str, list[Any]]:
+    """`WITH fa AS (...)`: the filtered articles. Every news query starts from `fa`, so all charts agree."""
+    where, params = article_where(f, domains)
+    return f"WITH fa AS (SELECT a.* FROM gold.fct_articles a WHERE {where}) ", params
+
+
+def articles(f: Filters, body: str, domains: tuple[str, ...] | None = None, extra: tuple[Any, ...] = ()) -> pd.DataFrame:
+    """Run `body` (a SELECT that reads from `fa`) on the filtered articles. `extra` = parameters used in `body`."""
+    cte, params = articles_cte(f, domains)
+    return run(cte + body, [*params, *extra])
+
+
+def scope_country_clause(f: Filters, alias: str = "c") -> tuple[str, list[Any]]:
+    """Restrict country-level charts to the countries in scope (so the World map follows the Scope filter)."""
+    if f.countries:
+        return f"{alias}.country_fips IN ({marks(f.countries)})", list(f.countries)
+    if f.regions:
+        return f"{alias}.region IN ({marks(f.regions)})", list(f.regions)
+    return "TRUE", []
+
+
+def events_where(f: Filters) -> tuple[str, list[Any]]:
+    """WHERE clause for the CAMEO events tables (alias `e`, joined to dim_country `c`).
+
+    Events have no domain, keyword, source or tone per article, so only date and geography apply.
+    """
+    clauses, params = [], []
+    if f.start and f.end:
+        clauses.append("e.event_date BETWEEN ? AND ?")
+        params += [f.start, f.end]
+    geo, geo_params = scope_country_clause(f)
+    clauses.append(geo)
+    return " AND ".join(clauses), params + geo_params
+
+
+# ----------------------------------------------------------------------------- options for the sidebar
+def date_bounds() -> tuple[dt.date, dt.date]:
+    df = run("SELECT MIN(d) AS lo, MAX(d) AS hi FROM (SELECT published_date AS d FROM gold.fct_articles "
+             "UNION ALL SELECT event_date FROM gold.fct_events_daily)")
+    lo, hi = df.lo[0], df.hi[0]
+    if pd.isna(lo):
+        today = dt.date.today()
+        return today, today
+    return pd.Timestamp(lo).date(), pd.Timestamp(hi).date()
+
+
+def countries_in(regions: tuple[str, ...]) -> pd.DataFrame:
+    """Countries (with article counts) in the chosen regions, busiest first, for the dependent multiselect."""
+    where = f"WHERE c.region IN ({marks(regions)})" if regions else ""
+    return run(f"""SELECT c.country_fips, c.country_name, c.region, COUNT(DISTINCT b.article_id) AS articles
+                   FROM gold.dim_country c LEFT JOIN gold.bridge_article_country b USING (country_fips)
+                   {where} GROUP BY ALL ORDER BY articles DESC, c.country_name""", regions)
+
+
+def sources() -> pd.DataFrame:
+    return run(f"SELECT source_name, {metric('article_count')} AS articles FROM gold.fct_articles "
+               "WHERE source_name IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1")
+
+
+def domain_list() -> list[str]:
+    """Domains in teaching order (sort_order from the semantic layer)."""
+    return run("SELECT domain FROM gold.dim_domain ORDER BY sort_order").domain.tolist()

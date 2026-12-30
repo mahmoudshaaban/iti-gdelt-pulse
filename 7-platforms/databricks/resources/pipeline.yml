@@ -1,0 +1,21 @@
+# Lakeflow Spark Declarative Pipeline: bronze -> silver -> gold, in SQL, on serverless compute.
+# STATUS: written for Databricks Free Edition / serverless, NOT yet tested on a workspace.
+#
+# Paths in this file are relative to THIS file (7-platforms/databricks/resources/).
+resources:
+  pipelines:
+    gdelt_pulse_pipeline:
+      name: gdelt_pulse_pipeline
+      catalog: ${var.catalog}
+      schema: bronze                         # default schema; the SQL names bronze.*, silver.* and gold.* explicitly
+      serverless: true                       # Free Edition has serverless only
+      channel: CURRENT                       # :name parameters need a recent runtime (DBR 17.0+)
+      photon: true
+      continuous: false                      # triggered: the job runs one update after staging, then it stops
+      libraries:
+        - glob:
+            include: ../pipeline/**          # every file in pipeline/: 01_bronze.sql, 02_silver.sql, 03_gold.sql
+                                             # (pipelines accept only '**' globs, so keep nothing but .sql files in that folder)
+      parameters:                            # read in the SQL as :events_landing_path and :gkg_landing_path
+        events_landing_path: /Volumes/${var.catalog}/meta/files/landing/events/
+        gkg_landing_path: /Volumes/${var.catalog}/meta/files/landing/gkg/

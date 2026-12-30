@@ -1,0 +1,69 @@
+# News domains: how a GKG article becomes "Technology", "Economy", "Politics"... (semantic layer).
+#
+# GDELT tags every article with machine themes such as ECON_INFLATION or WB_133_INFORMATION_AND_COMMUNICATION_TECHNOLOGIES
+# (thousands of them). People think in a handful of domains. This file is the mapping, written once:
+#   - `themes` are SQL LIKE patterns:  'ECON_%' = every theme starting with ECON_
+#   - an article belongs to a domain when at least `min_hits` of its themes match that domain
+#     (default below; a domain can override it, see Technology)
+#   - an article can belong to several domains (bridge table gold.bridge_article_domain);
+#     its primary_domain is the one with the most hits (ties: the order below)
+#
+# To add a domain or a theme: edit this file, rebuild. The app filters, the agents and the Databricks
+# Genie space all pick it up, because they read gold.dim_domain / gold.bridge_article_domain.
+
+min_hits: 2
+
+domains:
+  Politics:
+    description: Government, elections, laws, diplomacy and political leaders.
+    synonyms: [politics, political, government, election, diplomacy, policy, parliament]
+    themes: [USPEC_POLITICS%, EPU_POLICY%, GENERAL_GOVERNMENT, LEADER, LEGISLATION, ELECTION%, TAX_POLITICAL_PARTY%,
+             WB_831_GOVERNANCE, WB_696_PUBLIC_SECTOR_MANAGEMENT, WB_723_PUBLIC_ADMINISTRATION, DEMOCRACY, IDEOLOGY,
+             APPOINTMENT, TAX_FNCACT_PRESIDENT, TAX_FNCACT_PRIME_MINISTER, TAX_FNCACT_MINISTER, EPU_POLICY_CONGRESS,
+             NEGOTIATIONS, CEASEFIRE, PEACEKEEPING, SOVEREIGNTY]
+
+  Economy:
+    description: Markets, prices, trade, jobs, companies, finance and energy business.
+    synonyms: [economy, economic, business, markets, finance, trade, inflation, jobs, investment]
+    themes: [ECON_%, EPU_ECONOMY%, TAX_ECON_PRICE, WB_698_TRADE, WB_2670_JOBS, WB_1921_PRIVATE_SECTOR_DEVELOPMENT,
+             WB_1920_FINANCIAL_SECTOR_DEVELOPMENT, WB_1104_MACROECONOMIC_VULNERABILITY_AND_DEBT, WB_405_BUSINESS_CLIMATE,
+             WB_507_ENERGY_AND_EXTRACTIVES, UNEMPLOYMENT, TAX_FNCACT_CEO, WB_318_FINANCIAL_ARCHITECTURE_AND_BANKING%,
+             WB_444_DEBT%, WB_1235_CENTRAL_BANKS, FUELPRICES, POVERTY, INVESTMENT%,
+             WB_135_TRANSPORT, WB_1803_TRANSPORT_INFRASTRUCTURE, TAX_FOODSTAPLES]
+
+  Technology:
+    description: Digital technology, AI, telecoms, cyber security, science and research.
+    synonyms: [technology, tech, digital, ai, artificial intelligence, cyber, science, internet, startups]
+    # Lesson learned on real data: GDELT tags ANY page that mentions a website or an app with broad ICT themes
+    # (WB_133_INFORMATION_AND_COMMUNICATION_TECHNOLOGIES, WB_678_DIGITAL_GOVERNMENT...), so radio playlists and
+    # recipe pages looked like "technology". We keep only SPECIFIC technology themes, and one is enough.
+    min_hits: 1
+    themes: [CYBER_ATTACK, TECH_%, SCIENCE, SURVEILLANCE, WB_667_ICT_INFRASTRUCTURE, WB_2457_ARTIFICIAL_INTELLIGENCE%,
+             WB_2939_DIGITAL%, WB_1208_INTERNET%, SOC_INNOVATION%, WB_376_INNOVATION%, SPACE%]
+
+  Security & Conflict:
+    description: War, military, terrorism, crime, protests and arrests.
+    synonyms: [security, conflict, war, military, violence, attack, terrorism, crime, protest]
+    themes: [ARMEDCONFLICT, KILL, WB_2432_FRAGILITY_CONFLICT_AND_VIOLENCE, WB_2433_CONFLICT_AND_VIOLENCE, MILITARY%,
+             TERROR%, SECURITY_SERVICES, EPU_CATS_NATIONAL_SECURITY, PROTEST, ARREST, SOC_GENERALCRIME, UNGP_CRIME_VIOLENCE,
+             CRISISLEX_T03_DEAD, CRISISLEX_T02_INJURED, TAX_MILITARY_TITLE%, WB_2490_NATIONAL_PROTECTION_AND_SECURITY,
+             REBELLION, BLOCKADE, SEIGE, TAX_WEAPONS%, KIDNAP]
+
+  Health:
+    description: Diseases, hospitals, public health and medicine.
+    synonyms: [health, medical, disease, hospital, vaccine, epidemic]
+    themes: [MEDICAL%, GENERAL_HEALTH, TAX_DISEASE%, WB_621_HEALTH_NUTRITION_AND_POPULATION, WB_635_PUBLIC_HEALTH,
+             WB_1406_DISEASES, HEALTH_%, CRISISLEX_C03_WELLBEING_HEALTH, EPIDEMIC]
+
+  Environment:
+    description: Climate, weather, natural disasters, water, agriculture and nature.
+    synonyms: [environment, climate, weather, disaster, flood, drought, water, agriculture]
+    themes: [ENV_%, NATURAL_DISASTER%, UNGP_FORESTS_RIVERS_OCEANS, WB_137_WATER, CLIMATE%, WB_435_AGRICULTURE_AND_FOOD_SECURITY,
+             WB_567_CLIMATE_CHANGE, DISASTER%, FOOD_SECURITY, DROUGHT, WILDLIFE%]
+
+  Society:
+    description: Education, religion, migration, media, culture and daily life.
+    synonyms: [society, social, education, religion, migration, culture, media]
+    themes: [EDUCATION, WB_470_EDUCATION, TAX_RELIGION%, EPU_CATS_MIGRATION%, IMMIGRATION, REFUGEES, WB_694_BROADCAST_AND_MEDIA,
+             MEDIA_MSM, GEN_HOLIDAY, SOC_POINTSOFINTEREST_UNIVERSITY, WB_697_SOCIAL_PROTECTION_AND_LABOR, HUMAN_RIGHTS%,
+             TAX_FNCACT_WOMEN, TAX_FNCACT_CHILDREN]

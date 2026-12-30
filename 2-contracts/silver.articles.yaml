@@ -1,0 +1,48 @@
+# Data contract: silver.articles, one clean row per news article (URL), worldwide.
+apiVersion: v3.0.2
+kind: DataContract
+id: silver.articles
+version: 1.0.0
+status: active
+team: {owner: data-engineering, steward: news-desk}
+description:
+  purpose: Typed GKG articles with title, outlet, tone, themes and places; one row per URL (latest crawl wins).
+  usage: Source of gold.fct_articles and the domain and country bridges.
+  limitations: Titles come from the page HTML and can be missing or odd; themes are machine-assigned.
+
+schema:
+  - name: silver.articles
+    layer: silver
+    properties:
+      - {name: article_id, logicalType: string, required: true, unique: true}
+      - {name: url, logicalType: string, required: true, unique: true}
+      - {name: published_at, logicalType: timestamp, required: true}
+      - {name: published_date, logicalType: date, required: true}
+      - {name: source_name, logicalType: string}
+      - {name: title, logicalType: string}
+      - {name: tone, logicalType: number}
+      - {name: themes, logicalType: string}
+      - {name: locations, logicalType: string}
+    quality:
+      - id: silver.articles.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM silver.articles
+        remedy: Check the bronze.gkg contract and meta.ingest_log.
+      - id: silver.articles.tone_in_range
+        severity: error
+        description: Tone is between -100 and +100.
+        query: SELECT COUNT(*) AS bad FROM silver.articles WHERE tone NOT BETWEEN -100 AND 100
+        remedy: The V15Tone column is shifted; re-ingest the file.
+      - id: silver.articles.not_in_future
+        severity: error
+        description: No article is published in the future.
+        query: SELECT COUNT(*) AS bad FROM silver.articles WHERE published_date > CURRENT_DATE
+        remedy: Check the V21DATE parsing in 20_silver.sql.
+      - id: silver.articles.titles_present
+        severity: warn
+        description: At most 5% of articles have no title.
+        query: >-
+          SELECT CASE WHEN SUM(CASE WHEN title IS NULL THEN 1 ELSE 0 END) > 0.05 * COUNT(*) THEN 1 ELSE 0 END AS bad
+          FROM silver.articles
+        remedy: The extras column lost its PAGE_TITLE; check the download step (src/pulse/fetch.py slim_gkg_line).

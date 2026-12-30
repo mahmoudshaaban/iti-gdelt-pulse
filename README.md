@@ -1,0 +1,332 @@
+# GDELT Pulse News Hub: an agentic data product, end to end
+
+GDELT Pulse is **one trusted place to follow world news**, by news domain (Politics, Economy, Technology...),
+region and country, with a focus on **Egypt and the Middle East & North Africa (MENA)**. It is built the way a
+real agentic data product is built: requirements first, then data contracts, a semantic layer, a medallion
+pipeline, AI agents with guardrails, an app, and operations. The same product runs in two places:
+
+- **Laptop demo:** DuckDB + a Streamlit app. Offline, free, one command.
+- **Cloud demo:** Databricks (Lakeflow pipeline, Unity Catalog, metric views, AI/BI dashboard, Genie).
+
+This README is the tutorial. Read it first. [TECHNICAL.md](TECHNICAL.md) is the guide for people who build,
+maintain and extend the project.
+
+---
+
+## 1. Quick start (2 minutes)
+
+You need Python 3.11 or newer. From this folder (`iti-gdelt-pulse/`):
+
+```bash
+python -m pip install -r requirements.txt
+python run.py
+```
+
+What happens:
+
+1. The first run builds the warehouse `data/warehouse/gdelt.duckdb` from the committed GDELT sample
+   (56 files, about 9 seconds). Later runs reuse it.
+2. The News Hub opens in your browser (Streamlit, usually http://localhost:8501).
+
+Everything is **offline and free by default**. The agents are played by a scripted planner: no API key, no
+cost, the same answer every time. The app's sidebar always shows which mode is on.
+
+**Live mode (optional, costs money).** Let Claude plan the agents' tool calls:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+python run.py ask "latest technology news in Egypt" --live
+```
+
+In the app, switch on **Use Claude (live)** in the sidebar. The model is `claude-opus-5-6`
+(`src/pulse/config.py`). It needs 30-day data retention on the API account. Every question is billed.
+
+---
+
+## 2. The big picture
+
+```text
+   GDELT 2.0, every 15 minutes, whole world
+   ├── Events feed  *.export.CSV.zip  (61 columns: who did what to whom, CAMEO codes)
+   └── GKG feed     *.gkg.csv.zip     (27 columns: articles, themes, places, tone)
+                 │
+                 ▼   data/sample/ (committed)  +  data/online/ (--online)  +  data/faults/ (chaos lab)
+   ┌─────────────────────────────────────────────────────────────────────────────┐
+   │ BRONZE  exact raw copy + ledger (meta.ingest_log)          src/pulse/ingest.py │
+   │ SILVER  typed, cleaned, de-duplicated            4-pipelines/duckdb/20_silver  │
+   │ GOLD    star schema: dims, facts, bridges        4-pipelines/duckdb/30_gold    │
+   └─────────────────────────────────────────────────────────────────────────────┘
+        ▲ ref.* tables                     │                        │
+        │                                  ▼                        ▼
+   3-semantics/  (meaning)        2-contracts/ (101 checks)   5-agents/ + src/pulse/
+   ontology, domains, regions     -> meta.dq_results          analyst · briefing · pipeline-ops
+                                                                    │
+                                                                    ▼
+                                    6-apps/newsroom (Streamlit News Hub)    <- laptop (DuckDB)
+                                    AI/BI dashboard + Genie                 <- cloud (Databricks)
+```
+
+One sentence per layer:
+
+| Layer | Job | Rule it follows |
+|---|---|---|
+| Bronze | Keep the raw file exactly as it came, plus the file name | Raw is never changed |
+| Silver | Turn text into types, remove duplicates, unnest lists | One row per real thing |
+| Gold | Shape the data for questions (star schema) | The only layer apps and agents read |
+| Contracts | Promise columns and rules, check them after every build | Bad data is loud, never silent |
+| Semantics | Say once what each word and metric means | One meaning, one formula |
+| Agents | Answer, brief, and diagnose with tools and guardrails | Read by default, ask before acting |
+| Apps | Show it to people | Every number has a source |
+
+---
+
+## 3. The project map
+
+Each numbered folder is **one layer** of an agentic data product, in teaching order. Code lives apart from
+the declarative files it runs.
+
+```text
+iti-gdelt-pulse/
+├── 1-specs/        WHY and WHAT: constitution, spec, plan, tasks, traceability (Spec Kit, BMAD)
+├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 101 quality checks
+├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, Unity pages, metric views
+├── 4-pipelines/    duckdb/20_silver.sql, duckdb/30_gold.sql (the medallion SQL)
+├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests)
+├── 6-apps/         newsroom/ (the Streamlit News Hub: 8 pages)
+├── 7-platforms/    databricks/ (bundle resources, Lakeflow SQL, notebooks, dashboard, Genie, OntoBricks)
+├── 8-ops/          runbooks/ (one per alarm) and the chaos-lab lesson
+├── src/pulse/      the engine: Python package used by both platforms
+├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
+├── tests/          57 offline unit and UI tests
+├── sandbox/        the only folder agents may write to (git-ignored)
+├── run.py          one entry point for every command
+└── databricks.yml  the Databricks bundle (root = this folder)
+```
+
+**Why this layout is a good default for agentic data projects**
+
+| Choice | Why it helps |
+|---|---|
+| **Declarative assets apart from code** | Specs, contracts, semantics, SQL and prompts are files people can read and review in a pull request without reading Python. |
+| **Contracts first** (`2-contracts/` before the pipeline) | You decide what "good data" means before you write the code that produces it. The checks are generated, not hand-coded. |
+| **Meaning in one place** (`3-semantics/`) | The pipeline, the app, the agents, the metric views and Genie all read the same definitions, so they cannot disagree. |
+| **Prompts and evals are versioned assets** (`5-agents/`) | An agent's briefing is a document. Its behaviour is tested by eval cases, like code. |
+| **Platform ports are isolated** (`7-platforms/`) | Moving to Databricks adds a folder; it does not fork the contracts, semantics or agents. |
+| **Ops as code** (`8-ops/`) | Runbooks sit next to the checks that point to them. People and the ops agent read the same procedure. |
+| **Numbered folders** | The folder order is the lecture order and the order a new team member should read. |
+
+---
+
+## 4. Guided tour: 8 lessons
+
+Run every command from `iti-gdelt-pulse/`. Each lesson takes 5 to 10 minutes.
+
+### Lesson 1. Requirements engineering (`1-specs/`)
+
+**Concept.** The specification, not the prompt, is the source of truth. A constitution holds the rules that
+never change, the spec says what and why, the plan says how, tasks slice the work, and a traceability matrix
+links every requirement to code and to a test. This follows [Spec Kit](https://github.com/github/spec-kit);
+`bmad-mapping.md` shows the same project through the [BMAD Method](https://docs.bmad-method.org/).
+
+- **Open:** `1-specs/README.md`, then `constitution.md` (10 principles), `spec.md` (FR-01..FR-18, NFR-01..NFR-09), `traceability.md`.
+- **Try:** `python run.py contracts` and find the check IDs named in `traceability.md`.
+- **Notice:** every acceptance test is something you can run. FR-06 says "101 checks, from 8 contracts", and the command prints exactly that.
+- **Exercise:** pick FR-05 in `traceability.md`. Follow it to `20_silver.sql` and to the check `silver.events.global_event_id.unique`.
+
+### Lesson 2. Data engineering fundamentals (`4-pipelines/`, `src/pulse/ingest.py`)
+
+**Concept.** Data moves through layers, and each layer does one testable job: bronze keeps the raw copy,
+silver cleans it, gold shapes it for questions. A ledger (`meta.ingest_log`) remembers every file, so a
+re-run never loads a file twice (**idempotent**), and a bad file becomes a row, not a crash.
+
+- **Open:** `4-pipelines/README.md`, `src/pulse/ingest.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`.
+- **Try:** `python run.py build` twice. The second run prints `"skipped": 56` and the same row counts:
+
+  ```text
+  "bronze.events": 10679, "bronze.gkg": 8279, "silver.events": 10679, "silver.articles": 8279,
+  "gold.fct_articles": 8279, "gold.fct_event_sources": 10379, "checks_passed": "101/101"
+  ```
+- **Notice:** GDELT files are split on TAB, not parsed as CSV (titles contain quotes). Silver de-duplicates
+  with `ROW_NUMBER()`. Gold stores additive sums (`tone_sum`), never averages.
+- **Exercise:** in `20_silver.sql`, find where the theme list `'ECON_INFLATION;PROTEST;...'` becomes one row per theme. Why does a list in one cell break first normal form?
+
+### Lesson 3. Data contracts (`2-contracts/`)
+
+**Concept.** A data contract is a promise from the producer of a table to everyone who uses it: these
+columns exist and these rules hold. Here each contract is a YAML file in the style of
+[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/quality.py` turns **8 contracts
+into 101 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
+
+- **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/quality.py`.
+- **Try:** `python run.py contracts` (94 `error` checks, 7 `warn` checks). Then open the app page **Data trust**.
+- **Notice:** `required: true` and `unique: true` generate checks for free. Hand-written rules carry a `remedy` that points to a runbook.
+- **Exercise:** add a `quality:` rule to `gold.articles.yaml` that fails when an article has an empty title. Rebuild and find it in the output.
+
+### Lesson 4. Semantic layer and ontology (`3-semantics/`)
+
+**Concept.** Tables do not show meaning. `EventRootCode = 14` means *Protest*, the theme `ECON_INFLATION`
+belongs to *Economy*, `EG` is *Egypt* in *Middle East & North Africa*. These meanings are written **once**:
+`ontology.yaml` (9 classes, 10 relationships, 20 CAMEO codes, 8 metrics), `domains.yaml` (7 news domains from
+GKG themes), `regions.yaml` (198 countries in 8 regions).
+
+- **Open:** `3-semantics/README.md`, `domains.yaml`, `regions.yaml` (read the comments).
+- **Try:** in the app, **Learn: project map** -> "Look up a word the way the agent does". Type `protest` or `technology`.
+- **Notice two lessons learned on real data:**
+  - *The Norway problem.* YAML reads `NO` as `false`. Unquoted, Norway fell into region "Other", and the check `gold.dim_country.few_unknown_regions` caught it. Always quote codes.
+  - *The ICT theme bundle.* GDELT tags any page with a website on it with broad ICT themes, so recipe pages looked like Technology. Technology now uses only specific themes, with `min_hits: 1`.
+- **Further:** `3-semantics/build.py` generates OWL for [OntoBricks](https://github.com/databrickslabs/ontobricks),
+  pages for [Unity Ontology](https://docs.databricks.com/unity-ontology/) and Unity Catalog metric views.
+  `auto-ontology/` shows how [NVIDIA auto-ontology](https://github.com/NVIDIA/auto-ontology) drafts an ontology
+  that a human then reviews. These three are optional and untested.
+- **Exercise:** add the synonym `sit-in` to CAMEO code `"14"` in `ontology.yaml`. Then run `python run.py ask "sit-in per day in Israel"`.
+
+### Lesson 5. Agentic AI: the harness (`5-agents/`, `src/pulse/harness.py`)
+
+**Concept.** An agent is a model + a briefing + tools, in a loop. The model only **asks** for tool calls;
+the harness decides. Every tool has a risk level: `READ` runs, `WRITE` only touches `sandbox/`, `EXTERNAL`
+waits for a human. The SQL guard allows one `SELECT` on `gold.*` tables, capped at 200 rows. Tool output is
+fenced as untrusted data. Every step goes into a trace.
+
+- **Open:** `src/pulse/harness.py` (189 lines, the whole loop), `5-agents/README.md`, `5-agents/prompts/analyst.md`.
+- **Try:** `python run.py ask "latest technology news in Egypt"`. The trace shows:
+
+  ```text
+  -> lookup_ontology (READ, ok) {"term": "Technology"}
+  -> lookup_ontology (READ, ok) {"term": "article count"}
+  -> search_news (READ, ok) {"keyword": "", "domain": "Technology", "region": "", "country": "Egypt", "days": ""}
+  -> run_sql (READ, ok) {"sql": "SELECT published_date, COUNT(DISTINCT article_id) AS article_count ..."}
+  ```
+  The answer says "20 matching articles", lists headlines, the formula used, the sources, and the caveat.
+- **Notice:** citations come from the tool results (`trace.cite`), not from the model's memory. The metric formula comes from the ontology.
+- **Exercise:** read `guard_sql` and predict which of these it refuses: `SELECT * FROM silver.events`, `WITH t AS (SELECT * FROM gold.dim_country) SELECT * FROM t`, `SELECT 1; DROP TABLE x`. Check with `5-agents/evals/cases.yaml`.
+
+### Lesson 6. Multi-agent: supervisor and worker
+
+**Concept.** The briefing agent is a **supervisor**. It cannot query data. It asks the data for its date
+window, delegates self-contained questions to the analyst (a fresh sub-agent that sees only the question),
+and saves the briefing with a `WRITE` tool.
+
+- **Open:** `briefing_tools` in `src/pulse/agents.py`, `5-agents/prompts/briefing.md`.
+- **Try:** `python run.py brief`, or the app page **Daily briefing**. The offline run makes 11 `ask_analyst` calls and writes `sandbox/briefing-2026-12-20.md`.
+- **Notice:** the briefing is dated by the **data** (`get_data_window`), not by today's date.
+- **Exercise:** why must each delegated question name the region and the domain? (Hint: what does the sub-agent see?)
+
+### Lesson 7. Reliability: chaos lab, ops agent, runbooks (`8-ops/`)
+
+**Concept.** A data product is done when it fails safely. The chaos lab breaks a **copy** of a file in one of
+5 ways. A named check catches each fault. The pipeline-ops agent collects evidence, reads the runbook, writes
+a fix proposal and asks before re-loading.
+
+- **Open:** `8-ops/README.md`, `8-ops/runbooks/corrupt_file.md`, `src/pulse/chaos.py`.
+- **Try:**
+
+  ```text
+  $ python run.py chaos corrupt_zip
+  broke 20261220180000.export.CSV.zip with corrupt_zip ...  -> ingest.no_corrupt_files
+  checks failing now: ['ingest.no_corrupt_files']
+  $ python run.py triage            # answer n: reingest_file (EXTERNAL, declined), nothing changes
+  $ python run.py triage --yes      # reingest_file (EXTERNAL, ok) ... Quality checks passing now: 101/101.
+  $ python run.py chaos clear
+  ```
+  Or use the app page **Chaos lab + Ops** with its Approve and Decline buttons.
+- **Notice:** the default answer at the approval gate is "no". A piped run with no keyboard also answers "no".
+- **Exercise:** try `python run.py chaos duplicate_flood`. Which check warns, and why do the silver counts stay correct?
+
+### Lesson 8. Scale: the Databricks port (`7-platforms/databricks/`)
+
+**Concept.** If specs, contracts and semantics are files, the platform is a detail. The Databricks track
+reuses `src/pulse/`, `2-contracts/`, `3-semantics/` and `data/sample/` unchanged, and adds a Lakeflow pipeline
+(Auto Loader streaming tables, materialized views, expectations), Unity Catalog, two metric views, an AI/BI
+dashboard and a Genie space.
+
+- **Open:** `7-platforms/databricks/README.md` (deploy steps and the DuckDB-to-Databricks mapping table), `databricks.yml`.
+- **Try (needs a workspace):** `databricks bundle deploy`, then `databricks bundle run gdelt_pulse_job`.
+- **Notice:** "expectations prevent, contracts detect". Lakeflow drops bad rows while loading; the same 101 contract checks run afterwards in `notebooks/20_quality.py`.
+- **Exercise:** compare `4-pipelines/duckdb/20_silver.sql` with `7-platforms/databricks/pipeline/02_silver.sql`. List the three function names that differ.
+
+---
+
+## 5. The News Hub app
+
+`python run.py` opens it. The sidebar filters apply to every news page.
+
+| Page | What you see | Lesson |
+|---|---|---|
+| **News Hub** | KPIs (articles, sources, countries, tone, day-on-day change), domain mix (click a bar to filter), articles per day by domain, world map (click a bubble), latest headlines (cards or table, paged), top sources / people / organisations, tone by domain | data engineering |
+| **Domain explorer** | one domain in depth: trend, top countries, headlines, people and organisations; then a region x domain heatmap | semantic layer |
+| **Events radar** | CAMEO event types, conflict share by country, events per day by region, protest radar, the source articles behind the events | ontology (CAMEO) |
+| **Ask the analyst** | chat with the read-only agent, example questions, the full trace (tools, SQL, sources) | agentic AI |
+| **Daily briefing** | the supervisor writes a briefing for the chosen scope; past briefings from `sandbox/` | multi-agent |
+| **Chaos lab + Ops** | inject a fault and rebuild, run pipeline-ops, Approve or Decline its request | human in the loop |
+| **Data trust** | contract results per contract and per layer, lineage counts, the ingest ledger, a Rebuild button | data contracts |
+| **Learn: project map** | the folders, the requirements, the metric formulas, an ontology lookup box | requirements engineering |
+
+| Sidebar filter | Values |
+|---|---|
+| Scope | Focus region (Middle East & North Africa), World, or Choose regions |
+| Regions | any of the 8 regions in `regions.yaml` (with "Choose regions") |
+| Countries | only countries inside the chosen scope, busiest first, with article counts |
+| News domains | the 7 domains from `domains.yaml` (an article can be in several) |
+| Dates | inside the data window (2026-12-14 to 2026-12-20 in the sample) |
+| Search | free text over headlines, people and organisations (sent as a bound parameter) |
+| Sources | news outlets, with article counts |
+| Tone | -30 to +30; a slider at its end means "no limit" |
+| Agent mode | **Use Claude (live)** toggle, off by default |
+
+---
+
+## 6. From the slide to the files
+
+| Slide component | What it is here | Where | Number to remember |
+|---|---|---|---|
+| GDELT 2.0 feed | Events + GKG, worldwide, every 15 minutes | `src/pulse/gdelt.py`, `fetch.py` | 61 + 27 columns; 56 sample files |
+| Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 21 tables |
+| Semantic layer + CAMEO ontology | metrics, domains, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 20 CAMEO codes, 198 countries |
+| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/quality.py` | 8 contracts, 101 checks |
+| Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents.py`, `5-agents/` | 14 tools, 26 eval cases |
+| Chaos lab | five faults, each caught by a named check | `src/pulse/chaos.py`, `8-ops/runbooks/` | 5 faults, 7 runbooks |
+| 1 command | build if needed, open the app | `run.py` | `python run.py`, fresh build about 9 s |
+| Specs trail | constitution -> spec -> plan -> tasks -> traceability | `1-specs/` | 10 principles, 18 FR, 9 NFR, 14 decisions |
+
+---
+
+## 7. Status and honesty
+
+**Tested, offline, on a laptop**
+
+| What | How | Result |
+|---|---|---|
+| Unit and UI tests | `python -m pytest tests -q` | 57 passed (34 agents, 12 app, 11 pipeline), about 23 s |
+| Agent behaviour evals | `python run.py evals` | 26/26 pass (18 agent cases, 8 SQL-guard cases) |
+| Data contracts | `python run.py build` | 101/101 checks pass on the sample |
+| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 101/101 again |
+| Lint and types | `ruff check`, `mypy src` | clean |
+
+**Not tested**
+
+- The whole **Databricks track** has never run on a workspace (bundle deploy, Lakeflow pipeline, metric views,
+  dashboard rendering, Genie, agents on Spark). Its README lists what was checked offline.
+- **NVIDIA auto-ontology, OntoBricks and Unity Ontology** steps are written but untested.
+- **Live mode** (Claude) is not part of the tests or evals: they use the scripted planner on purpose.
+
+**About the data**
+
+- GDELT is machine-coded news **coverage**, not ground truth. Places can be wrong, stories duplicated, actors
+  mis-coded. Every agent answer repeats this caveat.
+- The committed sample covers **2026-12-14 to 2026-12-20**, one 15-minute slot every 6 hours (28 slots x 2 feeds).
+  It keeps **every row about the MENA focus countries plus a fixed 1 in 4 of the rest of the world**, so world
+  totals are under-counted on purpose. Use `python run.py build --online 8` for full, current files.
+- The offline planner is **not AI**. It understands the question shapes listed in `5-agents/README.md`.
+
+---
+
+## 8. Links
+
+- GDELT project and codebooks: https://www.gdeltproject.org/data.html
+- Spec Kit: https://github.com/github/spec-kit
+- BMAD Method: https://docs.bmad-method.org/
+- Open Data Contract Standard (ODCS): https://bitol-io.github.io/open-data-contract-standard/
+- NVIDIA auto-ontology: https://github.com/NVIDIA/auto-ontology
+- OntoBricks (Databricks Labs): https://github.com/databrickslabs/ontobricks
+- Unity Ontology docs: https://docs.databricks.com/unity-ontology/
+- Claude `ant` CLI quickstart: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart

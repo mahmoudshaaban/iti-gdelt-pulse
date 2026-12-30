@@ -1,0 +1,6 @@
+# Streamlit theme for the News Hub, in ITI branding.
+# Streamlit reads this file from the folder it is started in, so start the app from iti-gdelt-pulse/
+# (`python run.py app` does that for you).
+[theme]
+base = "light"
+primaryColor = "#C3272E"        # ITI red, sampled from the ITI logo: buttons, toggles, sliders, links

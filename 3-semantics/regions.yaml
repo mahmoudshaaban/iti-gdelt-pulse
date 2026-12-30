@@ -1,0 +1,227 @@
+# Countries and world regions: a CURATED reference list (semantic layer).
+#
+# GDELT names countries with FIPS 10-4 codes, which are NOT ISO codes:
+#   EG = Egypt (same as ISO), but UK = United Kingdom, GM = Germany, IS = Israel, SF = South Africa.
+# The pipeline loads this file into gold.dim_country. A code that is not listed here still loads,
+# with region "Other" (the contract check gold.dim_country.few_unknown_regions warns about it).
+#
+# To add a country: add one "CODE": Name line under its region. Rebuild. Done.
+#
+# Why are the codes in quotes? YAML 1.1 reads NO, YES, ON, OFF as booleans: unquoted, Norway's code NO
+# silently became `false` and Norway landed in region "Other". The data contract warned us
+# (gold.dim_country.few_unknown_regions). This is "the Norway problem": always quote codes in YAML.
+
+regions:
+  Oceans & International:     # GDELT uses OS for "Oceans" (events at sea)
+    "OS": Oceans
+
+  Middle East & North Africa:
+    "EG": Egypt
+    "LY": Libya
+    "TS": Tunisia
+    "AG": Algeria
+    "MO": Morocco
+    "SU": Sudan
+    "SA": Saudi Arabia
+    "AE": United Arab Emirates
+    "QA": Qatar
+    "KU": Kuwait
+    "BA": Bahrain
+    "MU": Oman
+    "YM": Yemen
+    "IZ": Iraq
+    "SY": Syria
+    "LE": Lebanon
+    "JO": Jordan
+    "IS": Israel
+    "WE": West Bank
+    "GZ": Gaza Strip
+    "IR": Iran
+    "WI": Western Sahara
+
+  Europe & Central Asia:
+    "UK": United Kingdom
+    "EI": Ireland
+    "FR": France
+    "GM": Germany
+    "IT": Italy
+    "SP": Spain
+    "PO": Portugal
+    "NL": Netherlands
+    "BE": Belgium
+    "LU": Luxembourg
+    "SZ": Switzerland
+    "AU": Austria
+    "DA": Denmark
+    "SW": Sweden
+    "NO": Norway
+    "FI": Finland
+    "IC": Iceland
+    "PL": Poland
+    "EZ": Czech Republic
+    "LO": Slovakia
+    "HU": Hungary
+    "RO": Romania
+    "BU": Bulgaria
+    "GR": Greece
+    "CY": Cyprus
+    "MT": Malta
+    "SI": Slovenia
+    "HR": Croatia
+    "BK": Bosnia and Herzegovina
+    "RB": Serbia
+    "RI": Serbia (old code)
+    "MJ": Montenegro
+    "KV": Kosovo
+    "MK": North Macedonia
+    "AL": Albania
+    "EN": Estonia
+    "LG": Latvia
+    "LH": Lithuania
+    "BO": Belarus
+    "UP": Ukraine
+    "MD": Moldova
+    "RS": Russia
+    "TU": Turkey
+    "AJ": Azerbaijan
+    "AM": Armenia
+    "GG": Georgia
+    "KZ": Kazakhstan
+    "UZ": Uzbekistan
+    "TI": Tajikistan
+    "KG": Kyrgyzstan
+    "TX": Turkmenistan
+    "VT": Vatican City
+    "MN": Monaco
+    "JE": Jersey
+    "GK": Guernsey
+    "IM": Isle of Man
+    "GL": Greenland
+    "AN": Andorra
+    "LS": Liechtenstein
+    "SM": San Marino
+
+  Sub-Saharan Africa:
+    "NI": Nigeria
+    "GH": Ghana
+    "KE": Kenya
+    "ET": Ethiopia
+    "SF": South Africa
+    "UG": Uganda
+    "TZ": Tanzania
+    "RW": Rwanda
+    "CG": DR Congo
+    "CF": Republic of the Congo
+    "AO": Angola
+    "ZA": Zambia
+    "ZI": Zimbabwe
+    "MZ": Mozambique
+    "MI": Malawi
+    "BC": Botswana
+    "WA": Namibia
+    "SO": Somalia
+    "DJ": Djibouti
+    "ER": Eritrea
+    "OD": South Sudan
+    "CD": Chad
+    "NG": Niger
+    "ML": Mali
+    "UV": Burkina Faso
+    "SG": Senegal
+    "GA": Gambia
+    "GV": Guinea
+    "PU": Guinea-Bissau
+    "SL": Sierra Leone
+    "LI": Liberia
+    "IV": Cote d'Ivoire
+    "TO": Togo
+    "BN": Benin
+    "CM": Cameroon
+    "CT": Central African Republic
+    "GB": Gabon
+    "EK": Equatorial Guinea
+    "MA": Madagascar
+    "MP": Mauritius
+    "SE": Seychelles
+    "CV": Cape Verde
+    "MR": Mauritania
+    "BY": Burundi
+    "LT": Lesotho
+    "WZ": Eswatini
+
+  South Asia:
+    "IN": India
+    "PK": Pakistan
+    "BG": Bangladesh
+    "CE": Sri Lanka
+    "NP": Nepal
+    "BT": Bhutan
+    "MV": Maldives
+    "AF": Afghanistan
+
+  East Asia & Pacific:
+    "CH": China
+    "JA": Japan
+    "KS": South Korea
+    "KN": North Korea
+    "TW": Taiwan
+    "HK": Hong Kong
+    "MC": Macau
+    "MG": Mongolia
+    "VM": Vietnam
+    "TH": Thailand
+    "MY": Malaysia
+    "SN": Singapore
+    "ID": Indonesia
+    "RP": Philippines
+    "BM": Myanmar
+    "CB": Cambodia
+    "LA": Laos
+    "BX": Brunei
+    "TT": Timor-Leste
+    "AS": Australia
+    "NZ": New Zealand
+    "PP": Papua New Guinea
+    "FJ": Fiji
+    "NH": Vanuatu
+    "RM": Marshall Islands
+    "CW": Cook Islands
+    "BP": Solomon Islands
+    "WS": Samoa
+    "TN": Tonga
+    "GQ": Guam
+
+  North America:
+    "US": United States
+    "CA": Canada
+    "MX": Mexico
+
+  Latin America & Caribbean:
+    "BR": Brazil
+    "AR": Argentina
+    "CI": Chile
+    "CO": Colombia
+    "PE": Peru
+    "VE": Venezuela
+    "EC": Ecuador
+    "BL": Bolivia
+    "PA": Paraguay
+    "UY": Uruguay
+    "GY": Guyana
+    "NS": Suriname
+    "CU": Cuba
+    "HA": Haiti
+    "DR": Dominican Republic
+    "JM": Jamaica
+    "TD": Trinidad and Tobago
+    "BF": Bahamas
+    "BB": Barbados
+    "GT": Guatemala
+    "HO": Honduras
+    "ES": El Salvador
+    "NU": Nicaragua
+    "CS": Costa Rica
+    "PM": Panama
+    "BH": Belize
+    "RQ": Puerto Rico
+    "BD": Bermuda

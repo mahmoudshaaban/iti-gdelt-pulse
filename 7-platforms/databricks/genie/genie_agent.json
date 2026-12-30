@@ -1,0 +1,749 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "0589c5a7ac679e1cb3335870e3678c2d",
+        "question": [
+          "What is the latest technology news in Egypt?"
+        ]
+      },
+      {
+        "id": "1b980e047682a9399adddd611162e864",
+        "question": [
+          "Which domains dominate MENA coverage?"
+        ]
+      },
+      {
+        "id": "1f2a0a1c9c18413cab97c53137ea8a77",
+        "question": [
+          "Which outlets cover the Egyptian economy the most?"
+        ]
+      },
+      {
+        "id": "3656e2de9797c78096356560241eaf5d",
+        "question": [
+          "Show the latest headlines mainly about the Middle East & North Africa."
+        ]
+      },
+      {
+        "id": "3fa6de075094b4c6beb234f824c2c765",
+        "question": [
+          "How many protests happened in Egypt per day?"
+        ]
+      },
+      {
+        "id": "433ea563fbaf596dfbd8855dda598374",
+        "question": [
+          "What is the conflict share by world region?"
+        ]
+      },
+      {
+        "id": "8358bb135f73827610c2e8a226ba3a7b",
+        "question": [
+          "Which MENA countries get the most negative news coverage?"
+        ]
+      },
+      {
+        "id": "95704ca4a3f5a7a71b8e24368f81afb7",
+        "question": [
+          "What are the top health stories worldwide this week?"
+        ]
+      },
+      {
+        "id": "a43fc70412a4c291042b4fd47df72c8c",
+        "question": [
+          "Which countries are mentioned most in Security & Conflict news?"
+        ]
+      },
+      {
+        "id": "c0a0864346251d865381aa1c1250e254",
+        "question": [
+          "Which data quality checks are failing?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "iti_gdelt.gold.bridge_article_country",
+        "description": [
+          "Article x country it mentions (many-to-many). Use for 'news about / mentioning <country>'."
+        ],
+        "column_configs": [
+          {
+            "column_name": "article_id",
+            "description": [
+              "Article key (gold.fct_articles)."
+            ]
+          },
+          {
+            "column_name": "country_fips",
+            "description": [
+              "FIPS code of a mentioned country (EG = Egypt)."
+            ]
+          },
+          {
+            "column_name": "mentions",
+            "description": [
+              "How many times the article mentions places in this country."
+            ]
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.bridge_article_domain",
+        "description": [
+          "Article x domain (many-to-many). Use for 'any domain' / 'mentions technology'."
+        ],
+        "column_configs": [
+          {
+            "column_name": "article_id",
+            "description": [
+              "Article key (gold.fct_articles)."
+            ]
+          },
+          {
+            "column_name": "domain",
+            "description": [
+              "News domain the article covers."
+            ],
+            "synonyms": [
+              "topic",
+              "category"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "theme_hits",
+            "description": [
+              "How many GKG themes matched this domain."
+            ]
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.dim_cameo_root",
+        "description": [
+          "The 20 CAMEO root event types and their quad class."
+        ],
+        "column_configs": [
+          {
+            "column_name": "event_root_code",
+            "description": [
+              "CAMEO root code '01'..'20' (14 = Protest)."
+            ]
+          },
+          {
+            "column_name": "event_root_name",
+            "description": [
+              "Event type name, e.g. Protest, Fight."
+            ],
+            "synonyms": [
+              "event type"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "quad_class",
+            "description": [
+              "1..4: verbal/material cooperation, verbal/material conflict."
+            ]
+          },
+          {
+            "column_name": "quad_class_name",
+            "description": [
+              "Quad class name."
+            ],
+            "synonyms": [
+              "cooperation",
+              "conflict"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.dim_country",
+        "description": [
+          "Countries (FIPS codes, not ISO) with world region and map centroid."
+        ],
+        "column_configs": [
+          {
+            "column_name": "country_fips",
+            "description": [
+              "GDELT FIPS 10-4 code: EG Egypt, UK United Kingdom, GM Germany, IS Israel."
+            ]
+          },
+          {
+            "column_name": "country_name",
+            "description": [
+              "Country name."
+            ],
+            "synonyms": [
+              "country",
+              "nation"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "lat",
+            "description": [
+              "Centroid latitude (for maps)."
+            ]
+          },
+          {
+            "column_name": "lon",
+            "description": [
+              "Centroid longitude (for maps)."
+            ]
+          },
+          {
+            "column_name": "region",
+            "description": [
+              "World region, e.g. 'Middle East & North Africa' (MENA)."
+            ],
+            "synonyms": [
+              "area",
+              "MENA"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.dim_domain",
+        "description": [
+          "The news domains defined in 3-semantics/domains.yaml."
+        ],
+        "column_configs": [
+          {
+            "column_name": "description",
+            "description": [
+              "What the domain covers."
+            ]
+          },
+          {
+            "column_name": "domain",
+            "description": [
+              "Domain name."
+            ],
+            "synonyms": [
+              "topic",
+              "category"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "sort_order",
+            "description": [
+              "Tie-break order for the primary domain."
+            ],
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.fct_articles",
+        "description": [
+          "One row per news article (GDELT GKG), worldwide, with its primary domain and primary country."
+        ],
+        "column_configs": [
+          {
+            "column_name": "article_id",
+            "description": [
+              "GDELT GKG record id; key of the article."
+            ]
+          },
+          {
+            "column_name": "organizations",
+            "description": [
+              "Semicolon-separated organisations named in the article (machine extracted)."
+            ],
+            "synonyms": [
+              "companies",
+              "organisations"
+            ]
+          },
+          {
+            "column_name": "persons",
+            "description": [
+              "Semicolon-separated people named in the article (machine extracted)."
+            ],
+            "synonyms": [
+              "people"
+            ]
+          },
+          {
+            "column_name": "primary_country_fips",
+            "description": [
+              "FIPS code of the most mentioned country. Use for 'mainly about <country>'."
+            ]
+          },
+          {
+            "column_name": "primary_domain",
+            "description": [
+              "The domain with the most matching themes ('Unclassified' when none). Use for 'mainly about'."
+            ],
+            "synonyms": [
+              "topic",
+              "category",
+              "domain"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "published_at",
+            "description": [
+              "Publication timestamp (UTC)."
+            ]
+          },
+          {
+            "column_name": "published_date",
+            "description": [
+              "Publication day (UTC). 'Latest' means MAX(published_date) in the data."
+            ],
+            "synonyms": [
+              "date",
+              "day"
+            ]
+          },
+          {
+            "column_name": "source_name",
+            "description": [
+              "News outlet domain, e.g. ahram.org.eg."
+            ],
+            "synonyms": [
+              "outlet",
+              "publisher",
+              "source",
+              "media"
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "title",
+            "description": [
+              "Headline of the article (can be missing)."
+            ],
+            "synonyms": [
+              "headline"
+            ]
+          },
+          {
+            "column_name": "tone",
+            "description": [
+              "Article tone, -100 (very negative) to +100 (very positive); most news is between -10 and +5."
+            ],
+            "synonyms": [
+              "sentiment"
+            ]
+          },
+          {
+            "column_name": "url",
+            "description": [
+              "Link to the article. Always return it with news lists."
+            ],
+            "synonyms": [
+              "link"
+            ]
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.fct_event_sources",
+        "description": [
+          "One row per GDELT event with the article URL to cite."
+        ],
+        "column_configs": [
+          {
+            "column_name": "action_geo_name",
+            "description": [
+              "Place name where it happened."
+            ],
+            "synonyms": [
+              "place",
+              "location"
+            ]
+          },
+          {
+            "column_name": "actor1_name",
+            "description": [
+              "Who did it."
+            ],
+            "synonyms": [
+              "actor",
+              "initiator"
+            ]
+          },
+          {
+            "column_name": "actor2_name",
+            "description": [
+              "Who received it."
+            ],
+            "synonyms": [
+              "target"
+            ]
+          },
+          {
+            "column_name": "avg_tone",
+            "description": [
+              "Average tone of those articles."
+            ]
+          },
+          {
+            "column_name": "country_fips",
+            "description": [
+              "Where it happened (FIPS)."
+            ]
+          },
+          {
+            "column_name": "event_date",
+            "description": [
+              "Day the event was reported in the news."
+            ]
+          },
+          {
+            "column_name": "event_root_code",
+            "description": [
+              "CAMEO root code (14 = Protest)."
+            ]
+          },
+          {
+            "column_name": "global_event_id",
+            "description": [
+              "GDELT event id."
+            ]
+          },
+          {
+            "column_name": "goldstein",
+            "description": [
+              "Goldstein score -10..+10."
+            ]
+          },
+          {
+            "column_name": "num_articles",
+            "description": [
+              "Articles mentioning the event."
+            ]
+          },
+          {
+            "column_name": "quad_class",
+            "description": [
+              "1..4 cooperation/conflict family."
+            ]
+          },
+          {
+            "column_name": "source_url",
+            "description": [
+              "Article to cite."
+            ],
+            "synonyms": [
+              "link",
+              "url"
+            ]
+          }
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.meta.dq_results",
+        "description": [
+          "Latest data contract check results (2-contracts/*.yaml). Use for data trust questions."
+        ],
+        "column_configs": [
+          {
+            "column_name": "bad",
+            "description": [
+              "Number of violations (-1 = the check query failed)."
+            ]
+          },
+          {
+            "column_name": "contract",
+            "description": [
+              "Contract file, e.g. silver.events."
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "description",
+            "description": [
+              "What the check promises."
+            ]
+          },
+          {
+            "column_name": "id",
+            "description": [
+              "Check id."
+            ]
+          },
+          {
+            "column_name": "layer",
+            "description": [
+              "ingest | bronze | silver | gold."
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "passed",
+            "description": [
+              "True when the check passed."
+            ]
+          },
+          {
+            "column_name": "remedy",
+            "description": [
+              "What to do when it fails."
+            ]
+          },
+          {
+            "column_name": "severity",
+            "description": [
+              "error | warn."
+            ],
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ]
+      }
+    ],
+    "metric_views": [
+      {
+        "identifier": "iti_gdelt.gold.mv_articles",
+        "description": [
+          "Article metrics (article_count, source_count, article_tone) by published_date, country, region, domain (PRIMARY domain only) and source_name."
+        ]
+      },
+      {
+        "identifier": "iti_gdelt.gold.mv_events",
+        "description": [
+          "Event metrics (event_count, event_coverage, avg_tone, avg_goldstein, conflict_share) by event_date, country, region, event_type and quad_class."
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "cbde2df6a7c89370edc449dc5705d30c",
+        "content": [
+          "You answer questions about world news coverage from GDELT (GKG articles and Events), with a focus on Egypt and the Middle East & North Africa. The data is worldwide: never assume MENA unless the user asks for it.\n",
+          "Tables: gold.fct_articles has one row per article (title, url, source_name, tone, primary_domain, primary_country_fips). gold.fct_event_sources has one row per event with its source_url. gold.mv_articles and gold.mv_events are metric views: use MEASURE(article_count), MEASURE(source_count), MEASURE(article_tone), MEASURE(event_count), MEASURE(event_coverage), MEASURE(avg_tone), MEASURE(avg_goldstein), MEASURE(conflict_share). Never rewrite these formulas yourself.\n",
+          "Domains (Politics, Economy, Technology, Security & Conflict, Health, Environment, Society, Unclassified): an article can cover several domains. \"Mainly about technology\" or \"by domain\" charts use the primary domain (fct_articles.primary_domain, or the domain dimension of mv_articles). \"Mentions technology\", \"any technology news\" or \"technology news in X\" use the bridge: JOIN gold.bridge_article_domain b ON b.article_id = a.article_id WHERE b.domain = 'Technology'. When unsure, prefer the bridge for news lists and say which rule you used.\n",
+          "Countries: GDELT uses FIPS 10-4 codes, not ISO (EG = Egypt, UK = United Kingdom, GM = Germany, IS = Israel, SF = South Africa). Look up codes in gold.dim_country by country_name. \"News about / mentioning Egypt\" uses gold.bridge_article_country (country_fips = 'EG'). \"Mainly about Egypt\" uses fct_articles.primary_country_fips.\n",
+          "Regions: use gold.dim_country.region with these exact names: 'Middle East & North Africa', 'Europe & Central Asia', 'Sub-Saharan Africa', 'South Asia', 'East Asia & Pacific', 'North America', 'Latin America & Caribbean', 'Oceans & International', 'Other' (codes not yet curated). MENA means 'Middle East & North Africa'.\n",
+          "Time: \"latest\", \"today\" or \"recent\" means relative to the most recent published_date in the data (SELECT MAX(published_date) FROM gold.fct_articles), not current_date(): the sample is historic. Events are dated by the day they were reported (event_date).\n",
+          "For any question that lists news, return title, url, source_name and published_date, newest first, at most 20 rows.\n",
+          "Data trust questions (\"is the data OK\", \"failing checks\") read meta.dq_results (passed = false, severity error or warn).\n",
+          "Caveat to add when giving numbers: GDELT is generated by machines reading news; counts describe news coverage, not ground truth.\n"
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "372cdcbbe148fc73209e6212de11b7a9",
+        "question": [
+          "How many protests happened in Egypt per day?"
+        ],
+        "sql": [
+          "SELECT event_date, MEASURE(event_count) AS protests\nFROM iti_gdelt.gold.mv_events\nWHERE country = 'Egypt' AND event_type = 'Protest'\nGROUP BY event_date\nORDER BY event_date"
+        ]
+      },
+      {
+        "id": "5fa6744c6bc2b7757792f84b6271882b",
+        "question": [
+          "Which data quality checks are failing?"
+        ],
+        "sql": [
+          "SELECT r.id, r.contract, r.layer, r.severity, r.bad, r.description, r.remedy\nFROM iti_gdelt.meta.dq_results r\nWHERE NOT r.passed\nORDER BY r.severity, r.id"
+        ]
+      },
+      {
+        "id": "902096622a83c5b0b0e5b1ad0d4d13de",
+        "question": [
+          "What is the latest technology news in Egypt?"
+        ],
+        "sql": [
+          "SELECT a.published_date, a.title, a.url, a.source_name\nFROM iti_gdelt.gold.fct_articles a\nJOIN iti_gdelt.gold.bridge_article_domain d ON d.article_id = a.article_id\nJOIN iti_gdelt.gold.bridge_article_country c ON c.article_id = a.article_id\nWHERE d.domain = 'Technology' AND c.country_fips = 'EG'\nORDER BY a.published_at DESC\nLIMIT 20"
+        ]
+      },
+      {
+        "id": "99153a0391eef888d993b600bbebb170",
+        "question": [
+          "Which domains dominate MENA coverage?"
+        ],
+        "sql": [
+          "SELECT d.domain, COUNT(DISTINCT a.article_id) AS articles\nFROM iti_gdelt.gold.fct_articles a\nJOIN iti_gdelt.gold.bridge_article_country c ON c.article_id = a.article_id\nJOIN iti_gdelt.gold.dim_country k ON k.country_fips = c.country_fips\nJOIN iti_gdelt.gold.bridge_article_domain d ON d.article_id = a.article_id\nWHERE k.region = 'Middle East & North Africa'\nGROUP BY d.domain\nORDER BY articles DESC"
+        ]
+      },
+      {
+        "id": "a9578c0d025c27fe23728768e777ff4c",
+        "question": [
+          "Which outlets cover the Egyptian economy the most?"
+        ],
+        "sql": [
+          "SELECT a.source_name, COUNT(DISTINCT a.article_id) AS articles\nFROM iti_gdelt.gold.fct_articles a\nJOIN iti_gdelt.gold.bridge_article_domain d ON d.article_id = a.article_id\nJOIN iti_gdelt.gold.bridge_article_country c ON c.article_id = a.article_id\nWHERE d.domain = 'Economy' AND c.country_fips = 'EG'\nGROUP BY a.source_name\nORDER BY articles DESC\nLIMIT 10"
+        ]
+      },
+      {
+        "id": "b7d7bda9b92ee9afdab93af4d4cab3e9",
+        "question": [
+          "What is the conflict share by world region?"
+        ],
+        "sql": [
+          "SELECT region, MEASURE(event_count) AS events, MEASURE(conflict_share) AS conflict_share\nFROM iti_gdelt.gold.mv_events\nGROUP BY region\nORDER BY conflict_share DESC"
+        ]
+      },
+      {
+        "id": "cf67d98abfb61c95cb98401764f4aec4",
+        "question": [
+          "Show the latest headlines mainly about the Middle East & North Africa."
+        ],
+        "sql": [
+          "SELECT a.published_at, k.country_name, a.primary_domain, a.title, a.url, a.source_name\nFROM iti_gdelt.gold.fct_articles a\nJOIN iti_gdelt.gold.dim_country k ON k.country_fips = a.primary_country_fips\nWHERE k.region = 'Middle East & North Africa'\n  AND a.published_date = (SELECT MAX(f.published_date) FROM iti_gdelt.gold.fct_articles f)\nORDER BY a.published_at DESC\nLIMIT 20"
+        ]
+      },
+      {
+        "id": "ebd19a90fa75ec842fa16d80e85c0524",
+        "question": [
+          "Which MENA countries get the most negative news coverage?"
+        ],
+        "sql": [
+          "SELECT country, MEASURE(article_count) AS articles, MEASURE(article_tone) AS tone\nFROM iti_gdelt.gold.mv_articles\nWHERE region = 'Middle East & North Africa'\nGROUP BY country\nORDER BY tone ASC"
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "id": "28a7a0425f77efa757236d880ab13ee2",
+        "left": {
+          "identifier": "iti_gdelt.gold.bridge_article_country",
+          "alias": "bridge_article_country"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.dim_country",
+          "alias": "dim_country"
+        },
+        "sql": [
+          "`bridge_article_country`.`country_fips` = `dim_country`.`country_fips`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "470e1f37a5669aeea54b636f9a6785a4",
+        "left": {
+          "identifier": "iti_gdelt.gold.bridge_article_domain",
+          "alias": "bridge_article_domain"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.fct_articles",
+          "alias": "fct_articles"
+        },
+        "sql": [
+          "`bridge_article_domain`.`article_id` = `fct_articles`.`article_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "6af78ac9fde1e1b0eeb734e01b79c5b2",
+        "left": {
+          "identifier": "iti_gdelt.gold.fct_event_sources",
+          "alias": "fct_event_sources"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.dim_country",
+          "alias": "dim_country"
+        },
+        "sql": [
+          "`fct_event_sources`.`country_fips` = `dim_country`.`country_fips`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "73ef9a8d98302a57d329cb1f7aeff9cc",
+        "left": {
+          "identifier": "iti_gdelt.gold.fct_articles",
+          "alias": "fct_articles"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.dim_domain",
+          "alias": "dim_domain"
+        },
+        "sql": [
+          "`fct_articles`.`primary_domain` = `dim_domain`.`domain`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "7682cf1cdeda55d857a76328bb39da27",
+        "left": {
+          "identifier": "iti_gdelt.gold.fct_event_sources",
+          "alias": "fct_event_sources"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.dim_cameo_root",
+          "alias": "dim_cameo_root"
+        },
+        "sql": [
+          "`fct_event_sources`.`event_root_code` = `dim_cameo_root`.`event_root_code`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "8735c0b70c12d5e8af7ce1fd48621fc5",
+        "left": {
+          "identifier": "iti_gdelt.gold.fct_articles",
+          "alias": "fct_articles"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.dim_country",
+          "alias": "dim_country"
+        },
+        "sql": [
+          "`fct_articles`.`primary_country_fips` = `dim_country`.`country_fips`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "d0b893fd3f0b0ae3a5387dbb3e1b5c56",
+        "left": {
+          "identifier": "iti_gdelt.gold.bridge_article_domain",
+          "alias": "bridge_article_domain"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.dim_domain",
+          "alias": "dim_domain"
+        },
+        "sql": [
+          "`bridge_article_domain`.`domain` = `dim_domain`.`domain`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "id": "f6553a28dd89ff723bcff79f85534e01",
+        "left": {
+          "identifier": "iti_gdelt.gold.bridge_article_country",
+          "alias": "bridge_article_country"
+        },
+        "right": {
+          "identifier": "iti_gdelt.gold.fct_articles",
+          "alias": "fct_articles"
+        },
+        "sql": [
+          "`bridge_article_country`.`article_id` = `fct_articles`.`article_id`",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      }
+    ]
+  }
+}

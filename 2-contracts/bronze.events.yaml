@@ -1,0 +1,50 @@
+# Data contract: bronze.events, the raw copy of the GDELT Events feed.
+apiVersion: v3.0.2
+kind: DataContract
+id: bronze.events
+version: 1.0.0
+status: active
+team: {owner: data-engineering}
+description:
+  purpose: Exact raw copy of every GDELT 2.0 Events file, all 61 columns as text, plus the file it came from.
+  usage: Only read by the silver step. Never queried by agents or dashboards.
+  limitations: Not cleaned, not de-duplicated, every value is text.
+
+schema:
+  - name: bronze.events
+    layer: bronze
+    properties:                    # only the columns silver depends on (the other 52 are kept but not promised)
+      - {name: GlobalEventID, logicalType: string, required: true}
+      - {name: Day, logicalType: string, required: true}
+      - {name: EventRootCode, logicalType: string}
+      - {name: QuadClass, logicalType: string}
+      - {name: GoldsteinScale, logicalType: string}
+      - {name: AvgTone, logicalType: string}
+      - {name: ActionGeo_CountryCode, logicalType: string}
+      - {name: SOURCEURL, logicalType: string}
+      - {name: DATEADDED, logicalType: string}
+      - {name: _source_file, logicalType: string, required: true, description: Lineage, the file this row came from}
+    quality:
+      - id: bronze.events.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM bronze.events
+        remedy: Check meta.ingest_log; every events file may have failed. Re-run the ingest.
+      - id: bronze.events.event_id_numeric
+        severity: error
+        description: GlobalEventID is a number in every row.
+        query: SELECT COUNT(*) AS bad FROM bronze.events WHERE TRY_CAST(GlobalEventID AS BIGINT) IS NULL
+        remedy: Columns are shifted (schema drift inside a file); find the file with GROUP BY _source_file and re-ingest it.
+      - id: bronze.events.day_is_yyyymmdd
+        severity: error
+        description: Day looks like 20261214.
+        query: SELECT COUNT(*) AS bad FROM bronze.events WHERE LENGTH(Day) <> 8 OR TRY_CAST(Day AS INT) IS NULL
+        remedy: Columns are shifted; re-ingest the affected file.
+      - id: bronze.events.no_duplicate_flood
+        severity: warn
+        description: No file repeats the same events many times.
+        query: >-
+          SELECT COUNT(*) AS bad FROM (
+            SELECT _source_file FROM bronze.events GROUP BY _source_file
+            HAVING COUNT(*) > 1.5 * COUNT(DISTINCT GlobalEventID)) t
+        remedy: Silver removes duplicates, so answers stay right; re-download the file to keep bronze clean. Runbook 8-ops/runbooks/duplicates.md

@@ -1,0 +1,61 @@
+# Data contract: gold event facts, the numbers behind "what is happening".
+apiVersion: v3.0.2
+kind: DataContract
+id: gold.events
+version: 2.0.0
+status: active
+team: {owner: data-engineering}
+description:
+  purpose: Daily event counts per country and CAMEO type (additive measures), and one row per event with its article URL.
+  usage: Event metrics (event_count, conflict_share, avg_tone...), agent citations, the dashboard.
+  limitations: Counts describe news coverage, not ground truth. Events GDELT could not place in a country are left out.
+
+schema:
+  - name: gold.fct_events_daily
+    layer: gold
+    properties:
+      - {name: event_date, logicalType: date, required: true}
+      - {name: country_fips, logicalType: string, required: true}
+      - {name: event_root_code, logicalType: string, required: true}
+      - {name: quad_class, logicalType: integer}
+      - {name: events, logicalType: integer, required: true}
+      - {name: articles, logicalType: integer}
+      - {name: tone_sum, logicalType: number}
+      - {name: goldstein_sum, logicalType: number}
+    quality:
+      - id: gold.fct_events_daily.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM gold.fct_events_daily
+        remedy: Check silver.events.
+      - id: gold.fct_events_daily.reconciles_with_silver
+        severity: error
+        description: The daily totals add up to the number of placed silver events.
+        query: >-
+          SELECT ABS((SELECT COALESCE(SUM(events), 0) FROM gold.fct_events_daily)
+                     - (SELECT COUNT(*) FROM silver.events WHERE country_fips IS NOT NULL)) AS bad
+        remedy: The GROUP BY in 30_gold.sql drops or duplicates rows.
+      - id: gold.fct_events_daily.country_known
+        severity: error
+        description: Every country code exists in gold.dim_country.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_events_daily WHERE country_fips NOT IN (SELECT country_fips FROM gold.dim_country)
+        remedy: dim_country must include every code seen in the data; check the UNION in 30_gold.sql.
+      - id: gold.fct_events_daily.event_type_known
+        severity: error
+        description: Every event type exists in gold.dim_cameo_root.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_events_daily WHERE event_root_code NOT IN (SELECT event_root_code FROM gold.dim_cameo_root)
+        remedy: Add the code to 3-semantics/ontology.yaml.
+
+  - name: gold.fct_event_sources
+    layer: gold
+    properties:
+      - {name: global_event_id, logicalType: integer, required: true, unique: true}
+      - {name: event_date, logicalType: date, required: true}
+      - {name: country_fips, logicalType: string, required: true}
+      - {name: source_url, logicalType: string, required: true}
+    quality:
+      - id: gold.fct_event_sources.has_rows
+        severity: error
+        description: The table is not empty.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM gold.fct_event_sources
+        remedy: Check silver.events.

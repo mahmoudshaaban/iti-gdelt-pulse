@@ -1,0 +1,6 @@
+# Lint settings for the apps: the repo's rules, plus "these imports are our own modules" so isort groups them
+# after the third-party libraries (stdlib, then streamlit/altair..., then pulse and the app's own files).
+extend = "../ruff.toml"
+
+[lint.isort]
+known-first-party = ["pulse", "queries", "ui", "filters"]

@@ -1,0 +1,46 @@
+# Declarative Automation Bundle (formerly Databricks Asset Bundle) for the GDELT Pulse Databricks track.
+# STATUS: written for Databricks Free Edition (serverless only), NOT yet tested on a workspace.
+# Step-by-step tutorial: 7-platforms/databricks/README.md
+#
+#   databricks auth login --host https://<your-workspace>.cloud.databricks.com
+#   databricks bundle validate
+#   databricks bundle deploy                  # uploads code + sample data, creates the pipeline, the jobs, the dashboard
+#   databricks bundle run gdelt_pulse_job     # setup -> stage files -> pipeline -> checks -> semantic layer -> agents
+#
+# The bundle root is iti-gdelt-pulse/, so the SAME src/pulse package, 2-contracts/, 3-semantics/ and data/sample/
+# the DuckDB track uses are uploaded and reused here. Nothing is copied or rewritten for Databricks.
+bundle:
+  name: gdelt_pulse
+
+include:
+  - 7-platforms/databricks/resources/*.yml       # pipeline.yml, job.yml, dashboard.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for all tables. If you cannot create catalogs (e.g. Free Edition), use an existing one, e.g. --var catalog=workspace.
+    default: iti_gdelt
+  secret_scope:
+    description: Secret scope holding the key `anthropic_api_key` (only needed when live_agents=true).
+    default: gdelt_pulse
+  warehouse_id:
+    description: SQL warehouse that runs the dashboard queries. Free Edition creates one called "Serverless Starter Warehouse".
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+sync:
+  exclude:                       # never upload local build output, agent drafts or local-only tooling
+    - data/warehouse/**
+    - data/online/**
+    - data/faults/**
+    - sandbox/**
+    - tests/**
+    - .streamlit/**
+    - "**/__pycache__/**"
+    - .mypy_cache/**             # type-checker cache (~65 MB)
+    - .ruff_cache/**
+    - .pytest_cache/**
+
+targets:
+  dev:
+    mode: development            # prefixes resource names with [dev <you>] and pauses schedules
+    default: true

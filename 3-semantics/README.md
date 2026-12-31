@@ -22,7 +22,7 @@ Together they let a person, a dashboard **and** an AI agent ask "conflict share 
 | [domains.yaml](domains.yaml) | The seven news domains: description, synonyms, GKG **theme patterns** and `min_hits` | `ref.domains`, `ref.domain_rules` -> `gold.dim_domain`, `gold.bridge_article_domain` | the News Hub domain filter, agents, Genie |
 | [regions.yaml](regions.yaml) | Every FIPS country code, its name and its world region | `ref.countries` -> `gold.dim_country` | region and country filters, map, agents |
 
-The pipeline (`src/pulse/pipeline.py`, `load_reference`) reads the YAML through `src/pulse/semantics.py`
+The pipeline (`src/pulse/pipelines/build.py`, `load_reference`) reads the YAML through `src/pulse/semantics/ontology.py`
 and writes the `ref.*` tables before the SQL runs. Edit the YAML, rebuild, and every consumer sees the change.
 
 ## Two lessons learned on real data (read the comments in the files)

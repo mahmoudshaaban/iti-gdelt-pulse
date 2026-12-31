@@ -6,18 +6,18 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from pulse import pipeline
-from pulse.agents import AGENTS, Context
-from pulse.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SANDBOX, WAREHOUSE
-from pulse.harness import LLM, Trace, run_agent
-from pulse.planner import ScriptedLLM
-from pulse.warehouse import DuckDBWarehouse
+from pulse.agents.harness import LLM, Trace, run_agent
+from pulse.agents.planner import ScriptedLLM
+from pulse.agents.team import AGENTS, Context
+from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SANDBOX, WAREHOUSE
+from pulse.core.warehouse import DuckDBWarehouse
+from pulse.pipelines import build as pipeline
 
 
 def make_llm_factory(live: bool) -> Callable[[str], LLM]:
     """Offline: the scripted planner. Live: Claude for every agent (sub-agents included)."""
     if live:
-        from pulse.llm import ClaudeLLM
+        from pulse.agents.llm import ClaudeLLM
 
         return lambda agent_name: ClaudeLLM()
     return lambda agent_name: ScriptedLLM(agent_name)

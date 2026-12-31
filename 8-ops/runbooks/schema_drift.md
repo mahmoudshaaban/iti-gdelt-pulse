@@ -18,7 +18,7 @@ SELECT file, feed, status, reason FROM meta.ingest_log WHERE status = 'schema_dr
 ```
 Open the file [inspect_file]: compare `column_counts` with `expected_columns`. One width that is
 different for **every** row means a format change or a cut; several widths means broken lines.
-Compare with the GDELT 2.0 codebook and with `src/pulse/gdelt.py` (`EVENT_COLUMNS`, `GKG_COLUMNS`).
+Compare with the GDELT 2.0 codebook and with `src/pulse/core/gdelt.py` (`EVENT_COLUMNS`, `GKG_COLUMNS`).
 
 **Fix**
 1. Decide which case it is:
@@ -26,7 +26,7 @@ Compare with the GDELT 2.0 codebook and with `src/pulse/gdelt.py` (`EVENT_COLUMN
      [write_fix_proposal], then re-load the clean copy with human approval:
      `python run.py triage` -> `y` at `APPROVAL NEEDED`, or Approve on the app's Chaos lab + Ops page. Lab shortcut for a person: `python run.py chaos clear`.
    - **GDELT really changed the format** (every new file drifts): this is a contract change, not an
-     incident. A person updates `src/pulse/gdelt.py`, the bronze contract (new `version`), and the silver SQL,
+     incident. A person updates `src/pulse/core/gdelt.py`, the bronze contract (new `version`), and the silver SQL,
      in one reviewed change. Agents never change contracts or code.
 2. Never "fix" drift by padding or cutting columns in bronze: raw stays raw (constitution rule 4).
 

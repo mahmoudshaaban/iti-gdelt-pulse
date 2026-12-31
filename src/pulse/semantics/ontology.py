@@ -18,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from pulse.config import DOMAINS_FILE, ONTOLOGY_FILE, REGIONS_FILE
+from pulse.core.config import DOMAINS_FILE, ONTOLOGY_FILE, REGIONS_FILE
 
 
 def _read(path: Any) -> dict[str, Any]:

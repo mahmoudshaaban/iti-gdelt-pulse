@@ -27,7 +27,7 @@ A good data spec already has a familiar shape. In this project:
 | Acceptance test | a data contract check (`2-contracts/*.yaml`, `python run.py contracts`) |
 | Shared vocabulary | the semantic layer (`3-semantics/`) |
 | Non-functional requirement | build time, row caps, read-only agents, offline mode |
-| Agent behaviour rule | tool risk levels and human approval (`src/pulse/harness.py`) |
+| Agent behaviour rule | tool risk levels and human approval (`src/pulse/agents/harness.py`) |
 
 ## Evolve the spec with Spec Kit: add a "Sports" domain
 

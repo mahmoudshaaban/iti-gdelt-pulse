@@ -16,7 +16,7 @@ import streamlit as st
 import yaml
 
 import ui
-from pulse.config import ROOT
+from pulse.core.config import ROOT
 
 GITHUB = "https://github.com/mahmoudshaaban/iti-gdelt-pulse/blob/main/"   # the public copy of this folder
 CONTENT_FILE = Path(__file__).resolve().parent / "academy_content.yaml"   # quizzes, glossary, exercises, reading
@@ -26,7 +26,7 @@ LANG = {".py": "python", ".sql": "sql", ".yaml": "yaml", ".yml": "yaml", ".md": 
 
 # ----------------------------------------------------------------------------- files and links
 def gh(path: str) -> str:
-    """GitHub URL of a repository path, e.g. gh('src/pulse/ingest.py')."""
+    """GitHub URL of a repository path, e.g. gh('src/pulse/pipelines/ingest.py')."""
     return GITHUB + path.strip("/")
 
 
@@ -118,7 +118,7 @@ def plain(text: str) -> str:
 
 
 def paths_in(text: str) -> list[str]:
-    """Backticked repository paths in a text that really exist on disk, e.g. `src/pulse/ingest.py`."""
+    """Backticked repository paths in a text that really exist on disk, e.g. `src/pulse/pipelines/ingest.py`."""
     found = []
     for token in re.findall(r"`([^`]+)`", text):
         path = token.split(" ")[0].split("(")[0].rstrip(",")

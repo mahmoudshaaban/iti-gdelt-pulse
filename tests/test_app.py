@@ -17,8 +17,10 @@ sys.path.insert(0, str(ROOT / "src"))                 # so `import pulse` works 
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-from pulse import chaos, local, pipeline  # noqa: E402
-from pulse.config import WAREHOUSE  # noqa: E402
+from pulse.apps import local  # noqa: E402
+from pulse.core.config import WAREHOUSE  # noqa: E402
+from pulse.ops import chaos  # noqa: E402
+from pulse.pipelines import build as pipeline  # noqa: E402
 
 APP = str(ROOT / "6-apps" / "newsroom" / "app.py")
 PAGES = ["domain_explorer", "events_radar", "ask_analyst", "daily_briefing", "data_trust", "chaos_ops", "learn",

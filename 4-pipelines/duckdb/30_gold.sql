@@ -5,7 +5,7 @@
 --   gold.dim_domain    (domains.yaml) gold.fct_events_daily day x country  gold.bridge_article_country  article x country
 --   gold.dim_cameo_root(ontology)     gold.fct_event_sources 1 per event
 --
--- The ref.* tables are loaded from 3-semantics/*.yaml by src/pulse/pipeline.py before this file runs.
+-- The ref.* tables are loaded from 3-semantics/*.yaml by src/pulse/pipelines/build.py before this file runs.
 -- Databricks version of the same logic: 7-platforms/databricks/pipeline/03_gold.sql
 
 -- ---------------------------------------------------------------------------------------------- dimensions

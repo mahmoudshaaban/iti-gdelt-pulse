@@ -23,7 +23,7 @@ glitch; many empty files in a row means the download step is broken.
    `python run.py triage` -> `y` at `APPROVAL NEEDED`, or Approve on the app's Chaos lab + Ops page.
    Lab shortcut for a person: `python run.py chaos clear`.
 2. No clean copy exists (the real slot is empty on GDELT): accept it and note the gap. Do not invent rows.
-3. Many files: stop and check the download step (`src/pulse/fetch.py`, network, disk space) before re-loading anything.
+3. Many files: stop and check the download step (`src/pulse/pipelines/fetch.py`, network, disk space) before re-loading anything.
 
 **Verify**
 ```bash

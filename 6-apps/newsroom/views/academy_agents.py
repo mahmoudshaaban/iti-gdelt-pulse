@@ -1,6 +1,6 @@
 """Academy 5, agentic data engineering: the agent loop, risk-labelled tools, the SQL guard, approvals, traces and evals.
 
-The tool catalogue is read from the real agents (pulse.agents.AGENTS), the eval counts from 5-agents/evals/cases.yaml,
+The tool catalogue is read from the real agents (pulse.agents.team.AGENTS), the eval counts from 5-agents/evals/cases.yaml,
 and the SQL guard playground calls the real harness.guard_sql. Nothing here calls a model, so it is free and offline.
 """
 from __future__ import annotations
@@ -14,9 +14,9 @@ import streamlit as st
 
 import academy
 import ui
-from pulse import evals
-from pulse.agents import AGENTS, Context
-from pulse.harness import guard_sql
+from pulse.agents import evals
+from pulse.agents.harness import guard_sql
+from pulse.agents.team import AGENTS, Context
 
 academy.header("Agentic data engineering", "Agentic AI",
                "An agent is a model + a briefing + tools, in a loop. The harness around it decides what is allowed.")
@@ -51,7 +51,7 @@ with right:
                 "3. The harness checks each call (risk, SQL guard, approval), runs it, appends the result.\n"
                 "4. Repeat until a final answer or the **turn budget** ends the run.")
     academy.why("The model never touches the database. It can only ask; deterministic code decides.")
-    academy.show_excerpt("src/pulse/harness.py", "for _turn in range(agent.max_turns):", "return trace", 8)
+    academy.show_excerpt("src/pulse/agents/harness.py", "for _turn in range(agent.max_turns):", "return trace", 8)
 
 # ----------------------------------------------------------------------------- tools and risk
 st.subheader("Tools declare their risk")
@@ -72,7 +72,7 @@ risks = st.pills("Show risk levels", ["READ", "WRITE", "EXTERNAL"], selection_mo
                  default=["READ", "WRITE", "EXTERNAL"], key="acad_risks")
 st.dataframe(tools[tools.risk.isin(risks or [])], hide_index=True, width="stretch",
              column_config={"description": st.column_config.TextColumn(width="large")})
-st.caption("Read from pulse.agents.AGENTS. Tool descriptions are prompts: they say what a tool does AND when to use it.")
+st.caption("Read from pulse.agents.team.AGENTS. Tool descriptions are prompts: they say what a tool does AND when to use it.")
 academy.mistake("Giving every agent every tool. The analyst has no WRITE or EXTERNAL tool at all, so a prompt "
                 "injection inside a news headline cannot make it change anything (least privilege).")
 
@@ -105,7 +105,8 @@ with left:
   A -->|False, the default| NO[declined: explain instead]
   A -->|None| PEND[pending: UI shows Approve]""", height=380, source=False)
 with right:
-    academy.show_excerpt("src/pulse/harness.py", "if tool.risk == EXTERNAL:", "return \"Not executed: a human declined", 10)
+    academy.show_excerpt("src/pulse/agents/harness.py", "if tool.risk == EXTERNAL:",
+                         "return \"Not executed: a human declined", 10)
     st.page_link("views/chaos_ops.py", label="See it live: Chaos lab + Ops (Approve / Decline)", icon=":material/gavel:")
 
 # ----------------------------------------------------------------------------- multi-agent
@@ -141,7 +142,7 @@ with right:
 
 st.subheader("Traces, offline and live")
 st.dataframe(pd.DataFrame([
-    ("Who plans", "a scripted planner (src/pulse/planner.py), not AI", "Claude chooses the tools"),
+    ("Who plans", "a scripted planner (src/pulse/agents/planner.py), not AI", "Claude chooses the tools"),
     ("Cost", "free", "paid per question"),
     ("Repeatable", "the same every time: good for class and CI", "can differ between runs"),
     ("Safety", "same harness, guard and approvals", "same harness, guard and approvals"),

@@ -32,7 +32,7 @@ for path in (HERE, ROOT / "src"):                       # so `import queries` an
 
 import filters  # noqa: E402
 import ui  # noqa: E402
-from pulse import local  # noqa: E402
+from pulse.apps import local  # noqa: E402
 
 # Branding: the session is run at ITI (Information Technology Institute), so its logo is on every page.
 ASSETS = HERE / "assets"

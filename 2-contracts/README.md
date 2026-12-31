@@ -20,7 +20,7 @@ schema:
 
 ## How contracts become checks
 
-`src/pulse/quality.py` reads every file here and turns it into checks. Each check is a SQL query that
+`src/pulse/contracts/quality.py` reads every file here and turns it into checks. Each check is a SQL query that
 returns one number, `bad`. `bad = 0` means the check passes.
 
 | Written in the contract | Check generated | Example id |

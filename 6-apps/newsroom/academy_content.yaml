@@ -178,13 +178,13 @@ exercises:
 
 glossary:
   - {term: Medallion architecture, meaning: "Bronze (raw copy), silver (clean), gold (shaped for questions). Each layer does one testable job.", where: 4-pipelines/README.md}
-  - {term: Bronze, meaning: "Exact raw copy of the source, every column as text, plus _source_file for lineage.", where: src/pulse/ingest.py}
+  - {term: Bronze, meaning: "Exact raw copy of the source, every column as text, plus _source_file for lineage.", where: src/pulse/pipelines/ingest.py}
   - {term: Silver, meaning: "Typed, cleaned, de-duplicated data: one row per event and per article.", where: 4-pipelines/duckdb/20_silver.sql}
   - {term: Gold, meaning: "Star schema for questions. The only layer agents, the app and dashboards read.", where: 4-pipelines/duckdb/30_gold.sql}
-  - {term: Idempotent, meaning: "Running it twice gives the same result as running it once.", where: src/pulse/ingest.py}
+  - {term: Idempotent, meaning: "Running it twice gives the same result as running it once.", where: src/pulse/pipelines/ingest.py}
   - {term: Ingest ledger, meaning: "meta.ingest_log, one row per file with status and reason. Makes re-runs safe and failures visible.", where: 2-contracts/meta.ingest_log.yaml}
-  - {term: Lineage, meaning: "Knowing where a row came from. Every bronze and silver row keeps its _source_file.", where: src/pulse/ingest.py}
-  - {term: Schema on read, meaning: "Store first, decide types when reading (bronze).", where: src/pulse/ingest.py}
+  - {term: Lineage, meaning: "Knowing where a row came from. Every bronze and silver row keeps its _source_file.", where: src/pulse/pipelines/ingest.py}
+  - {term: Schema on read, meaning: "Store first, decide types when reading (bronze).", where: src/pulse/pipelines/ingest.py}
   - {term: Schema on write, meaning: "Types are enforced when data is written (silver, gold).", where: 4-pipelines/duckdb/20_silver.sql}
   - {term: Auto Loader, meaning: "Databricks streaming file ingestion: each new file is read exactly once, tracked by a checkpoint.", where: 7-platforms/databricks/pipeline/01_bronze.sql}
   - {term: Fact table, meaning: "One row per thing that happened, with additive measures.", where: 4-pipelines/duckdb/30_gold.sql}
@@ -200,14 +200,14 @@ glossary:
   - {term: OWL / Turtle, meaning: "W3C standard language for ontologies, and a readable text format to write it.", where: 3-semantics/generated/gdelt.ttl}
   - {term: Metric view, meaning: "A Unity Catalog view that stores metric formulas, used by AI/BI dashboards and Genie.", where: 3-semantics/generated/metric_view.sql}
   - {term: CAMEO, meaning: "Codebook of event types used by GDELT: 20 root codes in 4 quad classes.", where: 3-semantics/ontology.yaml}
-  - {term: Agent, meaning: "A model + a briefing + tools, run in a loop by a harness, with a turn budget.", where: src/pulse/harness.py}
-  - {term: Harness, meaning: "The code around the model that checks and runs tool calls. The model asks; the harness decides.", where: src/pulse/harness.py}
-  - {term: Tool risk level, meaning: "READ (no side effects), WRITE (sandbox only), EXTERNAL (changes the real system, needs approval).", where: src/pulse/harness.py}
-  - {term: Human in the loop, meaning: "A person approves any action that changes the real system. The default answer is no.", where: src/pulse/harness.py}
-  - {term: Prompt injection, meaning: "Text in data that tries to give the model instructions. Fenced as untrusted data here.", where: src/pulse/harness.py}
-  - {term: Least privilege, meaning: "Give an agent only the tools its job needs. The analyst has no WRITE or EXTERNAL tool.", where: src/pulse/agents.py}
+  - {term: Agent, meaning: "A model + a briefing + tools, run in a loop by a harness, with a turn budget.", where: src/pulse/agents/harness.py}
+  - {term: Harness, meaning: "The code around the model that checks and runs tool calls. The model asks; the harness decides.", where: src/pulse/agents/harness.py}
+  - {term: Tool risk level, meaning: "READ (no side effects), WRITE (sandbox only), EXTERNAL (changes the real system, needs approval).", where: src/pulse/agents/harness.py}
+  - {term: Human in the loop, meaning: "A person approves any action that changes the real system. The default answer is no.", where: src/pulse/agents/harness.py}
+  - {term: Prompt injection, meaning: "Text in data that tries to give the model instructions. Fenced as untrusted data here.", where: src/pulse/agents/harness.py}
+  - {term: Least privilege, meaning: "Give an agent only the tools its job needs. The analyst has no WRITE or EXTERNAL tool.", where: src/pulse/agents/team.py}
   - {term: Eval, meaning: "A behavioural test of an agent: tools called, tools avoided, citations, approvals.", where: 5-agents/evals/cases.yaml}
-  - {term: Supervisor agent, meaning: "An agent that delegates self-contained tasks to worker agents (briefing -> analyst).", where: src/pulse/agents.py}
+  - {term: Supervisor agent, meaning: "An agent that delegates self-contained tasks to worker agents (briefing -> analyst).", where: src/pulse/agents/team.py}
   - {term: Chaos engineering, meaning: "Breaking things on purpose, in a safe place, to prove the alarms work.", where: 8-ops/README.md}
   - {term: Runbook, meaning: "A short written procedure for one alarm: symptom, cause, confirm, fix, verify.", where: 8-ops/runbooks/corrupt_file.md}
   - {term: Constitution, meaning: "The few rules every feature must obey; changed rarely and on purpose.", where: 1-specs/constitution.md}

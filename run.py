@@ -26,8 +26,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src"))               # so `import pulse` works from any folder
 
-from pulse import chaos, local, pipeline  # noqa: E402
-from pulse.config import ONLINE_DIR  # noqa: E402
+from pulse.apps import local  # noqa: E402
+from pulse.core.config import ONLINE_DIR  # noqa: E402
+from pulse.ops import chaos  # noqa: E402
+from pulse.pipelines import build as pipeline  # noqa: E402
 
 
 def print_trace(trace) -> None:  # type: ignore[no-untyped-def]
@@ -66,8 +68,8 @@ def main() -> None:
 
     elif a.command == "build":
         if a.online:
-            from pulse.fetch import download_slot
-            from pulse.gdelt import recent_timestamps
+            from pulse.core.gdelt import recent_timestamps
+            from pulse.pipelines.fetch import download_slot
 
             for ts in recent_timestamps(a.online):          # the whole world, both feeds, nothing thinned
                 got = download_slot(ts, ONLINE_DIR)
@@ -97,7 +99,7 @@ def main() -> None:
         print_trace(local.ask("pipeline-ops", "Data quality checks are failing. Diagnose and fix.", a.live, approve))
 
     elif a.command == "evals":                      # offline behavioural evals: 5-agents/evals/cases.yaml
-        from pulse.evals import main as run_evals
+        from pulse.agents.evals import main as run_evals
 
         sys.exit(run_evals([a.arg] if a.arg else []))      # optional id prefix, e.g. run.py evals ops-
 
@@ -105,7 +107,7 @@ def main() -> None:
         subprocess.run([sys.executable, str(HERE / "3-semantics" / "build.py")], check=True)
 
     elif a.command == "contracts":
-        from pulse.quality import load_checks
+        from pulse.contracts.quality import load_checks
 
         checks = load_checks()
         for c in checks:
@@ -115,8 +117,8 @@ def main() -> None:
     elif a.command == "sample":                     # maintainers only: rebuild the committed sample
         import datetime as dt
 
-        from pulse.config import SAMPLE_DIR
-        from pulse.fetch import build_sample
+        from pulse.core.config import SAMPLE_DIR
+        from pulse.pipelines.fetch import build_sample
 
         build_sample(dt.datetime(2026, 12, 14), days=7, step_hours=6, out_dir=SAMPLE_DIR, keep_one_in=4)
 

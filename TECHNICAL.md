@@ -16,23 +16,23 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 | Component | Files | Responsibility |
 |---|---|---|
 | Entry point | `run.py` | one CLI for every command (`app`, `build`, `ask`, `brief`, `chaos`, `triage`, `evals`, `semantics`, `contracts`, `sample`) |
-| Settings | `src/pulse/config.py` | every path, the row cap (`MAX_ROWS = 200`), the model id, the focus region |
-| Source facts | `src/pulse/gdelt.py` | the two feeds, their column lists (61 and 27), file names and URLs |
-| Download | `src/pulse/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample |
-| Ingest | `src/pulse/ingest.py` | zip -> bronze, the ledger `meta.ingest_log`, idempotency |
-| Pipeline | `src/pulse/pipeline.py` | `build()` and `reingest()`: ref tables, ingest, SQL, checks, results |
+| Settings | `src/pulse/core/config.py` | every path, the row cap (`MAX_ROWS = 200`), the model id, the focus region |
+| Source facts | `src/pulse/core/gdelt.py` | the two feeds, their column lists (61 and 27), file names and URLs |
+| Download | `src/pulse/pipelines/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample |
+| Ingest | `src/pulse/pipelines/ingest.py` | zip -> bronze, the ledger `meta.ingest_log`, idempotency |
+| Pipeline | `src/pulse/pipelines/build.py` | `build()` and `reingest()`: ref tables, ingest, SQL, checks, results |
 | Transform SQL | `4-pipelines/duckdb/*.sql` | silver and gold |
-| Contracts | `2-contracts/*.yaml`, `src/pulse/quality.py` | contracts -> SQL checks -> `meta.dq_results` |
-| Semantics | `3-semantics/*.yaml`, `src/pulse/semantics.py`, `3-semantics/build.py` | meaning, `ref.*` rows, the `lookup_ontology` tool, generated exports |
-| Engine adapter | `src/pulse/warehouse.py` | `DuckDBWarehouse`, `DatabricksWarehouse`, `SparkWarehouse`: one `query()` method |
-| Agent harness | `src/pulse/harness.py` | the loop, risk levels, SQL guard, untrusted-data fence, approval gate, trace |
-| Agents | `src/pulse/agents.py`, `5-agents/prompts/*.md` | analyst, briefing, pipeline-ops and their 14 tools |
-| Models | `src/pulse/planner.py` (offline), `src/pulse/llm.py` (Claude) | both implement the `LLM` protocol (`next()` -> `Reply`) |
-| Local wiring | `src/pulse/local.py` | builds the `Context` for DuckDB, runs an agent once |
-| Chaos lab | `src/pulse/chaos.py` | 5 faults on a copy of a file, `clear()` |
-| Evals | `src/pulse/evals.py`, `5-agents/evals/cases.yaml` | grade agent traces offline |
+| Contracts | `2-contracts/*.yaml`, `src/pulse/contracts/quality.py` | contracts -> SQL checks -> `meta.dq_results` |
+| Semantics | `3-semantics/*.yaml`, `src/pulse/semantics/ontology.py`, `3-semantics/build.py` | meaning, `ref.*` rows, the `lookup_ontology` tool, generated exports |
+| Engine adapter | `src/pulse/core/warehouse.py` | `DuckDBWarehouse`, `DatabricksWarehouse`, `SparkWarehouse`: one `query()` method |
+| Agent harness | `src/pulse/agents/harness.py` | the loop, risk levels, SQL guard, untrusted-data fence, approval gate, trace |
+| Agents | `src/pulse/agents/team.py`, `5-agents/prompts/*.md` | analyst, briefing, pipeline-ops and their 14 tools |
+| Models | `src/pulse/agents/planner.py` (offline), `src/pulse/agents/llm.py` (Claude) | both implement the `LLM` protocol (`next()` -> `Reply`) |
+| Local wiring | `src/pulse/apps/local.py` | builds the `Context` for DuckDB, runs an agent once |
+| Chaos lab | `src/pulse/ops/chaos.py` | 5 faults on a copy of a file, `clear()` |
+| Evals | `src/pulse/agents/evals.py`, `5-agents/evals/cases.yaml` | grade agent traces offline |
 | App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `academy.py`, `views/` (15 pages) |
-| Databricks | `databricks.yml`, `7-platforms/databricks/`, `src/pulse/spark_ingest.py` | bundle, Lakeflow SQL, notebooks, dashboard, Genie |
+| Databricks | `databricks.yml`, `7-platforms/databricks/`, `src/pulse/platforms/spark_ingest.py` | bundle, Lakeflow SQL, notebooks, dashboard, Genie |
 | Ops | `8-ops/runbooks/*.md` | one procedure per alarm, read by people and by the ops agent |
 
 ### 1.2 Data flow and schemas
@@ -96,22 +96,37 @@ Use the bridges for "every article that touches Technology / mentions Egypt".
 
 ### 1.4 Module dependencies (`src/pulse/`)
 
+One subpackage per numbered layer (a Python package name can't start with a digit, so the numbers stay on the
+folders of declarative files):
+
+| Subpackage | Layer folder it runs | Modules |
+|---|---|---|
+| `core/` | shared by every layer | `config`, `gdelt`, `warehouse` |
+| `contracts/` | `2-contracts/` | `quality` |
+| `semantics/` | `3-semantics/` | `ontology` |
+| `pipelines/` | `4-pipelines/` | `fetch`, `ingest`, `build` (the DuckDB build) |
+| `agents/` | `5-agents/` | `harness`, `team` (the three agents and their tools), `planner`, `llm`, `evals` |
+| `apps/` | `6-apps/` | `local` (wiring for the terminal, the app and the evals) |
+| `platforms/` | `7-platforms/` | `spark_ingest` (Databricks staging) |
+| `ops/` | `8-ops/` | `chaos` |
+
 ```text
-config        gdelt        warehouse                       <- no internal imports
-  │             │              │
-semantics ◄─ config         ingest ◄─ gdelt               fetch ◄─ gdelt
-quality   ◄─ config, warehouse                             chaos ◄─ config, gdelt
-harness   ◄─ config                                        spark_ingest ◄─ gdelt, ingest
-llm       ◄─ config, harness                 (imports anthropic only when constructed)
-planner   ◄─ semantics, config, harness
-pipeline  ◄─ ingest, semantics, config, gdelt, quality, warehouse
-agents    ◄─ semantics, config, gdelt, harness, warehouse
-local     ◄─ pipeline, agents, config, harness, planner, warehouse (+ llm when --live)
-evals     ◄─ chaos, local, pipeline, config, harness
+core.config   core.gdelt   core.warehouse                          <- no internal imports
+     │             │              │
+semantics.ontology ◄─ config       pipelines.ingest ◄─ gdelt        pipelines.fetch ◄─ gdelt
+contracts.quality  ◄─ config, warehouse                            ops.chaos ◄─ config, gdelt
+agents.harness     ◄─ config                                       platforms.spark_ingest ◄─ gdelt, ingest
+agents.llm         ◄─ config, harness             (imports anthropic only when constructed)
+agents.planner     ◄─ ontology, config, harness
+pipelines.build    ◄─ ingest, ontology, config, gdelt, quality, warehouse
+agents.team        ◄─ ontology, config, gdelt, harness, warehouse
+apps.local         ◄─ build, team, config, harness, planner, warehouse (+ llm when --live)
+agents.evals       ◄─ chaos, local, build, config, harness
 ```
 
-Rules: `agents` never imports `pipeline` (it gets `reingest` through the `Context`), and nothing but `llm`
-imports the Anthropic SDK. That is why the same agents run on DuckDB and on Databricks.
+Rules: lower layers never import higher ones, except `agents.evals`, which drives the whole demo through
+`apps.local`. `agents.team` never imports `pipelines.build` (it gets `reingest` through the `Context`), and nothing
+but `agents.llm` imports the Anthropic SDK. That is why the same agents run on DuckDB and on Databricks.
 
 ### 1.5 DuckDB versus Databricks
 
@@ -322,9 +337,9 @@ runbook in `8-ops/runbooks/`: `corrupt_file`, `schema_drift`, `empty_file`, `dup
 
 ### 4.4 Upgrading the model
 
-Change `CLAUDE_MODEL` in `src/pulse/config.py` (one place; every agent and sub-agent uses it). Then run one
+Change `CLAUDE_MODEL` in `src/pulse/core/config.py` (one place; every agent and sub-agent uses it). Then run one
 live smoke test by hand (costs money), for example `python run.py ask "which regions have the most news" --live`.
-`llm.py` uses `output_config={"effort": ...}` and the `server-side-fallback-2026-07-01` beta: check that the new
+`agents/llm.py` uses `output_config={"effort": ...}` and the `server-side-fallback-2026-07-01` beta: check that the new
 model supports both.
 
 ### 4.5 Keeping generated files in sync
@@ -332,7 +347,7 @@ model supports both.
 | You changed | Regenerate with | Files |
 |---|---|---|
 | `3-semantics/*.yaml` | `python run.py semantics` | `3-semantics/generated/gdelt.ttl`, `unity_pages.json`, `metric_view.sql` |
-| a column list in `src/pulse/gdelt.py` | `python 7-platforms/databricks/generate_bronze.py` | `7-platforms/databricks/pipeline/01_bronze.sql` |
+| a column list in `src/pulse/core/gdelt.py` | `python 7-platforms/databricks/generate_bronze.py` | `7-platforms/databricks/pipeline/01_bronze.sql` |
 | anything in the YAML or SQL | `python run.py build` | the warehouse and `meta.dq_results` |
 
 Never edit generated files by hand: the next generation overwrites them.
@@ -385,8 +400,8 @@ track, also run `python run.py semantics` and redeploy.
 
 1. In `3-semantics/regions.yaml`, under the right region, add `"AY": Antarctica` (FIPS 10-4 code, **in quotes**).
    Find codes that landed in `Other` with the SQL in `8-ops/runbooks/unknown_region.md`.
-2. Optional: to keep all its rows in the committed sample, add the code to `FOCUS_FIPS` in `src/pulse/fetch.py`
-   and rebuild the sample. For a short name in questions, add it to `COUNTRY_ALIASES` in `src/pulse/planner.py`.
+2. Optional: to keep all its rows in the committed sample, add the code to `FOCUS_FIPS` in `src/pulse/pipelines/fetch.py`
+   and rebuild the sample. For a short name in questions, add it to `COUNTRY_ALIASES` in `src/pulse/agents/planner.py`.
 
 **Verify by:** `python run.py build`; `SELECT * FROM gold.dim_country WHERE country_fips = 'AY'` shows the region,
 not `Other`; `gold.dim_country.few_unknown_regions` passes; the country appears in the sidebar.
@@ -416,7 +431,7 @@ This follows the spec-driven walk-through in `1-specs/README.md`.
    ```
 4. **Small code touch-ups:** give it a colour in `DOMAIN_COLORS` (`6-apps/newsroom/ui.py`; charts use a fixed
    domain-to-colour scale), and add Sports to the `domain` argument description of `search_news` in
-   `src/pulse/agents.py` (that text lists the domains for the model).
+   `src/pulse/agents/team.py` (that text lists the domains for the model).
 5. **Trace:** add the FR-19 row to `1-specs/traceability.md`.
 
 **Verify by:** `python run.py build` -> 102/102 checks; `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
@@ -439,9 +454,9 @@ domain filter lists Sports; `python run.py ask "latest sports news worldwide"` u
    `event_root_code`), add it there, so the generator prefixes it with `source.`.
 3. `python run.py semantics` -> the metric is now a measure in `generated/metric_view.sql`.
 4. Use it: in the app with `queries.metric("protest_share")`; agents find it through `lookup_ontology`
-   (live mode picks it up at once; the offline planner only uses metrics its plans name in `planner.py`).
+   (live mode picks it up at once; the offline planner only uses metrics its plans name in `agents/planner.py`).
 
-**Verify by:** `python -c "import sys; sys.path.insert(0,'src'); from pulse import semantics; print(semantics.lookup('protest share')['metrics'])"`;
+**Verify by:** `python -c "import sys; sys.path.insert(0,'src'); from pulse.semantics import ontology; print(ontology.lookup('protest share')['metrics'])"`;
 `grep protest_share 3-semantics/generated/metric_view.sql`; add a test in `tests/test_agents.py` if an offline plan uses it.
 
 ### 5.4 Add a data contract check
@@ -468,12 +483,12 @@ break it on purpose once (for example with a chaos fault or a temporary threshol
 
 ### 5.6 Add a chaos fault and its runbook
 
-1. In `src/pulse/chaos.py`, add an entry to `FAULTS` (`"name": "what it does -> check id"`) and a branch in
+1. In `src/pulse/ops/chaos.py`, add an entry to `FAULTS` (`"name": "what it does -> check id"`) and a branch in
    `inject()` that writes the broken copy into `data/faults/<feed>/`.
 2. Make sure a check catches it; add one in `2-contracts/` if none does.
 3. Write `8-ops/runbooks/<name>.md` (symptom, causes, confirm, fix, verify, prevent) and point the check's
    `remedy` at it. Add a row to the table in `8-ops/README.md`.
-4. For the offline ops agent, map the cause to the runbook in `ScriptedLLM._cause` (`src/pulse/planner.py`);
+4. For the offline ops agent, map the cause to the runbook in `ScriptedLLM._cause` (`src/pulse/agents/planner.py`);
    a live model reads the remedy itself.
 5. Add a case to the fault list in `tests/test_pipeline.py` and an `ops-...` eval case with `fault: <name>`.
 
@@ -482,7 +497,7 @@ ends with 101/101 (or your new total); `python run.py chaos clear`; `python run.
 
 ### 5.7 Add an agent tool
 
-1. Write the function inside the right `*_tools(ctx)` in `src/pulse/agents.py`. It takes its arguments as
+1. Write the function inside the right `*_tools(ctx)` in `src/pulse/agents/team.py`. It takes its arguments as
    strings plus `trace`.
 2. Choose the **risk**: `READ` if it has no side effects; `WRITE` if it only changes `ctx.sandbox`; `EXTERNAL`
    if it changes the real system (it will wait for approval). When in doubt, choose the stricter level.
@@ -498,9 +513,9 @@ app trace.
 
 1. Write `5-agents/prompts/<name>.md`: role, goal, approach, when to stop, what to do when data is missing.
    `{focus_region}` is the only placeholder.
-2. In `src/pulse/agents.py`, write `<name>_tools(ctx)` and `def <name>(ctx) -> Agent` with a `max_turns`
+2. In `src/pulse/agents/team.py`, write `<name>_tools(ctx)` and `def <name>(ctx) -> Agent` with a `max_turns`
    budget, then register it in `AGENTS`.
-3. Offline mode needs a branch in `ScriptedLLM.next` (`src/pulse/planner.py`); otherwise run it with `--live` only.
+3. Offline mode needs a branch in `ScriptedLLM.next` (`src/pulse/agents/planner.py`); otherwise run it with `--live` only.
 4. Expose it: a `run.py` command and/or an app page (5.9).
 5. Add eval cases (`agent: <name>`) and tests.
 
@@ -526,10 +541,10 @@ which also shows the Mermaid source. Quiz questions, glossary terms and exercise
 
 The GDELT 2.0 Mentions feed (`*.mentions.CSV.zip`) has one row per article that mentions an event.
 
-1. `src/pulse/gdelt.py`: add `MENTION_COLUMNS` (16 columns, from the codebook), a `Feed("mentions",
+1. `src/pulse/core/gdelt.py`: add `MENTION_COLUMNS` (16 columns, from the codebook), a `Feed("mentions",
    ".mentions.CSV.zip", MENTION_COLUMNS)` in `FEEDS`, and extend the column-count assert.
    `ingest.setup` then creates `bronze.mentions`, and `download_slot`, `input_files` and the ledger handle it.
-2. `src/pulse/fetch.py`: teach `in_focus()` how to find the place in a Mentions row (it knows events and GKG only).
+2. `src/pulse/pipelines/fetch.py`: teach `in_focus()` how to find the place in a Mentions row (it knows events and GKG only).
 3. `2-contracts/bronze.mentions.yaml`; update `ingest.both_feeds_present` in `meta.ingest_log.yaml`
    (it expects exactly 2 feeds).
 4. Silver and gold SQL (for example `silver.mentions` de-duplicated, joined to events by `global_event_id`), with contracts.
@@ -559,7 +574,7 @@ Genie show the change.
 | The map shows bubbles but no background map | the base map comes from CARTO over the internet (`map_provider="carto"`); you are offline | expected offline; the bubbles and clicks still work |
 | App shows old numbers after editing YAML | `python run.py` only builds when no warehouse file exists | run `python run.py build` (or the Rebuild button on Data trust); charts refresh by themselves |
 | `--live` fails with an authentication error | no credentials for the Anthropic SDK | `ant auth login` or set `ANTHROPIC_API_KEY` |
-| `--live` is refused for the model | the API account lacks what `claude-opus-5-6` needs (30-day data retention) | fix the account setting, or change `CLAUDE_MODEL` in `config.py` |
+| `--live` is refused for the model | the API account lacks what `claude-opus-5-6` needs (30-day data retention) | fix the account setting, or change `CLAUDE_MODEL` in `core/config.py` |
 | Offline answer starts "This question is not covered by offline mode" | the scripted planner only knows certain question shapes | rephrase (see `5-agents/README.md`) or use `--live` |
 | An agent answer ends "Stopped: the turn budget ran out" | the agent hit `max_turns` | read the trace; raise the budget only if the steps were useful |
 | `triage` changed nothing | you did not answer `y` (or ran it without a keyboard): the safe default is "no" | answer `y`, or use `--yes` |

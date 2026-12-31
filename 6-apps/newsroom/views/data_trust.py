@@ -7,8 +7,8 @@ import streamlit as st
 
 import queries
 import ui
-from pulse import pipeline
-from pulse.config import CONTRACTS_DIR, SQL_DIR
+from pulse.core.config import CONTRACTS_DIR, SQL_DIR
+from pulse.pipelines import build as pipeline
 
 st.title("Data trust")
 ui.lesson("Data contracts", "Each table has a contract (2-contracts/*.yaml): the columns it promises and SQL checks that "

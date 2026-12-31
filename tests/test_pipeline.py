@@ -16,9 +16,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from pulse import chaos, pipeline, semantics  # noqa: E402
-from pulse.config import SAMPLE_DIR  # noqa: E402
-from pulse.quality import load_checks, load_contracts  # noqa: E402
+from pulse.contracts.quality import load_checks, load_contracts  # noqa: E402
+from pulse.core.config import SAMPLE_DIR  # noqa: E402
+from pulse.ops import chaos  # noqa: E402
+from pulse.pipelines import build as pipeline  # noqa: E402
+from pulse.semantics import ontology as semantics  # noqa: E402
 
 SLOTS = ["20261220000000", "20261220060000", "20261220120000", "20261220180000"]   # last day of the sample
 

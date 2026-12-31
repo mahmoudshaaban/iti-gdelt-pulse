@@ -14,8 +14,8 @@ from typing import Any
 
 import yaml
 
-from pulse.config import CONTRACTS_DIR
-from pulse.warehouse import Warehouse
+from pulse.core.config import CONTRACTS_DIR
+from pulse.core.warehouse import Warehouse
 
 
 @dataclass

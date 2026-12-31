@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]             # iti-gdelt-pulse/
+ROOT = Path(__file__).resolve().parents[3]             # iti-gdelt-pulse/
 
 # ---- declarative assets (what people read and change)
 CONTRACTS_DIR = ROOT / "2-contracts"                    # one data contract per table (schema + quality checks)

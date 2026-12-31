@@ -5,8 +5,8 @@ import pandas as pd
 import streamlit as st
 
 import ui
-from pulse import semantics
-from pulse.config import ROOT
+from pulse.core.config import ROOT
+from pulse.semantics import ontology as semantics
 
 st.title("Learn: the project map")
 ui.lesson("Requirements engineering", "Specs come first, code comes last. Declarative assets (specs, contracts, semantics, "

@@ -6,12 +6,12 @@
 ## The flow
 
 ```text
-data/**/*.zip ─► INGEST (src/pulse/ingest.py) ─► BRONZE ─► 20_silver.sql ─► SILVER ─► 30_gold.sql ─► GOLD
+data/**/*.zip ─► INGEST (src/pulse/pipelines/ingest.py) ─► BRONZE ─► 20_silver.sql ─► SILVER ─► 30_gold.sql ─► GOLD
                   │                                                           ▲
                   └─► meta.ingest_log (one row per file)     3-semantics/*.yaml ─► ref.* tables
 ```
 
-`python run.py build` runs it all (`src/pulse/pipeline.py`): ingest, load `ref.*`, run the SQL files in name
+`python run.py build` runs it all (`src/pulse/pipelines/build.py`): ingest, load `ref.*`, run the SQL files in name
 order, then run every contract check from `2-contracts/` and store the results in `meta.dq_results`.
 
 ## The tables, layer by layer, for both feeds
@@ -59,7 +59,7 @@ how tables are declared and who runs them:
 
 | Idea | DuckDB (laptop) | Lakeflow Spark Declarative Pipelines (Databricks) |
 |---|---|---|
-| Run the steps in order | `pipeline.py` runs the SQL files by name | Lakeflow reads the table dependencies and orders them itself |
+| Run the steps in order | `src/pulse/pipelines/build.py` runs the SQL files by name | Lakeflow reads the table dependencies and orders them itself |
 | Read each file once | `meta.ingest_log` skips `loaded` files | `STREAMING TABLE ... FROM STREAM read_files(...)` (Auto Loader keeps a checkpoint) |
 | Zip files | Python opens the zip | Spark cannot read zip: `notebooks/10_stage_files.py` unzips to `.tsv.gz` in a volume and writes the ledger |
 | Fixed raw schema | every column `VARCHAR` | `read_files(..., schema => '...', mode => 'FAILFAST')` |

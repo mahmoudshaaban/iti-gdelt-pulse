@@ -45,4 +45,4 @@ schema:
         query: >-
           SELECT CASE WHEN SUM(CASE WHEN title IS NULL THEN 1 ELSE 0 END) > 0.05 * COUNT(*) THEN 1 ELSE 0 END AS bad
           FROM silver.articles
-        remedy: The extras column lost its PAGE_TITLE; check the download step (src/pulse/fetch.py slim_gkg_line).
+        remedy: The extras column lost its PAGE_TITLE; check the download step (src/pulse/pipelines/fetch.py slim_gkg_line).

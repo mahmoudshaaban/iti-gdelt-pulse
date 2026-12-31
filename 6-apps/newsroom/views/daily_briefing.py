@@ -5,8 +5,8 @@ import streamlit as st
 
 import filters
 import ui
-from pulse import local
-from pulse.config import FOCUS_REGION, SANDBOX
+from pulse.apps import local
+from pulse.core.config import FOCUS_REGION, SANDBOX
 
 st.title("Daily briefing")
 ui.lesson("Multi-agent", "The briefing supervisor cannot query data itself. It delegates each question to the analyst "

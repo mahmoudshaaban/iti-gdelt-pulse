@@ -30,7 +30,7 @@ ROOT = HERE.parent                                     # .../iti-gdelt-pulse
 OUT = HERE / "generated"
 sys.path.insert(0, str(ROOT / "src"))                  # reuse the YAML readers of the pipeline: one parser, one meaning
 
-from pulse import semantics  # noqa: E402
+from pulse.semantics import ontology as semantics  # noqa: E402
 
 CATALOG = "iti_gdelt"          # Unity Catalog name of the Databricks demo (25_semantic_layer.py swaps it if yours differs)
 DOMAIN_PAGE = "GDELT News"     # the Unity Ontology "domain" every page belongs to

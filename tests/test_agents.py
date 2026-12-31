@@ -17,11 +17,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))                 # so `import pulse` works without a conftest
 
-from pulse import agents, chaos, local, pipeline  # noqa: E402
-from pulse.agents import Context, analyst_tools, ops_tools  # noqa: E402
-from pulse.harness import EXTERNAL, READ, Trace, guard_sql  # noqa: E402
-from pulse.planner import Question, ScriptedLLM, choose_plan  # noqa: E402
-from pulse.warehouse import DuckDBWarehouse  # noqa: E402
+from pulse.agents import team as agents  # noqa: E402
+from pulse.agents.harness import EXTERNAL, READ, Trace, guard_sql  # noqa: E402
+from pulse.agents.planner import Question, ScriptedLLM, choose_plan  # noqa: E402
+from pulse.agents.team import Context, analyst_tools, ops_tools  # noqa: E402
+from pulse.apps import local  # noqa: E402
+from pulse.core.warehouse import DuckDBWarehouse  # noqa: E402
+from pulse.ops import chaos  # noqa: E402
+from pulse.pipelines import build as pipeline  # noqa: E402
 
 
 # ----------------------------------------------------------------------------- fixtures
@@ -204,7 +207,7 @@ def test_ops_pending_declined_approved(world: dict[str, Path]) -> None:
 # ----------------------------------------------------------------------------- bound parameters on every engine
 def test_spark_binds_parameters_natively() -> None:
     """On Databricks, search_news values go to spark.sql(args=...): never into the SQL text."""
-    from pulse.warehouse import SparkWarehouse
+    from pulse.core.warehouse import SparkWarehouse
 
     class FakeSpark:                                    # records what SparkWarehouse sends; returns no rows
         def __init__(self) -> None:

@@ -1,7 +1,7 @@
 """Offline behavioural evals: run each case in 5-agents/evals/cases.yaml and grade the Trace.
 
     python run.py evals                 all cases
-    python -m pulse.evals ops-          only cases whose id starts with "ops-"
+    python -m pulse.agents.evals ops-          only cases whose id starts with "ops-"
 
 A unit test asks "does this function return X?". An eval asks "did the AGENT behave?": the right tools, no
 forbidden tools, sources cited, a human asked before anything external. The grading reads only the Trace,
@@ -21,9 +21,11 @@ from typing import Any
 
 import yaml
 
-from pulse import chaos, local, pipeline
-from pulse.config import ROOT, WAREHOUSE
-from pulse.harness import EXTERNAL, READ, Trace, guard_sql
+from pulse.agents.harness import EXTERNAL, READ, Trace, guard_sql
+from pulse.apps import local
+from pulse.core.config import ROOT, WAREHOUSE
+from pulse.ops import chaos
+from pulse.pipelines import build as pipeline
 
 CASES_FILE = ROOT / "5-agents" / "evals" / "cases.yaml"
 APPROVALS = {"yes": True, "no": False, "pending": None}     # what the "human" answers at the gate

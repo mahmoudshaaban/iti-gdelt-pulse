@@ -13,8 +13,8 @@
 # MAGIC | `ref` | reference data from the semantic layer (countries, domains, CAMEO codes) | **this notebook** |
 # MAGIC | `bronze`, `silver`, `gold` | the medallion layers | the Lakeflow pipeline |
 # MAGIC
-# MAGIC The `ref` tables come from `3-semantics/*.yaml` through `src/pulse/semantics.py`, the **same code** the DuckDB
-# MAGIC pipeline calls (`load_reference` in `src/pulse/pipeline.py`). Meaning is written once, in YAML.
+# MAGIC The `ref` tables come from `3-semantics/*.yaml` through `src/pulse/semantics/ontology.py`, the **same code** the DuckDB
+# MAGIC pipeline calls (`load_reference` in `src/pulse/pipelines/build.py`). Meaning is written once, in YAML.
 # MAGIC
 # MAGIC Safe to run again and again: everything is `IF NOT EXISTS` or overwritten with the same content.
 
@@ -36,8 +36,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.getcwd(), "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from pulse import semantics
-from pulse.gdelt import FEEDS
+from pulse.core.gdelt import FEEDS
+from pulse.semantics import ontology as semantics
 
 dbutils.widgets.text("catalog", "iti_gdelt")     # the job passes its `catalog` parameter into this widget
 catalog = dbutils.widgets.get("catalog")
@@ -56,7 +56,7 @@ spark.sql(f"USE CATALOG {catalog}")
 for schema in ["meta", "ref", "bronze", "silver", "gold"]:
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
 
-# One volume, one folder per purpose, each split by feed (events / gkg). See src/pulse/spark_ingest.py.
+# One volume, one folder per purpose, each split by feed (events / gkg). See src/pulse/platforms/spark_ingest.py.
 spark.sql("CREATE VOLUME IF NOT EXISTS meta.files "
           "COMMENT 'landing/<feed> staged files, raw/<feed> online zips, faults/<feed> chaos lab, sandbox agent output'")
 base = f"/Volumes/{catalog}/meta/files"

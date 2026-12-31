@@ -20,7 +20,7 @@
 --   ON VIOLATION FAIL UPDATE  stop the whole update: the data would be unusable
 --   ON VIOLATION DROP ROW     drop the bad row, count it in the pipeline event log
 --   (no ON VIOLATION)         keep the row, only count it (a warning)
--- The contract checks still run afterwards (notebooks/20_quality.py, the SAME src/pulse/quality.py as DuckDB):
+-- The contract checks still run afterwards (notebooks/20_quality.py, the SAME src/pulse/contracts/quality.py as DuckDB):
 -- expectations PREVENT bad rows, checks DETECT what got through or what spans many rows. You want both.
 -- Nullable columns say "IS NULL OR ..." explicitly, so each rule means exactly what its contract query means
 -- (the contracts ignore a NULL tone or goldstein, but count a NULL quad_class as bad) and never depends on how

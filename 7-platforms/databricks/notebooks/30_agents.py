@@ -4,11 +4,11 @@
 # MAGIC
 # MAGIC > **Status:** tested on Databricks Free Edition (serverless), 2026-12-30 (offline agents; live Claude not run).
 # MAGIC
-# MAGIC **Lesson.** The agent code (`src/pulse/agents.py`, `src/pulse/harness.py`, prompts in `5-agents/prompts/`) does not
+# MAGIC **Lesson.** The agent code (`src/pulse/agents/team.py`, `src/pulse/agents/harness.py`, prompts in `5-agents/prompts/`) does not
 # MAGIC know which engine it talks to. On the laptop it gets a DuckDB connection; here it gets `SparkWarehouse(spark)`.
 # MAGIC Same tools, same SQL guard, same approval gate, same trace. Only the `Context` changes:
 # MAGIC
-# MAGIC | Context field | laptop (`src/pulse/local.py`) | Databricks (this notebook) |
+# MAGIC | Context field | laptop (`src/pulse/apps/local.py`) | Databricks (this notebook) |
 # MAGIC |---|---|---|
 # MAGIC | `wh` | `DuckDBWarehouse(read_only=True)` | `SparkWarehouse(spark, catalog)` |
 # MAGIC | `sandbox` | `sandbox/` | `/Volumes/<catalog>/meta/files/sandbox` |
@@ -34,12 +34,12 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.getcwd(), "..", "..", ".."))   # bundle root: see 00_setup
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from pulse import spark_ingest as si
-from pulse.agents import AGENTS, Context
-from pulse.config import SAMPLE_DIR
-from pulse.harness import run_agent
-from pulse.planner import ScriptedLLM
-from pulse.warehouse import SparkWarehouse
+from pulse.agents.harness import run_agent
+from pulse.agents.planner import ScriptedLLM
+from pulse.agents.team import AGENTS, Context
+from pulse.core.config import SAMPLE_DIR
+from pulse.core.warehouse import SparkWarehouse
+from pulse.platforms import spark_ingest as si
 
 dbutils.widgets.text("catalog", "iti_gdelt")
 dbutils.widgets.text("secret_scope", "gdelt_pulse")
@@ -50,7 +50,7 @@ live = dbutils.widgets.get("live_agents").lower() == "true"
 approved = dbutils.widgets.get("approve_reingest").lower() == "true"
 
 if live:
-    from pulse.llm import ClaudeLLM
+    from pulse.agents.llm import ClaudeLLM
 
     os.environ["ANTHROPIC_API_KEY"] = dbutils.secrets.get(dbutils.widgets.get("secret_scope"), "anthropic_api_key")
     make_llm = lambda agent_name: ClaudeLLM()                       # noqa: E731

@@ -93,7 +93,7 @@ with tabs[1]:
     c2.metric(f"bronze.{feed} rows", f"{int(lineage.bronze_rows[0]):,}")
     c3.metric(f"{silver} rows", f"{int(lineage.silver_rows[0]):,}",
               help="Silver can be smaller: a duplicate kept from a newer file belongs to that file.")
-    academy.show_excerpt("src/pulse/ingest.py", "already = con.execute", "return \"skipped\"", 4,
+    academy.show_excerpt("src/pulse/pipelines/ingest.py", "already = con.execute", "return \"skipped\"", 4,
                          note="The two lines that make re-runs safe")
     academy.note("Run `python run.py build` twice in class. The second run reports every file as skipped and the "
                  "same row counts.")
@@ -125,7 +125,7 @@ with tabs[3]:
     st.dataframe(pd.DataFrame([
         ("When it runs", "you start it (python run.py build)", "continuously or on a trigger"),
         ("Read each file once", "our ledger meta.ingest_log", "Auto Loader checkpoint (STREAM read_files)"),
-        ("Where in this repo", "src/pulse/ingest.py", "7-platforms/databricks/pipeline/01_bronze.sql"),
+        ("Where in this repo", "src/pulse/pipelines/ingest.py", "7-platforms/databricks/pipeline/01_bronze.sql"),
         ("Good for", "a laptop, a small sample, teaching", "a lakehouse with new files arriving all day"),
     ], columns=["", "Batch (DuckDB track)", "Streaming (Databricks Auto Loader)"]), hide_index=True, width="stretch")
     academy.show_excerpt("7-platforms/databricks/pipeline/01_bronze.sql", "STREAMING TABLE + STREAM read_files", None, 2)

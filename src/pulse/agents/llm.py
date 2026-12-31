@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from pulse.config import CLAUDE_MODEL
-from pulse.harness import Reply, Tool, ToolCall
+from pulse.agents.harness import Reply, Tool, ToolCall
+from pulse.core.config import CLAUDE_MODEL
 
 
 class ClaudeLLM:

@@ -14,7 +14,7 @@ import streamlit as st
 import academy
 import queries
 import ui
-from pulse import quality
+from pulse.contracts import quality
 
 academy.header("Requirements & spec-driven development", "Requirements engineering",
                "The specification, not the prompt, is the source of truth. People and AI coding agents read the spec, "

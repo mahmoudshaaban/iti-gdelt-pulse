@@ -20,7 +20,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from pulse.gdelt import EVENT_COLUMNS, FEEDS, GKG_COLUMNS, GKG_KEEP, file_url
+from pulse.core.gdelt import EVENT_COLUMNS, FEEDS, GKG_COLUMNS, GKG_KEEP, file_url
 
 # Focus region of the committed sample: every row about these FIPS countries is kept (see thin_lines).
 FOCUS_FIPS = {"EG", "LY", "TS", "AG", "MO", "SU", "SA", "AE", "QA", "KU", "BA", "MU", "YM",

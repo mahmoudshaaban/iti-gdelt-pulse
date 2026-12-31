@@ -16,17 +16,17 @@
 
 ## Phase 1: Sources and bronze (ingest)
 
-- [x] **T06** [FR-01] Describe both feeds: file suffix and all columns (61 events, 27 GKG). -> `src/pulse/gdelt.py`
-- [x] **T07** [FR-01, NFR-09] Build the committed sample: 28 slots per feed, all MENA rows, 1 in 4 of the rest of the world. -> `src/pulse/fetch.py` (`build_sample`), `data/sample/`
-- [x] **T08** [FR-01] Pull the latest N 15-minute files on request, both feeds, whole world. -> `src/pulse/fetch.py`, `run.py build --online N`
-- [x] **T09** [FR-02] Create bronze tables: every raw column as text plus `_source_file`. -> `src/pulse/ingest.py` (`setup`)
-- [x] **T10** [FR-03, FR-04] Keep a ledger, skip loaded files, record bad files with a reason. -> `src/pulse/ingest.py`, `meta.ingest_log`
+- [x] **T06** [FR-01] Describe both feeds: file suffix and all columns (61 events, 27 GKG). -> `src/pulse/core/gdelt.py`
+- [x] **T07** [FR-01, NFR-09] Build the committed sample: 28 slots per feed, all MENA rows, 1 in 4 of the rest of the world. -> `src/pulse/pipelines/fetch.py` (`build_sample`), `data/sample/`
+- [x] **T08** [FR-01] Pull the latest N 15-minute files on request, both feeds, whole world. -> `src/pulse/pipelines/fetch.py`, `run.py build --online N`
+- [x] **T09** [FR-02] Create bronze tables: every raw column as text plus `_source_file`. -> `src/pulse/pipelines/ingest.py` (`setup`)
+- [x] **T10** [FR-03, FR-04] Keep a ledger, skip loaded files, record bad files with a reason. -> `src/pulse/pipelines/ingest.py`, `meta.ingest_log`
 
 ## Phase 2: Data contracts
 
 - [x] **T11** [FR-06] One ODCS-style contract per table (8 files). -> `2-contracts/*.yaml`
-- [x] **T12** [FR-06, NFR-08] Generate checks from contracts (schema, required, unique, quality SQL). -> `src/pulse/quality.py`
-- [x] **T13** [FR-06] Store results in `meta.dq_results`; list checks with `python run.py contracts`. -> `src/pulse/pipeline.py`, `run.py`
+- [x] **T12** [FR-06, NFR-08] Generate checks from contracts (schema, required, unique, quality SQL). -> `src/pulse/contracts/quality.py`
+- [x] **T13** [FR-06] Store results in `meta.dq_results`; list checks with `python run.py contracts`. -> `src/pulse/pipelines/build.py`, `run.py`
 - [x] **T14** [FR-06] Explain contracts for students. -> `2-contracts/README.md`
 
 ## Phase 3: Semantic layer and ontology
@@ -34,7 +34,7 @@
 - [x] **T15** [FR-08] Countries and world regions, FIPS codes in quotes (the Norway problem). -> `3-semantics/regions.yaml`
 - [x] **T16** [FR-07] Seven news domains from GKG theme patterns, `min_hits` (the ICT theme bundle lesson). -> `3-semantics/domains.yaml`
 - [x] **T17** [FR-09] Classes, relationships, CAMEO codes with synonyms, metrics with one formula, caveat. -> `3-semantics/ontology.yaml`
-- [x] **T18** [FR-07, FR-08, FR-09] Load the YAML into `ref.*` tables; `lookup()` for agents. -> `src/pulse/semantics.py`, `src/pulse/pipeline.py`
+- [x] **T18** [FR-07, FR-08, FR-09] Load the YAML into `ref.*` tables; `lookup()` for agents. -> `src/pulse/semantics/ontology.py`, `src/pulse/pipelines/build.py`
 - [x] **T19** [FR-17] Generate OWL, Unity Ontology pages and metric views. -> `3-semantics/build.py`, `3-semantics/generated/`
 - [x] **T20** [FR-17] Make `build.py` write every output into `3-semantics/generated/` (done: TTL, Unity pages and both metric views). -> `3-semantics/build.py`
 - [x] **T21** [FR-17] NVIDIA auto-ontology instructions and comparison script. -> `3-semantics/auto-ontology/`
@@ -46,16 +46,16 @@
 - [x] **T24** [FR-02, FR-05] Silver events and articles: typing, `NULLIF`, `ROW_NUMBER` de-duplication, web news only. -> `4-pipelines/duckdb/20_silver.sql`
 - [x] **T25** [FR-07, FR-08] Unnest themes and locations into `silver.article_themes`, `silver.article_countries`. -> `4-pipelines/duckdb/20_silver.sql`
 - [x] **T26** [FR-07, FR-08, FR-11] Gold dims, bridges and facts (additive daily events, reported date). -> `4-pipelines/duckdb/30_gold.sql`
-- [x] **T27** [FR-02, NFR-01, NFR-02] Orchestrate ingest -> ref -> SQL -> checks in one call. -> `src/pulse/pipeline.py`
+- [x] **T27** [FR-02, NFR-01, NFR-02] Orchestrate ingest -> ref -> SQL -> checks in one call. -> `src/pulse/pipelines/build.py`
 - [x] **T28** Explain the medallion pipeline for students. -> `4-pipelines/README.md`
 
 ## Phase 5: Agents
 
-- [x] **T29** [FR-13, NFR-04, NFR-05, NFR-06] Agent loop: risk-labelled tools, `guard_sql`, fenced results, approvals, turn budget. -> `src/pulse/harness.py`
-- [x] **T30** [FR-13] Analyst: ontology lookup, gold-only SQL, news search, citations. -> `src/pulse/agents.py`
-- [x] **T31** [FR-14] Briefing supervisor: delegates to the analyst, saves to `sandbox/`. -> `src/pulse/agents.py`
-- [x] **T32** [FR-15] Pipeline-ops: results, ledger, profile, inspect, runbook, proposal, re-ingest with approval. -> `src/pulse/agents.py`, `src/pulse/pipeline.py` (`reingest`)
-- [x] **T33** [FR-13, NFR-03] Scripted offline planner; Claude with `--live`. -> `src/pulse/planner.py`, `src/pulse/llm.py`
+- [x] **T29** [FR-13, NFR-04, NFR-05, NFR-06] Agent loop: risk-labelled tools, `guard_sql`, fenced results, approvals, turn budget. -> `src/pulse/agents/harness.py`
+- [x] **T30** [FR-13] Analyst: ontology lookup, gold-only SQL, news search, citations. -> `src/pulse/agents/team.py`
+- [x] **T31** [FR-14] Briefing supervisor: delegates to the analyst, saves to `sandbox/`. -> `src/pulse/agents/team.py`
+- [x] **T32** [FR-15] Pipeline-ops: results, ledger, profile, inspect, runbook, proposal, re-ingest with approval. -> `src/pulse/agents/team.py`, `src/pulse/pipelines/build.py` (`reingest`)
+- [x] **T33** [FR-13, NFR-03] Scripted offline planner; Claude with `--live`. -> `src/pulse/agents/planner.py`, `src/pulse/agents/llm.py`
 - [x] **T34** [FR-13, FR-14, FR-15] System prompts as markdown, one per agent. -> `5-agents/prompts/`
 - [x] **T35** [FR-13, FR-14, FR-15] Behavioural eval cases per agent (cites sources, refuses to write, waits for approval). -> `5-agents/evals/cases.yaml` (26 cases, `python run.py evals`)
 
@@ -70,7 +70,7 @@
 
 ## Phase 7: Operations
 
-- [x] **T42** [FR-16] Chaos lab: five faults on a copy, `chaos clear`. -> `src/pulse/chaos.py`
+- [x] **T42** [FR-16] Chaos lab: five faults on a copy, `chaos clear`. -> `src/pulse/ops/chaos.py`
 - [x] **T43** [FR-15, FR-16] One runbook per alarm, readable by people and by the ops agent. -> `8-ops/runbooks/`
 - [x] **T44** [FR-16] Operations lesson: fault -> check -> runbook -> who acts. -> `8-ops/README.md`
 - [x] **T45** [FR-03, FR-04, FR-05, FR-16] Unit tests for the pipeline: idempotent re-run, each fault caught by its check. -> `tests/test_pipeline.py`

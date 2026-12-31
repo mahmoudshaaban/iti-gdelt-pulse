@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from pulse.gdelt import FEEDS, feed_of
+from pulse.core.gdelt import FEEDS, feed_of
 
 if TYPE_CHECKING:                     # only for type hints: Databricks reuses read_rows() without DuckDB installed
     import duckdb

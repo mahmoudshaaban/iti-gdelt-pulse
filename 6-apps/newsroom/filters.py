@@ -15,8 +15,8 @@ from typing import Any
 import streamlit as st
 
 import queries
-from pulse import semantics
-from pulse.config import FOCUS_REGION
+from pulse.core.config import FOCUS_REGION
+from pulse.semantics import ontology as semantics
 from queries import TONE_MAX, TONE_MIN, Filters
 
 SCOPES = {"focus": f"Focus region ({FOCUS_REGION})", "world": "World", "choose": "Choose regions"}

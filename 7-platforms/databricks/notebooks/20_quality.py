@@ -8,7 +8,7 @@
 # MAGIC result from the outside: is bronze complete, did any file fail, does gold reconcile with silver, is every
 # MAGIC domain and country known?
 # MAGIC
-# MAGIC They are generated from `2-contracts/*.yaml` by `src/pulse/quality.py`, the **same files and the same code**
+# MAGIC They are generated from `2-contracts/*.yaml` by `src/pulse/contracts/quality.py`, the **same files and the same code**
 # MAGIC DuckDB uses: one contract, two engines. That works because the gold tables have identical names and columns,
 # MAGIC and every check is portable SQL (`information_schema.columns`, `COUNT`, `CASE`).
 # MAGIC Results go to `meta.dq_results`, where the pipeline-ops agent, the dashboard's *Data trust* page and Genie read them.
@@ -25,8 +25,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.getcwd(), "..", "..", ".."))   # bundle root: see 00_setup
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from pulse.quality import run_checks, summary
-from pulse.warehouse import SparkWarehouse
+from pulse.contracts.quality import run_checks, summary
+from pulse.core.warehouse import SparkWarehouse
 
 dbutils.widgets.text("catalog", "iti_gdelt")
 catalog = dbutils.widgets.get("catalog")

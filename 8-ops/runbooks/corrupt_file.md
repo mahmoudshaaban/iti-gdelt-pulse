@@ -37,5 +37,5 @@ SELECT status, COUNT(*) FROM meta.ingest_log GROUP BY status;   -- only 'loaded'
 ```
 
 **Prevent**
-- `src/pulse/fetch.py` opens each downloaded zip in memory before saving it, so a truncated download fails instead of being saved.
+- `src/pulse/pipelines/fetch.py` opens each downloaded zip in memory before saving it, so a truncated download fails instead of being saved.
 - Keep the ledger: a corrupt file is retried on every build until it loads, so it cannot be forgotten.

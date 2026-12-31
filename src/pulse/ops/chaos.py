@@ -16,8 +16,8 @@ from pathlib import Path
 
 import duckdb
 
-from pulse.config import FAULTS_DIR, SAMPLE_DIR, WAREHOUSE
-from pulse.gdelt import EVENT_COLUMNS, feed_of
+from pulse.core.config import FAULTS_DIR, SAMPLE_DIR, WAREHOUSE
+from pulse.core.gdelt import EVENT_COLUMNS, feed_of
 
 FAULTS = {
     "corrupt_zip": "Cut the zip file in half, so it cannot be opened.          -> ingest.no_corrupt_files",

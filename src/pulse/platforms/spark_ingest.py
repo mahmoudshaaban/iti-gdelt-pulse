@@ -3,7 +3,7 @@
 STATUS: tested on Databricks Free Edition (serverless), 2026-12-30.
 
 Why this step exists: Spark (and so Auto Loader) cannot read .zip files. So a small Python step opens each zip,
-checks it with the SAME read_rows() the DuckDB pipeline uses (src/pulse/ingest.py), and:
+checks it with the SAME read_rows() the DuckDB pipeline uses (src/pulse/pipelines/ingest.py), and:
   - good file -> writes its lines, unchanged, to  /Volumes/<catalog>/meta/files/landing/<feed>/<zip name>.tsv.gz
                  (one folder per feed: the pipeline has one streaming table per folder, bronze.events and bronze.gkg)
   - bad file  -> writes nothing there, only a ledger row in meta.ingest_log (status corrupt / empty / schema_drift)
@@ -29,8 +29,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from pulse.gdelt import FEEDS, feed_of
-from pulse.ingest import read_rows
+from pulse.core.gdelt import FEEDS, feed_of
+from pulse.pipelines.ingest import read_rows
 
 
 class Volumes:

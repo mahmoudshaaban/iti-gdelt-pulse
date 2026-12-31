@@ -1,6 +1,6 @@
 """Academy 4, data contracts: ODCS-style YAML in, SQL checks out, results stored for people and agents.
 
-The counts on this page come from pulse.quality (the code that really generates the checks) and from
+The counts on this page come from pulse.contracts.quality (the code that really generates the checks) and from
 meta.dq_results (the result of the last build). Pick a contract to see its YAML next to the SQL generated from it.
 """
 from __future__ import annotations
@@ -12,7 +12,8 @@ import streamlit as st
 import academy
 import queries
 import ui
-from pulse import chaos, quality
+from pulse.contracts import quality
+from pulse.ops import chaos
 
 academy.header("Data contracts", "Data contracts",
                "A promise from the team that produces a table to everyone who uses it: these columns exist, these rules "
@@ -84,7 +85,7 @@ academy.why("The contract is readable by people (review it in a pull request) an
             "YAML runs on DuckDB and on Databricks (notebooks/20_quality.py), so both engines agree on 'good data'.")
 academy.mistake("Writing engine-specific SQL in a check (a regex, a DuckDB-only function). Then the Databricks run "
                 "breaks. Keep checks portable: TRY_CAST, CASE, COUNT, LIKE, sub-queries.")
-academy.show_excerpt("src/pulse/quality.py", "def checks_for_table", "return out", 40,
+academy.show_excerpt("src/pulse/contracts/quality.py", "def checks_for_table", "return out", 40,
                      note="The whole generator: about 30 lines")
 
 # ----------------------------------------------------------------------------- prevent vs detect
@@ -104,7 +105,8 @@ st.subheader("Prove the alarms work: the chaos lab")
 faults = pd.DataFrame([{"fault": name, "what it does": text.split("->")[0].strip(),
                         "check that catches it": text.split("->")[-1].strip()} for name, text in chaos.FAULTS.items()])
 st.dataframe(faults, hide_index=True, width="stretch")
-st.caption("Read from `chaos.FAULTS` in src/pulse/chaos.py. Each fault writes a broken COPY; the clean file is never touched.")
+st.caption("Read from `chaos.FAULTS` in src/pulse/ops/chaos.py. "
+           "Each fault writes a broken COPY; the clean file is never touched.")
 if ui.PUBLIC_DEMO:
     st.caption("On the shared link the chaos lab is read-only. " + ui.PUBLIC_NOTE)
 st.page_link("views/chaos_ops.py", label="Open the Chaos lab + Ops page", icon=":material/science:")

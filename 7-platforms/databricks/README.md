@@ -37,8 +37,8 @@ The bundle root is `iti-gdelt-pulse/` (`databricks.yml`), so `bundle deploy` upl
 | `7-platforms/databricks/dashboard/` | the AI/BI dashboard as code (`gdelt_news_hub.lvdash.json`) | plays the role of `6-apps/` |
 | `7-platforms/databricks/genie/` | the Genie space: instructions, example SQL, `genie_agent.json` | |
 | `7-platforms/databricks/ontobricks/` | optional knowledge-graph lab | |
-| `7-platforms/databricks/generate_bronze.py` | writes `pipeline/01_bronze.sql` from `src/pulse/gdelt.py` | |
-| `src/pulse/` | the Python package: `gdelt.py`, `ingest.py`, `quality.py`, `semantics.py`, agents; plus `spark_ingest.py` and `SparkWarehouse` for Databricks | **yes** |
+| `7-platforms/databricks/generate_bronze.py` | writes `pipeline/01_bronze.sql` from `src/pulse/core/gdelt.py` | |
+| `src/pulse/` | the Python package, one subpackage per layer: `core/`, `contracts/`, `semantics/`, `pipelines/`, `agents/`; plus `platforms/spark_ingest.py` and `SparkWarehouse` for Databricks | **yes** |
 | `2-contracts/*.yaml` | one data contract per table: checks are generated from them | **yes, unchanged** |
 | `3-semantics/` | ontology, domains, regions; `build.py` generates OWL, Unity pages, metric views | **yes** |
 | `data/sample/` | 28 events + 28 gkg files (7 days, every 6 hours) | **yes** |
@@ -96,12 +96,12 @@ Job parameters (Run now with different parameters, or `--params`):
 
 | Concept | DuckDB track | Databricks track |
 |---|---|---|
-| Raw files → bronze | `src/pulse/ingest.py` inserts rows | `10_stage_files` + Auto Loader streaming tables |
+| Raw files → bronze | `src/pulse/pipelines/ingest.py` inserts rows | `10_stage_files` + Auto Loader streaming tables |
 | "Skip files already loaded" | ledger lookup | ledger lookup **and** Auto Loader checkpoints |
 | Silver / gold | `4-pipelines/duckdb/*.sql`, `CREATE OR REPLACE TABLE` | `pipeline/*.sql`, `CREATE OR REFRESH MATERIALIZED VIEW` |
 | `TRY_STRPTIME`, `UNNEST(string_split())`, `* EXCLUDE` | DuckDB | `try_to_timestamp`, `explode(split())`, `* EXCEPT` |
 | Data quality | contract checks after the build | **expectations inside** the pipeline + the same contract checks after |
-| Semantic layer | `src/pulse/semantics.py` + the agents' `lookup_ontology` tool | the same, plus UC metric views, Unity Ontology pages |
+| Semantic layer | `src/pulse/semantics/ontology.py` + the agents' `lookup_ontology` tool | the same, plus UC metric views, Unity Ontology pages |
 | "Talk to the data" | Streamlit app + agents | AI/BI dashboard + Genie + the same agents |
 | Read-only agents | `duckdb.connect(read_only=True)` | Unity Catalog `GRANT SELECT` to the job's principal |
 
@@ -157,7 +157,7 @@ The key never appears in code or in the job definition: the notebook reads it wi
 | `3-semantics/domains.yaml` (a theme pattern) | `python 3-semantics/build.py`, deploy, run the job | `ref.domain_rules` → bridge → `primary_domain` → dashboard, Genie, Unity pages, OWL |
 | `3-semantics/ontology.yaml` (a metric formula) | `python 3-semantics/build.py`, deploy, run the job | both metric views, Unity pages; agents read it directly |
 | `2-contracts/*.yaml` (a quality rule) | deploy, run the job | the next `quality` task, on Databricks and on DuckDB |
-| `src/pulse/gdelt.py` (a column list) | `python 7-platforms/databricks/generate_bronze.py`, deploy | `pipeline/01_bronze.sql` |
+| `src/pulse/core/gdelt.py` (a column list) | `python 7-platforms/databricks/generate_bronze.py`, deploy | `pipeline/01_bronze.sql` |
 
 ## Troubleshooting
 

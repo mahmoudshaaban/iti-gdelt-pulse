@@ -8,6 +8,6 @@ streamlit>=1.69.0      # the News Hub app (also installs altair and pydeck for c
 anthropic>=2.25.0      # only for --live (Claude); the offline planner does not need an API key
 
 # Optional, uncomment what you need:
-# databricks-sql-connector   # query a Databricks SQL warehouse from the laptop (src/pulse/warehouse.py)
+# databricks-sql-connector   # query a Databricks SQL warehouse from the laptop (src/pulse/core/warehouse.py)
 # pytest>=9.2.0              # tests
 # ruff>=0.17.8               # lint

@@ -29,8 +29,8 @@ from collections import Counter
 ROOT = os.path.abspath(os.path.join(os.getcwd(), "..", "..", ".."))   # bundle root: see 00_setup
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from pulse import spark_ingest as si
-from pulse.config import SAMPLE_DIR  # <bundle root>/data/sample, uploaded by `databricks bundle deploy`
+from pulse.core.config import SAMPLE_DIR  # <bundle root>/data/sample, uploaded by `databricks bundle deploy`
+from pulse.platforms import spark_ingest as si
 
 dbutils.widgets.text("catalog", "iti_gdelt")
 dbutils.widgets.text("online_files", "0")
@@ -51,8 +51,8 @@ print("re-packed", si.repack_sample(SAMPLE_DIR, vols), "sample files into", vols
 
 # Optional: the live feed, for the whole world. Same download code as `python run.py build --online N` on the laptop.
 if online_files > 0:
-    from pulse.fetch import download_slot
-    from pulse.gdelt import recent_timestamps
+    from pulse.core.gdelt import recent_timestamps
+    from pulse.pipelines.fetch import download_slot
 
     for ts in recent_timestamps(online_files):
         got = download_slot(ts, vols.raw)            # writes raw/events/*.zip and raw/gkg/*.zip

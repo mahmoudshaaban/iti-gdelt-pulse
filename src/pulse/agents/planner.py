@@ -19,9 +19,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from pulse import semantics
-from pulse.config import FOCUS_REGION
-from pulse.harness import Reply, Tool, ToolCall
+from pulse.agents.harness import Reply, Tool, ToolCall
+from pulse.core.config import FOCUS_REGION
+from pulse.semantics import ontology as semantics
 
 LABEL = "offline: scripted planner (no AI, no cost)"
 

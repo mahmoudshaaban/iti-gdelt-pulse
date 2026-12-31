@@ -5,7 +5,9 @@ import streamlit as st
 
 import queries
 import ui
-from pulse import chaos, local, pipeline
+from pulse.apps import local
+from pulse.ops import chaos
+from pulse.pipelines import build as pipeline
 
 st.title("Chaos lab + Ops")
 ui.lesson("Human in the loop", "The pipeline-ops agent collects evidence (READ), writes a fix proposal (WRITE) and asks "

@@ -7,7 +7,7 @@ import streamlit as st
 import filters
 import queries
 import ui
-from pulse import semantics
+from pulse.semantics import ontology as semantics
 from queries import metric
 
 f = filters.current()

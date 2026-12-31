@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 import ui
-from pulse import local
+from pulse.apps import local
 
 st.title("Ask the analyst")
 ui.lesson("Agentic AI", "An agent is a model in a loop with tools. The analyst may only READ: look up the ontology, list "

@@ -13,7 +13,7 @@ import streamlit as st
 import academy
 import queries
 import ui
-from pulse import semantics
+from pulse.semantics import ontology as semantics
 
 academy.header("Ontologies & knowledge graphs", "Semantic layer",
                "Tables say how many. An ontology says what things mean and how they connect. Everything on this page is "

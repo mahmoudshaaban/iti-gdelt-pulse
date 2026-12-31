@@ -15,7 +15,7 @@
         data/sample/ (committed) + data/online/ (--online) + data/faults/ (chaos lab)
                                │
   ┌────────────────────────────▼──────────────────────────────┐
-  │ INGEST  src/pulse/ingest.py                               │   bad file -> a row in meta.ingest_log
+  │ INGEST  src/pulse/pipelines/ingest.py                               │   bad file -> a row in meta.ingest_log
   │ BRONZE  bronze.events, bronze.gkg   (raw text + lineage)  │   (status + reason), never a crash
   └────────────────────────────┬──────────────────────────────┘
   ┌────────────────────────────▼──────────────────────────────┐   3-semantics/*.yaml
@@ -31,7 +31,7 @@
   └───────┬─────────────────────┬─────────────────────┬───────┘
           │                     │                     │
   2-contracts/*.yaml     5-agents + src/pulse     6-apps/newsroom (Streamlit News Hub)
-  -> quality.py checks   analyst / briefing /     feed, filters, radar, health,
+  -> quality checks      analyst / briefing /     feed, filters, radar, health,
   -> meta.dq_results     pipeline-ops (READ,      agents, chaos lab
                          WRITE sandbox, EXTERNAL
                          with human approval)
@@ -50,9 +50,9 @@
 | D4 | **Themes -> domains mapping** in `3-semantics/domains.yaml` (SQL `LIKE` patterns + `min_hits`) | Thousands of GDELT themes, seven human domains. A readable rule file anyone can edit; no model needed. | An ML classifier (opaque, hard to test), an LLM per article (slow, costs money) | FR-07, NFR-03 |
 | D5 | **Bridge tables** for article x domain and article x country | An article is about several domains and mentions several countries: a many-to-many relationship. A bridge keeps facts at one row per article. | A list column in the fact (breaks first normal form, cannot join) | FR-07, FR-10 |
 | D6 | **Additive daily event fact** (`events`, `articles`, `tone_sum`, `goldstein_sum`) | Sums roll up correctly to any level; averages are computed at query time from the sums. | Storing averages (wrong when re-aggregated) | FR-09, FR-11 |
-| D7 | **ODCS-style YAML contracts** that generate SQL checks (`src/pulse/quality.py`) | A contract is readable by people and executable by machines. One check = one SQL returning `bad`. | Great Expectations / dbt tests (more setup for a one-hour lecture) | FR-06, NFR-08 |
+| D7 | **ODCS-style YAML contracts** that generate SQL checks (`src/pulse/contracts/quality.py`) | A contract is readable by people and executable by machines. One check = one SQL returning `bad`. | Great Expectations / dbt tests (more setup for a one-hour lecture) | FR-06, NFR-08 |
 | D8 | **One semantic source** (`3-semantics/`) generating OWL, Unity Ontology pages and **metric views** | Edit a formula once and every consumer gets it: agents, dashboard, Genie, OntoBricks. | Copying definitions into each tool (they drift apart) | FR-09, FR-17 |
-| D9 | **A plain Python agent loop** (`src/pulse/harness.py`) with risk-labelled tools | Students can read the whole loop in one screen: model -> tool calls -> fenced results -> answer. | A large agent framework (hides the lesson) | FR-13, FR-14, FR-15 |
+| D9 | **A plain Python agent loop** (`src/pulse/agents/harness.py`) with risk-labelled tools | Students can read the whole loop in one screen: model -> tool calls -> fenced results -> answer. | A large agent framework (hides the lesson) | FR-13, FR-14, FR-15 |
 | D10 | **Scripted offline planner** by default, Claude with `--live` | The demo runs free and repeatable in class; the live model is a switch. | Live model only (costs money, needs an account) | NFR-03 |
 | D11 | **Streamlit** News Hub on the laptop; **AI/BI dashboard + Genie** on Databricks | Streamlit is pure Python; AI/BI and Genie are the native Databricks way to browse and to ask questions. | A React front end (too much code for the lesson) | FR-10, FR-11, FR-12, FR-18 |
 | D12 | **Thinned committed sample**: every MENA row plus a fixed 1 in 4 of the rest of the world (checksum of the row id) | Keeps the repository small while staying worldwide and reproducible. | Full files (about 44 MB), MENA only (no world view) | NFR-09, FR-01 |
@@ -80,6 +80,6 @@ dim_cameo_root ──< fct_event_sources (1 per event, with source_url for citat
 | YAML reads `NO` (Norway) as `false` (the "Norway problem") | A country lands in "Other" | Quote every code in `regions.yaml` | `gold.dim_country.few_unknown_regions` |
 | A model invents numbers | Wrong answers that sound right | Gold-only SQL, citations required, ontology formulas | `guard_sql`, analyst prompt |
 | Text inside a news article tries to instruct the model (prompt injection) | Agent misbehaves | Tool results fenced as untrusted data; `EXTERNAL` tools need a human | `harness.fence`, `Context.approve` |
-| Live model costs money in class | Surprise bill | Offline planner by default; `--live` is explicit | `src/pulse/planner.py` |
+| Live model costs money in class | Surprise bill | Offline planner by default; `--live` is explicit | `src/pulse/agents/planner.py` |
 | DuckDB SQL and Spark SQL differ | The two tracks drift apart | Portable SQL in contracts; the same YAML runs on both | [../2-contracts/README.md](../2-contracts/README.md) |
 | GDELT is machine-coded | Places and actors can be wrong | Every answer carries the caveat "coverage, not ground truth" | `ontology.yaml` `caveat` |

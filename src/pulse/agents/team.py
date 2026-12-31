@@ -18,11 +18,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pulse import semantics as ontology
-from pulse.config import FOCUS_REGION, PROMPTS_DIR, RUNBOOKS_DIR
-from pulse.gdelt import EVENT_COLUMNS, feed_of
-from pulse.harness import EXTERNAL, LLM, READ, WRITE, Agent, Tool, Trace, guard_sql, run_agent
-from pulse.warehouse import Warehouse
+from pulse.agents.harness import EXTERNAL, LLM, READ, WRITE, Agent, Tool, Trace, guard_sql, run_agent
+from pulse.core.config import FOCUS_REGION, PROMPTS_DIR, RUNBOOKS_DIR
+from pulse.core.gdelt import EVENT_COLUMNS, feed_of
+from pulse.core.warehouse import Warehouse
+from pulse.semantics import ontology
 
 
 @dataclass

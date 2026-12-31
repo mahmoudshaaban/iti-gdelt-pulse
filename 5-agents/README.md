@@ -14,9 +14,9 @@ anything that changes the real system.
 
 | Idea | Why | Where |
 |---|---|---|
-| **The loop** | An agent = a model + a briefing + tools, in a loop: the model asks for a tool, the harness checks and runs it, appends the result, repeats until a final answer or the turn budget ends. | `src/pulse/harness.py` `run_agent` |
-| **Prompts are files** | A briefing is a document people review in pull requests, not a string buried in code. `{focus_region}` comes from `config.py`. | `5-agents/prompts/*.md`, loaded by `agents.load_prompt` |
-| **Tool descriptions are prompts** | The model picks tools from their descriptions, so each says *what* it does and *when* to use it. | `src/pulse/agents.py` |
+| **The loop** | An agent = a model + a briefing + tools, in a loop: the model asks for a tool, the harness checks and runs it, appends the result, repeats until a final answer or the turn budget ends. | `src/pulse/agents/harness.py` `run_agent` |
+| **Prompts are files** | A briefing is a document people review in pull requests, not a string buried in code. `{focus_region}` comes from `core/config.py`. | `5-agents/prompts/*.md`, loaded by `pulse.agents.team.load_prompt` |
+| **Tool descriptions are prompts** | The model picks tools from their descriptions, so each says *what* it does and *when* to use it. | `src/pulse/agents/team.py` |
 | **Risk levels** | READ runs automatically. WRITE only touches `sandbox/` and is reversible. EXTERNAL changes the real system and waits for a human. | `harness.py` `READ / WRITE / EXTERNAL` |
 | **Least privilege** | The analyst has no WRITE or EXTERNAL tool at all: a prompt injection cannot make it do what it has no tool for. | `analyst_tools` |
 | **SQL guard** | `run_sql` accepts ONE `SELECT` on `gold.*`, refuses writes, file functions and other schemas, and caps rows at 200. The DuckDB connection is also read-only (defence in depth). | `harness.guard_sql` |
@@ -28,8 +28,8 @@ anything that changes the real system.
 | **Supervisor / worker** | The briefing agent cannot query; it delegates. The analyst sees only the question, so each question must stand alone. | `briefing_tools.ask_analyst` |
 | **Runbooks** | Ops reads the team's agreed procedure before proposing a fix, instead of improvising. | `read_runbook`, `8-ops/runbooks/*.md` |
 | **Trace** | Every step, SQL, citation and pending approval is recorded and shown. Nothing is hidden. | `harness.Trace` |
-| **Offline mode** | A scripted planner plays the model, so the whole demo runs free and deterministic. It is not AI, and the UI says so. | `src/pulse/planner.py` |
-| **Evals** | Behaviour tests: given a task, did the agent call the right tools, avoid forbidden ones, cite sources, wait for approval? | `5-agents/evals/cases.yaml`, `src/pulse/evals.py` |
+| **Offline mode** | A scripted planner plays the model, so the whole demo runs free and deterministic. It is not AI, and the UI says so. | `src/pulse/agents/planner.py` |
+| **Evals** | Behaviour tests: given a task, did the agent call the right tools, avoid forbidden ones, cite sources, wait for approval? | `5-agents/evals/cases.yaml`, `src/pulse/agents/evals.py` |
 
 ## Try it
 
@@ -76,6 +76,6 @@ is missing (no protests in Egypt in the sample, no headline for a keyword) it sa
 - Change how an agent behaves: edit its prompt in `prompts/`. Prompts drive the live model only (the offline
   planner is scripted), so test a prompt change with a few `--live` questions; `python run.py evals` guards the
   tools, the SQL guard and the approval gate.
-- Add a tool: write it in `src/pulse/agents.py` with a risk level and a description that says when to use it,
+- Add a tool: write it in `src/pulse/agents/team.py` with a risk level and a description that says when to use it,
   then add an eval case.
 - Add a metric or a domain: edit `3-semantics/`, not the agents. They pick it up through `lookup_ontology`.

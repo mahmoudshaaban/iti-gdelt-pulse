@@ -1,10 +1,10 @@
 """The DuckDB pipeline, end to end:
 
     3-semantics/*.yaml ──► ref.*        reference data (countries, domains, CAMEO codes)
-    data/**/*.zip      ──► bronze.*     raw copy + ledger              (src/pulse/ingest.py)
+    data/**/*.zip      ──► bronze.*     raw copy + ledger              (src/pulse/pipelines/ingest.py)
     bronze             ──► silver.*     typed, de-duplicated           (4-pipelines/duckdb/20_silver.sql)
     silver + ref       ──► gold.*       star schema                    (4-pipelines/duckdb/30_gold.sql)
-    every table        ──► meta.dq_results   data contracts            (2-contracts/*.yaml, src/pulse/quality.py)
+    every table        ──► meta.dq_results   data contracts            (2-contracts/*.yaml, src/pulse/contracts/quality.py)
 
 Deterministic code only: no model call ever moves or changes data (constitution rule 1).
 """
@@ -16,11 +16,12 @@ from typing import Any
 
 import duckdb
 
-from pulse import ingest, semantics
-from pulse.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SQL_DIR, WAREHOUSE
-from pulse.gdelt import FEEDS, feed_of
-from pulse.quality import run_checks, summary
-from pulse.warehouse import DuckDBWarehouse
+from pulse.contracts.quality import run_checks, summary
+from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SQL_DIR, WAREHOUSE
+from pulse.core.gdelt import FEEDS, feed_of
+from pulse.core.warehouse import DuckDBWarehouse
+from pulse.pipelines import ingest
+from pulse.semantics import ontology as semantics
 
 
 def input_files() -> list[Path]:

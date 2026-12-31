@@ -39,7 +39,7 @@ python run.py ask "latest technology news in Egypt" --live
 ```
 
 In the app, switch on **Use Claude (live)** in the sidebar. The model is `claude-opus-5-6`
-(`src/pulse/config.py`). It needs 30-day data retention on the API account. Every question is billed.
+(`src/pulse/core/config.py`). It needs 30-day data retention on the API account. Every question is billed.
 
 ---
 
@@ -52,7 +52,7 @@ In the app, switch on **Use Claude (live)** in the sidebar. The model is `claude
                  │
                  ▼   data/sample/ (committed)  +  data/online/ (--online)  +  data/faults/ (chaos lab)
    ┌─────────────────────────────────────────────────────────────────────────────┐
-   │ BRONZE  exact raw copy + ledger (meta.ingest_log)          src/pulse/ingest.py │
+   │ BRONZE  exact raw copy + ledger (meta.ingest_log)          src/pulse/pipelines/ingest.py │
    │ SILVER  typed, cleaned, de-duplicated            4-pipelines/duckdb/20_silver  │
    │ GOLD    star schema: dims, facts, bridges        4-pipelines/duckdb/30_gold    │
    └─────────────────────────────────────────────────────────────────────────────┘
@@ -95,7 +95,8 @@ iti-gdelt-pulse/
 ├── 6-apps/         newsroom/ (the Streamlit News Hub: 7 product pages + an 8-page Academy)
 ├── 7-platforms/    databricks/ (bundle resources, Lakeflow SQL, notebooks, dashboard, Genie, OntoBricks)
 ├── 8-ops/          runbooks/ (one per alarm) and the chaos-lab lesson
-├── src/pulse/      the engine: Python package used by both platforms
+├── src/pulse/      the engine: Python package used by both platforms, one subpackage per layer:
+│                     core/ contracts/ semantics/ pipelines/ agents/ apps/ platforms/ ops/
 ├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
 ├── tests/          57 offline unit and UI tests
 ├── sandbox/        the only folder agents may write to (git-ignored)
@@ -108,6 +109,8 @@ iti-gdelt-pulse/
 | Choice | Why it helps |
 |---|---|
 | **Declarative assets apart from code** | Specs, contracts, semantics, SQL and prompts are files people can read and review in a pull request without reading Python. |
+| **Code mirrors the layers** (`src/pulse/<layer>/`) | `src/pulse/contracts/` runs `2-contracts/`, `src/pulse/agents/` runs `5-agents/`, and so on, so you find the code for a layer by its name. Python can't import a folder whose name starts with a digit, so the code can't sit inside `2-contracts/` itself. |
+| **Unnumbered folders are not layers** | `src/` (code), `tests/`, `data/` and `sandbox/` serve every layer, so they get no number. |
 | **Contracts first** (`2-contracts/` before the pipeline) | You decide what "good data" means before you write the code that produces it. The checks are generated, not hand-coded. |
 | **Meaning in one place** (`3-semantics/`) | The pipeline, the app, the agents, the metric views and Genie all read the same definitions, so they cannot disagree. |
 | **Prompts and evals are versioned assets** (`5-agents/`) | An agent's briefing is a document. Its behaviour is tested by eval cases, like code. |
@@ -133,13 +136,13 @@ links every requirement to code and to a test. This follows [Spec Kit](https://g
 - **Notice:** every acceptance test is something you can run. FR-06 says "101 checks, from 8 contracts", and the command prints exactly that.
 - **Exercise:** pick FR-05 in `traceability.md`. Follow it to `20_silver.sql` and to the check `silver.events.global_event_id.unique`.
 
-### Lesson 2. Data engineering fundamentals (`4-pipelines/`, `src/pulse/ingest.py`)
+### Lesson 2. Data engineering fundamentals (`4-pipelines/`, `src/pulse/pipelines/ingest.py`)
 
 **Concept.** Data moves through layers, and each layer does one testable job: bronze keeps the raw copy,
 silver cleans it, gold shapes it for questions. A ledger (`meta.ingest_log`) remembers every file, so a
 re-run never loads a file twice (**idempotent**), and a bad file becomes a row, not a crash.
 
-- **Open:** `4-pipelines/README.md`, `src/pulse/ingest.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`.
+- **Open:** `4-pipelines/README.md`, `src/pulse/pipelines/ingest.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`.
 - **Try:** `python run.py build` twice. The second run prints `"skipped": 56` and the same row counts:
 
   ```text
@@ -154,10 +157,10 @@ re-run never loads a file twice (**idempotent**), and a bad file becomes a row, 
 
 **Concept.** A data contract is a promise from the producer of a table to everyone who uses it: these
 columns exist and these rules hold. Here each contract is a YAML file in the style of
-[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/quality.py` turns **8 contracts
+[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/contracts/quality.py` turns **8 contracts
 into 101 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
 
-- **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/quality.py`.
+- **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/contracts/quality.py`.
 - **Try:** `python run.py contracts` (94 `error` checks, 7 `warn` checks). Then open the app page **Data trust**.
 - **Notice:** `required: true` and `unique: true` generate checks for free. Hand-written rules carry a `remedy` that points to a runbook.
 - **Exercise:** add a `quality:` rule to `gold.articles.yaml` that fails when an article has an empty title. Rebuild and find it in the output.
@@ -180,14 +183,14 @@ GKG themes), `regions.yaml` (198 countries in 8 regions).
   that a human then reviews. These three are optional and untested.
 - **Exercise:** add the synonym `sit-in` to CAMEO code `"14"` in `ontology.yaml`. Then run `python run.py ask "sit-in per day in Israel"`.
 
-### Lesson 5. Agentic AI: the harness (`5-agents/`, `src/pulse/harness.py`)
+### Lesson 5. Agentic AI: the harness (`5-agents/`, `src/pulse/agents/harness.py`)
 
 **Concept.** An agent is a model + a briefing + tools, in a loop. The model only **asks** for tool calls;
 the harness decides. Every tool has a risk level: `READ` runs, `WRITE` only touches `sandbox/`, `EXTERNAL`
 waits for a human. The SQL guard allows one `SELECT` on `gold.*` tables, capped at 200 rows. Tool output is
 fenced as untrusted data. Every step goes into a trace.
 
-- **Open:** `src/pulse/harness.py` (189 lines, the whole loop), `5-agents/README.md`, `5-agents/prompts/analyst.md`.
+- **Open:** `src/pulse/agents/harness.py` (189 lines, the whole loop), `5-agents/README.md`, `5-agents/prompts/analyst.md`.
 - **Try:** `python run.py ask "latest technology news in Egypt"`. The trace shows:
 
   ```text
@@ -206,7 +209,7 @@ fenced as untrusted data. Every step goes into a trace.
 window, delegates self-contained questions to the analyst (a fresh sub-agent that sees only the question),
 and saves the briefing with a `WRITE` tool.
 
-- **Open:** `briefing_tools` in `src/pulse/agents.py`, `5-agents/prompts/briefing.md`.
+- **Open:** `briefing_tools` in `src/pulse/agents/team.py`, `5-agents/prompts/briefing.md`.
 - **Try:** `python run.py brief`, or the app page **Daily briefing**. The offline run makes 11 `ask_analyst` calls and writes `sandbox/briefing-2026-12-20.md`.
 - **Notice:** the briefing is dated by the **data** (`get_data_window`), not by today's date.
 - **Exercise:** why must each delegated question name the region and the domain? (Hint: what does the sub-agent see?)
@@ -217,7 +220,7 @@ and saves the briefing with a `WRITE` tool.
 5 ways. A named check catches each fault. The pipeline-ops agent collects evidence, reads the runbook, writes
 a fix proposal and asks before re-loading.
 
-- **Open:** `8-ops/README.md`, `8-ops/runbooks/corrupt_file.md`, `src/pulse/chaos.py`.
+- **Open:** `8-ops/README.md`, `8-ops/runbooks/corrupt_file.md`, `src/pulse/ops/chaos.py`.
 - **Try:**
 
   ```text
@@ -295,12 +298,12 @@ The quiz, glossary and exercises live in `6-apps/newsroom/academy_content.yaml`,
 
 | Slide component | What it is here | Where | Number to remember |
 |---|---|---|---|
-| GDELT 2.0 feed | Events + GKG, worldwide, every 15 minutes | `src/pulse/gdelt.py`, `fetch.py` | 61 + 27 columns; 56 sample files |
+| GDELT 2.0 feed | Events + GKG, worldwide, every 15 minutes | `src/pulse/core/gdelt.py`, `fetch.py` | 61 + 27 columns; 56 sample files |
 | Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 21 tables |
 | Semantic layer + CAMEO ontology | metrics, domains, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 20 CAMEO codes, 198 countries |
-| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/quality.py` | 8 contracts, 101 checks |
-| Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents.py`, `5-agents/` | 14 tools, 26 eval cases |
-| Chaos lab | five faults, each caught by a named check | `src/pulse/chaos.py`, `8-ops/runbooks/` | 5 faults, 7 runbooks |
+| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 8 contracts, 101 checks |
+| Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents/team.py`, `5-agents/` | 14 tools, 26 eval cases |
+| Chaos lab | five faults, each caught by a named check | `src/pulse/ops/chaos.py`, `8-ops/runbooks/` | 5 faults, 7 runbooks |
 | 1 command | build if needed, open the app | `run.py` | `python run.py`, fresh build about 9 s |
 | Specs trail | constitution -> spec -> plan -> tasks -> traceability | `1-specs/` | 10 principles, 18 FR, 9 NFR, 14 decisions |
 

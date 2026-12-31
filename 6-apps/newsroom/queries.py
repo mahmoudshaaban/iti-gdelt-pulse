@@ -19,8 +19,8 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
-from pulse import semantics
-from pulse.config import WAREHOUSE
+from pulse.core.config import WAREHOUSE
+from pulse.semantics import ontology as semantics
 
 # Tone slider bounds. GDELT tone runs from -100 to +100 but news sits between about -25 and +25.
 # A slider pushed to an end means "no limit on that side" (so extreme or missing tone is not hidden).

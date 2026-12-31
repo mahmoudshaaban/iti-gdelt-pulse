@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 from urllib.parse import urlparse
 
-from pulse.config import MAX_ROWS
+from pulse.core.config import MAX_ROWS
 
 # ----------------------------------------------------------------------------- risk levels
 READ = "READ"          # no side effects (queries, lookups) -> runs automatically

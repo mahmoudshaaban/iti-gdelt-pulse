@@ -23,6 +23,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
+import pandas as pd
 import streamlit as st
 
 import i18n
@@ -41,10 +42,12 @@ WINDOW_HOURS = {"24h": 24, "3d": 72, "7d": 168}
 
 
 def defaults() -> dict[str, Any]:
-    return {"f_domain": ALL, "f_sub": ALL, "f_region": WORLD, "f_country": "", "f_query": "", "f_window": "7d"}
+    return {"f_domain": ALL, "f_sub": ALL, "f_region": WORLD, "f_country": "", "f_query": "", "f_window": "7d", "f_tag": ""}
 
 
 def _init() -> None:
+    if "f_tag" not in st.session_state:                 # a shared link such as ?tag=person:donald trump opens filtered
+        st.session_state["f_tag"] = str(st.query_params.get("tag", ""))
     for key, value in defaults().items():
         st.session_state.setdefault(key, value)
     st.session_state.update(st.session_state.pop("_pending", {}))
@@ -147,6 +150,11 @@ def bar(window: bool = True, search: bool = True, region: bool = True, subtopics
         name = country_names().get(f.countries[0], f.countries[0])
         if st.button(t("filters.country_chip", name=name), icon=":material/close:", help=t("filters.country_chip_help")):
             set_filter(country="")
+    active = tag()
+    if active:                                              # the tag chip: what is filtered, and a click removes it
+        st.button(t("filters.tag_chip", name=ui.tag_label(*active)), icon=":material/close:", key="tag-chip",
+                  help=t("filters.tag_chip_help"), on_click=set_tag, args=("",), type="primary")
+    _tag_to_url()
     st.session_state["_filters"] = f
     return f
 
@@ -166,3 +174,120 @@ def current() -> Filters:
     """The filters chosen on this run (pages without the bar, such as the agents, read them here)."""
     return st.session_state.get("_filters") or from_state()
 
+
+
+# ----------------------------------------------------------------------------- the tag filter: people, organisations, themes
+# A tag is one string "kind:value", for example "person:donald trump", "org:google" or "theme:ECON_INFLATION".
+# It lives in st.session_state["f_tag"] (so every news page sees it) and in the URL (?tag=...), so a reload or a
+# shared link keeps it. The Explore page and the Latest news feed apply it; Reset clears it with the other filters.
+TAG_KINDS = ("person", "org", "theme")
+
+
+def tag() -> tuple[str, str] | None:
+    """The active tag as (kind, value), or None."""
+    kind, _, value = str(st.session_state.get("f_tag") or "").partition(":")
+    return (kind, value) if kind in TAG_KINDS and value else None
+
+
+def tag_key(kind: str, value: str) -> str:
+    """(kind, value) -> the "kind:value" string stored in session_state and in the URL."""
+    return f"{kind}:{value}"
+
+
+def set_tag(key: str) -> None:
+    """Apply a tag ("kind:value", or "" to clear it). Safe as a widget callback: f_tag is not a widget's key."""
+    st.session_state["f_tag"] = key
+    st.session_state["_chart_epoch"] = st.session_state.get("_chart_epoch", 0) + 1   # chips and charts forget old clicks
+
+
+def _tag_to_url() -> None:
+    """Streamlit empties the URL on a page change: write the tag back (or remove it), like prefs.bar() does for lang."""
+    if st.session_state.get("f_tag"):
+        st.query_params["tag"] = st.session_state["f_tag"]
+    elif "tag" in st.query_params:
+        del st.query_params["tag"]
+
+
+def tag_clause(alias: str = "a") -> tuple[str, list[Any]]:
+    """SQL condition (on gold.fct_articles `alias`) for the active tag, plus its parameter. No tag: TRUE.
+
+    persons and organizations are ';'-separated lowercase lists in the gold table, so we split them and look for an
+    exact member (a "donald trump" tag must not match "donald trump jr"). Themes come from silver.article_themes.
+    """
+    active = tag()
+    if not active:
+        return "TRUE", []
+    kind, value = active
+    if kind == "theme":
+        return f"{alias}.article_id IN (SELECT article_id FROM silver.article_themes WHERE theme = ?)", [value]
+    column = "persons" if kind == "person" else "organizations"   # only two fixed column names reach the SQL text
+    return f"list_contains(string_split(coalesce({alias}.{column}, ''), ';'), ?)", [value]
+
+
+def articles(f: Filters, body: str, extra: tuple[Any, ...] = ()) -> pd.DataFrame:
+    """queries.articles() plus the active tag: run `body` (a SELECT that reads from `fa`) on the filtered articles."""
+    where, params = queries.article_where(f)
+    tag_sql, tag_params = tag_clause()
+    cte = f"WITH fa AS (SELECT a.* FROM gold.fct_articles a WHERE {where} AND {tag_sql}) "
+    return queries.run(cte + body, [*params, *tag_params, *extra])
+
+
+def story_count(f: Filters) -> int:
+    """Stories (distinct headlines) for the filters and the tag: the number in the feed's caption."""
+    if not tag():
+        return queries.story_count(f)
+    return int(articles(f, "SELECT COUNT(DISTINCT lower(trim(coalesce(title, url)))) AS n FROM fa").n[0])
+
+
+def feed(f: Filters, limit: int, order: str = "newest") -> pd.DataFrame:
+    """queries.feed() plus the active tag (one row per story, newest first or most outlets first).
+
+    Without a tag this IS queries.feed(). With one, it runs the same story query on the tagged articles.
+    (If the tag moves into queries.Filters one day, this copy can go.)
+    """
+    if not tag():
+        return queries.feed(f, limit, order)
+    order_by = "s.outlets DESC, s.published_at DESC, s.article_id" if order == "outlets" else "s.published_at DESC, s.article_id"
+    return articles(f, f"""
+        , stories AS (
+            SELECT fa.*, COUNT(DISTINCT fa.source_name) OVER (PARTITION BY lower(trim(coalesce(fa.title, fa.url)))) AS outlets,
+                   ROW_NUMBER() OVER (PARTITION BY lower(trim(coalesce(fa.title, fa.url)))
+                                      ORDER BY fa.published_at DESC, fa.article_id) AS rn
+            FROM fa)
+        SELECT s.article_id, s.published_at, s.title, s.url, s.source_name, s.primary_domain, s.tone, s.outlets,
+               c.country_name, c.country_fips,
+               (SELECT string_agg(b.subtopic, ' · ' ORDER BY b.theme_hits DESC, b.subtopic)
+                FROM gold.bridge_article_subtopic b
+                WHERE b.article_id = s.article_id AND b.domain = s.primary_domain) AS subtopics
+        FROM stories s LEFT JOIN gold.dim_country c ON c.country_fips = s.primary_country_fips
+        WHERE s.rn = 1 ORDER BY {order_by} LIMIT ?""", extra=(limit,))
+
+
+# Themes worth showing as tags: the ones the semantic layer (3-semantics/domains.yaml) maps to a subtopic.
+# The thousands of other GKG themes (TAX_ETHNICITY, CRISISLEX_CRISISLEXREC ...) are machine noise for a reader.
+CURATED_THEMES = ("SELECT DISTINCT theme FROM silver.article_themes t "
+                  "WHERE EXISTS (SELECT 1 FROM ref.subtopic_rules r WHERE t.theme LIKE r.theme_pattern)")
+
+
+def story_tags(article_ids: tuple[str, ...]) -> dict[str, list[tuple[str, str]]]:
+    """The chips for news cards: first person, first organisation and the most specific curated theme per article."""
+    if not article_ids:
+        return {}
+    df = queries.run(f"""
+        WITH curated AS ({CURATED_THEMES}),
+             popular AS (SELECT theme, COUNT(*) AS n FROM silver.article_themes WHERE theme IN (SELECT theme FROM curated)
+                         GROUP BY 1),
+             -- the most SPECIFIC theme: the rarest one that is still common enough (30+ articles) to be worth a click;
+             -- the most common one would put "Forests, rivers, oceans" (any mention of a river) on half the cards
+             top_theme AS (SELECT t.article_id, arg_min(t.theme, p.n) AS theme
+                           FROM silver.article_themes t JOIN popular p USING (theme) WHERE p.n >= 30
+                           AND t.article_id IN ({queries.marks(article_ids)}) GROUP BY 1)
+        SELECT a.article_id, nullif(split_part(coalesce(a.persons, ''), ';', 1), '') AS person,
+               nullif(split_part(coalesce(a.organizations, ''), ';', 1), '') AS org, tt.theme
+        FROM gold.fct_articles a LEFT JOIN top_theme tt USING (article_id)
+        WHERE a.article_id IN ({queries.marks(article_ids)})""", [*article_ids, *article_ids])
+    out: dict[str, list[tuple[str, str]]] = {}
+    for r in df.itertuples():
+        out[r.article_id] = [(kind, value) for kind, value in (("person", r.person), ("org", r.org), ("theme", r.theme))
+                             if isinstance(value, str) and value]
+    return out

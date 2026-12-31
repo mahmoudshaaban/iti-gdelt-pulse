@@ -1,0 +1,56 @@
+# The Knowledge graph page (views/knowledge_graph.py, built by graph.py). Read by i18n.t("knowledge_graph.<key>").
+# Translations: ../ar/knowledge_graph.yaml and ../de/knowledge_graph.yaml (same keys, same {placeholders}).
+title: Knowledge graph
+lesson_concept: Knowledge graph
+lesson: "Topics, countries, people, organisations and outlets as one network: two nodes are linked when the same articles mention both. Hover for a summary, click to drill through."
+what_title: What is a knowledge graph, and how is this one built?
+what_body: |
+  A **knowledge graph** stores facts as **nodes** (things) and **edges** (how they relate), so you can follow
+  connections instead of reading tables one by one.
+
+  This one is built from the gold tables, following the ontology in `3-semantics/ontology.yaml`:
+  - **Ontology classes become node kinds:** Domain and Subtopic (`gold.bridge_article_domain`, `bridge_article_subtopic`),
+    Country (`bridge_article_country`), Person and Organisation (the `persons` and `organizations` columns of
+    `gold.fct_articles`) and Source, the outlet (`source_name`).
+  - **Relationships become edges:** two nodes are linked when the same articles mention both (co-occurrence).
+    The edge weight is the number of shared articles. Only the strongest edges are drawn, so the graph stays readable.
+  - **Size and colour:** node size = articles (area grows with the count), colour = node kind, edge width = shared articles.
+
+  Click a kind in the legend to hide or show it; scroll to zoom, drag to move. The filters above apply to everything.
+academy_link: "Learn more: ontologies and knowledge graphs in the Academy"
+kinds:
+  domain: Category
+  subtopic: Subcategory
+  country: Country
+  person: Person
+  organization: Organisation
+  outlet: Outlet
+search: Find a node
+search_placeholder: Find a topic, country, person, organisation or outlet...
+hops_label: Neighbourhood
+hops_1: 1 hop
+hops_2: 2 hops
+reset: Show the whole graph
+reset_help: Leave the focus and draw the whole graph again.
+focus_on: "Focused on {name} ({hops}): only the articles around this node are drawn."
+stats: "{nodes} nodes · {edges} edges · size = articles, colour = kind, line width = shared articles"
+hint: Click a node to see its stories, trend and strongest neighbours; click a line to see the stories two nodes share.
+tip:
+  articles: "{n} articles"
+  latest: "Latest: {title}"
+  shared: "{n} shared articles"
+details:
+  articles: Articles
+  tone: Average tone
+  tone_help: "GDELT tone from -100 (very negative) to +100 (very positive); most news sits between -10 and +5."
+  trend: Articles per day
+  focus1: Focus (1 hop)
+  focus2: Focus (2 hops)
+  focus_help: "Redraw the graph around this node: 1 hop = its direct neighbours, 2 hops = also their neighbours."
+  open_feed: "Read all {name} stories in the Feed"
+  neighbours: Strongest neighbours (shared articles)
+  neighbour_help: Open this node's details.
+  stories: Latest stories
+  no_stories: No stories in the current filters.
+  edge_help: The stories below mention both nodes. Open either node to continue.
+  open_node: "Open {name}"

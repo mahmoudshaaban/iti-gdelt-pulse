@@ -10,3 +10,16 @@ learn_more: Weiterlernen
 go_deeper: "Tiefer einsteigen: {level}"
 related: "Verwandte Konzepte: Folgen Sie einem Link, um zu sehen, wo dieses Konzept noch verwendet wird"
 explore_blocks: "Jeden Baustein erkunden:"
+# Lernfortschritt (progress.py): Kontrollkästchen, Anzeige, Seitenbalken und Meilensteine.
+progress:
+  studied: "✓ Das habe ich gelernt"
+  studied_help: Haken Sie an, wenn Sie diesen Abschnitt einer Kollegin oder einem Kollegen erklären könnten. Er zählt für Ihre Akademie-Roadmap.
+  link_box: Diese Ressource als erledigt markieren
+  complete: Gelernt
+  sidebar_title: Mein Akademie-Fortschritt
+  items: "{n} / {total} Elemente abgehakt"
+  this_page: "Diese Seite: {pct} % ({n} / {total} Elemente)"
+  milestone_25: "25 % der Roadmap geschafft. Ein guter Anfang – weiter so!"
+  milestone_50: "Halbzeit: 50 % der Roadmap geschafft."
+  milestone_75: "75 % geschafft. Die letzte Etappe!"
+  milestone_100: "100 %! Sie haben jedes Thema der Akademie behandelt. Erklären Sie es jetzt jemand anderem."

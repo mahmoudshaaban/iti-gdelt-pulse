@@ -51,11 +51,67 @@ all_severities: Alle Schweregrade
 read_contract: Einen Contract lesen (die Zusage hinter den Prüfungen)
 contract_file: Contract-Datei
 lineage:
-  title: "Datenherkunft (Lineage): Bronze -> Silber -> Gold"
+  title: "Datenherkunft (Lineage): von den GDELT-Dateien bis zu Seiten und Agenten"
   note: >-
-    Bronze speichert jede Datei genau so, wie sie ankam. Silber ergänzt Typen, entfernt Duplikate und zerlegt Listen.
-    Gold ist ein Sternschema, gebaut für Abfragen. Die Zahlen kommen live aus dem Data Warehouse.
+    Aus dem SQL der Pipeline selbst gezeichnet (src/pulse/pipelines/lineage.py liest jedes CREATE ... FROM / JOIN),
+    daher kann es nicht vom Code abweichen. Von links nach rechts: Dateien, Bronze und Referenzdaten, Silber, Gold,
+    dann die App-Seiten und Agenten, die Gold lesen. Farbe = Data-Contract-Prüfungen des Knotens, Größe = Zeilen.
+    Fahren Sie mit der Maus über einen Knoten für Details, klicken Sie ihn für Prüfungen und Nachbarn an. Ziehen
+    verschiebt, Scrollen zoomt.
   rows: "{n} Zeilen"
+  checks_line: "Prüfungen: {ok} bestanden · {bad} fehlgeschlagen"
+  built_by: "Gebaut von: {file}"
+  shared_queries: Gemeinsame Nachrichtenabfragen (queries.py)
+  agent_planner: "Agenten-Werkzeuge: Analyst + Briefing (planner.py)"
+  agent_team: Agententeam (team.py)
+  kind:
+    file: Quelldatei
+    table: Tabelle
+    app: App-Seite (liest Gold)
+    agent: Agent (liest Gold)
+  status:
+    pass: Prüfungen bestanden
+    warn: Warnung
+    fail: Prüfung fehlgeschlagen
+    none: keine Prüfungen
+    reader: Leser
+  trace: Fehler zurückverfolgen
+  trace_help: Hebt jeden fehlerhaften Knoten und den ganzen Weg davor hervor, zurück bis zu den Quelldateien.
+  trace_found: >-
+    Fehlgeschlagen: {nodes}. Beginnen Sie mit **{first}**, dem fehlerhaften Knoten, der am weitesten vorne liegt:
+    Eine kaputte Eingabe lässt oft auch die Tabellen danach scheitern. Betroffene Leser weiter hinten: {readers}.
+  trace_none: >-
+    Nichts zurückzuverfolgen: Alle Prüfungen bestehen. Beschädigen Sie im Chaos-Labor eine Datei, bauen Sie neu und
+    sehen Sie dann zu, wie der rote Pfad erscheint.
+  click_hint: Klicken Sie einen Knoten an, um seine Prüfungen, seine Quellen und seine Abnehmer zu sehen.
+  m_rows: Zeilen
+  m_checks: Bestandene Prüfungen
+  m_upstream: Knoten davor (upstream)
+  m_downstream: Knoten danach (downstream)
+  reads: "Liest aus:"
+  feeds: "Beliefert:"
+fresh:
+  title: Aktualität (Alter der Daten)
+  status:
+    fresh: aktuell
+    late: verspätet
+    stale: veraltet
+  meaning:
+    fresh: Der neueste Artikel liegt höchstens einen GDELT-Slot (plus Verzögerung) zurück.
+    late: Der neueste Artikel ist einige Stunden alt. Eine Aktualisierung bringt neuere Meldungen.
+    stale: Die Daten sind älter als sechs Stunden. Klicken Sie auf „Neueste Nachrichten laden“.
+  data_age: Neuester Artikel
+  data_age_help: Alter von MAX(published_at) in gold.fct_articles, gemessen an der echten Uhr (UTC).
+  ingest_age: Letzte Ingestion
+  ingest_age_help: Alter der neuesten Zeile im Protokoll meta.ingest_log (wann zuletzt eine Datei geladen wurde).
+  min: "{n} Min."
+  h: "{n} Std."
+  d: "{n} Tage"
+  caption: >-
+    SLA: GDELT veröffentlicht alle {cadence} Minuten; aktuell = höchstens {fresh} Min. alt, verspätet = höchstens
+    {late} Std., älter = veraltet. Nur zur Information, keine Contract-Prüfung: Die eingecheckte Stichprobe ist eine
+    feste Momentaufnahme, veraltet also von selbst und würde jeden Build scheitern lassen. In einer Live-Pipeline wird
+    daraus ein Aktualitäts-SLA im Data Contract, und der Pipeline-Ops-Agent erklärt den Alarm anhand seines Runbooks.
 sql: Das SQL, das Silber und Gold baut
 ledger:
   title: Ingest-Protokoll (meta.ingest_log)

@@ -10,6 +10,11 @@ objectives:
   - Eine Liste von GDELT-Themes selbst klassifizieren, mit derselben Regel wie im SQL.
   - Begründen, warum eine Kennzahl genau einmal definiert sein muss, und zeigen, wo diese Demo sie definiert.
   - Erklären, warum ein Agent, der zuerst die semantische Schicht fragt, weniger erfindet.
+  - Taxonomie, Ontologie, semantische Schicht und Wissensgraph in einem Stack anordnen und sagen, was jede Schicht der darunterliegenden hinzufügt.
+  - Einen echten Artikel durch alle vier Sichten verfolgen, mit der Datei und den Spalten, in denen jede Sicht steht.
+  - Die Ontologie von ontology.yaml bis zur Pipeline, zum Agenten, zu Databricks und zu den Evals verfolgen.
+  - Erklären, was OntoBricks, Unity Ontology und Metric Views jeweils auf Databricks beitragen, und welchen Status sie haben.
+  - Einen automatischen Ontologie-Entwurf ausführen und entscheiden, welche seiner Vorschläge die Prüfschranke passieren dürfen.
 
 diagrams:
   overview:
@@ -66,6 +71,99 @@ diagrams:
       - {label: Werkzeuge und Risiko, page: academy_agents, section: tools_and_risk}
       - {label: Agenten in dieser Demo, page: academy_agents, section: agents_in_demo}
       - {label: Evals, page: academy_agents, section: safety_evals}
+  semantic_stack:
+    title: "Der semantische Stack: Jede Schicht fügt eine Art von Bedeutung hinzu"
+    height: 620
+    code: |
+      flowchart TB
+        D[("Daten<br/>silver.article_themes, gold.fct_articles")]
+        T["1 · Taxonomie<br/>domains.yaml<br/>Technologie › KI & Automatisierung"]
+        O["2 · Ontologie<br/>ontology.yaml, gdelt.ttl<br/>ein Artikel erwähnt ein Land"]
+        S["3 · Semantische Schicht<br/>metrics: und metric_view.sql<br/>MEASURE(article_count)"]
+        K["4 · Wissensgraph<br/>Gold-Brückentabellen, OntoBricks, Graph-Seite<br/>dieser Artikel → Vereinigte Arabische Emirate"]
+        A["KI-Agenten<br/>lookup_ontology, run_sql"]
+        B["BI und die App<br/>AI/BI-Dashboard, Genie, News Hub"]
+        D -->|"ist ein: jeden Artikel einer Schublade zuordnen"| T
+        T -->|"definiert: was Dinge sind, wie sie zusammenhängen"| O
+        O -->|"berechnet: eine Formel pro Zahl"| S
+        S -->|"verbindet: reale Dinge als Knoten und Kanten"| K
+        D -.->|"Zeilen werden Kanten"| K
+        S --> B
+        S --> A
+        K --> A
+    caption: "Lesen Sie es von unten nach oben als Frage, die immer reicher wird: Welche Schublade? → Was ist es? → Wie viele, auf eine Weise berechnet? → Womit ist es verbunden? Der Wissensgraph wird aus den Daten gefüllt und von der Ontologie geformt."
+    links:
+      - {label: Taxonomie, section: taxonomy_vs_ontology}
+      - {label: Ontologie, section: what_is_ontology}
+      - {label: Semantische Schicht, section: semantic_layer}
+      - {label: Wissensgraph, section: knowledge_graph}
+      - {label: KI-Agenten, section: grounding_agents}
+      - {label: "Ein Artikel, vier Sichten", section: same_data_four_ways}
+      - {label: "Graph oder semantische Schicht?", section: kg_vs_semantic_layer}
+      - {label: Den Live-Wissensgraphen öffnen, page: knowledge_graph}
+  end_to_end:
+    title: "Eine Datei voller Bedeutung, sechs Abnehmer: die Ontologie von Anfang bis Ende"
+    code: |
+      flowchart LR
+        Y["ontology.yaml + domains.yaml + regions.yaml"] --> P["ontology.py: ein einziger Leser"]
+        P --> R[("ref-Tabellen, dann Gold-Dimensionen und Brückentabellen")]
+        Y --> B["build.py"]
+        B --> MV["metric_view.sql: Unity Catalog Metric Views"]
+        B --> UP["unity_pages.json: Unity Catalog Pages"]
+        Y --> X["export_owl.py"]
+        X --> OW["OWL + R2RML: OntoBricks-Graph"]
+        P --> L["Werkzeug lookup_ontology"]
+        L --> A["Analyst-Agent: ein SELECT mit unserer Formel"]
+        R --> A
+        A --> E["Execution Evals: dieselben Zahlen wie das geprüfte SQL"]
+        W[("Silber: Themes, Personen, Organisationen")] --> AU["auto_ontology.py: Kandidaten"]
+        AU --> H{"Menschliche Prüfung"}
+        H -- angenommen, per Pull Request --> Y
+    caption: "Bedeutung wird einmal geschrieben, links. Alles rechts wird daraus generiert oder gelesen, deshalb kann nichts auseinanderlaufen. Der einzige Weg in ontology.yaml führt über einen geprüften Pull Request: Maschinelle Vorschläge enden an der Prüfschranke."
+    links:
+      - {label: Der Weg Schritt für Schritt, section: ontology_end_to_end}
+      - {label: Metric Views, section: semantic_layer}
+      - {label: OntoBricks und Unity Ontology, section: ontology_databricks}
+      - {label: Fundierter Agent, section: grounding_agents}
+      - {label: Automatische Vorschläge, section: auto_ontology}
+      - {label: Execution Evals, page: academy_agents, section: safety_evals}
+  databricks_map:
+    title: "Wohin unsere Ontologie auf Databricks wandert"
+    code: |
+      flowchart LR
+        Y["3-semantics: das geprüfte YAML"] --> MV["Metric Views: zertifizierte Zahlen"]
+        Y --> PG["UC Pages, als DRAFT"]
+        PG --> S{"Steward veröffentlicht"}
+        Y --> OB["OntoBricks: OWL + R2RML"]
+        MV --> UO["Unity Ontology: modelliertes Wissen"]
+        S --> UO
+        Q["Dashboards, SQL, Notebooks"] -.-> LS["Gelernte Snippets"]
+        LS -.-> UO
+        UO --> G["Genie und jeder MCP-Agent"]
+        OB --> KG[("Wissensgraph: SPARQL, SHACL")]
+        KG --> G
+    caption: "Durchgezogene Linien: Bedeutung, die wir schreiben und prüfen. Gepunktete Linien: Wissen, das Databricks selbst lernt. Widersprechen sich beide, stellt Unity Ontology das modellierte Wissen an die erste Stelle."
+    links:
+      - {label: Databricks im Detail, section: ontology_databricks}
+      - {label: Metric Views, section: semantic_layer}
+      - {label: Wissensgraphen, section: knowledge_graph}
+      - {label: Einsatz durch Agenten, section: ontology_agentic_de}
+  auto_pipeline:
+    title: "Automatischer Aufbau einer Ontologie: Die Maschine schlägt vor, ein Mensch entscheidet"
+    code: |
+      flowchart LR
+        D[("Tabellen, Abfrageverlauf, Dokumente")] --> P1["1. Profilieren: was vorkommt, wie oft, womit"]
+        P1 --> P2["2. Vorschlagen: Klassen und Beziehungen, mit Belegzahlen"]
+        P2 --> P3["3. Benennen und beschreiben: ein LLM"]
+        P3 --> G{"4. Menschliche Prüfschranke"}
+        G -- angenommen --> PR["5. Pull Request auf ontology.yaml"]
+        PR --> T["Neu bauen, Data Contracts, Evals"]
+        G -- abgelehnt --> X["Verworfen, mit Begründung"]
+    caption: "Die Schritte 1 und 2 sind günstig und wiederholbar. In Schritt 3 hilft ein LLM, und genau dort kann es auch Dinge erfinden. Schritt 4 geht nie an die Maschine über."
+    links:
+      - {label: Automatischer Aufbau, section: auto_ontology}
+      - {label: Dieselbe Schranke für Aktionen von Agenten, page: academy_harness, section: checkpoints}
+      - {label: Data Contracts nach dem Neubau, page: academy_contracts, section: checks}
 
 tables:
   four_words:
@@ -89,6 +187,59 @@ tables:
       - ["W3C SKOS", "ein Standard für Taxonomien und Thesauri (broader / narrower)", "der Baum Domäne -> Unterkategorie"]
       - ["Graphdatenbanken (Neo4j und andere)", "speichern Wissensgraphen und fragen sie ab", "die Verknüpfungen Artikel -> Land -> Region in Gold"]
     caption: Diese Demo hält bewusst alles in kleinen YAML-Dateien, damit Studierende das ganze semantische Modell in zehn Minuten lesen können.
+  stack_compare:
+    title: Taxonomie, Ontologie, semantische Schicht und Wissensgraph im Vergleich
+    columns: [Konzept, Beantwortet, Struktur, Formale Sprache, Wer es nutzt, Wo es in Pulse liegt, Wie es einem Agenten hilft]
+    rows:
+      - ["Taxonomie", "In welche Schublade gehört es?", "ein Baum (broader / narrower)", "SKOS oder eine einfache YAML-Liste", "Menschen, die stöbern und filtern", "3-semantics/domains.yaml (Domänen › Unterkategorien); gold.bridge_article_domain, gold.bridge_article_subtopic", "Routing: wählt die passende Kategorie und den passenden Filter für eine Frage"]
+      - ["Ontologie", "Was ist es, und wie kann es mit anderem zusammenhängen?", "ein Schema mit Regeln: Klassen, Beziehungen, Einschränkungen", "OWL und RDFS auf RDF; oder YAML, wie hier", "Modellierer, Data Engineers, Reasoner, Agenten", "3-semantics/ontology.yaml (classes, relationships); generated/gdelt.ttl", "Grounding: erfährt, dass CAMEO 14 = Protest ist und welche Tabelle die Artikel enthält"]
+      - ["Semantische Schicht (semantisches Modell)", "Wie berechnen wir diese Zahl, jedes Mal gleich?", "Kennzahlen und Dimensionen über den Tabellen", "YAML plus SQL (dbt MetricFlow, Metric Views); DAX in Power BI; OSI / Ossie für den Austausch", "BI-Tools, Dashboards, Apps, Agenten", "metrics: und dimensions: in ontology.yaml; generated/metric_view.sql (gold.mv_articles, gold.mv_events)", "korrekte Kennzahlen: nutzt die vereinbarte Formel, statt SQL zu erfinden"]
+      - ["Wissensgraph", "Welche realen Dinge sind verknüpft, und wie?", "ein Graph aus Instanzen: Knoten und Kanten", "RDF-Tripel (SPARQL) oder ein Property Graph (Cypher, GQL)", "Analysten beim Erkunden, Suche, GraphRAG-Agenten", "gold.bridge_article_country, gold.bridge_article_domain, fct_articles.persons / organizations; graph.py; die Seite Wissensgraph; OntoBricks", "Multi-Hop-Schlussfolgern: geht vom Artikel zu Land, Medium und Personen"]
+    caption: "Lesen Sie die Tabelle von oben nach unten: Jede Zeile fügt etwas hinzu. Echte Systeme kombinieren alle vier; Pulse schreibt die ersten drei einmal in 3-semantics/ und leitet den vierten aus Gold ab."
+  same_data_four_ways:
+    title: "Ein echter Artikel, vier Sichten (article_id 20261225000000-66)"
+    columns: [Sicht, "Die Frage, die sie beantwortet", "Wo es steht (Datei, Tabelle, Spalten)", Was sie über diesen Artikel sagt]
+    rows:
+      - ["Rohdaten", "Was hat GDELT erfasst?", "silver.article_themes (article_id, theme); gold.fct_articles (title, source_name, published_date, tone, persons, organizations)", "„Zoro Marketing and Technology DWC-LLC Appoints Ammar Towir as Chief Executive Officer“, stratfordbeaconherald.com, 25.12.2026, Tonalität 1,02, 31 maschinelle Themen wie TECH_AUTOMATION, SCIENCE, TAX_MILITARY_TITLE_OFFICER"]
+      - ["Taxonomie", "Welche Schublade?", "domains.yaml: Technology (min_hits 1) › AI & automation [TECH_AUTOMATION, …] und Science & space [SCIENCE, …]; gold.bridge_article_subtopic (domain, subtopic, theme_hits)", "Technologie › KI & Automatisierung (und Technologie › Wissenschaft & Raumfahrt). Außerdem Sicherheit & Konflikte › Krieg & Militär, weil „Chief Executive OFFICER“ Themen für militärische Dienstgrade erzeugt hat"]
+      - ["Ontologie", "Was für Dinge sind das, und wie können sie zusammenhängen?", "ontology.yaml: Klassen Article (gold.fct_articles, article_id), Country, Domain, Source; Beziehungen mentions, coversDomain, publishedBy; generated/gdelt.ttl (:Article, :mentions …)", "Dies ist ein Article. Er kann viele Länder erwähnen, viele Domänen abdecken und wird von genau einer Source veröffentlicht. tone ist ein Attribut des Artikels, kein eigenes Ding"]
+      - ["Semantische Schicht", "Wie viele, auf die vereinbarte Weise berechnet?", "ontology.yaml: metrics.article_count = COUNT(DISTINCT article_id), article_tone = AVG(tone); generated/metric_view.sql: iti_gdelt.gold.mv_articles (published_date, domain = PRIMÄRE Domäne, country)", "Wird EINMAL gezählt, in der Primärdomäne Technologie (Gleichstand 2:2 mit Sicherheit & Konflikte, entschieden durch die Reihenfolge in domains.yaml), in der Woche ab 21.12.2026, per SELECT DATE_TRUNC('WEEK', published_date), domain, MEASURE(article_count) … GROUP BY ALL"]
+      - ["Wissensgraph", "Womit ist er verbunden?", "gold.bridge_article_country (country_fips, mentions); gold.bridge_article_domain (domain, theme_hits); gold.fct_articles (source_name, persons, organizations); 6-apps/newsroom/graph.py", "Kanten von diesem Artikel zu Vereinigte Arabische Emirate (AE, 2 Erwähnungen, Region Naher Osten & Nordafrika), Technologie, Sicherheit & Konflikte, KI & Automatisierung, der Person „ammar towir“, der Organisation „newsfile corp“ und dem Medium stratfordbeaconherald.com"]
+    caption: "Dieselben Zeilen, vier Fragen. Beachten Sie den Fehler, der nach oben wandert: Aus einer CEO-Meldung wurde in der Taxonomie „Sicherheit & Konflikte“ und im Graphen eine Kante. Bedeutungsschichten sind nur so gut wie die Regeln darunter."
+  ontology_consumers:
+    title: "Wer in GDELT Pulse die Ontologie liest, und was er davon hat"
+    columns: [Abnehmer, Liest, Nutzen]
+    rows:
+      - [Pipeline, "`ontology.py` -> `ref.cameo_root`, `ref.domain_rules`, `ref.countries`", "Gold-Dimensionen und Brückentabellen entstehen aus Daten, nicht aus Code: Eine neue Domäne ist eine Änderung im YAML"]
+      - [Data Contracts, "`gold.dim_domain.matches_semantics`, `gold.dim_country.few_unknown_regions`", "Eine fehlerhafte Zuordnung lässt den Build scheitern (so wurde das Norwegen-Problem entdeckt)"]
+      - [App, "`queries.metric(...)`", "Jedes Diagramm nutzt dieselbe Formel wie die Agenten"]
+      - [Analyst-Agent, "`lookup_ontology` (ein READ-Werkzeug)", "Unsere Bedeutung und Formeln statt Vermutungen; er verweigert die Antwort, wenn eine Formel fehlt"]
+      - ["Werkzeug `search_news`", "`domain_names()`, `region_names()`, `resolve_country()`", "Unbekannte Filterwerte werden zu hilfreichen Fehlermeldungen statt zu leeren oder falschen Abfragen"]
+      - [Execution Evals, geprüftes SQL vs. das SQL des Agenten, "Eine stillschweigend geänderte Formel fällt auf, selbst wenn die Antwort noch plausibel klingt"]
+      - [Databricks, "`metric_view.sql`, `unity_pages.json`, `gdelt_ontobricks.ttl` + `gdelt_r2rml.ttl`", "Genie, Dashboards und ein Wissensgraph teilen unsere Definitionen"]
+    caption: "Sieben Abnehmer, eine Quelle der Bedeutung. Ändern Sie eine Definition einmal, und alle ziehen beim nächsten Build nach."
+  ontology_platforms:
+    title: "Ontologie-Werkzeuge am Markt (Stand: 31. Dezember 2026)"
+    columns: [Werkzeug, Anbieter und Status, Was es leistet, Was es in dieser Demo speist]
+    rows:
+      - [Unity Catalog Metric Views, "Databricks; GA seit April 2026 (einige Join-Funktionen in Beta)", "Eine verwaltete Formel pro Kennzahl, mit Synonymen für KI-Werkzeuge", "`3-semantics/generated/metric_view.sql`"]
+      - ["Unity Ontology (früher Genie Ontology)", "Databricks; GA (November 2026), umbenannt im Dezember 2026; erster Open-Source-Code auf einem Branch von Unity Catalog OSS", "Domänen, Pages, Metric Views (modelliert) plus aus der Nutzung gelernte Snippets, gewichtet mit OntoRank, bereitgestellt über MCP", "`unity_pages.json` (Pages, angelegt als DRAFT)"]
+      - [OntoBricks, "Databricks Labs; v0.10.0; Quellcode verfügbar, kein offizieller Support", "OWL-Ontologie + R2RML-Mapping auf UC-Tabellen -> Wissensgraph mit SPARQL, SHACL, OWL 2 RL und MCP", "`gdelt_ontobricks.ttl` + `gdelt_r2rml.ttl`"]
+      - [NVIDIA Auto Ontology, "NVIDIA; Apache-2.0; v1.5.0 (Dezember 2026)", "Entwirft mit Nemotron-Modellen eine semantische Schicht aus Schemas, Abfrageverlauf und Stichproben; Fachleute zertifizieren; MCP für Agenten", "`3-semantics/auto-ontology/` (optional, Docker + Schlüssel)"]
+      - [NVIDIA txt2kg, "NVIDIA-Playbook für DGX Spark und DGX Station", "Ein lokales LLM extrahiert Tripel aus Dokumenten nach ArangoDB oder Neo4j", "nicht genutzt: Unsere Eingabe sind Tabellen, keine Dokumente"]
+      - ["`auto_ontology.py` (diese Demo)", "Offline-Lehrskript, ohne LLM", "Schlägt Kandidaten für Klassen und Beziehungen mit Belegzahlen vor und stoppt an der Prüfschranke", "`silver.article_themes`, Personen, Organisationen"]
+    caption: "Produktnamen ändern sich schnell (aus Genie Ontology wurde in sechs Wochen Unity Ontology). Lernen Sie die Aufgaben: zertifizierte Zahlen, verwaltete Definitionen, ein Graph der Verbindungen, maschinelle Entwürfe mit menschlicher Prüfung."
+  hand_vs_auto:
+    title: "Handgeschriebene vs. automatische Ontologie"
+    columns: [Frage, "Handgeschrieben (unsere ontology.yaml)", "Automatischer Entwurf (NVIDIA, OntoBricks Generate, auto_ontology.py)"]
+    rows:
+      - [Zeit bis zur ersten Version, Stunden bis Wochen, Minuten]
+      - ["Findet Tabellen, Spalten und Joins", "ja, wenn jemand hinschaut", "ja, systematisch"]
+      - ["Weiß, dass CAMEO-Code 14 Protest bedeutet", "ja, aus dem Codebook", nur wenn ein Dokument oder eine Stichprobe es sagt]
+      - ["Weiß, dass GDELT Berichterstattung zählt, nicht Wahrheit", ja (der Vorbehalt), nein]
+      - [Typische Fehler, "Lücken und veraltete Teile", "erfundene Klassen, Rauschen, das für Struktur gehalten wird, gemeinsames Auftreten, das für eine Beziehung gehalten wird"]
+      - [Wer sie freigibt, die verantwortliche Person der Ontologie, "dieselbe verantwortliche Person: Zertifizierung oder Prüfung ist die Aufgabe, die kein Werkzeug abnimmt"]
+    caption: "Bewährt ist beides: Lassen Sie die Maschine vorschlagen, messen Sie jeden Vorschlag, und lassen Sie einen Menschen entscheiden."
 
 sections:
   what_is_ontology:
@@ -428,6 +579,530 @@ sections:
       - {page: academy_agents, section: tools_and_risk}
       - {page: academy_agents, section: safety_evals}
       - {page: academy_contracts, section: contracts_and_agents}
+  semantic_stack:
+    title: "Der semantische Stack: Taxonomie, Ontologie, semantische Schicht, Wissensgraph"
+    summary: Vier Arten, Bedeutung aufzuschreiben. Jede baut auf der vorherigen auf und beantwortet eine neue Frage.
+    beginner:
+      body: |
+        **Semantik** heißt einfach *Bedeutung*. Eine Tabelle kann `14` in einer Spalte speichern; Semantik ist das
+        Wissen, dass `14` *Protest* bedeutet. Struktur (Spalten, Typen) beherrschen Computer mühelos. Bedeutung fehlt
+        ihnen, und genau dort irren sich Menschen, Dashboards und KI-Agenten am häufigsten.
+
+        Stellen Sie sich eine **Bibliothek** vor und vier Arten, ihre Bedeutung aufzuschreiben:
+
+        | In der Bibliothek | Der Begriff | Was er hinzufügt |
+        |---|---|---|
+        | Die Regalschilder: *Wissenschaft › Informatik › KI* | **Taxonomie** | in welche Schublade ein Buch gehört |
+        | Die Regeln: *Ein Buch hat einen oder mehrere Autoren, ein Autor ist eine Person, ein Buch behandelt Themen* | **Ontologie** | was Dinge sind und wie sie zusammenhängen dürfen |
+        | Die vereinbarten Definitionen der Bibliothekarin: *„beliebtes Buch“ = mehr als 100 Ausleihen pro Monat* | **Semantische Schicht** | wie eine Zahl jedes Mal gleich berechnet wird |
+        | Das tatsächliche Netz: *dieses Buch, von dieser Autorin, im Dezember 130-mal ausgeliehen* | **Wissensgraph** | die realen Dinge und ihre Verbindungen |
+
+        **In GDELT Pulse:** *Technologie › KI & Automatisierung* ist die Taxonomie (`domains.yaml`). *Ein Artikel
+        erwähnt ein Land* ist die Ontologie (`ontology.yaml`). *article_count = COUNT(DISTINCT article_id)* ist die
+        semantische Schicht. *Dieser Artikel erwähnt die Vereinigten Arabischen Emirate* ist eine Kante im Wissensgraphen.
+
+        Drei Irrtümer, die Sie gleich ablegen können:
+        - *„Ein Wissensgraph ist eine Ontologie.“* Nein: Die Ontologie ist das Regelwerk, der Graph sind die eingetragenen Fakten.
+        - *„Eine semantische Schicht ist eine Liste von Kategorien.“* Nein: Kategorien sind eine Taxonomie; eine semantische Schicht berechnet Zahlen.
+        - *„Ohne RDF keine Ontologie.“* Nein: Die Ontologie von Pulse ist eine kleine YAML-Datei. RDF ist nur ein Weg, sie zu veröffentlichen.
+      links:
+        - {title: "Wikipedia: Semantics", url: "https://en.wikipedia.org/wiki/Semantics", kind: article}
+        - {title: "W3C: Standards des Semantic Web", url: "https://www.w3.org/standards/semanticweb/", kind: docs}
+        - {title: "Noy and McGuinness: Ontology Development 101", url: "https://protege.stanford.edu/publications/ontology_development/ontology101.pdf", kind: paper}
+    intermediate:
+      body: |
+        **Woher die Begriffe stammen: das Semantic Web.** 2001 schlugen Tim Berners-Lee, James Hendler und Ora Lassila
+        ein Web vor, das Maschinen lesen können. Das W3C machte daraus einen Stapel von Standards, der bis heute das
+        Referenzvokabular ist:
+        - **RDF**: Jede Aussage ist ein Tripel *Subjekt – Prädikat – Objekt*, und jedes Ding hat eine globale ID (IRI),
+          z. B. `<https://example.org/gdelt-pulse#Domain_Technology>`.
+        - **SKOS**: ein schlanker Standard für Taxonomien und Thesauri: `skos:prefLabel`, `skos:altLabel` (Synonyme),
+          `skos:broader` / `skos:narrower` (der Baum).
+        - **RDFS und OWL**: Sprachen für Ontologien: Klassen, Eigenschaften mit Domain und Range sowie Logik (disjunkte
+          Klassen, Kardinalität), die ein Reasoner prüfen kann.
+        - **SPARQL** zum Abfragen von Tripeln, **SHACL** zum Validieren (eine Art Data Contract für Graphen).
+
+        **So stapeln sich die Schichten in Pulse**, eine Datei pro Schicht:
+        1. Taxonomie: `3-semantics/domains.yaml`, 7 Domänen mit Unterkategorien und Themenmustern.
+        2. Ontologie: `classes` und `relationships` in `3-semantics/ontology.yaml`. `3-semantics/build.py`
+           veröffentlicht sie als OWL/Turtle (`generated/gdelt.ttl`); Synonyme werden zu `skos:altLabel`, Themenmuster zu `skos:hiddenLabel`.
+        3. Semantische Schicht: `metrics` und `dimensions` in derselben Datei, generiert als Unity-Catalog-Metric-Views
+           (`generated/metric_view.sql`).
+        4. Wissensgraph: Die Gold-Brückentabellen sind seine Kanten; `6-apps/newsroom/graph.py` zeichnet sie auf der
+           Seite Wissensgraph, und OntoBricks kann daraus auf Databricks RDF-Tripel machen.
+
+        **„Semantische Schicht“ in der Industrie heute.** Dieselbe Idee unter verschiedenen Namen: der **dbt Semantic
+        Layer** (semantische Modelle und Kennzahlen, berechnet von MetricFlow), **Databricks Metric Views** (Dimensionen
+        und Measures in YAML, abgefragt mit `MEASURE()`), **semantische Modelle in Power BI** (Tabellen, Beziehungen und
+        DAX-Measures; bis 2023 *Datasets* genannt). Weil jedes Tool sein eigenes Format hatte, starteten Snowflake,
+        Salesforce/Tableau, dbt Labs und andere im September 2025 den **Open Semantic Interchange (OSI)**: ein
+        YAML-Format für Kennzahlen, Dimensionen und Joins. Im Juli 2026 kam er als **Apache Ossie** in den Apache
+        Incubator. Das Projekt ist jung; betrachten Sie es als Richtung, die man beobachten sollte, nicht als fertigen Standard.
+
+        **Wann reicht welche Schicht?**
+        - Nur Filter und Navigation → eine Taxonomie reicht.
+        - Mehrere Teams oder Agenten müssen sich auf die Bedeutung einigen → eine Ontologie ergänzen (YAML genügt für den Anfang).
+        - Dashboards und Agenten müssen dieselben Zahlen liefern → eine semantische Schicht ergänzen.
+        - Die Fragen drehen sich um Verbindungen („wer hängt mit wem zusammen, über zwei oder drei Schritte“) → einen Wissensgraphen ergänzen.
+      links:
+        - {title: "W3C SKOS Primer", url: "https://www.w3.org/TR/skos-primer/", kind: docs}
+        - {title: "W3C RDF 1.1 Primer", url: "https://www.w3.org/TR/rdf11-primer/", kind: docs}
+        - {title: "W3C OWL 2 Overview", url: "https://www.w3.org/TR/owl2-overview/", kind: docs}
+        - {title: "dbt: About the dbt Semantic Layer", url: "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl", kind: docs}
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+        - {title: "Microsoft Learn: Semantische Modelle in Power BI", url: "https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-understand", kind: docs}
+    advanced:
+      body: |
+        **Die genauen Unterscheidungen**, die die meisten Diskussionen beenden:
+        - **Schema und Fakten (TBox und ABox).** In der Beschreibungslogik enthält die *TBox* die Begriffe (Klassen,
+          Eigenschaften, Axiome), die *ABox* die Aussagen über Individuen. Eine Ontologie ist überwiegend TBox; ein
+          Wissensgraph sind ABox-Daten, die von einer TBox geordnet werden. Tom Grubers klassische Definition: Eine
+          Ontologie ist *„eine explizite Spezifikation einer Konzeptualisierung“*. Ein Graph aus Instanzen ohne
+          vereinbartes Schema ist ein Graph, aber noch kein Wissensgraph.
+        - **`skos:broader` ist nicht `rdfs:subClassOf`.** SKOS sagt: „KI & Automatisierung ist ein engerer Begriff als
+          Technologie“, gut zum Stöbern. Eine OWL-Unterklasse sagt: „Jedes Mitglied von A *ist* Mitglied von B“, und ein
+          Reasoner setzt das durch. Pulse macht zufällig beides wahr (eine Unterkategorie setzt ihre Domäne voraus, siehe
+          `gold.bridge_article_subtopic`), aber allgemein verspricht eine Taxonomie weniger als eine Ontologie.
+        - **Ontologien beschreiben, semantische Schichten rechnen.** OWL kennt kein `SUM`, keine Granularität (Grain) und
+          keine Additivität. Eine semantische Schicht dreht sich genau darum: `avg_tone = SUM(tone_sum) / NULLIF(SUM(events), 0)`,
+          eine Faktentabelle pro Metric View, nur n:1-Joins. Keine ersetzt die andere.
+        - **Open World und Closed World.** OWL und RDF behandeln ein fehlendes Tripel als *unbekannt*; SQL und Metric
+          Views behandeln eine fehlende Zeile als *null*. „Keine KI-Artikel über Norwegen“ ist im Data Warehouse eine
+          Tatsache und in OWL eine offene Frage.
+        - **RDF und Property Graph.** RDF legt jede Aussage als Tripel mit globalen IRIs ab, ideal für die Verknüpfung
+          über Organisationsgrenzen hinweg. Property Graphs (Neo4j, Cypher, ISO GQL) tragen Schlüssel-Wert-Eigenschaften
+          an Knoten *und Kanten*, praktisch für Gewichte wie `mentions`. Dasselbe Wissen, zwei Kodierungen.
+
+        **Wohin sich das Feld bewegt (2025–2026).** Die Schichten wachsen zusammen: Metric Views tragen inzwischen
+        Agenten-Metadaten (Synonyme, Anzeigenamen) und Beziehungen, damit KI-Assistenten den richtigen Join wählen;
+        OSI/Ossie will Kennzahldefinitionen zwischen Tools übertragbar machen; GraphRAG holt Graph-Nachbarschaften als
+        Kontext für das LLM. Das Marketing ist der Praxis voraus; prüfen Sie daher alles mit einem Test: Gibt es einem
+        Agenten *eine* vereinbarte Bedeutung, die er überprüfen kann?
+
+        **Ehrliche Lücken in Pulse** (gute Übungen):
+        - `gdelt.ttl` exportiert die Domänen, aber nicht die Unterkategorien als `skos:Concept` mit `skos:broader`.
+        - Die Seite Wissensgraph zeigt Knoten vom Typ *Person* und *Organisation*, aber `ontology.yaml` deklariert nur
+          `Actor`. Der Graph ist seiner Ontologie davongelaufen; ergänzen Sie die Klassen, sonst können die Agenten sie nicht grounden.
+        - Die Kanten der Seite beruhen auf Kookkurrenz („in denselben Artikeln erwähnt“), nicht auf typisierten
+          Beziehungen wie `publishedBy`. Typisierte Kanten erzeugt OntoBricks aus dem OWL-Mapping.
+      links:
+        - {title: "W3C SKOS Reference: broader ist keine Unterklasse", url: "https://www.w3.org/TR/skos-reference/", kind: docs}
+        - {title: "W3C SHACL: RDF-Graphen validieren", url: "https://www.w3.org/TR/shacl/", kind: docs}
+        - {title: "Hogan et al.: Knowledge Graphs (survey)", url: "https://arxiv.org/abs/2003.02320", kind: paper}
+        - {title: "Apache Ossie (incubating), früher Open Semantic Interchange", url: "https://ossie.apache.org/", kind: docs}
+        - {title: "Databricks SQL: die Funktion measure", url: "https://docs.databricks.com/aws/en/sql/language-manual/functions/measure", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_contracts, section: what_is_contract}
+
+  same_data_four_ways:
+    title: "Ein Artikel, vier Sichten"
+    summary: Verfolgen Sie einen echten GDELT-Artikel von den Rohthemen zu einer Schublade, einer Klasse, einer Zahl und einer Menge von Kanten.
+    beginner:
+      body: |
+        Am 25. Dezember 2026 las GDELT diesen Artikel auf stratfordbeaconherald.com: *„Zoro Marketing and Technology
+        DWC-LLC Appoints Ammar Towir as Chief Executive Officer“*. Hier ist derselbe Artikel aus vier Sichten:
+
+        1. **Taxonomie (welche Schublade?).** *Technologie › KI & Automatisierung*, weil eines seiner Themen `TECH_AUTOMATION` ist.
+        2. **Ontologie (was ist es?).** Es ist ein *Artikel*. Artikel *erwähnen* Länder, *decken* Domänen *ab* und
+           werden von einem Medium *veröffentlicht*. Er hat eine *Tonalität* (hier 1,02, leicht positiv).
+        3. **Semantische Schicht (wie viele?).** Er zählt als **ein** Artikel in Technologie, in der Woche ab dem
+           21. Dezember. Wer fragt „Wie viele Technologieartikel gab es in dieser Woche?“, bekommt dieselbe Zahl, weil
+           alle dieselbe Formel nutzen.
+        4. **Wissensgraph (womit verbunden?).** Der Artikel ist ein Knoten, verbunden mit den *Vereinigten Arabischen
+           Emiraten*, der Person *Ammar Towir*, der Organisation *Newsfile Corp* und seinem Medium.
+
+        Eine Überraschung: Der Artikel steht **auch** in *Sicherheit & Konflikte*. GDELT hat „Chief Executive **Officer**“
+        mit Themen für militärische Dienstgrade versehen. Die Tabelle unten zeigt, wo jede Sicht gespeichert ist, und
+        die Stufe Fortgeschritten erklärt, warum dieser Fehler zählt.
+      links:
+        - {title: "The GDELT Project: data and documentation", url: "https://www.gdeltproject.org/data.html", kind: docs}
+        - {title: "Wikipedia: Knowledge graph", url: "https://en.wikipedia.org/wiki/Knowledge_graph", kind: article}
+    intermediate:
+      body: |
+        Derselbe Artikel im Code, Schicht für Schicht.
+
+        **Taxonomie**: `domains.yaml` und die Gold-Brückentabelle, die daraus entsteht:
+        ```yaml
+        Technology:
+          min_hits: 1
+          subtopics:
+            AI & automation: [WB_2457_ARTIFICIAL_INTELLIGENCE%, TECH_AUTOMATION, TECH_BIGDATA, TECH_SUPERCOMPUTING]
+        ```
+        `gold.bridge_article_subtopic` → `(20261225000000-66, Technology, AI & automation, 1)`.
+
+        **Ontologie**: `ontology.yaml`, exportiert nach `generated/gdelt.ttl`:
+        ```turtle
+        :mentions a owl:ObjectProperty ; rdfs:domain :Article ; rdfs:range :Country .
+        ```
+
+        **Semantische Schicht**: die Metric View `gold.mv_articles`, generiert aus `metrics.article_count`:
+        ```sql
+        SELECT DATE_TRUNC('WEEK', published_date) AS week, domain, MEASURE(article_count) AS articles
+        FROM iti_gdelt.gold.mv_articles
+        GROUP BY ALL ORDER BY week, domain;
+        ```
+        Der *Anteil* von Technologie in dieser Woche ist diese Zeile geteilt durch alle Artikel der Woche. Pulse
+        definiert bereits einen Anteil, `conflict_share`, unter `metrics:`; `article_share` hinzuzufügen ist die Übung
+        der mittleren Stufe auf dieser Seite.
+
+        **Wissensgraph**: die Fakten als Tripel (was OntoBricks aus den Gold-Zeilen erzeugen würde):
+        ```turtle
+        :article_20261225000000-66 a :Article ;
+            :mentions :Country_AE ;
+            :coversDomain :Domain_Technology , :Domain_SecurityConflict ;
+            :publishedBy :Source_stratfordbeaconherald_com .
+        :Country_AE :inRegion :Region_MiddleEastNorthAfrica .
+        ```
+        Jedes Tripel stammt aus einer Gold-Zeile: `gold.bridge_article_country`, `gold.bridge_article_domain`,
+        `gold.fct_articles.source_name` und `gold.dim_country.region`.
+      links:
+        - {title: "W3C RDF 1.1 Primer: Tripel und Turtle", url: "https://www.w3.org/TR/rdf11-primer/", kind: docs}
+        - {title: "Databricks SQL: die Funktion measure", url: "https://docs.databricks.com/aws/en/sql/language-manual/functions/measure", kind: docs}
+    advanced:
+      body: |
+        Was dieser eine Artikel über den ganzen Stack lehrt:
+        - **Fehler wandern nach oben.** Die Themen `TAX_MILITARY_TITLE` und `TAX_MILITARY_TITLE_OFFICER` passen auf
+          das Muster `TAX_MILITARY_TITLE%`. Zwei Treffer erreichen `min_hits: 2`; die Taxonomie sagt also *Sicherheit &
+          Konflikte*, die Ontologie typisiert es als `coversDomain`, und der Graph zeichnet selbstbewusst eine falsche
+          Kante. Ein GraphRAG-Agent würde sie bereitwillig zitieren. Beheben Sie den Fehler unten (ein engeres Muster),
+          niemals im Graphen.
+        - **`min_hits` wirkt wie gewollt.** `EPU_ECONOMY_HISTORIC` (Wirtschaft) und `APPOINTMENT` (Politik) sind je ein
+          Treffer: zu wenig, daher gehört der Artikel nicht zu diesen Domänen. Technologie braucht einen Treffer und
+          hat zwei (`TECH_AUTOMATION`, `SCIENCE`).
+        - **Gleichstände sind eine Modellierungsentscheidung.** Technologie und Sicherheit & Konflikte haben je 2
+          Treffer. `primary_domain` wählt Technologie nur, weil sie in `domains.yaml` zuerst steht. Jedes Diagramm auf
+          `gold.mv_articles` erbt diese Wahl; dokumentieren Sie sie, wie es der Kommentar oben in `metric_view.sql` tut.
+        - **Identität ist der schwierige Teil des Graphen.** `AE` (FIPS) ist ein stabiler Schlüssel; die Person
+          `ammar towir` ist eine kleingeschriebene Zeichenkette aus einer `;`-getrennten Liste in `fct_articles.persons`.
+          Zwei Schreibweisen ergäben zwei Knoten. Echte Wissensgraphen stecken den größten Aufwand in die
+          Entitätsauflösung (Entity Resolution).
+        - **Attribute oder Knoten.** `tone` bleibt eine Zahl am Artikel. Jede Zahl zum Knoten zu machen, bläht den
+          Graphen auf und beantwortet keine Frage besser.
+      links:
+        - {title: "Hogan et al.: Knowledge Graphs (survey)", url: "https://arxiv.org/abs/2003.02320", kind: paper}
+    see_also:
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_foundations, section: quality}
+      - {page: academy_agents, section: agents_in_demo}
+
+  kg_vs_semantic_layer:
+    title: Wissensgraph oder semantische Schicht?
+    summary: "Die eine beantwortet „Wie viele, auf eine Weise berechnet?“, der andere „Womit ist es verbunden?“. Agenten brauchen beide, für unterschiedliche Fragen."
+    beginner:
+      body: |
+        Zwei Arten von Fragen:
+        - *„Wie viele Technologieartikel gab es diese Woche, nach Region?“* → eine **Zahl**. Die **semantische Schicht**
+          beantwortet sie: eine vereinbarte Formel, aufgeteilt nach vereinbarten Dimensionen.
+        - *„Welche Medien veröffentlichen Technologienachrichten, die die Emirate erwähnen, und welche Personen kommen
+          darin vor?“* → ein **Pfad**. Der **Wissensgraph** beantwortet sie, indem er von Knoten zu Knoten geht.
+
+        Noch einmal die Bibliothek: Die Definitionen der Bibliothekarin sagen Ihnen, *wie viele beliebte Bücher* es
+        gibt; das Netz aus Büchern und Autoren sagt Ihnen, *welche Autoren denselben Verlag haben*.
+
+        In Pulse nutzt **Fragen Sie den Analysten** die semantische Schicht (Kennzahlen und Gold-Tabellen), und auf der
+        Seite **Wissensgraph** gehen Sie den Verbindungen selbst nach.
+      links:
+        - {title: "Wikipedia: Semantic layer", url: "https://en.wikipedia.org/wiki/Semantic_layer", kind: article}
+        - {title: "Neo4j: What is a graph database?", url: "https://neo4j.com/docs/getting-started/graph-database/", kind: docs}
+    intermediate:
+      body: |
+        | Art der Frage | Passende Schicht | Beispiel in Pulse |
+        |---|---|---|
+        | Summen, Trends, Anteile, Rankings | semantische Schicht | `MEASURE(article_count)` nach Domäne und Woche |
+        | „Ist X definiert, was bedeutet es?“ | Ontologie | `lookup_ontology("protest")` → CAMEO 14 |
+        | „Welche Schublade, welcher Filter?“ | Taxonomie | die Domänen- und Unterkategorie-Chips im News Hub |
+        | Nachbarn, Pfade, „Was verbindet A und B?“ | Wissensgraph | Fokus auf *Technologie* auf der Seite Wissensgraph, 2 Schritte |
+
+        Wie ein Agent routet: Der Analyst **groundet** zuerst die Begriffe mit `lookup_ontology` (Taxonomie und
+        Ontologie) und führt dann **ein** `SELECT` mit der vereinbarten Formel aus (semantische Schicht). Eine
+        Graphfrage würde ein anderes Werkzeug aufrufen, das eine Nachbarschaft zurückgibt. Das Routing-Signal ist die
+        Form der Frage, nicht ihr Thema.
+      links:
+        - {title: "dbt: About MetricFlow", url: "https://docs.getdbt.com/docs/build/about-metricflow", kind: docs}
+        - {title: "W3C SPARQL 1.1 Query Language", url: "https://www.w3.org/TR/sparql11-query/", kind: docs}
+    advanced:
+      body: |
+        Abwägungen vor dem Bauen:
+        - **Aggregation gehört ins Data Warehouse.** Millionen Artikel pro Woche zu zählen ist ein spaltenbasierter
+          Scan; ein Graphspeicher erledigt das langsam. Halten Sie die Fakten in Gold und projizieren Sie den Graphen
+          daraus, wie Pulse es tut.
+        - **Text-to-SQL über Kennzahlen oder GraphRAG.** Agenten, die eine semantische Schicht abfragen, liefern
+          exakte, prüfbare Zahlen (sie zeigen ihr SQL). GraphRAG (Microsoft, 2024) fasst Graph-Communities als
+          LLM-Kontext zusammen und ist stärker bei breiten Fragen wie *„Was sind die Hauptthemen?“*, doch seine
+          Antworten sind schwerer zu überprüfen.
+        - **Eine Quelle der Bedeutung.** Generieren Sie beides aus derselben Ontologie: Pulse erzeugt Metric Views *und*
+          OWL aus `3-semantics/`. Zwei handgeschriebene Modelle desselben Geschäfts driften binnen Wochen auseinander.
+        - **Hybrid ist normal.** Finden Sie mit dem Graphen heraus, *welche* Entitäten wichtig sind, und fragen Sie dann
+          die semantische Schicht nach ihren Zahlen, mit den IDs aus dem Graphen als Filter.
+      links:
+        - {title: "Edge et al.: From Local to Global, a GraphRAG approach (paper)", url: "https://arxiv.org/abs/2404.16130", kind: paper}
+        - {title: "Microsoft GraphRAG documentation", url: "https://microsoft.github.io/graphrag/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: workflow_vs_agent}
+      - {page: academy_agents, section: multi_agent}
+      - {page: academy_foundations, section: platforms}
+  ontology_end_to_end:
+    title: Wie diese Demo ihre Ontologie nutzt, von Anfang bis Ende
+    summary: Aus einer geprüften YAML-Datei werden Referenztabellen, Metric Views, Unity Catalog Pages, ein OWL-Graph und das Grounding des Agenten, und die Evals prüfen das Ergebnis.
+    beginner:
+      body: |
+        Stellen Sie sich die Ontologie als das **Wörterbuch des Projekts** vor. Wir schreiben es einmal, in `3-semantics/`,
+        und alle nutzen dieselbe Ausgabe:
+
+        - die **Pipeline** ordnet damit jeden Artikel Domänen und jedes Ereignis Typen zu;
+        - die **App** berechnet damit jede Zahl mit der vereinbarten Formel;
+        - der **Analyst-Agent** schlägt darin Begriffe nach, bevor er SQL schreibt;
+        - **Databricks** erhält generierte Kopien: Metric Views, Pages und eine OWL-Datei für einen Wissensgraphen;
+        - die **Evals** prüfen, ob die Zahlen des Agenten mit den Zahlen übereinstimmen, die das Wörterbuch verspricht.
+
+        Lesen Sie das Diagramm von links nach rechts: links eine Datei voller Bedeutung, rechts sechs Abnehmer.
+        Der einzige Weg zurück in die Datei führt über die Prüfung durch einen Menschen.
+      links:
+        - {title: "W3C OWL 2 Primer", url: "https://www.w3.org/TR/owl2-primer/", kind: docs}
+        - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+    intermediate:
+      body: |
+        Derselbe Weg, mit Dateinamen. Öffnen Sie die Dateien nebeneinander:
+
+        1. **Einmal lesen.** `src/pulse/semantics/ontology.py` liest die drei YAML-Dateien ein (pro Prozess zwischengespeichert).
+        2. **Als Daten laden.** Die Pipeline schreibt `ref.cameo_root`, `ref.domain_rules` und `ref.countries`. Das SQL
+           macht daraus `gold.dim_cameo_root`, `gold.dim_domain`, `gold.dim_country` und die Brückentabellen.
+        3. **Für andere Werkzeuge generieren.** `3-semantics/build.py` (`python run.py semantics`) schreibt
+           `metric_view.sql` (2 Metric Views), `unity_pages.json` (43 Pages: Kennzahlen, Domänen, CAMEO-Typen,
+           Regionen) und `gdelt.ttl`. `3-semantics/export_owl.py` ergänzt `gdelt_ontobricks.ttl` (OWL, mit der
+           Unity-Catalog-Tabelle hinter jeder Klasse) und `gdelt_r2rml.ttl` (wie eine Zeile zu einem Graphknoten wird).
+        4. **Den Agenten fundieren.** `src/pulse/agents/team.py` registriert `lookup_ontology` als **READ**-Werkzeug. Der
+           Analyst schlägt jede Kennzahl, jede Domäne und jeden Ereignisbegriff nach und setzt die zurückgegebene Formel
+           in ein einziges SELECT ein. Fehlt eine Formel, antwortet der Planer „the ontology has no definition... I will not invent one“.
+        5. **Prüfen.** `grade_execution` in `src/pulse/agents/evals.py` führt das SQL des Agenten und ein geprüftes SQL auf
+           demselben Data Warehouse aus und vergleicht die Zeilen.
+      links:
+        - {title: "W3C R2RML: RDB to RDF Mapping Language", url: "https://www.w3.org/TR/r2rml/", kind: docs}
+        - {title: "Databricks-Doku: Unity Catalog Metric Views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+    advanced:
+      body: |
+        Was das in einem echten Team ehrlich hält:
+
+        - **Generiert, nie kopiert.** Jeder Abnehmer liest das YAML selbst oder eine daraus generierte Datei.
+          Eine von Hand kopierte Formel ist die klassische Ursache für „das Dashboard sagt 42, der Agent sagt 39“.
+        - **Der Export verweigert die Lüge.** `export_owl.check()` vergleicht `ontology.yaml` mit dem physischen Mapping
+          (`ENTITY_MAP`, `RELATION_SQL`). Fügen Sie eine Klasse hinzu, ohne anzugeben, welche Tabelle sie enthält, dann
+          scheitern der Export und `test_ontology_export_refuses_a_class_without_a_mapping`.
+        - **Bedeutung vs. technische Verdrahtung.** Klassen, Beziehungen, Vokabulare und Formeln stehen im YAML, das die Agenten lesen.
+          Das Mapping auf Spaltenebene liegt neben dem Exporter, weil nur das Graph-Werkzeug es braucht. Das ist eine bewusste
+          Trennung, kein Zufall: Halten Sie den Kontext des Agenten klein.
+        - **Evals messen die Ontologie, nicht nur das Modell.** Der Docstring von `evals.py` beschreibt das Experiment:
+          Entfernen Sie `article_tone`, und der Agent verweigert fünf Fragen (aus 10/10 wird 5/10). Ändern Sie `AVG` in `MEDIAN`,
+          und nur ein Execution Eval bemerkt es, weil die Antwort noch plausibel klingt.
+        - **Versioniert wie eine API.** `version: 2.0.0` in `ontology.yaml`. Eine geänderte Formel ändert die Historie, deshalb
+          braucht sie Release Notes und einen aktualisierten Eval-Fall.
+      links:
+        - {title: "Sequeda et al.: Knowledge graphs and LLM accuracy on enterprise SQL (Paper)", url: "https://arxiv.org/abs/2311.07509", kind: paper}
+        - {title: "Anthropic: Effective context engineering for AI agents", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+    see_also:
+      - {page: academy_ontology, section: semantic_stack}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+  ontology_databricks:
+    title: "Ontologie auf Databricks: OntoBricks, Unity Ontology und Metric Views"
+    summary: Databricks hält Bedeutung an drei Orten fest, für Zahlen, für Begriffe und für Verbindungen. Diese Demo generiert die Eingabe für alle drei aus demselben YAML.
+    beginner:
+      body: |
+        Auf Databricks kann unsere Ontologie an drei Orten liegen, jeder für eine andere Frage:
+
+        - **Metric Views** beantworten *„Wie berechnen wir es?“*: eine zertifizierte Formel pro Zahl, direkt in Unity Catalog.
+        - **Unity Ontology** (bis Dezember 2026 hieß sie *Genie Ontology*) beantwortet *„Was bedeutet dieser Begriff
+          hier?“*. Sie enthält **Pages** (kurze Definitionen mit einer verantwortlichen Person), **Domains** (Gruppen
+          zusammengehöriger Daten) und die Metric Views. Außerdem lernt sie selbst Hinweise aus Dashboards und Abfragen.
+        - **OntoBricks** beantwortet *„Wie hängt das zusammen?“*: Es macht aus Tabellen einen **Wissensgraphen**, den Sie
+          durchlaufen können, etwa Artikel -> erwähnt -> Ägypten -> liegt in Region -> Nahost & Nordafrika.
+
+        Der Status, ehrlich gesagt: Metric Views und Unity Ontology sind Databricks-Produkte. OntoBricks ist ein kostenloses
+        Projekt von **Databricks Labs** ohne offiziellen Support. Unsere OntoBricks-Schritte sind geschrieben, aber noch nicht ausgeführt.
+      links:
+        - {title: "Databricks-Blog: Introducing Unity Ontology (Dezember 2026)", url: "https://databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai", kind: article}
+        - {title: "OntoBricks auf GitHub (Databricks Labs)", url: "https://github.com/databrickslabs/ontobricks", kind: repo}
+    intermediate:
+      body: |
+        **Unsere Ontologie auf Unity-Catalog-Tabellen abbilden.** Ein Graph braucht zweierlei: die Klassen (Bedeutung) und den
+        Ort, an dem ihre Zeilen liegen (Mapping). `3-semantics/export_owl.py` schreibt beides, im Format, das OntoBricks importiert:
+
+        - `gdelt_ontobricks.ttl`: Jede OWL-Klasse trägt `ontobricks:dataset` (die eigene Annotation von OntoBricks, mit dem
+          `fullName` der Tabelle) sowie unsere `ucmap:table`, `ucmap:keyColumn` und `ucmap:labelColumn`.
+          *Article* -> `iti_gdelt.gold.fct_articles`, Schlüssel `article_id`, Bezeichnung `title`.
+        - `gdelt_r2rml.ttl`: W3C **R2RML**. Eine Zeile von `fct_articles` wird zum Knoten `...#Article/{article_id}`.
+          Eine Zeile von `bridge_article_country` wird zur Kante *Artikel erwähnt Land*.
+
+        Importieren Sie beide in OntoBricks (Ontology -> Import, dann Mapping -> Import), bauen Sie den Graphen und fragen Sie per SPARQL.
+        Die Schritte stehen in `7-platforms/databricks/ontobricks/README.md`.
+
+        **Pages und Metric Views.** Das Notebook `25_semantic_layer.py` legt die Metric Views an. Das Notebook
+        `40_unity_ontology.py` sendet unsere Pages als **DRAFT** mit `POST /api/2.0/knowledge/pages`, und ein Steward
+        veröffentlicht sie. Hinweis: Die API erwartet die Domäne als `domains/{domain_id}`, legen Sie die Domäne also zuerst an.
+      links:
+        - {title: "Databricks-Doku: Unity Ontology", url: "https://docs.databricks.com/aws/en/genie/genie-ontology", kind: docs}
+        - {title: "Databricks-Doku: Unity Catalog Pages", url: "https://docs.databricks.com/aws/en/uc-semantics/pages", kind: docs}
+        - {title: "OntoBricks-Benutzerhandbuch", url: "https://github.com/databrickslabs/ontobricks/blob/master/docs/user-guide.md", kind: docs}
+    advanced:
+      body: |
+        **Was ein Agent gewinnt**, und worauf Sie achten sollten:
+
+        - **Eine Tür für jeden Agenten.** Unity Ontology stellt ihr Wissen über **MCP** bereit (`ontology_search`,
+          `ontology_submit_feedback`, `ontology_create_page`), mit den Unity-Catalog-Berechtigungen des jeweiligen Benutzers.
+          Auch OntoBricks und NVIDIA Auto Ontology liefern MCP-Server mit. Unser `lookup_ontology` ist dieselbe Idee, in
+          zehn Zeilen.
+        - **Modelliert schlägt gelernt.** Unity Ontology stellt Wissen, das Sie definieren und zertifizieren (Metric Views, Pages),
+          über Snippets, die sie aus der Nutzung lernt (OntoRank). Gelernte Snippets lassen sich nicht bearbeiten, nur durch
+          modelliertes Wissen überstimmen. Deshalb generieren wir zertifizierte Definitionen, statt zu hoffen, dass die Nutzung sie lehrt.
+        - **Graphen für Pfade, Data Warehouses für Summen.** Fragen Sie OntoBricks *„Welche Medien verbinden diese beiden
+          Länder?“*. Fragen Sie die Metric View *„Wie viele Artikel pro Tag?“*. Ein Graph, der Millionen Zeilen aggregieren
+          muss, ist langsam und teuer.
+        - **Offene Standards verringern den Lock-in.** OWL, R2RML, SPARQL und SHACL sind W3C-Standards. Unity Ontology gibt
+          Import und Export von RDF/OWL an, und ihr erster Open-Source-Code liegt auf einem Branch von Unity Catalog OSS.
+        - **Kosten des Labs-Wegs.** OntoBricks braucht Apps, ein SQL Warehouse und Lakebase Autoscaling. Die Free Edition
+          erlaubt 3 Apps und ein Lakebase-Projekt, es sollte also passen, ist aber nicht getestet. Der Graph ist eine Kopie: Planen
+          Sie seine Aktualisierung (Sync) wie bei jeder anderen abgeleiteten Tabelle.
+      links:
+        - {title: "Databricks-Blog: Genie Ontology GA (November 2026)", url: "https://databricks.com/blog/announcing-ga-genie-ontology", kind: article}
+        - {title: "Unity Catalog OSS: der Ontology-Branch", url: "https://github.com/unitycatalog/unitycatalog/tree/ontology", kind: repo}
+        - {title: "OntoBricks: Ontologie-Besonderheiten und das ontobricks-Vokabular", url: "https://github.com/databrickslabs/ontobricks/blob/master/docs/advanced_features.md", kind: docs}
+        - {title: "W3C SHACL: Shapes Constraint Language", url: "https://www.w3.org/TR/shacl/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: knowledge_graph}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_agents, section: tools_and_risk}
+
+  auto_ontology:
+    title: Automatischer Aufbau von Ontologien (NVIDIA und LLM-basiert)
+    summary: Eine Maschine kann Klassen und Beziehungen aus Daten oder Dokumenten in Minuten entwerfen. Sie kann nicht wissen, welche davon stimmen, deshalb prüft ein Mensch jeden Vorschlag.
+    beginner:
+      body: |
+        Eine Ontologie von Hand zu schreiben dauert. Deshalb **entwerfen** Werkzeuge heute eine für Sie: Sie lesen die Tabellen,
+        die Abfragen, die Menschen ausgeführt haben, oder einen Stapel Dokumente, und schlagen vor: *„Das scheinen die wichtigsten
+        Dinge zu sein, und das scheinen ihre Beziehungen zu sein.“*
+
+        Denken Sie an einen klugen Praktikanten, der über Nacht ein Lager sortiert. Am Morgen sehen die Regale ordentlich aus. Manche
+        Beschriftungen sind brillant, manche falsch, und ein paar Kisten stehen im falschen Regal. Sie würden nichts an Kunden
+        ausliefern, bevor Sie nachgesehen haben.
+
+        Probieren Sie unseres aus: `python 3-semantics/auto_ontology.py`. Auf unserer Stichprobe von etwa 10.000 Artikeln schlägt es
+        **Person** und **Organization** vor, zwei Klassen, die unsere Ontologie nicht hat. Es zeigt auch, warum ein Mensch
+        prüfen muss: GDELT hat *los angeles* als Person und *united states* als Organisation eingeordnet.
+      links:
+        - {title: "NVIDIA Auto Ontology auf GitHub", url: "https://github.com/NVIDIA/auto-ontology", kind: repo}
+        - {title: "Wikipedia: Ontology (information science)", url: "https://en.wikipedia.org/wiki/Ontology_(information_science)", kind: article}
+    intermediate:
+      body: |
+        Jedes Werkzeug folgt denselben fünf Schritten (siehe Diagramm): **profilieren -> vorschlagen -> benennen -> prüfen ->
+        veröffentlichen**.
+
+        - **NVIDIA Auto Ontology** (Apache-2.0, v1.5.0) liest Schemas, Schlüssel, Abfrageverlauf und Stichprobenwerte.
+          Nemotron-Modelle, bereitgestellt über NVIDIA NIM, finden Join-Kandidaten, schreiben Spaltenbeschreibungen, benennen Begriffe und
+          schlagen SQL-Kennzahlen vor. Fachleute **zertifizieren** anschließend die Begriffe, und Agenten nutzen sie über den MCP-Server.
+          Das Werkzeug exportiert YAML im Format Apache Ossie.
+        - **NVIDIA txt2kg** macht das für Dokumente: Ein lokales LLM extrahiert Subjekt-Prädikat-Objekt-Tripel nach
+          ArangoDB oder Neo4j.
+        - **OntoBricks Generate** führt auf Databricks einen Assistenten Detect -> Review -> Complete aus.
+        - **Unser `auto_ontology.py`** erledigt die Schritte 1 und 2 mit reinem SQL, offline und kostenlos. Es schreibt
+          `generated/auto_ontology_candidates.yaml` mit `status: needs_human_review`, und jeder Kandidat hat eine
+          **Belegzahl** (Support Count). Darunter sind Theme-Familien wie `TAX_FNCACT` (1.240 Themes zu Berufen), Theme-Paare
+          mit hohem **Lift** und gemeinsame Nennungen von Person -> Organisation. Die Funktion `name_candidates()` markiert, wo ein
+          LLM andocken würde.
+      links:
+        - {title: "NVIDIA-Playbook txt2kg (Text zu Wissensgraph)", url: "https://build.nvidia.com/spark/txt2kg/overview", kind: docs}
+        - {title: "OntoBricks-Benutzerhandbuch (Generate-Assistent)", url: "https://github.com/databrickslabs/ontobricks/blob/master/docs/user-guide.md", kind: docs}
+    advanced:
+      body: |
+        **Risiken, und die Schranke, die sie abfängt:**
+
+        - **Halluzinierte oder verrauschte Klassen.** Ein Modell benennt ein Cluster selbstbewusst, auch wenn es nur technische Verdrahtung ist. In unserer
+          Ausgabe sind `CRISISLEX` und `GENERAL` Tagging-Familien von GDELT, keine Konzepte, über die das Fachgebiet spricht.
+        - **Gemeinsames Auftreten ist keine Beziehung.** Zu unseren häufigsten Paaren Person -> Organisation gehören Donald Trump ->
+          Associated Press (die Nachrichtenagentur, die die Meldung geschrieben hat) und Fidel Castro -> United States (ein Gegner, kein
+          Arbeitgeber). Belegzahlen zeigen die Evidenz. Sie beweisen nicht die Bedeutung.
+        - **Zuerst die Identität.** Dieselbe Person in drei Schreibweisen wird zu drei Knoten. Entity Resolution kommt vor
+          jeder neuen Klasse.
+        - **Dokumente sind nicht vertrauenswürdige Eingaben.** Ein Dokument, das einem Extraktor übergeben wird, kann Anweisungen enthalten. Schirmen Sie es
+          ab wie jedes Werkzeugergebnis, und lassen Sie es nie direkt in die Ontologie schreiben.
+        - **Die Schranke.** Maschinelle Ausgaben landen in einer Prüfdatei. Ein Mensch nimmt jeden Eintrag an oder lehnt ihn ab, und angenommene
+          Einträge gelangen nur per Pull Request in `ontology.yaml`, mit Neubau, Data Contracts und Evals. Das README von NVIDIA sagt es
+          klar: *„Expert edits and certification remain essential“* und *„Judge an ontology by the lift it
+          gives agent answers over the same agent without it.“* Unsere Execution Evals sind genau dieser Lift-Test.
+      links:
+        - {title: "Babaei Giglou et al.: LLMs4OL, LLMs for ontology learning (Paper)", url: "https://arxiv.org/abs/2307.16648", kind: paper}
+        - {title: "Edge et al.: From Local to Global, a GraphRAG approach (Paper)", url: "https://arxiv.org/abs/2404.16130", kind: paper}
+    see_also:
+      - {page: academy_ontology, section: what_is_ontology}
+      - {page: academy_harness, section: checkpoints}
+      - {page: academy_harness, section: prompt_injection}
+      - {page: academy_contracts, section: checks}
+
+  ontology_agentic_de:
+    title: Ontologie für agentische KI und Data Engineering
+    summary: Für Agenten ist die Ontologie die Landkarte, die ihre Begriffe und Zahlen richtig hält. Für Data Engineers ist sie ein Vertrag über Bedeutung, der versioniert, getestet und verwaltet wird.
+    beginner:
+      body: |
+        Vier Begriffe werden oft verwechselt: **Taxonomie** (Schubladen), **Ontologie** (Dinge, Beziehungen, Regeln), **semantische
+        Schicht** (vereinbarte Formeln) und **Wissensgraph** (reale Fakten, miteinander verknüpft). Der Abschnitt zum semantischen
+        Stack vergleicht sie im Detail. Hier geht es darum, *wofür* sie da sind.
+
+        - **Für einen KI-Agenten** ist die Ontologie eine Landkarte. Ohne sie rät der Agent, was *Protest* oder *Tonalität* bedeutet
+          und welche Tabelle er nehmen soll. Mit ihr schlägt der Agent den Begriff nach und nutzt unsere Definition.
+        - **Für einen Data Engineer** ist die Ontologie ein Versprechen über Bedeutung, so wie ein Data Contract ein Versprechen über
+          Spalten ist. Sie wird aufgeschrieben, geprüft, versioniert und bei jedem Build getestet.
+      links:
+        - {title: "Anthropic: Effective context engineering for AI agents", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+        - {title: "Model Context Protocol (MCP)", url: "https://modelcontextprotocol.io/", kind: docs}
+    intermediate:
+      body: |
+        Vier Aufgaben, die die Ontologie in einer agentischen Datenplattform übernimmt. Jede davon gibt es in dieser Demo:
+
+        1. **Grounding.** Der Analyst ruft `lookup_ontology` vor jedem SQL auf, so wird *Protest* zu CAMEO-Code 14
+           und *Tonalität* zu `AVG(tone)` auf `gold.fct_articles`.
+        2. **Genauigkeit bei Text-to-SQL.** In einem bekannten Benchmark (Sequeda et al., 2023) beantwortete GPT-4 Unternehmensfragen
+           direkt auf SQL mit 16 % Genauigkeit, und mit 54 %, wenn es den Weg über eine Ontologie und einen
+           Wissensgraphen nahm. Was Modellen fehlt, ist Bedeutung, nicht Syntax.
+        3. **Leitplanken (Guardrails) für Eingaben.** `search_news` akzeptiert nur Domänen und Regionen, die die Ontologie kennt. Ein falscher
+           Wert wird zu einem Fehler, den das Modell beheben kann, statt zu einem stillen leeren Ergebnis.
+        4. **Governance.** Eine verantwortliche Person, Prüfung per Pull Request, generierte Kopien, als DRAFT angelegte Pages für einen Steward
+           und Unity-Catalog-Berechtigungen. Dieselben Regeln wie für jedes produktive Datenprodukt.
+      links:
+        - {title: "Sequeda et al.: Knowledge graphs and LLM accuracy on enterprise SQL (Paper)", url: "https://arxiv.org/abs/2311.07509", kind: paper}
+        - {title: "BIRD: ein großer Benchmark für Text-to-SQL", url: "https://bird-bench.github.io/", kind: tool}
+    advanced:
+      body: |
+        Muster und Abwägungen, Stand 2026:
+
+        - **Ontologie als Just-in-time-Kontext.** Fügen Sie nicht den ganzen Katalog in den Prompt ein. Stellen Sie ein Werkzeug zum
+          Nachschlagen bereit, damit das Modell nur die Begriffe holt, die es braucht. Der Kontext bleibt klein und cachebar. Das ist die
+          Sicht des *Context Engineering* und das Muster hinter `lookup_ontology`, dem MCP von Unity Ontology und NVIDIAs
+          `search_terms` / `get_term`.
+        - **GraphRAG, wenn es in Fragen um Verbindungen geht.** Rufen Sie eine Nachbarschaft aus dem Wissensgraphen ab
+          (OntoBricks, txt2kg) für Fragen wie „Wie hängt X mit Y zusammen?“. Lassen Sie Zahlen bei den Metric Views: Ein Graph,
+          der als Text abgerufen wird, ist kein Taschenrechner.
+        - **Validierung auf beiden Seiten.** Data Contracts validieren Tabellen. SHACL-Shapes (OntoBricks) validieren den Graphen.
+          Execution Evals validieren den Agenten. Eine Ontologie ohne Tests driftet wie jedes Dokument.
+        - **Kontextschichten wachsen zusammen.** Databricks (Unity Ontology), NVIDIA (Auto Ontology) und Labs-Werkzeuge
+          (OntoBricks) stellen Agenten verwaltete Bedeutung über MCP bereit, mit maschinellem Entwurf und menschlicher
+          Zertifizierung. Lernen Sie das Muster; die Produktnamen ändern sich.
+        - **Nicht übermodellieren.** Jede Klasse, die Sie hinzufügen, muss befüllt, getestet und erklärt werden. Fügen Sie eine hinzu, wenn eine echte Frage
+          oder ein Abnehmer sie braucht, wie bei Person, die `auto_ontology.py` vorschlägt, die aber noch kein Abnehmer nutzt.
+      links:
+        - {title: "Edge et al.: From Local to Global, a GraphRAG approach (Paper)", url: "https://arxiv.org/abs/2404.16130", kind: paper}
+        - {title: "Databricks-Blog: Introducing Unity Ontology (Dezember 2026)", url: "https://databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai", kind: article}
+        - {title: "W3C SHACL: Shapes Constraint Language", url: "https://www.w3.org/TR/shacl/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: semantic_stack}
+      - {page: academy_ontology, section: grounding_agents}
+      - {page: academy_harness, section: checkpoints}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+# ---- optional extras: append to `objectives` and `quiz` of the page
 
 live:
   excerpt_note: Die Domäne Wirtschaft, wie sie im YAML steht. Ihre Unterkategorien folgen in der Datei unter diesem Auszug.
@@ -495,6 +1170,10 @@ mistakes:
   - Das SQL einer Kennzahl in ein Diagramm kopieren. Die nächste Änderung der Definition aktualisiert eine Kopie und vergisst die anderen.
   - Eine Kategorie pro Artikel erzwingen. Überlappende Themen sind real; nutzen Sie eine Bridge-Tabelle und eine Hauptdomäne für Diagramme, die 100 % ergeben müssen.
   - "Ein zu breites Muster schreiben: %SPORT% passt auch auf WB_135_TRANSPORT. Testen Sie neue Muster zuerst an echten Themes."
+  - "Einen Wissensgraphen Ontologie nennen. Die Ontologie ist das Regelwerk (ein Artikel erwähnt ein Land); der Graph sind die Fakten (dieser Artikel erwähnt AE)."
+  - "Eine Liste von Kategorien semantische Schicht nennen. Kategorien ordnen; eine semantische Schicht berechnet Zahlen mit einer vereinbarten Formel."
+  - "Mit der Ontologie warten, bis RDF da ist. Eine geprüfte YAML-Datei ist eine Ontologie; exportieren Sie nach OWL, wenn ein anderes Tool es braucht."
+  - "Eine falsche Kante im Graphen korrigieren. Korrigieren Sie die Regel darunter (das Themenmuster), sonst bringt der nächste Build den Fehler zurück."
 
 takeaways:
   - Eine Taxonomie sortiert, eine Ontologie verknüpft und beschränkt zusätzlich, eine semantische Schicht rechnet, ein Wissensgraph hält die Fakten.
@@ -543,3 +1222,111 @@ quiz:
       - Mit dem von Experten geprüften YAML vergleichen; eine Maschine entwirft, ein Mensch prüft
     answer: 2
     explain: Ein Entwurf findet Tabellen und Spalten, kann aber nicht wissen, dass CAMEO-Code 14 Protest bedeutet oder dass GDELT Berichterstattung zählt, nicht Wahrheit.
+  - section: semantic_stack
+    question: "„Beliebtes Buch = mehr als 100 Ausleihen pro Monat“. Welche Schicht ist das im Bibliotheksbeispiel?"
+    options:
+      - Die Taxonomie
+      - Die Ontologie
+      - Die semantische Schicht
+      - Der Wissensgraph
+    answer: 2
+    explain: Es ist eine vereinbarte Art, etwas aus den Daten zu berechnen, die alle nutzen. In Pulse spielen article_count und die Metric Views diese Rolle.
+  - section: semantic_stack
+    question: Die Ontologie von Pulse ist eine YAML-Datei, kein RDF. Ist sie trotzdem eine Ontologie?
+    options:
+      - Nein, eine Ontologie muss in OWL geschrieben sein
+      - Ja; sie definiert Klassen, Beziehungen und Regeln, und build.py kann sie als OWL veröffentlichen, wenn ein Tool es braucht
+      - Nur wenn ein Reasoner sie prüft
+    answer: 1
+    explain: Die Sprache ist eine Frage der Veröffentlichung. Was eine Ontologie ausmacht, ist die explizite, gemeinsame Vereinbarung über Konzepte, Beziehungen und Regeln.
+  - section: same_data_four_ways
+    question: Artikel 20261225000000-66, eine CEO-Meldung, ist mit Sicherheit & Konflikte verknüpft. Wo beheben Sie das?
+    options:
+      - Die Kante im Wissensgraphen löschen
+      - Das Themenmuster in domains.yaml ändern (die Regel darunter) und neu bauen
+      - Die Metric View bearbeiten
+    answer: 1
+    explain: "Die Kante entsteht, weil TAX_MILITARY_TITLE% auf die „Officer“-Themen passt. Korrigieren Sie die Regel; jede Schicht darüber wird daraus neu erzeugt."
+  - section: kg_vs_semantic_layer
+    question: Welche Frage beantwortet der Wissensgraph besser als die semantische Schicht?
+    options:
+      - Wie viele Technologieartikel wurden diese Woche veröffentlicht?
+      - Wie ist die durchschnittliche Tonalität der Wirtschaftsnachrichten nach Region?
+      - Welche Personen und Medien verbinden Technologienachrichten über die Emirate?
+    answer: 2
+    explain: Summen und Durchschnitte sind Fragen an die semantische Schicht. Pfade und Nachbarn sind Fragen an den Graphen.
+  - section: auto_ontology
+    question: auto_ontology.py schlägt „Donald Trump affiliatedWith Associated Press“ vor, gestützt auf 112 Artikel. Was tun Sie?
+    options:
+      - Annehmen, denn 112 Artikel sind ein starker Beleg
+      - Ablehnen. Gemeinsame Nennung ist keine Zugehörigkeit, und Associated Press ist die Agentur, die die Meldungen geschrieben hat
+      - Das LLM im nächsten Lauf entscheiden lassen
+    answer: 1
+    explain: Belegzahlen zeigen, wie oft zwei Namen gemeinsam vorkommen, nicht warum. Ein Mensch, der die Domäne kennt, entscheidet, und angenommene Einträge gelangen nur per Pull Request in ontology.yaml.
+  - section: ontology_databricks
+    question: Welcher Ort auf Databricks beantwortet „Wie hängt dieser Artikel mit jener Region zusammen?“
+    options:
+      - Eine Metric View
+      - Eine Unity Catalog Page
+      - Ein Wissensgraph, zum Beispiel mit OntoBricks aus unseren OWL- und R2RML-Dateien gebaut
+    answer: 2
+    explain: Metric Views liefern zertifizierte Zahlen und Pages liefern Definitionen. Verbindungen sind Pfade in einem Graphen.
+  - section: ontology_end_to_end
+    question: Jemand ändert conflict_share in ontology.yaml. Was aktualisiert die Änderung in den Metric Views und in OntoBricks?
+    options:
+      - Nichts; sie müssen von Hand bearbeitet werden
+      - "python run.py semantics: build.py und export_owl.py generieren jedes Artefakt neu aus dem YAML"
+      - Der Analyst-Agent schreibt sie bei der nächsten Frage neu
+    answer: 1
+    explain: Generierte Artefakte können nicht vom YAML abweichen. Von Hand kopierte tun es immer, früher oder später.
+
+# Die Ontologie als interaktiver Knotengraph (ontology_graph() in views/academy_ontology.py), gelesen aus 3-semantics/ontology.yaml.
+graph:
+  title: "Die Ontologie dieser Demo als Graph zum Erkunden"
+  intro: "Blaue Kreise sind Klassen (die Dinge), rote Rauten Kennzahlen (je eine Formel), graue Quadrate die Gold-Tabellen, die beides umsetzen. Benannte Pfeile sind Beziehungen. Zeigen Sie auf ein Element für Definition und Formel; klicken Sie für Details, den aktuellen Wert und die Spalten dahinter. Klicken Sie in der Legende auf eine Art, um sie auszublenden."
+  hint: Klicken Sie auf eine Klasse, eine Kennzahl, eine Tabelle oder einen benannten Pfeil, um hier die Details zu sehen.
+  rdf: "Dieselbe Ontologie als RDF/OWL (Turtle), erzeugt von 3-semantics/build.py: {link}"
+  kinds:
+    class: Klasse
+    metric: Kennzahl
+    table: Gold-Tabelle
+  edges:
+    implemented_by: In dieser Tabelle gespeichert
+    computed_on: Auf dieser Tabelle berechnet
+  tip:
+    table: "Gold-Tabelle: {table} · Schlüssel: {column}"
+    formula: "Formel: {sql}"
+    via: "über {via}"
+    table_hint: Klicken Sie, um Spalten und Zeilen zu sehen.
+  details:
+    relations: Beziehungen
+    metrics_here: "Kennzahlen auf derselben Tabelle: {names}"
+    key: "Schlüsselspalte: {column}"
+    value_now: Aktueller Wert (ganzes Data Warehouse)
+    value_help: Die Formel oben, jetzt auf dem lokalen Data Warehouse ausgeführt, ohne Filter.
+    synonyms: "Wörter, die Menschen dafür verwenden: {words}"
+    used_by: "Verwendet von: {names}"
+    table_line: "`{table}`: {rows} Zeilen, {n} Spalten"
+    no_table: "`{table}` ist nicht im lokalen Data Warehouse."
+    col_name: Spalte
+    col_type: Typ
+    relation: "Jede Instanz von {a} kann über **{rel}** mit {b} verbunden sein. Im Data Warehouse entsteht die Verbindung über `{via}`."
+  classes:
+    Article: Ein Nachrichtenartikel, den GDELT gelesen hat (aus dem GKG-Feed), mit Titel, Medium, Themen, Orten und Tonalität.
+    Event: Etwas, das ein Akteur einem anderen getan hat, von GDELT aus Nachrichtenartikeln extrahiert (aus dem Events-Feed).
+    Actor: Eine Person, Gruppe, Organisation oder ein Land, die an einem Ereignis beteiligt sind (Actor1 handelt, Actor2 ist das Ziel).
+    Country: Ein Land, gekennzeichnet durch seinen FIPS-10-4-Code in GDELT (EG = Ägypten, UK = Vereinigtes Königreich).
+    Region: Eine Weltregion, die Länder zusammenfasst, z. B. Naher Osten & Nordafrika (regions.yaml).
+    Domain: Eine Nachrichtendomäne wie Technologie, Wirtschaft oder Politik, abgeleitet aus GKG-Themen (domains.yaml).
+    Source: Das Medium, das einen Artikel veröffentlicht hat, z. B. ahram.org.eg.
+    EventType: Einer der 20 CAMEO-Stammcodes, z. B. 14 = Protest. In 4 Quad-Klassen gruppiert.
+    QuadClass: Die 4 großen Ereignisfamilien (verbal/materiell × Kooperation/Konflikt).
+  metrics:
+    article_count: Anzahl verschiedener Nachrichtenartikel.
+    source_count: Anzahl verschiedener Medien (Vielfalt der Berichterstattung).
+    article_tone: Durchschnittliche Tonalität der Artikel, von -100 (sehr negativ) bis +100 (sehr positiv). Die meisten Meldungen liegen zwischen -10 und +5.
+    event_count: Anzahl verschiedener Ereignisse.
+    event_coverage: Anzahl der Nachrichtenartikel, die die Ereignisse nennen (Berichterstattung, nicht Bedeutung).
+    avg_tone: Durchschnittliche Tonalität der Artikel über die Ereignisse, von -100 bis +100.
+    avg_goldstein: Durchschnittlicher Goldstein-Wert des Ereignistyps, von -10 (am stärksten destabilisierend) bis +10 (am stärksten stabilisierend).
+    conflict_share: Anteil der Ereignisse, die Konflikte sind (Quad-Klasse 3 oder 4), zwischen 0 und 1.

@@ -14,3 +14,5 @@ reset: Zurücksetzen
 reset_help: Zurück zu allen Kategorien, der ganzen Welt und den letzten 7 Tagen
 country_chip: "Land: {name}"
 country_chip_help: Länderfilter entfernen (durch einen Klick auf die Karte gesetzt)
+tag_chip: "Schlagwort: {name}"
+tag_chip_help: Schlagwortfilter entfernen (durch einen Klick auf ein Schlagwort oder eine Blase gesetzt)

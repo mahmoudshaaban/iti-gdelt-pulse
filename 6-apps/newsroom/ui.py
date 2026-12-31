@@ -10,10 +10,13 @@ Two rules every helper here follows:
 """
 from __future__ import annotations
 
+import fnmatch
+import functools
 import html
 import json
 import os
 import re
+from collections.abc import Callable
 from typing import Any
 
 import altair as alt
@@ -23,6 +26,7 @@ import streamlit as st
 import i18n
 import prefs
 from i18n import t
+from pulse.semantics import ontology
 from queries import Filters
 
 # ----------------------------------------------------------------------------- public demo mode
@@ -99,7 +103,18 @@ def time_axis(style: str = "day") -> alt.Axis:
     """
     months = json.dumps(i18n.tl("common.calendar.months"), ensure_ascii=False)
     month = f"{months}[month(datum.value)]"           # month() is 0-based in Vega, like our list
-    return alt.Axis(labelExpr=month if style == "month" else f"date(datum.value) + ' ' + {month}")
+    if style == "month":
+        return alt.Axis(labelExpr=month)
+    # at least one day between ticks: a 7-day window would otherwise tick every 12 h and print each date twice
+    return alt.Axis(labelExpr=f"date(datum.value) + ' ' + {month}", tickMinStep=86_400_000)
+
+
+def delta_style(change: float) -> dict[str, str]:
+    """st.metric colour and arrow from the number itself. On an Arabic page the delta text starts with an invisible
+    isolate (i18n.bidi), so Streamlit cannot read its sign and would show every change green and rising."""
+    if round(change) == 0:
+        return {"delta_color": "gray", "delta_arrow": "off"}
+    return {"delta_color": "green", "delta_arrow": "up"} if change > 0 else {"delta_color": "red", "delta_arrow": "down"}
 
 
 # ----------------------------------------------------------------------------- names shown to readers
@@ -248,14 +263,24 @@ def _topic(row: Any, max_subtopics: int = 2) -> str:
     return " · ".join(p for p in parts if p)
 
 
-def _link(title: str, url: str) -> str:
-    """The headline as a link that opens the original article in a new tab (rel=noopener: the site cannot reach back)."""
+def _link(title: str, url: str, details: str = "") -> str:
+    """The headline as a link that opens the original article in a new tab (rel=noopener: the site cannot reach back).
+
+    `details` is extra text for the hover box (the browser's title tooltip): quick facts without leaving the page.
+    """
+    # A line break inside a title attribute must be the entity &#10; (a raw newline could end the Markdown HTML block).
+    hover = html.escape(t("ui.card.open") + (f"\n{details}" if details else ""), quote=True).replace("\n", "&#10;")
     if not url:
-        return f"<bdi>{html.escape(title)}</bdi>"
+        return f"<bdi title='{hover}'>{html.escape(title)}</bdi>"
     # dir='auto': an English headline keeps its own order inside an Arabic page (the link is isolated, still right-aligned)
     return (f"<a dir='auto' href='{html.escape(url, quote=True)}' target='_blank' rel='noopener noreferrer' "
-            f"title='{html.escape(t('ui.card.open'), quote=True)}' style='color:inherit;text-decoration:none'>"
+            f"title='{hover}' style='color:inherit;text-decoration:none'>"
             f"{html.escape(title)}</a>")
+
+
+def news_link(title: str, url: str, details: str = "") -> str:
+    """Public name of _link(): a headline that opens the original article in a new tab, for pages that draw their own rows."""
+    return _link(title, url, details)
 
 
 def _meta(row: Any) -> str:
@@ -272,27 +297,116 @@ def _meta(row: Any) -> str:
     return " · ".join(f"<bdi>{p}</bdi>" for p in parts if p)   # <bdi>: each part keeps its direction (kgou.org, 20 h)
 
 
-def news_card(row: Any) -> str:
-    """One story as HTML: headline (the link), then the topic in its domain colour and the quiet meta line."""
+def news_card(row: Any, details: str = "", divider: bool = True) -> str:
+    """One story as HTML: headline (the link), then the topic in its domain colour and the quiet meta line.
+
+    `details`: quick facts for the headline's hover box. `divider=False` leaves out the line under the card
+    (feed_cards draws it after the tag chips instead).
+    """
     color = DOMAIN_COLORS.get(row.primary_domain, NEUTRAL)
-    return (f"<div style='padding:.6rem 0 .65rem;border-bottom:1px solid {QUIET_LINE}'>"
+    line = f"border-bottom:1px solid {QUIET_LINE}" if divider else ""
+    # Without the divider the chips follow; 1.1rem bottom room because Streamlit pulls the next element up by 1rem.
+    return (f"<div style='padding:.6rem 0 {'.65rem' if divider else '1.1rem'};{line}'>"
             f"<div style='font-size:1.02rem;font-weight:600;line-height:1.35'>"
-            f"{_link(clean_title(row.title, row.url), safe_url(row.url))}</div>"
+            f"{_link(clean_title(row.title, row.url), safe_url(row.url), details)}</div>"
             f"<div style='font-size:.8rem;margin-top:.2rem'>"
             f"<span style='color:{color};font-weight:600'>&#9679; {html.escape(_topic(row))}</span>"
             f" &nbsp;<span style='opacity:.7'>{_meta(row)}</span></div></div>")
 
 
-def feed_cards(df: pd.DataFrame, latest: Any = None) -> None:
-    """The feed: one card per story, grouped under a day heading. Headline = link to the original article."""
+def feed_cards(df: pd.DataFrame, latest: Any = None, tags: dict[str, list[tuple[str, str]]] | None = None,
+               on_tag: Callable[[str], None] | None = None, key: str = "card") -> None:
+    """The feed: one card per story, grouped under a day heading. Headline = link to the original article.
+
+    With `tags` ({article_id: [(kind, value), ...]}, from filters.story_tags) each card gets small clickable chips
+    (person, organisation, theme); a click calls `on_tag("kind:value")`, which filters the news by that tag.
+    `key` keeps the chip widgets of two lists on one page apart.
+    """
     day = None
+    epoch = st.session_state.get("_chart_epoch", 0)    # new chip keys after a tag click, so no chip stays "pressed"
     for row in df.itertuples():
         published = pd.Timestamp(row.published_at)
         if published.date() != day:                    # a new day starts: draw its heading once
             day = published.date()
             st.markdown(f"<div style='margin:1.1rem 0 .3rem;color:{ITI_RED};font-weight:600;letter-spacing:.04em;"
                         f"font-size:.8rem'>{html.escape(day_heading(published))}</div>", unsafe_allow_html=True)
-        st.markdown(news_card(row), unsafe_allow_html=True)
+        row_tags = (tags or {}).get(row.article_id, []) if tags is not None else []
+        if not row_tags or on_tag is None:
+            st.markdown(news_card(row, card_details(row, row_tags)), unsafe_allow_html=True)
+            continue
+        with st.container(gap="xxsmall"):              # card, chips and the line under them read as one block
+            st.markdown(news_card(row, card_details(row, row_tags), divider=False), unsafe_allow_html=True)
+            tag_chips(row_tags, key=f"{key}-{row.article_id}-{epoch}", on_tag=on_tag)
+            st.markdown(f"<div style='border-bottom:1px solid {QUIET_LINE};margin-top:.35rem'></div>",
+                        unsafe_allow_html=True)
+
+
+# ----------------------------------------------------------------------------- tags: people, organisations, GKG themes
+TAG_ICONS = {"person": ":material/person:", "org": ":material/apartment:", "theme": ":material/sell:"}
+_THEME_PREFIX = re.compile(r"^(WB_\d+_|TAX_FNCACT_|TAX_|EPU_CATS_|EPU_|USPEC_|CRISISLEX_[A-Z]?\d*_|UNGP_|SOC_|GEN_)")
+
+
+def theme_label(code: str) -> str:
+    """A GKG theme code as a short label: ECON_INFLATION -> 'Inflation' (translated in explore.yaml for common codes).
+
+    Codes without a translation are cleaned: the machine prefix goes (WB_2670_, TAX_, EPU_ ...), '_' becomes a space.
+    """
+    known = i18n.tl_dict("explore.themes")
+    if code in known:
+        return str(known[code])
+    text = _THEME_PREFIX.sub("", code).replace("_", " ").strip().lower()
+    return (text[:1].upper() + text[1:]) if text else code
+
+
+@functools.lru_cache(maxsize=4096)
+def _theme_subtopic(code: str) -> tuple[str, str] | None:
+    """(domain, subtopic) a theme belongs to in the semantic layer (3-semantics/domains.yaml), or None."""
+    for domain, subtopic, pattern, _ in ontology.subtopic_rule_rows():
+        if fnmatch.fnmatchcase(code, pattern.replace("%", "*")):
+            return domain, subtopic
+    return None
+
+
+def theme_topic(code: str) -> str:
+    """'Economy › Prices & inflation' (translated) for a theme, or '' when the semantic layer does not map it."""
+    found = _theme_subtopic(code)
+    return f"{domain_label(found[0])} › {i18n.name('subtopic', found[1])}" if found else ""
+
+
+def tag_label(kind: str, value: str) -> str:
+    """What a reader sees for a tag: 'Donald Trump' (GDELT stores names in lowercase), 'Google', or a theme label."""
+    if kind == "theme":
+        return theme_label(value)
+    return " ".join(w[:1].upper() + w[1:] for w in value.split(" "))
+
+
+def tag_chips(row_tags: list[tuple[str, str]], key: str, on_tag: Callable[[str], None]) -> None:
+    """Small clickable chips (st.pills) for a card's tags; picking one calls on_tag("kind:value")."""
+    options = [f"{kind}:{value}" for kind, value in row_tags]
+    labels = {o: f"{TAG_ICONS[o.split(':', 1)[0]]} {tag_label(*o.split(':', 1))}" for o in options}
+    st.pills(t("feed.tags.label"), options, key=key, format_func=labels.get, label_visibility="collapsed",
+             on_change=_picked, args=(key, on_tag), size="small")
+
+
+def _picked(key: str, on_tag: Callable[[str], None]) -> None:
+    """Callback of the chips: pass the picked tag on (callbacks run before the page, so state can change here)."""
+    value = st.session_state.get(key)
+    if value:
+        on_tag(value)
+
+
+def card_details(row: Any, row_tags: list[tuple[str, str]]) -> str:
+    """Quick facts for a card's hover box: outlets, tone and its tags (one per line)."""
+    outlets = int(row.outlets) if pd.notna(getattr(row, "outlets", None)) else 1
+    lines = [t("feed.hover.outlets", n=outlets) + " · " + tone_word(row.tone)]
+    names = {"person": [], "org": [], "theme": []}
+    for kind, value in row_tags:
+        label = tag_label(kind, value)
+        names[kind].append(label + (f" ({theme_topic(value)})" if kind == "theme" and theme_topic(value) else ""))
+    for kind in ("person", "org", "theme"):
+        if names[kind]:
+            lines.append(t(f"feed.hover.{kind}", names=", ".join(names[kind])))
+    return "\n".join(lines)
 
 
 def hero_card(row: Any) -> None:

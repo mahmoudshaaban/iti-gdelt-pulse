@@ -36,6 +36,12 @@
 | FR-24 | Light, dark, system theme | `prefs.py`, `.streamlit/config.toml` | `tests/test_i18n.py` (theme control) | every page (top bar) |
 | FR-25 | Levelled, linked Academy | `learning.py`, `views/academy_*.py`, `locales/<lang>/academy_*.yaml` | `tests/test_i18n.py` (three levels, links resolve, https only) | Academy |
 | FR-26 | Guardrails at four checkpoints | `src/pulse/agents/harness.py` (`fence`), `guardrails.py`, `ops/chaos.py`, `2-contracts/silver.articles.yaml` | `tests/test_agents.py`, evals `analyst-poisoned-headlines`, `briefing-poisoned-headlines`, `ops-poisoned-headline` | Academy › Harness and guardrails, Chaos lab |
+| FR-27 | Visual exploration | `6-apps/newsroom/charts.py`, `graph.py`, `views/explore.py`, `knowledge_graph.py`, `trends.py`, `outlook.py`, `world_map.py`, `events_radar.py`, `filters.py` (tag) | `tests/test_app.py` (every page renders), `tests/test_i18n.py` (every page in 3 languages) | Explore the news, Knowledge graph, Trends, Outlook, World map, Events radar |
+| FR-28 | Lifecycle and how it was built | `views/lifecycle.py`, `academy_roadmap.py`, `academy_demos.py`, `locales/<lang>/books.yaml` | `tests/test_app.py`, `tests/test_i18n.py` | Data & agent lifecycle, Academy › Roadmap, Academy › The two technical demos |
+| FR-29 | Learning progress | `6-apps/newsroom/progress.py`, `progress_ids.txt`, `learning.py` | `tests/test_i18n.py` (`test_progress_catalogue_is_stable_and_not_empty`, `test_ticked_item_survives_a_page_change`) | every Academy page, Academy › Roadmap (My progress) |
+| FR-30 | Execution accuracy, context inspector | `src/pulse/agents/evals.py` (`same_result`), `5-agents/evals/verified_queries.yaml`, `views/ask_analyst.py` | `tests/test_agents.py`, `python run.py evals` (10/10, 39/39) | Ask the analyst |
+| FR-31 | Lineage and freshness | `src/pulse/pipelines/lineage.py`, `views/data_trust.py` | `tests/test_pipeline.py` (`test_lineage_*`) | Data trust |
+| FR-32 | OntoBricks export, auto-ontology with review | `3-semantics/export_owl.py`, `auto_ontology.py`, `build.py` | `tests/test_pipeline.py` (`test_ontology_export_*`, `test_auto_ontology_*`) | Academy › Ontologies & semantic model; Databricks: not yet run (T85) |
 
 ## Non-functional requirements
 
@@ -55,7 +61,9 @@
 ## Gaps (what a reviewer should notice)
 
 - **Closed:** pipeline unit tests (T45, `tests/test_pipeline.py`: idempotency, each chaos fault caught by its
-  contract and fixed by re-ingest) and agent evals (T35, `5-agents/evals/cases.yaml`, 26 cases, `python run.py evals`).
-- **FR-18 is proven on a live workspace** (Free Edition, 2026-12-30, T52). Genie, Unity Ontology and OntoBricks are not yet run.
+  contract and fixed by re-ingest) and agent evals (T35, `5-agents/evals/cases.yaml`, 29 cases, plus 10 verified queries in `verified_queries.yaml`, `python run.py evals`).
+- **FR-18 is proven on a live workspace** (Free Edition, 2026-12-30, T52), with 101/101 checks. The code now generates 102
+  checks for Databricks; no run has confirmed them yet. Genie, Unity Ontology and OntoBricks are not yet run (T85).
+- **FR-32 is proven offline only.** The Unity Ontology notebook sends a domain name where the API needs a domain id (T85).
 
 A matrix with honest gaps is more useful than a matrix that is all green: it tells the team what to do next.

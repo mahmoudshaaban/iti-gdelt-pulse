@@ -16,3 +16,5 @@ reset: Reset
 reset_help: Back to all categories, the whole world, last 7 days
 country_chip: "Country: {name}"
 country_chip_help: Remove the country filter (set by a click on the map)
+tag_chip: "Tag: {name}"
+tag_chip_help: Remove the tag filter (set by a click on a tag chip or a bubble)

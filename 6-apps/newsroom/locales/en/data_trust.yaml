@@ -51,11 +51,66 @@ all_severities: All severities
 read_contract: Read a contract (the promise behind the checks)
 contract_file: Contract file
 lineage:
-  title: "Lineage: bronze -> silver -> gold"
+  title: "Lineage: from GDELT files to the pages and agents"
   note: >-
-    Bronze keeps each file exactly as it came. Silver adds types, removes duplicates and splits lists. Gold is a star
-    schema built for questions. Counts are live from the warehouse.
+    Drawn from the pipeline's own SQL (src/pulse/pipelines/lineage.py parses every CREATE ... FROM / JOIN), so it
+    cannot drift from the code. Left to right: files, bronze and reference data, silver, gold, then the app pages and
+    agents that read gold. Colour = the node's contract checks, size = rows, hover for details, click a node for
+    its checks and neighbours. Drag to pan, scroll to zoom.
   rows: "{n} rows"
+  checks_line: "Checks: {ok} pass · {bad} fail"
+  built_by: "Built by: {file}"
+  shared_queries: Shared news queries (queries.py)
+  agent_planner: "Agent tools: analyst + briefing (planner.py)"
+  agent_team: Agent team (team.py)
+  kind:
+    file: Source file
+    table: Table
+    app: App page (reads gold)
+    agent: Agent (reads gold)
+  status:
+    pass: checks pass
+    warn: warning
+    fail: check fails
+    none: no checks
+    reader: reader
+  trace: Trace a failure
+  trace_help: Highlight every failing node and the whole path upstream of it, back to the source files.
+  trace_found: >-
+    Failing: {nodes}. Start with **{first}**, the most upstream failing node: a broken input often makes the tables
+    after it fail too. Readers affected downstream: {readers}.
+  trace_none: >-
+    Nothing to trace: every check passes. Break a file in the Chaos lab, rebuild, and come back to watch the red
+    path appear.
+  click_hint: Click a node to see its checks, what it reads and what it feeds.
+  m_rows: Rows
+  m_checks: Checks passing
+  m_upstream: Upstream nodes
+  m_downstream: Downstream nodes
+  reads: "Reads from:"
+  feeds: "Feeds:"
+fresh:
+  title: Freshness (data age)
+  status:
+    fresh: fresh
+    late: late
+    stale: stale
+  meaning:
+    fresh: The newest article is within one GDELT slot (plus delay) of now.
+    late: The newest article is a few hours old. A refresh would bring newer stories.
+    stale: The data is older than six hours. Press "Get latest news" to load the newest slots.
+  data_age: Newest article
+  data_age_help: Age of MAX(published_at) in gold.fct_articles, against the real clock (UTC).
+  ingest_age: Last ingest
+  ingest_age_help: Age of the newest row in the ledger meta.ingest_log (when a file was last loaded).
+  min: "{n} min"
+  h: "{n} h"
+  d: "{n} days"
+  caption: >-
+    SLA: GDELT publishes every {cadence} minutes; fresh = at most {fresh} min old, late = at most {late} h, older =
+    stale. Shown for information only, not as a contract check: the committed sample is a fixed snapshot, so it
+    goes stale by itself and would fail every build. On a live pipeline this becomes a freshness SLA in the
+    contract, and the pipeline-ops agent explains the alert from its runbook.
 sql: The SQL that builds silver and gold
 ledger:
   title: Ingest ledger (meta.ingest_log)

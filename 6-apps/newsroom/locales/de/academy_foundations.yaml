@@ -100,6 +100,41 @@ batch:
   try:
     - "Suchen Sie in `7-platforms/databricks/resources/pipeline.yml` nach `continuous: false`. Was würde sich bei `true` ändern?"
 
+incremental:
+  race_heading: "Wettrennen: vollständiger Neuaufbau gegen inkrementelles Laden"
+  race_text: >-
+    Eine private DuckDB im Arbeitsspeicher erhält N Artikel, kopiert aus silver.articles. Ein neuer 15-Minuten-Slot
+    bringt 10 % mehr, und der Eingangsordner liefert zusätzlich eine alte Datei erneut (5 % Duplikate). (a) baut ein
+    kleines goldähnliches Aggregat aus allen Zeilen neu; (b) fügt nur die Zeilen ein, deren article_id noch nicht im
+    Ledger steht. Verschieben Sie den Regler, um das Warehouse zu vergrößern.
+  race_n: Artikel bereits im Warehouse (N)
+  race_n_help: Der neue Slot ist immer 10 % von N. Das echte Warehouse wird nie verändert.
+  race_empty: Bauen Sie zuerst das Warehouse (python run.py build), um das Rennen zu starten.
+  way_full: (a) Vollständiger Neuaufbau
+  way_incremental: (b) Inkrementell
+  m_way: Verfahren
+  m_time: Zeit (ms)
+  m_rows: Gelesene Zeilen
+  m_cost: "Fiktive Kosten pro Jahr (USD, {price} $/TB, alle 15 Min.)"
+  same_yes: dieselben Summen
+  same_no: UNTERSCHIEDLICHE Summen (ein Fehler!)
+  race_result: >-
+    Neue Artikel: {new}. Der vollständige Neuaufbau liest {ratio}-mal mehr Zeilen, und beide Verfahren liefern
+    {same}. Ein zweiter inkrementeller Lauf fügte {rerun} Zeilen hinzu: Das Ledger macht ihn idempotent. Bei dieser
+    winzigen Größe dauern beide ein bis zwei Millisekunden (der feste Aufwand überwiegt, und das inkrementelle
+    Verfahren führt zwei Anweisungen aus); was mit den Daten wächst und was die Cloud abrechnet, sind die gelesenen Zeilen.
+  excerpt_note: "Dieselbe Idee für Dateien: die Ledger-Prüfung in ingest.py, die eine bereits geladene Datei überspringt"
+  why: >-
+    Gelesene Zeilen sind Kosten bei einer Engine mit Abrechnung pro Abfrage und Zeit bei jeder Engine. Ein
+    vollständiger Neuaufbau wächst mit der ganzen Historie, ein inkrementelles Laden nur mit dem Neuen.
+  mistake: >-
+    Inkrementelles Laden ohne Ledger oder Schlüssel: Die erneut gelieferte Datei wird doppelt gezählt. Inkrementell
+    ohne Idempotenz ist eine Duplikatfabrik.
+  try:
+    - "Schieben Sie den Regler von 1.000 bis zum Maximum. Welcher Balken wächst bei (a), welcher bleibt bei (b) fast flach?"
+    - "Löschen Sie in `race()` das `WHERE article_id NOT IN (...)` aus dem ersten INSERT. Was passiert mit „dieselben Summen“?"
+    - "Lesen Sie `ingest_file()` in `src/pulse/pipelines/ingest.py`. Was spielt dort die Rolle des Ledgers, und was ist sein Schlüssel?"
+
 quality:
   axis_checks: Prüfungen
   legend_severity: Schweregrad
@@ -373,6 +408,52 @@ sections:
       - {page: academy_foundations, section: sources_ingestion}
       - {page: academy_foundations, section: platforms}
       - {page: academy_specs, section: nfr}
+
+  incremental:
+    title: Idempotentes und inkrementelles Laden
+    summary: Zweimal ausführen, dasselbe Ergebnis; nur Neues lesen. Zwei Gewohnheiten, die Pipelines günstig und korrekt halten.
+    beginner:
+      body: |
+        Bei einem Konzert bekommen Sie am Eingang einen **Stempel auf die Hand**. Gehen Sie hinaus und kommen zurück,
+        sieht der Ordner den Stempel: Sie werden nicht doppelt gezählt. Das ist **Idempotenz**: Dieselbe Aktion noch
+        einmal ändert nichts.
+
+        Der Ordner prüft nur die **Neuankömmlinge**, nicht alle, die schon drinnen sind. Das ist **inkrementelles
+        Laden**: nur Neues verarbeiten. Unser Ingest-Protokoll `meta.ingest_log` ist der Stempel, jede Datei ein Gast.
+      links:
+        - {title: "Wikipedia: Idempotence", url: "https://en.wikipedia.org/wiki/Idempotence", kind: article}
+    intermediate:
+      body: |
+        Drei Werkzeuge machen ein Laden wiederholbar:
+        - **ein Ledger** der verarbeiteten Einträge (Dateiname oder Schlüssel) und ein Anti-Join: `WHERE id NOT IN (SELECT id FROM ledger)`;
+        - **MERGE / Upsert** auf einem fachlichen Schlüssel, damit eine späte Korrektur die alte Zeile ersetzt statt eine Kopie anzulegen;
+        - **vollständiges Überschreiben einer Partition** (etwa eines Tages), damit ein erneuter Lauf genau diesen Tag ersetzt.
+
+        Auf DuckDB baut diese Demo Silber und Gold vollständig neu, weil die Stichprobe klein ist und ein Neuaufbau die
+        einfachste korrekte Wahl ist. Auf Databricks aktualisieren sich Streaming Tables und Materialized Views
+        inkrementell. Das Rennen unten zeigt, ab wann das zählt.
+      links:
+        - {title: "dbt: Incremental models", url: "https://docs.getdbt.com/docs/build/incremental-models", kind: docs}
+        - {title: "Databricks: Upsert into a Delta Lake table using MERGE", url: "https://docs.databricks.com/aws/en/delta/merge", kind: docs}
+    advanced:
+      body: |
+        Inkrementell ist schwerer, als es aussieht: **verspätete Daten** (ein Artikel von gestern kommt heute),
+        **Updates und Löschungen** (CDC), **Schemaänderungen** und **Backfills** nach einer Fehlerkorrektur. Functional
+        Data Engineering antwortet mit unveränderlichen, partitionierten Eingaben und reinen, wiederholbaren Tasks: Ein
+        Lauf ist eine Funktion seiner Eingaben.
+
+        **Beobachten, der nächste Schritt: Tabellenformate.** Delta Lake, Apache Iceberg und DuckLake (1.0 im Jahr
+        2026, Metadaten in einer SQL-Datenbank) bringen ACID-Commits, MERGE, Time Travel und Änderungs-Feeds auf
+        Zeilenebene auf gewöhnliche Parquet-Dateien. „Was hat sich seit dem letzten Lauf geändert?“ wird so zu einer
+        Abfrage statt zu einem Ledger, das Sie von Hand pflegen.
+      links:
+        - {title: "Maxime Beauchemin: Functional data engineering", url: "https://maximebeauchemin.medium.com/functional-data-engineering-a-modern-paradigm-for-batch-data-processing-2327ec32c42a", kind: article}
+        - {title: "DuckLake: an open table format with a SQL catalog", url: "https://ducklake.select/", kind: tool}
+        - {title: "Apache Iceberg", url: "https://iceberg.apache.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_foundations, section: batch_streaming}
+      - {page: academy_foundations, section: orchestration}
 
   quality:
     title: Datenqualität und Contracts

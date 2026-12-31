@@ -1,0 +1,382 @@
+# Akademie: Roadmap zum agentischen Data Engineer (views/academy_roadmap.py).
+title: Roadmap zum agentischen Data Engineer
+concept: Ein Lernpfad in neun Stufen
+lesson: >-
+  Von SQL bis zu Agenten, die eine Datenplattform betreiben, in neun Sprossen. Jede Sprosse zeigt, was Sie lernen,
+  eine Aufgabe, die es in GDELT Pulse beweist, und die Lektionen der Akademie dazu. Wählen Sie Ihr Niveau, finden Sie
+  Ihre Sprosse und haken Sie ab, was Sie erklären können.
+objectives:
+  - Die neun Stufen eines agentischen Data Engineers kennen, und wie viele Wochen Selbststudium jede braucht.
+  - Wissen, was auf jeder Stufe Pflicht ist, was nützlich ist und was Sie nur beobachten sollten (Stand Ende 2026).
+  - Jede Stufe mit einer konkreten Aufgabe in diesem Repository beweisen.
+  - Verfolgen, was Sie schon erklären können, und Ihre Fähigkeiten im Radar wachsen sehen.
+rule_title: Die Regel der Leiter.
+rule: >-
+  Steigen Sie erst auf, wenn Sie die Sprosse darunter jemand anderem erklären können. Agenten beschleunigen die Stufen
+  0–3; sie ersetzen sie nie.
+focus: "Ihr Niveau ist {level}: Konzentrieren Sie sich auf {first} bis {last}. Die übrigen Stufen bleiben sichtbar, aber blass."
+next: Testen Sie sich im Akademie-Quiz
+
+path:
+  title: Der Pfad
+  caption: >-
+    Jeder Kreis ist eine Stufe. Seine Größe sind die Wochen Selbststudium, seine Farbe das Niveau. Fahren Sie über
+    einen Kreis, um zu sehen, was Sie lernen und welche Aufgabe es beweist; klicken Sie, um die Stufe unten zu öffnen.
+  legend: Kräftige Kreise gehören zu Ihrem Niveau. Ein grüner Pfeil verbindet zwei abgehakte Stufen.
+  pick: Stufe öffnen
+  tip_learn: "Lernen:"
+  tip_prove: "Beweisen Sie es in GDELT Pulse:"
+  tip_done: Sie können das erklären
+
+ranks:
+  must: Pflicht
+  good: Nützlich
+  watch: Beobachten
+
+panel:
+  learn: "In einem Satz:"
+  files: "Dateien:"
+  lessons: Wo die Akademie es erklärt
+  links: Mehr erfahren (geprüfte Links)
+  prev: "Sprosse darunter: {stage}"
+  next: "Sprosse darüber: {stage}"
+
+selfcheck:
+  title: Selbsttest
+  intro: >-
+    Haken Sie eine Stufe erst ab, wenn Sie sie einer Kommilitonin oder einem Kommilitonen ohne Notizen erklären
+    könnten. Nichts verlässt Ihren Browser; die Haken gelten für diese Sitzung.
+  box: Ich kann das jemand anderem erklären
+  progress: "{n} von {total} Stufen erklärt"
+  gap: "Die Regel lautet: der Reihe nach aufsteigen. Sie haben {stages} übersprungen. Gehen Sie zurück und prüfen Sie, ob Sie es erklären können."
+  next: "Ihre nächste Sprosse: {stage}"
+  all_done: Alle neun Sprossen erklärt. Bringen Sie jetzt jemand anderem eine davon bei.
+  reset: Meine Haken löschen
+
+radar:
+  title: Ihre Fähigkeiten
+  caption: >-
+    Die gestrichelte Linie zeigt, was die Stufen Ihres Niveaus aufbauen. Die gefüllte Fläche zeigt, was Sie schon
+    erklären können. Jede Achse ist der Anteil dieser Fähigkeit an allem, was die Roadmap lehrt.
+  you: Sie (abgehakte Stufen)
+  focus: "Stufen für {level}"
+  skills:
+    sql: SQL
+    modelling: Modellierung
+    contracts: Contracts
+    semantics: Semantik
+    platform: Plattform
+    ai: KI für Analytik
+    agents: Agenten
+    operations: Betrieb
+    specs: Spezifikationen
+
+trends:
+  title: Neu im Jahr 2026
+  caption: >-
+    Datierte Meilensteine von Dezember 2024 bis Dezember 2026. Fahren Sie darüber, um zu sehen, was sich geändert hat;
+    klicken Sie, um die zugehörige Stufe zu öffnen.
+  legend: Pflicht-Themen gehören jetzt in Ihren Werkzeugkasten. Beobachten-Themen sind real, aber jung oder noch unbewiesen.
+  stage: "Stufe: {stage}"
+  opened: "{stage} geöffnet"
+  items:
+    effective_agents:
+      short: Effektive Agenten
+      title: "Anthropic: Building effective agents"
+      when: Dez. 2024
+      what: Workflows gegenüber Agenten, und der Rat, das einfachste Muster zu nehmen, das funktioniert.
+    trifecta:
+      short: Tödliche Dreifaltigkeit
+      title: "Simon Willison: the lethal trifecta"
+      when: Juni 2025
+      what: Private Daten, nicht vertrauenswürdige Inhalte und ein Weg nach draußen zusammen erlauben Datendiebstahl.
+    context_engineering:
+      short: Context Engineering
+      title: "Anthropic: Effective context engineering"
+      when: Sept. 2025
+      what: Kontext ist ein kleines Budget; geben Sie dem Modell genau das, was die Aufgabe braucht, und zwar rechtzeitig.
+    rule_of_two:
+      short: Rule of Two
+      title: "Meta: Agents Rule of Two"
+      when: Okt. 2025
+      what: In einer Sitzung darf ein Agent höchstens zwei von drei haben – fremde Eingaben, sensible Daten, Handlungsmacht.
+    owasp_agentic:
+      short: OWASP Agentic
+      title: OWASP Top 10 für agentische Anwendungen
+      when: Dez. 2025
+      what: Eine Checkliste der zehn größten Agentenrisiken, von Zielentführung bis zu abtrünnigen Agenten.
+    aaif:
+      short: AAIF
+      title: Agentic AI Foundation
+      when: Dez. 2025
+      what: Die Linux Foundation übernimmt MCP und AGENTS.md als offene Standards.
+    agent_evals:
+      short: Agenten-Evals
+      title: "Anthropic: Demystifying evals for AI agents"
+      when: Jan. 2026
+      what: Aufgaben, Durchläufe, Transkripte und Bewerter; Regressions-Evals bei jeder Änderung.
+    osi:
+      short: OSI
+      title: Open Semantic Interchange
+      when: Jan. 2026
+      what: Ein herstellerneutrales Format für Kennzahlen und Dimensionen, jetzt Apache Ossie. Früh, aber in schneller Bewegung.
+    harness_engineering:
+      short: Harness Engineering
+      title: "OpenAI: Harness engineering"
+      when: Feb. 2026
+      what: Die Ingenieurin gestaltet die Umgebung um den Agenten; Feedback-Schleifen zählen mehr als Prompts.
+    genie_code:
+      short: Genie Code
+      title: Databricks Genie Code
+      when: März 2026
+      what: Ein Agent, der Pipelines baut und debuggt. Für seine Genauigkeitsangaben gibt es keine veröffentlichte Methode.
+    a2a:
+      short: A2A 1.0
+      title: Agent2Agent-Protokoll 1.0
+      when: März 2026
+      what: Ein Standard, mit dem Agenten verschiedener Anbieter miteinander sprechen.
+    ducklake:
+      short: DuckLake 1.0
+      title: DuckLake 1.0
+      when: Apr. 2026
+      what: Ein Tabellenformat, dessen Metadaten in einer SQL-Datenbank liegen; kleine Daten mit Time Travel.
+    genie_one:
+      short: Genie Agents GA
+      title: Genie One und Genie Agents
+      when: Juni 2026
+      what: Agenten in natürlicher Sprache über verwalteten Tabellen; der Agent hat nie mehr Rechte als die fragende Person.
+    mcp_spec:
+      short: MCP 2026-07-28
+      title: MCP-Spezifikation 2026-07-28
+      when: Juli 2026
+      what: Ein zustandsloser Kern und eine feste Reihenfolge der Tools, damit Prompt-Caches öfter treffen.
+    spec_kit:
+      short: Spec Kit 1.0
+      title: GitHub Spec Kit 1.0
+      when: Aug. 2026
+      what: "Ein Spezifikations-Workflow für Coding-Agenten: Verfassung, Spezifizieren, Planen, Aufgaben, Umsetzen."
+    agent_skills:
+      short: Agent Skills
+      title: Agent Skills kommen zur AAIF
+      when: Okt. 2026
+      what: SKILL.md wird ein offenes Format; Agenten laden eine Prozedur erst, wenn sie sie brauchen.
+    always_on:
+      short: Always-on-Agenten
+      title: Ständig laufende Daten-Agenten im Hintergrund
+      when: Nov. 2026
+      what: Agenten, die nach Zeitplan innerhalb von Governance-Regeln laufen. Angekündigt, noch nicht bewiesen.
+    bird:
+      short: BIRD 83,6 %
+      title: "BIRD Text-to-SQL: 83,6 %"
+      when: Dez. 2026
+      what: Das beste System liegt noch hinter Menschen (etwa 93 %). Verankern Sie das Modell und messen Sie es.
+
+takeaways:
+  - Der Pfad hat neun Sprossen. Steigen Sie der Reihe nach auf, und erst dann, wenn Sie die Sprosse darunter erklären können.
+  - Grundlagen zuerst. Agenten beschleunigen SQL, Pipelines, Vertrauen und Bedeutung; sie ersetzen sie nie.
+  - Jede Stufe beweisen Sie durch Tun, mit einer Aufgabe in diesem Repository, nicht durch Lesen.
+  - Semantik, Data Contracts und Evals machen einen Agenten bei Daten vertrauenswürdig.
+  - Beobachten Sie das Neue, aber bauen Sie auf den Pflicht-Themen auf.
+
+stages:
+  foundations:
+    title: Grundlagen
+    weeks: 4–6 Wochen
+    short: Die Werkzeuge jeder späteren Stufe. Ein Agent kann SQL für Sie schreiben; nur Sie können beurteilen, ob es stimmt.
+    learn: SQL, Python, Git und die Kommandozeile.
+    prove: Fragen Sie die Gold-Tabellen in DuckDB ab und lesen Sie, wie `run.py` das Warehouse von Anfang bis Ende aufbaut.
+    must:
+      - {name: SQL, why: "Joins, GROUP BY und Fensterfunktionen: die Sprache, die am Ende jedes Datenwerkzeug und jeder Agent spricht."}
+      - {name: "Python, Git und die Kommandozeile", why: "Um den Code, der Daten bewegt, zu lesen, zu ändern und zu versionieren."}
+    good:
+      - {name: DuckDB auf dem Laptop, why: "Die meisten Daten passen auf einen Rechner; DuckDB fragt sie in Sekunden ab."}
+    watch:
+      - {name: KI-Coding-Assistenten, why: "Nützlich, sobald Sie ihre Ausgabe prüfen können; sie ersetzen die Grundlagen nicht."}
+    links:
+      - {title: "Joe Reis: Wohin sich Data Engineering 2026 entwickelt", url: "https://joereis.substack.com/p/where-data-engineering-is-heading", kind: article}
+      - {title: "MotherDuck: Big Data is Dead", url: "https://motherduck.com/blog/big-data-is-dead/", kind: article}
+  pipelines:
+    title: Pipelines
+    weeks: 3 Wochen
+    short: Daten zuverlässig aufnehmen, Schicht für Schicht, ohne etwas doppelt zu laden.
+    learn: Ingestion, die Medallion-Schichten, idempotente Ladevorgänge und Zeitplanung.
+    prove: Verfolgen Sie eine GDELT-Datei von Bronze bis Gold, mit `meta.ingest_log` und dem SQL in `4-pipelines/duckdb/`.
+    must:
+      - {name: "Medallion-Schichten (Bronze, Silber, Gold)", why: "Rohe, bereinigte und geschäftsfertige Daten, jede in ihrer eigenen Schicht."}
+      - {name: "Idempotente, inkrementelle Ladevorgänge", why: "Ein zweiter Ladelauf darf die Daten nicht doppelt laden."}
+    good:
+      - {name: "Deklarative Pipelines (Spark 4.1, Lakeflow)", why: "Sie deklarieren die Tabellen; die Engine ermittelt Reihenfolge und Aktualisierung."}
+      - {name: Asset-basierte Orchestrierung, why: "Laufen, wenn die Daten ankommen, nicht zu einer festen Uhrzeit."}
+    watch:
+      - {name: "DuckLake und Iceberg v3", why: "Tabellenformate mit Time Travel und Zeilen-Lineage."}
+    links:
+      - {title: Leitfaden zu Spark Declarative Pipelines, url: "https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html", kind: docs}
+      - {title: Release Airflow 3.2, url: "https://airflow.apache.org/blog/airflow-3.2.0/", kind: article}
+      - {title: Ankündigung DuckLake 1.0, url: "https://duckdb.org/2026/04/13/ducklake-10.html", kind: article}
+  trust:
+    title: Vertrauen
+    weeks: 2 Wochen
+    short: Schriftliche Zusagen über die Daten, bei jedem Laden geprüft, damit schlechte Daten stoppen, bevor jemand sie sieht.
+    learn: Data Contracts, Qualitätstests und Datenherkunft (Lineage).
+    prove: Fügen Sie `2-contracts/silver.events.yaml` eine Prüfung hinzu, brechen Sie sie mit einem Chaos-Fehler und sehen Sie sie anschlagen.
+    must:
+      - {name: Data Contracts (ODCS), why: "Eine schriftliche Zusage über eine Tabelle: Spalten, Regeln und verantwortliche Person."}
+      - {name: Qualitätsprüfungen als Code, why: "Tests, die bei jedem Laden laufen und schlechte Daten stoppen."}
+    good:
+      - {name: Datenherkunft (OpenLineage), why: "Woher jede Spalte kommt, damit Sie einen Fehler bis zur Quelle zurückverfolgen."}
+    watch:
+      - {name: ODCS v3.1 und neuer, why: "Bringt Beziehungen und strengere Validierung; die Werkzeuge ziehen noch nach."}
+    links:
+      - {title: Open Data Contract Standard (ODCS), url: "https://bitol-io.github.io/open-data-contract-standard/latest/home", kind: docs}
+      - {title: "dbt: Data Tests", url: "https://docs.getdbt.com/docs/build/data-tests", kind: docs}
+      - {title: OpenLineage-Dokumentation, url: "https://openlineage.io/docs/", kind: docs}
+  meaning:
+    title: Bedeutung
+    weeks: 2 Wochen
+    short: Jede Kennzahl einmal definieren, damit Menschen, Dashboards und Agenten dieselbe Zahl erhalten.
+    learn: Dimensionale Modellierung, die semantische Schicht und Metric Views.
+    prove: Fügen Sie `3-semantics/ontology.yaml` eine Kennzahl hinzu, erzeugen Sie die Schicht neu und nutzen Sie sie in einer Metric View.
+    must:
+      - {name: Sternschema (Kimball), why: "Eine Faktentabelle mit Dimensionstabellen ringsum: leicht abzufragen, schwer misszuverstehen."}
+      - {name: Semantische Schicht und Metric Views, why: "Eine Kennzahl, eine Formel, genutzt von jedem Dashboard und jedem Agenten."}
+    good:
+      - {name: Ontologie und Wissensgraph, why: "Die Begriffe und ihre Beziehungen, lesbar für Menschen und Maschinen."}
+    watch:
+      - {name: Open Semantic Interchange (Apache Ossie), why: "Ein herstellerneutrales Format für Kennzahlen; früh, aber in schneller Bewegung."}
+    links:
+      - {title: Kimball-Techniken der dimensionalen Modellierung, url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: article}
+      - {title: "Databricks: Metric Views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+      - {title: Apache Ossie (OSI), url: "https://ossie.apache.org/", kind: docs}
+  platform:
+    title: Plattform
+    weeks: 3 Wochen
+    short: Dieselbe Pipeline auf einer verwalteten Cloud-Plattform, auf der der Katalog entscheidet, wer was lesen darf.
+    learn: "Databricks: Lakeflow-Pipelines, Berechtigungen in Unity Catalog und Genie."
+    prove: Deployen Sie `databricks.yml` auf der Databricks Free Edition, verfeinern Sie dann `genie/instructions.md` und stellen Sie Genie eine Frage.
+    must:
+      - {name: Berechtigungen in Unity Catalog (GRANT), why: "Der Katalog, nicht die Datei, entscheidet, wer was lesen darf."}
+      - {name: Lakeflow-Pipelines und -Jobs, why: "Der verwaltete Weg, dieselben Medallion-Schichten auf Databricks zu betreiben."}
+    good:
+      - {name: Genie Agents, why: "Fragen in Alltagssprache über verwalteten Tabellen."}
+      - {name: FinOps-Grundlagen, why: "Kosten sind eine Designentscheidung: inkrementell schlägt vollständig."}
+    watch:
+      - {name: Ständig laufende Daten-Agenten im Hintergrund, why: "Angekündigt, noch nicht bewiesen: beobachten Sie sie, bevor Sie sich darauf verlassen."}
+    links:
+      - {title: "Databricks: Genie One, Genie Ontology und Genie Agents", url: "https://www.databricks.com/blog/introducing-genie-one-genie-ontology-and-genie-agents", kind: article}
+      - {title: "Databricks: Verwaltete MCP-Server", url: "https://docs.databricks.com/gcp/en/generative-ai/mcp/managed-mcp", kind: docs}
+  ai_analytics:
+    title: KI für Analytik
+    weeks: 2 Wochen
+    short: Ein Modell beantwortet Datenfragen, aber verankert in Ihren Definitionen und gemessen an bekannten Antworten.
+    learn: Text-to-SQL, Grounding, verifizierte Abfragen und Evals der Ausführungsgenauigkeit.
+    prove: Schreiben Sie zehn Fragen mit verifiziertem SQL auf den Gold-Tabellen, vergleichen Sie die Ergebnismengen, löschen Sie dann eine Kennzahl aus `ontology.yaml` und sehen Sie den Wert sinken.
+    must:
+      - {name: Text-to-SQL in der semantischen Schicht verankern, why: "Das Modell muss definierte Kennzahlen nutzen, statt Formeln zu raten."}
+      - {name: Evals der Ausführungsgenauigkeit, why: "Vergleichen Sie die Ergebniszeilen mit einer verifizierten Antwort, nicht den SQL-Text."}
+    good:
+      - {name: Verifizierte Abfragen als Beispiele, why: "Bewährte Fragen und SQL, die das Modell zugleich anleiten und testen."}
+    watch:
+      - {name: "Benchmarks (BIRD, Spider 2.0)", why: "Selbst die besten Systeme irren: etwa 84 % gegenüber etwa 93 % bei Menschen."}
+    links:
+      - {title: "dbt: Semantische Schicht gegenüber Text-to-SQL (2026)", url: "https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026", kind: article}
+      - {title: BIRD-Rangliste, url: "https://bird-bench.github.io/", kind: tool}
+      - {title: Spider 2.0, url: "https://spider2-sql.github.io/", kind: paper}
+  agents:
+    title: Agenten
+    weeks: 3 Wochen
+    short: Ein Modell in einer Schleife mit Tools, unter Regeln, die der Code durchsetzt, nicht der Prompt.
+    learn: Die Tool-Schleife, Risikostufen, Freigabe, MCP und Context Engineering.
+    prove: Fügen Sie dem Analysten in `src/pulse/agents/team.py` ein READ-Tool hinzu, dazu einen Eval-Fall in `5-agents/evals/cases.yaml`.
+    must:
+      - {name: Workflow oder Agent, why: "Nehmen Sie das einfachste Muster, das funktioniert: Die meisten Aufgaben brauchen ein Rezept, keinen Koch."}
+      - {name: Context Engineering, why: "Geben Sie dem Modell nur, was diese Aufgabe braucht, die stabilen Teile zuerst."}
+      - {name: Risikostufen der Tools und Freigabe, why: "READ, WRITE und EXTERNAL: Die gefährlichen Knöpfe brauchen einen Menschen."}
+    good:
+      - {name: MCP als Tool-Schnittstelle, why: "Ein Standardstecker für Tools, wie USB-C."}
+      - {name: Skills (SKILL.md), why: "Wiederverwendbare Prozeduren, die der Agent erst lädt, wenn er sie braucht."}
+    watch:
+      - {name: Verwaltete Agenten, why: "Gehostete Schleifen und Sandboxes (Claude Managed Agents, Agent Bricks): real, aber jung."}
+    links:
+      - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+      - {title: "Anthropic: Effective context engineering for AI agents", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+      - {title: "Anthropic: Demystifying evals for AI agents", url: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", kind: article}
+  operate:
+    title: Betrieb
+    weeks: 2 Wochen
+    short: Am Laufen halten. Agenten erkennen und diagnostizieren; Menschen geben jede Änderung am System frei.
+    learn: Observability, Runbooks, Selbstheilung mit dem Menschen in der Schleife, Kostenbudgets.
+    prove: Spielen Sie die Chaos-Staffel (Fehler einspeisen, Prüfung vorhersagen, Korrektur freigeben) und schreiben Sie ein neues Runbook in `8-ops/runbooks/`.
+    must:
+      - {name: Observability und Traces, why: "Ein Flugschreiber für jeden Schritt, mit Dauer und Kosten."}
+      - {name: Runbooks mit dem Menschen in der Schleife, why: "Erkennen, diagnostizieren, vorschlagen; ein Mensch gibt die Korrektur frei."}
+    good:
+      - {name: Leitplanken an vier Kontrollpunkten, why: "Eingabe, Tool-Aufruf, Tool-Ergebnis und Ausgabe werden jeweils geprüft."}
+      - {name: Write-Audit-Publish, why: "Agenten schreiben in eine Sandbox; erst ein Review veröffentlicht."}
+    watch:
+      - {name: Auto-Modus mit Klassifikator-Freigabe, why: "Ein Modell prüft jeden riskanten Schritt; das senkt das Risiko, beseitigt es aber nicht."}
+    links:
+      - {title: "OpenAI: Harness engineering", url: "https://openai.com/index/harness-engineering/", kind: article}
+      - {title: "Ben Lorica: Data Engineering im Jahr 2026", url: "https://gradientflow.substack.com/p/data-engineering-for-machine-users", kind: article}
+      - {title: OWASP Top 10 für agentische Anwendungen 2026, url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/", kind: docs}
+  specs:
+    title: Spezifikationen und Teams
+    weeks: laufend
+    short: Genau sagen, was gebaut werden soll, Agenten bauen lassen und prüfen, was sie gebaut haben. Die Verantwortung bleibt bei Ihnen.
+    learn: Spezifikationsgetriebene Entwicklung (Spec Kit, BMAD) und das Prüfen von Agenten-Ergebnissen.
+    prove: Schreiben Sie in `1-specs/` eine Spezifikation für ein neues Feature, lassen Sie einen Coding-Agenten es bauen und prüfen Sie das Ergebnis gegen die Spezifikation.
+    must:
+      - {name: Spezifikationsgetriebene Entwicklung, why: "Zuerst die Spezifikation schreiben; der Agent baut danach."}
+      - {name: Agenten-Ergebnisse prüfen, why: "Sie bleiben für korrekte Daten verantwortlich, egal wer den Code geschrieben hat."}
+    good:
+      - {name: AGENTS.md und Spec Kit 1.0, why: "Der Sicherheitshinweis, den jeder Coding-Agent liest, und ein Spezifikations-Workflow."}
+    watch:
+      - {name: Multi-Agent-Teams, why: "Sub-Agenten helfen vor allem, Kontexte klein zu halten; dass sie Ingenieure ersetzen, ist Hype."}
+    links:
+      - {title: GitHub Spec Kit, url: "https://github.github.com/spec-kit/", kind: tool}
+      - {title: Agent Skills, url: "https://agentskills.io/", kind: docs}
+      - {title: "MotherDuck: Das Jahr des Data Intelligence Engineers", url: "https://motherduck.com/blog/2026-the-year-of-the-data-intelligence-engineer/", kind: article}
+
+# Mein Fortschritt (die ganze Akademie, berechnet von progress.py) und die Checkliste der Übungen.
+dashboard:
+  title: Mein Fortschritt
+  caption: >-
+    Jedes Häkchen in der Akademie zählt hier: Abschnitte, weiterführende Ressourcen, Übungen, Roadmap-Stufen und
+    Buchkapitel. Ein Abschnitt oder eine Stufe zählt 3, eine Übung oder ein Kapitel 2, ein Link 1. Ihre Häkchen
+    bleiben in diesem Browser und in der Seitenadresse (?p=), sodass ein Neuladen oder ein Lesezeichen sie behält.
+  gauge_title: Roadmap erledigt
+  counted: "{n} von {total} Elementen abgehakt. 100 % bedeutet: Sie haben jedes Thema der Website und der Akademie behandelt."
+  rings_title: Nach Art des Elements
+  ring_tip: "{kind}: {n} / {total} abgehakt (jedes zählt {w})"
+  kinds:
+    concept: Abschnitte
+    link: Ressourcen
+    lab: Übungen
+    stage: Stufen
+    chapter: Kapitel
+  areas_title: Nach Kompetenzbereich
+  areas_you: Sie
+  areas:
+    overview: Überblick
+    data_engineering: Data Engineering
+    semantics: Semantik
+    contracts: Data Contracts
+    ai_engineering: AI Engineering
+    agents: Agenten
+    safety: Sicherheit
+    specs: Spezifikationen
+    practice: Praxis
+  heat_title: "Akademie-Seiten: Ihr Stand auf jeder Seite (klicken Sie auf eine Zelle, um die Seite zu öffnen)"
+  heat_tip: "{pct} % erledigt · {n} / {total} Elemente"
+  heat_click: Klicken, um diese Seite zu öffnen
+  stage_fill: "{pct} % gefüllt"
+  next_title: "Die nächsten sinnvollen Schritte für {level}"
+  all_done: Alles ist abgehakt. Erklären Sie jetzt ein Thema jemand anderem.
+  share_title: Mein Fortschrittslink
+  share_caption: Kopieren Sie diese Adresse, um auf einem anderen Gerät weiterzumachen oder Ihren Fortschritt zu zeigen. Sie enthält nur Ihre Häkchen.
+  reset: Fortschritt zurücksetzen
+  reset_confirm: "Damit werden alle {n} Häkchen auf allen Akademie-Seiten gelöscht. Das lässt sich nur rückgängig machen, wenn Sie Ihren Fortschrittslink gespeichert haben."
+  reset_yes: Ja, alles löschen
+labs:
+  title: Übungen und Labs
+  caption: Alle praktischen Aufgaben der Akademie in einer Checkliste. Haken Sie eine Übung ab, wenn Sie sie in Ihrer eigenen Kopie des Repositorys erledigt haben.
+  open: Die Übungen dieser Seite öffnen

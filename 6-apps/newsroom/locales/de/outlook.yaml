@@ -25,8 +25,10 @@ chart:
   forecast: Prognose
   low: Wahrscheinliches Minimum
   high: Wahrscheinliches Maximum
+  band: Wahrscheinlicher Bereich
   now: jetzt
 read:
+  caption: "So lesen Sie es: durchgezogene Linie = was passiert ist, gestrichelt = Prognose, schattiertes Band = wahrscheinlicher Bereich (etwa 95 % sicher). Bewegen Sie den Mauszeiger über ein Diagramm, um die Zahlen der Woche zu sehen."
   title: So lesen Sie dieses Diagramm
   items:
     - "**Durchgezogene Linie**: was wirklich passiert ist, Woche für Woche (der Anteil dieses Themas an allen Nachrichten)."
@@ -83,6 +85,13 @@ cards:
   none_cooling: Kein Thema kühlt voraussichtlich um 10 % oder mehr ab.
   help: "{category}. Letzte 4 Wochen: {now} der Nachrichten. Nächste 4 Wochen (Prognose): {next}."
   now_next: "jetzt {now} → demnächst {next}"
+movers:
+  title: Größte Veränderungen in den nächsten vier Wochen
+  how: "Erwartete Veränderung des Anteils jeder Unterkategorie: grüne Balken steigen, orange Balken kühlen ab. Bewegen Sie den Mauszeiger über einen Balken für die Zahlen; klicken Sie darauf für die Meldungen."
+  hint: Klicken Sie auf einen Balken, um die neuesten Meldungen dieser Unterkategorie zu lesen und ihre Prognose unten genauer zu sehen.
+  click: Klicken für Meldungen und Detailansicht
+  stories: Neueste Meldungen
+  no_stories: Für diese Unterkategorie sind noch keine Meldungen gespeichert.
 closer:
   title: Ein Thema genauer ansehen
   pick: Thema

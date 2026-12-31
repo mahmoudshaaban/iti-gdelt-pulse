@@ -4,8 +4,10 @@ What you see, top to bottom:
   1. one plain sentence that says what changed most ("Energy is the fastest-rising topic this month")
   2. three tiles: the biggest topic, the fastest riser, the fastest faller
   3. a bubble chart of topics: right = a bigger part of the news, up = growing, bubble size = articles
-  4. a heat map: one row per topic, one cell per day (or week), a stronger colour = a bigger share
-  5. the biggest movers as buttons that open the news feed on that topic
+  4. a heat map: one row per subcategory, one cell per day (or week), a stronger colour = a bigger share;
+     hover a cell for the numbers, click it to drill through to that subcategory's stories in that week
+  5. a calendar of daily article volume (click a day for the categories that led it)
+  6. the biggest movers as buttons that open the news feed on that topic
 
 Data: gold.fct_topic_daily (4-pipelines/duckdb/40_trends.sql) has, for every day, each topic's SHARE of all sampled
 articles. We compare shares, not counts, because GDELT is sampled: a day with more files is not a busier news day.
@@ -22,11 +24,12 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+import charts
 import filters
 import i18n
 import queries
 import ui
-from i18n import date, name, t
+from i18n import date, name, t, tl
 
 PERIODS = {"7d": 7, "30d": 30, "6m": 182}   # period key -> number of days; the label comes from trends.periods.<key>
 MIN_ARTICLES = 20                            # a topic with fewer articles is too small to call a "mover" (noise)
@@ -58,6 +61,133 @@ def share_table(rows: pd.DataFrame) -> pd.DataFrame:
     out = rows.groupby(["domain", "subtopic"]).agg(articles=("articles", "sum"), total=("day_articles", "sum")).reset_index()
     out["share"] = out.articles / out.total
     return out
+
+
+# ----------------------------------------------------------------------------- interactive charts (ECharts, see charts.py)
+HEAT_TOPICS = 16                              # rows in the heat map: the biggest subcategories, so it stays readable
+
+
+def tip_html(title: str, rows: list[tuple[str, str]], hint: str = "") -> str:
+    """Tooltip HTML built in Python: a bold title, 'label: value' lines and an optional hint. Data is escaped."""
+    lines = [f"<b>{html.escape(title)}</b>"] + [f"{html.escape(k)}: <b>{html.escape(v)}</b>" for k, v in rows]
+    if hint:
+        lines.append(f"<span style='opacity:.7'>{html.escape(hint)}</span>")
+    return "<br/>".join(lines)
+
+
+def heat_cells(domain: str | None, first: dt.date, last: dt.date, grain: str) -> pd.DataFrame:
+    """Share of the news per subcategory and day (or week), for the biggest subcategories. Aggregated in SQL.
+
+    `domain` = only its subcategories; None = the biggest subcategories of every category.
+    """
+    where, params = ("AND t.domain = ?", [domain]) if domain else ("", [])
+    bucket = "date_trunc('week', t.day)" if grain == "week" else "t.day"      # fixed SQL text, never user input
+    cells = queries.run(f"""
+        WITH rows AS (
+            SELECT {bucket} AS bucket, t.domain, t.subtopic, SUM(t.articles) AS articles, SUM(t.day_articles) AS total
+            FROM gold.fct_topic_daily t
+            WHERE t.subtopic <> 'All' AND t.domain <> 'All' {where} AND t.day BETWEEN ? AND ?
+            GROUP BY ALL),
+        top AS (SELECT domain, subtopic, SUM(articles) AS n FROM rows GROUP BY ALL ORDER BY n DESC LIMIT {HEAT_TOPICS})
+        SELECT r.*, top.n FROM rows r JOIN top USING (domain, subtopic) ORDER BY top.n, r.bucket""",
+        [*params, first, last])
+    if cells.empty:
+        return cells
+    cells["bucket"] = pd.to_datetime(cells.bucket)
+    cells["share"] = cells.articles / cells.total
+    cells["topic"] = [name("subtopic", s) for s in cells.subtopic]
+    return cells
+
+
+def heat_options(cells: pd.DataFrame, grain: str) -> dict:
+    """ECharts heat map: one row per subcategory, one column per day or week, colour = share. Every cell is clickable."""
+    buckets = sorted(cells.bucket.unique())
+    topics = list(dict.fromkeys(cells.topic))                 # smallest first: ECharts draws the first row at the bottom
+    step = dt.timedelta(days=6 if grain == "week" else 0)     # a week cell covers Monday to Sunday
+    data = []
+    for r in cells.itertuples():
+        when = date(r.bucket, "full" if grain == "week" else "day")
+        data.append({
+            "value": [buckets.index(r.bucket), topics.index(r.topic), round(r.share * 100, 2)],
+            # what the click sends back to Python (see drill_panel)
+            "domain": r.domain, "subtopic": r.subtopic, "topic": r.topic, "share": float(r.share),
+            "articles": int(r.articles), "start": r.bucket.date().isoformat(), "end": (r.bucket + step).date().isoformat(),
+            "tooltip": {"formatter": tip_html(r.topic, [(t(f"trends.axis.{grain}"), when),
+                                                   (t("trends.axis.share"), f"{r.share:.1%}"),
+                                                   (t("trends.axis.articles"), f"{int(r.articles):,}")],
+                                         t("trends.drill.click"))},
+        })
+    top = float(cells.share.max() * 100)
+    return charts.base(
+        grid={"left": 8, "right": 16, "top": 10, "bottom": 70, "containLabel": True},
+        xAxis={"type": "category", "data": [date(b, "day") for b in buckets], "axisLabel": {"rotate": 45},
+               "splitArea": {"show": False}},
+        yAxis={"type": "category", "data": topics, "splitArea": {"show": False}},
+        visualMap={"min": 0, "max": round(top, 1), "calculable": True, "orient": "horizontal", "left": "center",
+                   "bottom": 0, "itemHeight": 160, "formatter": "{value}%", "precision": 1,
+                   "inRange": {"color": ["rgba(195,39,46,0.06)", charts.ITI_RED]}},
+        series=[{"type": "heatmap", "data": data, "itemStyle": {"borderColor": "rgba(128,128,128,.25)", "borderWidth": 1},
+                 "emphasis": {"itemStyle": {"borderColor": "#000", "borderWidth": 2}}}])
+
+
+def drill_panel(cell: dict, grain: str) -> None:
+    """Drill-through from one heat-map cell: that subcategory in that day or week, its top stories, and where to go next."""
+    domain, subtopic = cell["domain"], cell["subtopic"]
+    first, last = dt.date.fromisoformat(cell["start"]), dt.date.fromisoformat(cell["end"])
+    when = date(first, "full") if first == last else t("trends.drill.week", start=date(first, "full"), end=date(last, "full"))
+    with st.container(border=True):
+        st.markdown(f"#### {cell['topic']} · {when}")
+        k1, k2, k3 = st.columns(3)
+        k1.metric(t("trends.axis.share"), f"{cell['share']:.1%}")
+        k2.metric(t("trends.axis.articles"), f"{cell['articles']:,}")
+        k3.metric(t("trends.axis.category"), name("domain", domain))
+        stories = queries.feed(queries.Filters(domains=(domain,), subtopics=(subtopic,), start=first, end=last), 6,
+                               order="outlets")
+        st.markdown(f"**{t('trends.drill.stories')}**")
+        if stories.empty:
+            st.caption(t("trends.drill.no_stories"))
+        else:
+            ui.feed_cards(stories)
+        b1, b2 = st.columns(2)
+        if b1.button(t("trends.drill.feed"), icon=":material/feed:", key="drill-feed", width="stretch"):
+            filters.set_filter(page="views/feed.py", domain=domain, sub=subtopic)
+        if b2.button(t("trends.drill.outlook"), icon=":material/trending_up:", key="drill-outlook", width="stretch"):
+            st.session_state["outlook_topic"] = f"{domain}|{subtopic}"     # Outlook opens on this subcategory
+            st.switch_page("views/outlook.py")
+
+
+def calendar_options(volume: pd.DataFrame, first: dt.date, last: dt.date) -> dict:
+    """ECharts calendar heat map: one square per day, a darker blue = more articles sampled that day."""
+    text = charts.base()["textStyle"]["color"]
+    days = tl("common.calendar.days")                          # Monday first in our locales
+    data = [{"value": [pd.Timestamp(r.day).date().isoformat(), int(r.articles)], "day": pd.Timestamp(r.day).date().isoformat(),
+             "tooltip": {"formatter": tip_html(date(r.day, "long"), [(t("trends.axis.articles"), f"{int(r.articles):,}")],
+                                          t("trends.calendar.click"))}}
+            for r in volume.itertuples()]
+    return charts.base(
+        visualMap={"min": int(volume.articles.min()), "max": int(volume.articles.max()), "orient": "horizontal",
+                   "left": "center", "top": 0, "itemHeight": 160, "calculable": True,
+                   "inRange": {"color": ["rgba(47,111,222,0.10)", charts.PALETTE[1]]}},
+        calendar={"range": [first.isoformat(), last.isoformat()], "top": 95, "left": 40, "right": 16, "cellSize": ["auto", 16],
+                  "dayLabel": {"firstDay": 1, "nameMap": [days[6], *days[:6]], "color": text},   # ECharts wants Sunday first
+                  "monthLabel": {"nameMap": tl("common.calendar.months"), "color": text},
+                  "yearLabel": {"show": False},
+                  "itemStyle": {"color": "transparent", "borderColor": "rgba(128,128,128,.25)"},
+                  "splitLine": {"lineStyle": {"color": "rgba(128,128,128,.6)"}}},
+        series=[{"type": "heatmap", "coordinateSystem": "calendar", "data": data}])
+
+
+def day_panel(day: str) -> None:
+    """Drill-through from one calendar day: how much news there was, and which categories led it."""
+    rows = queries.run("""SELECT domain, articles, day_articles FROM gold.fct_topic_daily
+                          WHERE day = ? AND domain <> 'All' AND subtopic = 'All' ORDER BY articles DESC LIMIT 4""",
+                       [dt.date.fromisoformat(day)])
+    if rows.empty:
+        return
+    comma = "، " if i18n.is_rtl() else ", "                  # the Arabic comma in Arabic
+    leaders = comma.join(f"{name('domain', r.domain)} {r.articles / r.day_articles:.0%}" for r in rows.itertuples())
+    st.info(t("trends.calendar.day", day=date(day, "long"), n=f"{int(rows.day_articles.iloc[0]):,}", leaders=leaders),
+            icon=":material/calendar_month:")
 
 
 # ----------------------------------------------------------------------------- header, filters and period
@@ -127,11 +257,13 @@ background:rgba(128,128,128,.08); border-radius:6px; color:inherit">
 c1, c2, c3 = st.columns(3, border=True)
 c1.metric(t("trends.tiles.biggest"), leader.topic, t("trends.tiles.of_news", share=f"{leader.share:.1%}"), delta_color="off")
 if not riser.empty:
-    c2.metric(t("trends.tiles.riser"), riser.iloc[0].topic, i18n.bidi(f"{riser.iloc[0].change:+.0f}%"))
+    c2.metric(t("trends.tiles.riser"), riser.iloc[0].topic, i18n.bidi(f"{riser.iloc[0].change:+.0f}%"),
+              **ui.delta_style(riser.iloc[0].change))
 else:
     c2.metric(t("trends.tiles.riser"), "–")
 if not faller.empty:
-    c3.metric(t("trends.tiles.faller"), faller.iloc[0].topic, i18n.bidi(f"{faller.iloc[0].change:+.0f}%"))
+    c3.metric(t("trends.tiles.faller"), faller.iloc[0].topic, i18n.bidi(f"{faller.iloc[0].change:+.0f}%"),
+              **ui.delta_style(faller.iloc[0].change))
 else:
     c3.metric(t("trends.tiles.faller"), "–")
 
@@ -153,7 +285,7 @@ else:
         y=alt.Y("change:Q", title=t("trends.axis.change"), scale=alt.Scale(padding=30)))
     bubbles = base.mark_circle(opacity=0.75, stroke=GRID, strokeWidth=1).encode(
         size=alt.Size("articles:Q", title=t("trends.axis.size"), scale=alt.Scale(range=[80, 2400]),
-                      legend=alt.Legend(orient="bottom", format="~s")),
+                      legend=alt.Legend(orient="bottom", format="~s", symbolFillColor=GRID, symbolStrokeColor=GRID)),
         color=alt.Color("domain_name:N", title=t("trends.axis.colour"), scale=color_scale(), legend=alt.Legend(orient="bottom")),
         tooltip=tip)
     # Labels in the domain colour: readable on both themes (Altair text would otherwise be one fixed colour).
@@ -173,32 +305,35 @@ else:
              .encode(x="x:Q", y="y:Q", text="text:N") for a in ("left", "right")]
     st.altair_chart((zero + notes[0] + notes[1] + bubbles + labels).properties(height=440), width="stretch")
 
-# ----------------------------------------------------------------------------- 4. heat map: topic x day (or week)
+# ----------------------------------------------------------------------------- 4. heat map: subcategory x day (or week)
 st.subheader(t("trends.heat.title"))
-grain = "week" if days > 31 else "day"
-shown = data[data.day >= pd.Timestamp(start)].copy()
-if grain == "week":
-    shown["day"] = shown.day.dt.to_period("W-SUN").dt.start_time        # Monday of each week
-heat = shown.groupby(["domain", "subtopic", "day"]).agg(articles=("articles", "sum"), total=("day_articles", "sum")).reset_index()
-heat["share"] = heat.articles / heat.total
-heat["topic"] = [topic_name(d, s) for d, s in zip(heat.domain, heat.subtopic, strict=True)]
-# The x axis is text we format ourselves (i18n.date), so month and weekday names follow the chosen language.
-heat["when"] = heat.day.map(lambda d: date(d, "full" if grain == "week" else "day"))
-day_order = [date(d, "full" if grain == "week" else "day") for d in sorted(heat.day.unique())]
-chart = (alt.Chart(heat).mark_rect(cornerRadius=2)
-         .encode(x=alt.X("when:O", sort=day_order, title=None, axis=alt.Axis(labelAngle=-45)),
-                 y=alt.Y("topic:N", sort=summary.topic.tolist(), title=None),
-                 # No colour scheme given: Streamlit's theme supplies a sequential ramp that suits light AND dark.
-                 color=alt.Color("share:Q", title=t("trends.axis.share"), legend=alt.Legend(format="%")),
-                 tooltip=[alt.Tooltip("topic:N", title=t("trends.axis.topic")),
-                          alt.Tooltip("when:O", title=t(f"trends.axis.{grain}")),
-                          alt.Tooltip("share:Q", title=t("trends.axis.share"), format=".1%"),
-                          alt.Tooltip("articles:Q", title=t("trends.axis.articles"), format=",")])
-         .properties(height=max(240, 28 * heat.topic.nunique())))
-st.altair_chart(chart, width="stretch")
+grain = "week" if days > 31 else "day"                # 26 weekly columns read better than 182 daily ones
 st.caption(t(f"trends.heat.how_{grain}"))
+cells = heat_cells(f.domains[0] if f.domains else None, start, hi, grain)
+cell = None
+if cells.empty:
+    st.caption(t("trends.no_data"))
+else:
+    # A new key per period and category: an old click never drills into a cell that is no longer on screen.
+    clicked = charts.show(heat_options(cells, grain), key=f"trend-heat-{period}-{'-'.join(f.domains)}",
+                          height=max(300, 30 * cells.topic.nunique() + 110))
+    cell = clicked.get("data") if clicked else None
 
-# ----------------------------------------------------------------------------- 5. movers: click to read the stories
+# ----------------------------------------------------------------------------- 4b. drill-through: the stories behind a cell
+if isinstance(cell, dict) and cell.get("subtopic"):
+    drill_panel(cell, grain)
+else:
+    st.caption(t("trends.drill.hint"))
+
+# ----------------------------------------------------------------------------- 5. calendar: how much news per day
+st.subheader(t("trends.calendar.title"))
+st.caption(t("trends.calendar.how"))
+volume = queries.run("SELECT day, MAX(day_articles) AS articles FROM gold.fct_topic_daily GROUP BY 1 ORDER BY 1")
+day_click = charts.show(calendar_options(volume, lo, hi), key="trend-calendar", height=255)
+if day_click and isinstance(day_click.get("data"), dict) and day_click["data"].get("day"):
+    day_panel(day_click["data"]["day"])
+
+# ----------------------------------------------------------------------------- 6. movers: click to read the stories
 st.subheader(t("trends.movers.title"))
 st.caption(t("trends.movers.how"))
 up, down = st.columns(2)

@@ -2,7 +2,7 @@
 
 How the page is built (read it top to bottom, like the page itself):
   header -> "My level" picker -> learning goals -> overview diagram
-  -> nine concept sections, each drawn by learning.concept() as three tabs (Beginner, Intermediate, Advanced)
+  -> ten concept sections, each drawn by learning.concept() as three tabs (Beginner, Intermediate, Advanced)
      and followed by an expander "In this demo" with live numbers, live code excerpts and exercises
   -> key takeaways -> quiz (5 questions) -> link to the next lesson
 
@@ -12,9 +12,11 @@ queries.run) and every code box is read live from the repository, so the lesson 
 """
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 
 import altair as alt
+import duckdb
 import pandas as pd
 import streamlit as st
 
@@ -293,6 +295,102 @@ def live_trends() -> None:
     try_it("trends")
 
 
+# ----------------------------------------------------------------------------- full vs incremental race
+USD_PER_TB = 5.0                     # notional on-demand price per TB scanned (the order of magnitude of cloud SQL engines)
+RUNS_PER_YEAR = 96 * 365             # one run per GDELT slot: every 15 minutes, all year
+
+
+@st.cache_data(show_spinner=False)
+def race_sample(stamp: tuple[int, int]) -> pd.DataFrame:
+    """The columns the race needs from silver.articles (read once, then copied into a private in-memory DuckDB)."""
+    return queries.run("SELECT article_id, published_date, source_name, tone, themes FROM silver.articles "
+                       "WHERE published_date IS NOT NULL ORDER BY article_id")
+
+
+def race(sample: pd.DataFrame, n: int) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Load one new slot two ways in a throw-away in-memory DuckDB, and measure both.
+
+    The warehouse already holds n articles; a new 15-minute slot brings 10% more, and the landing folder also
+    re-delivers a file we loaded before (5% old rows), as real feeds do.
+      (a) full rebuild:  CREATE OR REPLACE the aggregate from ALL rows (old + new);
+      (b) incremental:   INSERT only staging rows whose article_id is NOT IN the ledger, then add them to the ledger.
+    Both must give the same totals; (b) is run twice to show that a re-run adds nothing (idempotent).
+    """
+    new = max(n // 10, 1)
+    df = sample.head(n + new)
+    con = duckdb.connect(":memory:")                         # private: never touches the real warehouse
+    try:
+        con.register("src", df)
+        con.execute("CREATE TABLE articles AS SELECT * FROM src")                     # everything that exists now
+        con.execute(f"CREATE TABLE staging AS (SELECT * FROM src LIMIT {new} OFFSET {n}) "  # the new slot ...
+                    f"UNION ALL (SELECT * FROM src LIMIT {max(n // 20, 1)})")           # ... plus a re-delivered file
+        # Yesterday's state: the aggregate and the ledger already cover the first n articles.
+        con.execute(f"CREATE TABLE agg AS SELECT published_date, source_name, COUNT(*) AS articles, SUM(tone) AS tone_sum "
+                    f"FROM (SELECT * FROM src LIMIT {n}) GROUP BY ALL")
+        con.execute(f"CREATE TABLE ledger AS SELECT article_id FROM src LIMIT {n}")
+
+        start = time.perf_counter()                          # (a) full rebuild: read every article again
+        con.execute("CREATE OR REPLACE TABLE agg_full AS SELECT published_date, source_name, COUNT(*) AS articles, "
+                    "SUM(tone) AS tone_sum FROM articles GROUP BY ALL")
+        full_ms = (time.perf_counter() - start) * 1000
+
+        incremental = """
+            INSERT INTO agg SELECT published_date, source_name, COUNT(*), SUM(tone)
+                FROM staging WHERE article_id NOT IN (SELECT article_id FROM ledger) GROUP BY ALL;
+            INSERT INTO ledger SELECT DISTINCT article_id FROM staging
+                WHERE article_id NOT IN (SELECT article_id FROM ledger);"""
+        start = time.perf_counter()                          # (b) incremental: read only the staging rows
+        con.execute(incremental)
+        inc_ms = (time.perf_counter() - start) * 1000
+        before = con.execute("SELECT SUM(articles) FROM agg").fetchone()[0]
+        con.execute(incremental)                             # run it again: the ledger makes it a no-op
+        after, full_total = con.execute("SELECT (SELECT SUM(articles) FROM agg), "
+                                        "(SELECT SUM(articles) FROM agg_full)").fetchone()
+        row_bytes = float(df.memory_usage(deep=True).sum()) / max(len(df), 1)
+        staged = con.execute("SELECT COUNT(*) FROM staging").fetchone()[0]
+    finally:
+        con.close()
+    scanned = {"full": n + new, "incremental": int(staged)}
+    result = pd.DataFrame({"way": ["full", "incremental"], "ms": [full_ms, inc_ms],
+                           "rows": [scanned["full"], scanned["incremental"]]})
+    result["usd_year"] = result.rows * row_bytes / 1e12 * USD_PER_TB * RUNS_PER_YEAR
+    return result, {"new": new, "same": int(before == full_total), "rerun_added": int(after - before)}
+
+
+def live_incremental() -> None:
+    """The race: a slider for the warehouse size, three bars (time, rows scanned, notional cost) per way of loading."""
+    sample = race_sample(queries.warehouse_stamp())
+    if len(sample) < 100:
+        st.info(k("incremental.race_empty"), icon=":material/hourglass_empty:")
+        return
+    st.markdown(f"**{k('incremental.race_heading')}**  \n{k('incremental.race_text')}")
+    top = len(sample) * 10 // 11                                 # leave room for the 10% new slot
+    n = st.slider(k("incremental.race_n"), min_value=100, max_value=top, value=min(5000, top), step=100,
+                  key="acad_race_n", help=k("incremental.race_n_help"))
+    result, facts = race(sample, n)
+    labels = {"full": k("incremental.way_full"), "incremental": k("incremental.way_incremental")}
+    result["way_label"] = result.way.map(labels)
+    measures = [("ms", k("incremental.m_time"), ",.1f"), ("rows", k("incremental.m_rows"), ","),
+                ("usd_year", k("incremental.m_cost", price=f"{USD_PER_TB:g}"), ",.4f")]
+    for col, (field, title, fmt) in zip(st.columns(3), measures, strict=True):
+        with col:
+            st.altair_chart(alt.Chart(result).mark_bar(cornerRadiusEnd=4).encode(
+                x=alt.X("way_label:N", title=None, sort=list(labels.values()), axis=alt.Axis(labelAngle=0)),
+                y=alt.Y(f"{field}:Q", title=title, axis=alt.Axis(format=fmt.replace(".4f", ".2f"))),
+                color=alt.Color("way_label:N", legend=None, scale=alt.Scale(range=["#C3272E", "#1E9E6A"])),
+                tooltip=[alt.Tooltip("way_label:N", title=k("incremental.m_way")),
+                         alt.Tooltip(f"{field}:Q", title=title, format=fmt)]).properties(height=220))
+    ratio = result.rows[0] / max(result.rows[1], 1)
+    st.caption(k("incremental.race_result", new=f"{facts['new']:,}", ratio=f"{ratio:.0f}",
+                 same=k("incremental.same_yes") if facts["same"] else k("incremental.same_no"),
+                 rerun=facts["rerun_added"]))
+    academy.show_excerpt("src/pulse/pipelines/ingest.py", "already = con.execute", None, 4,
+                         note=k("incremental.excerpt_note"))
+    academy.why(k("incremental.why"))
+    academy.mistake(k("incremental.mistake"))
+    try_it("incremental")
+
+
 # ============================================================================= the page
 academy.header(k("title"), k("concept"), k("lead"))
 learning.level_picker()
@@ -309,6 +407,7 @@ section("modelling", live_modelling)
 learning.table(NS, "grain")
 section("batch_streaming", live_batch)
 learning.table(NS, "batch_stream")
+section("incremental", live_incremental)          # full vs incremental race: idempotency, ledgers, cost
 section("quality", live_quality)
 learning.table(NS, "quality_dims")
 section("orchestration", live_orchestration)

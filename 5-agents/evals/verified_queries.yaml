@@ -1,0 +1,147 @@
+# Verified queries: a "mini BIRD" benchmark on GDELT.   Run:  python run.py evals   (ids start with "ex-")
+#
+# BIRD and Spider, the public text-to-SQL benchmarks, grade an agent by EXECUTION ACCURACY: run the agent's SQL and a
+# human-verified SQL on the same data, and count the question as correct only when both return the same rows.
+# The SQL text may differ (a CTE instead of a sub-query, JOIN ... USING instead of ON): only the RESULT counts.
+#
+# Each verified query below was written by hand, independently of the planner, from the metric formulas in
+# 3-semantics/ontology.yaml, and checked on the sample warehouse. A ranking cut with LIMIT is only used where
+# the cut does not fall on a tie: with a tie, which row makes the top 10 is arbitrary and the case would be flaky.
+# Both queries run through the same SQL guard (one SELECT on gold.*, capped at 200 rows), on the same read-only
+# copy of the warehouse.
+#
+# Fields:
+#   id         unique name (prefix "ex-")
+#   domain     what the question is about: articles (GKG feed) or events (Events feed)
+#   question   what the user asks the analyst, word for word
+#   sql        the verified answer on gold.* tables
+#   tolerance  optional: how far two numbers may differ and still count as equal (default 0.01, as values are rounded)
+#
+# Comparison rules (evals.py, same_result): rows in any order; when every verified column name is in the agent's result,
+# only those columns are compared (an extra column is not an error), otherwise columns are compared by position.
+
+queries:
+  - id: ex-events-mena
+    domain: events
+    question: Which MENA countries had the most events?
+    sql: |
+      WITH e AS (
+        SELECT c.country_name, f.events, f.articles
+        FROM gold.fct_events_daily f JOIN gold.dim_country c USING (country_fips)
+        WHERE c.region = 'Middle East & North Africa')
+      SELECT country_name, SUM(events) AS event_count, SUM(articles) AS event_coverage
+      FROM e GROUP BY country_name ORDER BY event_count DESC LIMIT 10
+
+  - id: ex-protests-israel
+    domain: events
+    question: How many protests happened in Israel per day?
+    sql: |
+      SELECT f.event_date, SUM(f.events) AS event_count
+      FROM gold.fct_events_daily f
+      WHERE f.country_fips = 'IS' AND f.event_root_code = '14'
+      GROUP BY f.event_date ORDER BY f.event_date
+
+  - id: ex-conflict-mena
+    domain: events
+    question: Where is the conflict share highest in MENA?
+    sql: |
+      WITH e AS (
+        SELECT c.country_name, f.quad_class, f.events
+        FROM gold.fct_events_daily f JOIN gold.dim_country c USING (country_fips)
+        WHERE c.region = 'Middle East & North Africa')
+      SELECT country_name,
+             ROUND(SUM(CASE WHEN quad_class IN (3, 4) THEN events ELSE 0 END) / NULLIF(SUM(events), 0), 2) AS conflict_share,
+             SUM(events) AS event_count
+      FROM e GROUP BY country_name HAVING SUM(events) >= 20 ORDER BY conflict_share DESC LIMIT 10
+
+  - id: ex-negative-tone-world
+    domain: articles
+    question: Which countries have the most negative news tone worldwide?
+    sql: |
+      WITH per_article AS (
+        SELECT DISTINCT c.country_name, a.article_id, a.tone
+        FROM gold.fct_articles a
+        JOIN gold.bridge_article_country b USING (article_id)
+        JOIN gold.dim_country c USING (country_fips))
+      SELECT country_name, ROUND(AVG(tone), 2) AS article_tone, COUNT(DISTINCT article_id) AS article_count
+      FROM per_article GROUP BY country_name HAVING COUNT(DISTINCT article_id) >= 10
+      ORDER BY article_tone ASC LIMIT 10
+
+  - id: ex-positive-tone-europe
+    domain: articles
+    question: Which countries in Europe have the most positive news tone?
+    sql: |
+      WITH per_article AS (
+        SELECT DISTINCT c.country_name, a.article_id, a.tone
+        FROM gold.fct_articles a
+        JOIN gold.bridge_article_country b USING (article_id)
+        JOIN gold.dim_country c USING (country_fips)
+        WHERE c.region = 'Europe & Central Asia')
+      SELECT country_name, ROUND(AVG(tone), 2) AS article_tone, COUNT(DISTINCT article_id) AS article_count
+      FROM per_article GROUP BY country_name HAVING COUNT(DISTINCT article_id) >= 10
+      ORDER BY article_tone DESC LIMIT 10
+
+  - id: ex-regions-world
+    domain: articles
+    question: Which regions have the most news?
+    sql: |
+      WITH per_article AS (
+        SELECT DISTINCT c.region, a.article_id, a.source_name, a.tone
+        FROM gold.fct_articles a
+        JOIN gold.bridge_article_country b USING (article_id)
+        JOIN gold.dim_country c USING (country_fips))
+      SELECT region, COUNT(DISTINCT article_id) AS article_count, COUNT(DISTINCT source_name) AS source_count,
+             ROUND(AVG(tone), 2) AS article_tone
+      FROM per_article GROUP BY region ORDER BY article_count DESC
+
+  - id: ex-domains-mena
+    domain: articles
+    question: Which domains dominate MENA news?
+    sql: |
+      WITH mena AS (
+        SELECT DISTINCT b.article_id
+        FROM gold.bridge_article_country b JOIN gold.dim_country c USING (country_fips)
+        WHERE c.region = 'Middle East & North Africa')
+      SELECT d.domain, COUNT(DISTINCT d.article_id) AS article_count,
+             ROUND(100.0 * COUNT(DISTINCT d.article_id) / (SELECT COUNT(*) FROM mena), 1) AS pct_of_articles
+      FROM gold.bridge_article_domain d JOIN mena USING (article_id)
+      GROUP BY d.domain ORDER BY article_count DESC
+
+  - id: ex-domains-egypt
+    domain: articles
+    question: Which domains dominate news in Egypt?
+    sql: |
+      WITH egypt AS (
+        SELECT DISTINCT b.article_id FROM gold.bridge_article_country b WHERE b.country_fips = 'EG')
+      SELECT d.domain, COUNT(DISTINCT d.article_id) AS article_count,
+             ROUND(100.0 * COUNT(DISTINCT d.article_id) / (SELECT COUNT(*) FROM egypt), 1) AS pct_of_articles
+      FROM gold.bridge_article_domain d JOIN egypt USING (article_id)
+      GROUP BY d.domain ORDER BY article_count DESC
+
+  - id: ex-tech-regions-world
+    domain: articles
+    question: Which regions have the most technology news?
+    sql: |
+      WITH tech AS (
+        SELECT DISTINCT c.region, a.article_id, a.source_name, a.tone
+        FROM gold.fct_articles a
+        JOIN gold.bridge_article_domain d USING (article_id)
+        JOIN gold.bridge_article_country b USING (article_id)
+        JOIN gold.dim_country c USING (country_fips)
+        WHERE d.domain = 'Technology')
+      SELECT region, COUNT(DISTINCT article_id) AS article_count, COUNT(DISTINCT source_name) AS source_count,
+             ROUND(AVG(tone), 2) AS article_tone
+      FROM tech GROUP BY region ORDER BY article_count DESC
+
+  - id: ex-countries-europe
+    domain: articles
+    question: Which countries in Europe are most in the news?
+    sql: |
+      WITH per_article AS (
+        SELECT DISTINCT c.country_name, a.article_id, a.tone
+        FROM gold.fct_articles a
+        JOIN gold.bridge_article_country b USING (article_id)
+        JOIN gold.dim_country c USING (country_fips)
+        WHERE c.region = 'Europe & Central Asia')
+      SELECT country_name, COUNT(DISTINCT article_id) AS article_count, ROUND(AVG(tone), 2) AS article_tone
+      FROM per_article GROUP BY country_name ORDER BY article_count DESC LIMIT 10

@@ -8,7 +8,15 @@ periods:
   30d: Letzte 30 Tage
   6m: Letzte 6 Monate
 new: neu
-tooltip: "{country}\n{share} der Nachrichten · {change} ggü. vorher\n{n} Artikel"
+tip:
+  numbers: "{n} Artikel · {share} der Nachrichten · {change} ggü. vorher"
+  tone: "Tonalität: {tone}"
+  top_category: "Wichtigste Kategorie: {category}"
+  click: Klicken, um das Länderpanel zu öffnen
+treemap:
+  title: Regionen und Länder
+  how: "Kastengröße = Artikel, die das Land erwähnen; Farbe = durchschnittliche Tonalität (rot negativ, grau neutral, grün positiv). Klicken Sie auf eine Region, um hineinzuzoomen (Drill-down), nutzen Sie den Pfad unter dem Diagramm, um zurückzugehen, und klicken Sie auf ein Land, um sein Panel zu öffnen."
+  region_tip: "{n} Artikel · {k} Länder"
 caption: "{start} bis {end}. Blasengröße = Anteil aller Nachrichten, die das Land erwähnen; rot = mehr Aufmerksamkeit als im Zeitraum davor, blau = weniger, grau = etwa gleich. Klicken Sie auf eine Blase."
 pick: Land öffnen
 pick_placeholder: Oder wählen Sie ein Land aus der Liste ...
@@ -22,6 +30,8 @@ latest: Neueste Meldungen
 no_stories: Keine Meldungen im aktuellen Zeitfenster.
 open_feed: "Alle Nachrichten zu {name} im Feed öffnen"
 mix: Warum das Land in den Nachrichten ist
+mix_how: "Innen die Kategorien, außen ihre Unterkategorien. Klicken Sie auf ein Segment zum Hineinzoomen, auf die Mitte zum Herauszoomen."
+open_sub: "„{sub}“-Meldungen zu {name} im Feed öffnen"
 share_line: "Anteil der Nachrichten, die {name} erwähnen (wöchentlich)"
 week: Woche ab
 top_title: Am häufigsten in den Nachrichten

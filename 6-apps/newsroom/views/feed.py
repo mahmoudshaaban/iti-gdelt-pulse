@@ -10,6 +10,9 @@ Reading-list best practices used here:
   a "top story" above the list          the headline most outlets are running: importance you can explain (a count)
   "Load more" instead of page numbers   a side bar with the category pulse, trending topics and a small map
 
+Tags: each card has chips for its first person, organisation and main GKG theme. A click filters this feed and the
+Explore page by that tag (filters.py keeps it in session_state and in the URL); the chip above the list removes it.
+
 Data: every card reads gold.fct_articles; the topic chips come from gold.bridge_article_subtopic
 (3-semantics/domains.yaml); the pulse and trending panels read the small daily table gold.fct_topic_daily.
 """
@@ -38,12 +41,12 @@ latest = queries.latest_time()
 f = filters.bar()
 epoch = st.session_state.get("_chart_epoch", 0)             # changes after a click, so charts forget old selections
 
-total = queries.story_count(f)
+total = filters.story_count(f)                              # the tag filter (a clicked chip) applies too
 if total == 0:
     ui.empty("articles")
     st.stop()
 
-key = (f, "feed")                                           # a new filter choice starts again at the first page
+key = (f, filters.tag(), "feed")                                           # a new filter choice starts again at the first page
 if st.session_state.get("feed_key") != key:
     st.session_state.update(feed_key=key, feed_shown=PAGE)
 shown = st.session_state["feed_shown"]
@@ -56,10 +59,12 @@ with left:
         st.caption(t("feed.count", n=f"{total:,}", when=i18n.date(latest, "time")))
     # The top story: the headline most outlets carry in the current selection. Only worth showing when it is
     # really shared (3+ outlets); otherwise every story is "top" and the box would just repeat the first card.
-    top = queries.feed(f, 1, order="outlets")
+    top = filters.feed(f, 1, order="outlets")
     if not top.empty and int(top.outlets[0]) >= 3:
         ui.hero_card(next(top.itertuples()))
-    ui.feed_cards(queries.feed(f, shown), latest)
+    # Each card gets small chips (person, organisation, theme): a click filters the feed (and Explore) by that tag.
+    page = filters.feed(f, shown)
+    ui.feed_cards(page, latest, tags=filters.story_tags(tuple(page.article_id)), on_tag=filters.set_tag, key="feed")
     left_over = total - shown
     if left_over > 0 and st.button(t("feed.load_more", n=min(PAGE, left_over), left=f"{left_over:,}"),
                                    width="stretch", icon=":material/expand_more:"):
@@ -119,7 +124,7 @@ with right:
 
     # ------------------------------------------------------------------ where these stories are
     st.markdown(f"##### {t('feed.where.title')}")
-    geo = queries.articles(f, """
+    geo = filters.articles(f, """
         SELECT c.country_fips, c.country_name, c.lat, c.lon, COUNT(DISTINCT fa.article_id) AS articles,
                MODE(fa.primary_domain) AS top_domain
         FROM fa JOIN gold.bridge_article_country b USING (article_id) JOIN gold.dim_country c USING (country_fips)

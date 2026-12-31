@@ -90,16 +90,16 @@ the declarative files it runs.
 iti-gdelt-pulse/
 ├── 1-specs/        WHY and WHAT: constitution, spec, plan, tasks, traceability (Spec Kit, BMAD)
 ├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 138 quality checks
-├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, Unity pages, metric views
+├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, OWL + R2RML for OntoBricks, Unity pages, metric views
 ├── 4-pipelines/    duckdb/20_silver.sql, duckdb/30_gold.sql (the medallion SQL)
-├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests)
-├── 6-apps/         newsroom/ (the Streamlit News Hub: 7 product pages + an 8-page Academy)
+├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests), evals/verified_queries.yaml (SQL accuracy)
+├── 6-apps/         newsroom/ (the Streamlit News Hub: 12 product pages + an 11-page Academy)
 ├── 7-platforms/    databricks/ (bundle resources, Lakeflow SQL, notebooks, dashboard, Genie, OntoBricks)
 ├── 8-ops/          runbooks/ (one per alarm) and the chaos-lab lesson
 ├── src/pulse/      the engine: Python package used by both platforms, one subpackage per layer:
 │                     core/ contracts/ semantics/ pipelines/ agents/ apps/ platforms/ ops/
 ├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
-├── tests/          462 offline unit, UI and translation tests
+├── tests/          560 offline unit, UI and translation tests
 ├── sandbox/        the only folder agents may write to (git-ignored)
 ├── run.py          one entry point for every command
 └── databricks.yml  the Databricks bundle (root = this folder)
@@ -132,7 +132,7 @@ never change, the spec says what and why, the plan says how, tasks slice the wor
 links every requirement to code and to a test. This follows [Spec Kit](https://github.com/github/spec-kit);
 `bmad-mapping.md` shows the same project through the [BMAD Method](https://docs.bmad-method.org/).
 
-- **Open:** `1-specs/README.md`, then `constitution.md` (10 principles), `spec.md` (FR-01..FR-18, NFR-01..NFR-09), `traceability.md`.
+- **Open:** `1-specs/README.md`, then `constitution.md` (10 principles), `spec.md` (FR-01..FR-32, NFR-01..NFR-10), `traceability.md`.
 - **Try:** `python run.py contracts` and find the check IDs named in `traceability.md`.
 - **Notice:** every acceptance test is something you can run. FR-06 says "138 checks, from 9 contracts", and the command prints exactly that.
 - **Exercise:** pick FR-05 in `traceability.md`. Follow it to `20_silver.sql` and to the check `silver.events.global_event_id.unique`.
@@ -162,7 +162,7 @@ columns exist and these rules hold. Here each contract is a YAML file in the sty
 into 138 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
 
 - **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/contracts/quality.py`.
-- **Try:** `python run.py contracts` (129 `error` checks, 8 `warn` checks). Then open the app page **Data trust**.
+- **Try:** `python run.py contracts` (129 `error` checks, 9 `warn` checks). Then open the app page **Data trust**.
 - **Notice:** `required: true` and `unique: true` generate checks for free. Hand-written rules carry a `remedy` that points to a runbook.
 - **Exercise:** add a `quality:` rule to `gold.articles.yaml` that fails when an article has an empty title. Rebuild and find it in the output.
 
@@ -174,14 +174,20 @@ belongs to *Economy*, `EG` is *Egypt* in *Middle East & North Africa*. These mea
 GKG themes), `regions.yaml` (198 countries in 8 regions).
 
 - **Open:** `3-semantics/README.md`, `domains.yaml`, `regions.yaml` (read the comments).
-- **Try:** in the app, **Academy -> Project map** -> "Look up a word the way the agent does" (or **Academy -> Ontologies & knowledge graphs**). Type `protest` or `technology`.
+- **Try:** in the app, **Academy -> Project map** -> "Look up a word the way the agent does" (or **Academy -> Ontologies & semantic model**). Type `protest` or `technology`.
 - **Notice two lessons learned on real data:**
   - *The Norway problem.* YAML reads `NO` as `false`. Unquoted, Norway fell into region "Other", and the check `gold.dim_country.few_unknown_regions` caught it. Always quote codes.
   - *The ICT theme bundle.* GDELT tags any page with a website on it with broad ICT themes, so recipe pages looked like Technology. Technology now uses only specific themes, with `min_hits: 1`.
-- **Further:** `3-semantics/build.py` generates OWL for [OntoBricks](https://github.com/databrickslabs/ontobricks),
-  pages for [Unity Ontology](https://docs.databricks.com/unity-ontology/) and Unity Catalog metric views.
+- **Further:** `3-semantics/build.py` (`python run.py semantics`) generates OWL, pages for
+  [Unity Ontology](https://docs.databricks.com/unity-ontology/) (renamed from Genie Ontology in December 2026) and
+  Unity Catalog metric views. It also calls `export_owl.py`, which writes `generated/gdelt_ontobricks.ttl` (OWL with
+  the Unity Catalog table behind each class) and `generated/gdelt_r2rml.ttl` (R2RML mapping) for
+  [OntoBricks](https://github.com/databrickslabs/ontobricks). `python 3-semantics/auto_ontology.py` profiles the
+  warehouse and proposes candidate classes and relations with their support counts in
+  `generated/auto_ontology_candidates.yaml`, marked `needs_human_review`: it never writes `ontology.yaml`.
   `auto-ontology/` shows how [NVIDIA auto-ontology](https://github.com/NVIDIA/auto-ontology) drafts an ontology
-  that a human then reviews. These three are optional and untested.
+  that a human then reviews. The export and the offline candidates have unit tests; the Databricks steps (Unity Ontology,
+  OntoBricks) and NVIDIA auto-ontology are not yet run.
 - **Exercise:** add the synonym `sit-in` to CAMEO code `"14"` in `ontology.yaml`. Then run `python run.py ask "sit-in per day in Israel"`.
 
 ### Lesson 5. Agentic AI: the harness (`5-agents/`, `src/pulse/agents/harness.py`)
@@ -245,7 +251,7 @@ dashboard and a Genie space.
 
 - **Open:** `7-platforms/databricks/README.md` (deploy steps and the DuckDB-to-Databricks mapping table), `databricks.yml`.
 - **Try (needs a workspace):** `databricks bundle deploy`, then `databricks bundle run gdelt_pulse_job`.
-- **Notice:** "expectations prevent, contracts detect". Lakeflow drops bad rows while loading; the same 102 contract checks run afterwards in `notebooks/20_quality.py`.
+- **Notice:** "expectations prevent, contracts detect". Lakeflow drops bad rows while loading; the contract checks run afterwards in `notebooks/20_quality.py`. The code generates 102 checks for Databricks today; the recorded runs passed 101/101, because they ran before `silver.articles.no_injected_instructions` was added.
 - **Exercise:** compare `4-pipelines/duckdb/20_silver.sql` with `7-platforms/databricks/pipeline/02_silver.sql`. List the three function names that differ.
 
 ---
@@ -254,18 +260,24 @@ dashboard and a Genie space.
 
 `python run.py` opens it. The bar at the top of every page switches the language (English, العربية, Deutsch; Arabic reads
 right to left) and the theme (system, light, dark); both choices stay in the URL, so links and reloads keep them.
+The sidebar has four groups: **News** (7 pages), **Agents** (3), **Trust** (2) and **Academy** (11). The interactive
+charts (graphs, treemaps, Sankey flows, heat maps; hover for details, click to drill) use ECharts through one helper,
+`6-apps/newsroom/charts.py` (`streamlit-echarts`, bundled, works offline).
 
 | Page | What you see | Lesson |
 |---|---|---|
 | **Latest news** | the reader: category tabs with counts, subcategory chips, search, region and time window; one card per story (headline = link, outlet, time ago, country, topic, "+N outlets"), grouped by day, Load more; "Trending now" and a small map that filter the feed | data product, semantic layer |
-| **World map** | bubbles per country for 7 days, 30 days or 6 months: size = share of the news, colour = change vs the period before; click a country for its latest stories, its share over time and its topic mix | semantic layer |
-| **Trends** | bubbles of share vs change, a heat map of topic x day (or week), the biggest movers, for 7 days, 30 days or 6 months; categories or the subcategories of one | analytics engineering |
-| **Outlook (forecast)** | topics expected to grow or fade in the next 4 weeks, one topic's weekly share with the forecast and a 95% band, every topic in a table, and how the method works | predictive analytics |
-| **Events radar** | CAMEO event types, conflict share by country, events per day by region, protest radar, the source articles behind the events | ontology (CAMEO) |
-| **Ask the analyst** | chat with the read-only agent, example questions, the full trace (tools, SQL, sources) | agentic AI |
+| **Explore the news** | a treemap category -> subcategory -> country -> story (click to drill down, breadcrumb to drill up, details and related stories below); people, organisations and themes as tag bubbles with trend arrows: a tag filters this page and Latest news | data product, analytics |
+| **Knowledge graph** | the news as a network of topics, subtopics, countries, people, organisations and outlets, linked when the same articles mention both; hover, click to drill through to the stories, focus on one node, search | ontology, knowledge graph |
+| **World map** | bubbles per country for 7 days, 30 days or 6 months: size = share of the news, colour = change vs the period before; click a country for its latest stories, its share over time and its topic mix (a sunburst); a treemap of regions and countries that drills down | semantic layer |
+| **Trends** | bubbles of share vs change, an interactive heat map of topic x day (or week) whose cells drill through to their stories, the biggest movers, for 7 days, 30 days or 6 months; categories or the subcategories of one | analytics engineering |
+| **Outlook (forecast)** | topics expected to grow or fade in the next 4 weeks, a movers bar chart, one topic's weekly share with the forecast and a 95% band, every topic in a table, and how the method works | predictive analytics |
+| **Events radar** | CAMEO event types, a Sankey of who does what to whom (actor country -> event type -> actor country), conflict share by country, events per day by region, protest radar, the source articles behind the events | ontology (CAMEO) |
+| **Ask the analyst** | chat with the read-only agent, example questions, the full trace (tools, SQL, sources), a context inspector (what the model reads, layer by layer, stable vs changing), and the execution accuracy of the verified queries | agentic AI, context engineering |
 | **Daily briefing** | the supervisor writes a briefing for the chosen scope; past briefings from `sandbox/` | multi-agent |
 | **Chaos lab + Ops** | inject a fault and rebuild, run pipeline-ops, Approve or Decline its request | human in the loop |
-| **Data trust** | contract results per contract and per layer, lineage counts, the ingest ledger, a Rebuild button | data contracts |
+| **Data trust** | a data-age (freshness) badge, contract results per contract and per layer, a lineage graph parsed from the pipeline SQL and coloured by check results, "Trace a failure" back to its source file, the ingest ledger, a Rebuild button | data contracts, lineage |
+| **Data & agent lifecycle** | the data lifecycle as a Sankey of real row counts (files -> bronze -> silver -> gold -> pages and agents), the agentic development lifecycle as a ring with counts from the repository, and a matrix of how each agentic stage acts on each data stage | data engineering, agentic AI |
 
 **Academy** (sidebar group): a self-study course on how this demo was built, for students, in three languages. Pick
 **My level** (🌱 beginner, 🌿 intermediate, 🌳 advanced): every concept is explained in three tabs, one per level, with
@@ -276,8 +288,10 @@ warehouse, so the pages never go stale. Diagrams use Mermaid (loaded from a CDN;
 | Academy page | What you see | Lesson |
 |---|---|---|
 | **Start here: how we built it** | the learning path (7 stops, about 2 hours), a roadmap and a concept map generated from the lessons, where AI, the ontology and the semantic model are used, 11 build steps with live excerpts | the whole journey |
-| **Data engineering foundations** | 9 concepts (sources and ingestion, medallion, modelling, batch vs streaming, quality, orchestration, platforms, history and forecast), live row counts, ingest ledger, lineage, ER diagram of gold | data engineering |
-| **Ontologies & semantic model** | taxonomy vs ontology vs semantic layer vs knowledge graph, how `domains.yaml` classifies every article, a domain explorer and a classifier playground, metrics defined once, how the semantic layer grounds the agents | ontology, semantic layer |
+| **Agentic data engineer roadmap** | nine stages from foundations to specs and teams as a clickable path, a self-check per stage, a skills radar, "Two books, one demo" (every chapter of *AI Engineering* and *Fundamentals of Data Engineering* mapped to the Academy), the labs as a checklist, and **My progress** for the whole Academy | learning path |
+| **The two technical demos** | how the laptop demo (Streamlit, DuckDB) and the Databricks demo (Lakeflow, AI/BI, Genie) were built, step by step, with a map of what runs where; Databricks steps that have not run are marked "not yet run" | platforms |
+| **Data engineering foundations** | 10 concepts (what data engineering is, sources and ingestion, medallion, modelling, batch vs streaming, idempotent and incremental loads with a full-vs-incremental race, quality, orchestration, platforms, history and forecast), live row counts, ingest ledger, lineage, ER diagram of gold | data engineering |
+| **Ontologies & semantic model** | the semantic stack (taxonomy vs ontology vs semantic model vs knowledge graph), one article four ways, knowledge graph vs semantic layer, an interactive ontology graph, how `domains.yaml` classifies every article, a domain explorer and a classifier playground, metrics defined once, how the semantic layer grounds the agents, OntoBricks, Unity Ontology and NVIDIA Auto Ontology, automatic ontology construction with a human review gate | ontology, semantic layer |
 | **Data contracts** | checks by kind and severity, a contract's YAML next to the SQL generated from it, expectations vs checks, chaos faults | data contracts |
 | **Agentic data engineering** | agents that run the data product and coding agents that help build it: the loop, tools with risk levels, SQL guard and prompt-injection playgrounds, the approval gate, multi-agent, evals | agentic AI |
 | **Harness and guardrails** | the office around the model: budgets, risk levels, approval without fatigue; prompt injection, the lethal trifecta and the Rule of Two (a live board of the three agents); guardrails at four checkpoints with a playground; real incidents; the OWASP Agentic Top 10 mapped to this demo; a poisoned-headline lab | agentic AI, security |
@@ -286,6 +300,13 @@ warehouse, so the pages never go stale. Diagrams use Mermaid (loaded from a CDN;
 | **Quiz & discussion** | a final exam from every lesson's quiz (wrong answers link to the section to review), a searchable glossary in three languages, discussion questions, exercises by level, further reading | self-check |
 
 Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/locales/<en|ar|de>/<page>.yaml`, so it can be edited and translated without Python.
+
+**Learning progress.** Academy sections, learning links, labs, roadmap stages and book chapters have a checkbox.
+`6-apps/newsroom/progress.py` turns the ticks into one weighted percentage (a concept counts more than a link): a
+gauge in the Academy sidebar, a progress bar at the top of each Academy page, and a dashboard on the roadmap page
+(gauge, bars per kind of item, a radar per skill area, a heat strip of the pages, next steps). Progress lives in the URL as one short parameter (`?p=...`), so a
+reload or a shared link keeps it; nothing is sent to a server. `progress_ids.txt` freezes the order of the items, so
+old links stay valid when new sections are added.
 
 | Control | Values |
 |---|---|
@@ -310,10 +331,10 @@ Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/
 | Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 32 tables |
 | Semantic layer + CAMEO ontology | metrics, domains, subcategories, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 34 subcategories, 20 CAMEO codes, 198 countries |
 | Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 9 contracts, 138 checks |
-| Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents/team.py`, `5-agents/` | 14 tools, 26 eval cases |
+| Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents/team.py`, `5-agents/` | 14 tools, 39 eval cases |
 | Chaos lab | six faults, each caught by a named check | `src/pulse/ops/chaos.py`, `8-ops/runbooks/` | 6 faults, 8 runbooks |
 | 1 command | build if needed, open the app | `run.py` | `python run.py`, fresh build about 9 s |
-| Specs trail | constitution -> spec -> plan -> tasks -> traceability | `1-specs/` | 10 principles, 18 FR, 9 NFR, 14 decisions |
+| Specs trail | constitution -> spec -> plan -> tasks -> traceability | `1-specs/` | 10 principles, 32 FR, 10 NFR, 14 decisions |
 
 ---
 
@@ -323,18 +344,23 @@ Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/
 
 | What | How | Result |
 |---|---|---|
-| Unit and UI tests | `python -m pytest tests -q` | 462 passed (50 agents, 31 app, 364 translations and links, 17 pipeline), about 105 s |
-| Agent behaviour evals | `python run.py evals` | 29/29 pass (21 agent cases, 8 SQL-guard cases) |
+| Unit and UI tests | `python -m pytest tests -q` | 560 passed (52 agents, 36 app, 450 translations and links, 22 pipeline), about 130 s |
+| Agent behaviour evals | `python run.py evals` | 39/39 pass (21 agent cases, 8 SQL-guard cases, 10 verified queries: execution accuracy 10/10) |
 | Data contracts | `python run.py build` | 138/138 checks pass on the sample |
 | Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 138/138 again |
-| Lint and types | `ruff check`, `mypy src` | clean |
+| Lint and types | `ruff check`, `mypy src` | clean (mypy: 29 source files) |
 
 **Not tested**
 
 - The **Databricks track** ran end to end on Databricks Free Edition on 2026-12-30 and 2026-12-31 (101/101 checks).
+  The code now generates 102 checks for Databricks (the prompt-injection check came later); that run has not happened yet.
   It does not have the new subcategories, trends and forecast yet (task T65): its job skips `gold.trends.yaml`.
-  The AI/BI dashboard and Genie were not checked by eye.
-- **NVIDIA auto-ontology, OntoBricks and Unity Ontology** steps are written but untested.
+  The AI/BI dashboard and Genie were not checked by eye. The Academy page **The two technical demos** marks every
+  Databricks step that has not run as "not yet run".
+- **OntoBricks, Unity Ontology and NVIDIA auto-ontology** steps are written but not yet run. Offline, tests check the
+  structure of the OntoBricks files (they also parse them as Turtle when `rdflib` is installed, which the default
+  setup does not do) and run `auto_ontology.py` on a small warehouse. Known bug before the first run: see
+  [TODO.md](TODO.md) (Unity Ontology pages send a domain name where the API wants a domain id).
 - **Live mode** (Claude) is not part of the tests or evals: they use the scripted planner on purpose.
 
 **About the data**

@@ -1,7 +1,8 @@
 """Academy 3, ontologies and the semantic model: what the words mean, and how THIS demo uses them.
 
 The page reads top to bottom like a lesson:
-  overview diagram -> seven concept sections (each at three levels: Beginner, Intermediate, Advanced) ->
+  overview diagram -> the ontology as an interactive graph ->
+  seven concept sections (each at three levels: Beginner, Intermediate, Advanced) ->
   comparison tables -> exercises -> common mistakes -> quiz.
 All the teaching text lives in locales/<lang>/academy_ontology.yaml (sections, diagrams, tables), drawn by the shared
 helpers in learning.py. This file adds the LIVE parts that make the ideas concrete:
@@ -19,6 +20,8 @@ import pandas as pd
 import streamlit as st
 
 import academy
+import charts
+import graph
 import i18n
 import learning
 import queries
@@ -142,15 +145,145 @@ def lookup_playground() -> None:
         st.caption(t("live.lookup.not_found"))
 
 
+# ----------------------------------------------------------------------------- live part 0: the ontology as a graph
+# Three kinds of nodes, read from 3-semantics/ontology.yaml: classes (the things), metrics (the formulas) and the gold
+# tables that implement both. Edges: the relationships between classes (named, with an arrow), "class -> its table"
+# and "metric -> the table it is computed on". Hover = definition and formula; click = details and the columns behind it.
+ONTO_KINDS = {"class": charts.PALETTE[1], "metric": charts.PALETTE[0], "table": charts.PALETTE[7]}
+
+
+def onto_text(group: str, name: str, fallback: str) -> str:
+    """A class or metric description in the reader's language; the YAML's English text when there is no translation."""
+    text = t(f"graph.{group}.{name}")
+    return fallback if text == f"{NS}.graph.{group}.{name}" else text
+
+
+def onto_graph_option(onto: dict) -> dict:
+    """ECharts option of the ontology: classes, metrics and tables as nodes; relationships as labelled arrows."""
+    kinds = list(ONTO_KINDS)
+    categories = [{"name": t(f"graph.kinds.{k}"), "itemStyle": {"color": c}} for k, c in ONTO_KINDS.items()]
+    tables = sorted({c["table"] for c in onto["classes"].values()} | {m["table"] for m in onto["metrics"].values()})
+    nodes = [{"id": f"class:{name}", "name": name, "category": kinds.index("class"), "symbolSize": 34,
+              "tooltip": graph.tip(name, [t("graph.kinds.class"), onto_text("classes", name, c["description"]),
+                                          t("graph.tip.table", table=c["table"], column=c["key"])])}
+             for name, c in onto["classes"].items()]
+    nodes += [{"id": f"metric:{name}", "name": name, "category": kinds.index("metric"), "symbolSize": 20,
+               "symbol": "diamond",
+               "tooltip": graph.tip(name, [t("graph.kinds.metric"), onto_text("metrics", name, m["description"]),
+                                           t("graph.tip.formula", sql=m["sql"])])}
+              for name, m in onto["metrics"].items()]
+    nodes += [{"id": f"table:{tb}", "name": tb, "category": kinds.index("table"), "symbolSize": 16, "symbol": "rect",
+               "tooltip": graph.tip(tb, [t("graph.kinds.table"), t("graph.tip.table_hint")])} for tb in tables]
+    links = [{"source": f"class:{r['from']}", "target": f"class:{r['to']}", "name": r["name"],
+              "label": {"show": True, "formatter": r["name"], "fontSize": 10},
+              "lineStyle": {"width": 2, "opacity": 0.8},
+              "tooltip": graph.tip(r["name"], [f"{r['from']} → {r['to']}", t("graph.tip.via", via=r["via"])])}
+             for r in onto["relationships"]]
+    links += [{"source": f"class:{name}", "target": f"table:{c['table']}", "lineStyle": {"type": "dashed", "opacity": 0.5},
+               "tooltip": graph.tip(t("graph.edges.implemented_by"), [f"{name} → {c['table']}"])}
+              for name, c in onto["classes"].items()]
+    links += [{"source": f"metric:{name}", "target": f"table:{m['table']}", "lineStyle": {"type": "dotted", "opacity": 0.6},
+               "tooltip": graph.tip(t("graph.edges.computed_on"), [f"{name} → {m['table']}"])}
+              for name, m in onto["metrics"].items()]
+    option = graph.option(nodes, links, categories, repulsion=380, edge_length=(70, 130), gravity=0.2)
+    option["series"][0].update(edgeSymbol=["none", "arrow"], edgeSymbolSize=7, autoCurveness=True,
+                               lineStyle={"color": "source", "opacity": 0.6})
+    return option
+
+
+def table_columns(table: str) -> pd.DataFrame:
+    """The columns of a warehouse table (`gold.fct_articles`), from DuckDB's information_schema."""
+    return queries.run("SELECT column_name, data_type FROM information_schema.columns "
+                       "WHERE table_schema || '.' || table_name = ? ORDER BY ordinal_position", [table])
+
+
+def show_table(table: str) -> None:
+    """Rows and columns of one gold table: the physical side of a class or a metric."""
+    cols = table_columns(table)
+    if cols.empty:                                 # the name comes from the YAML: only query tables that exist
+        st.caption(t("graph.details.no_table", table=table))
+        return
+    rows = int(queries.run(f"SELECT COUNT(*) AS n FROM {table}").n[0])
+    st.markdown(t("graph.details.table_line", table=table, rows=f"{rows:,}", n=len(cols)))
+    st.dataframe(cols.rename(columns={"column_name": t("graph.details.col_name"), "data_type": t("graph.details.col_type")}),
+                 hide_index=True, width="stretch", height=min(36 * (len(cols) + 1), 260))
+
+
+def onto_details(onto: dict, picked: dict) -> None:
+    """Drill-through for a clicked node or relationship: definition, formula, live value, tables and columns."""
+    data = picked.get("data") or {}
+    if picked.get("dataType") == "edge":
+        rel = next((r for r in onto["relationships"] if r["name"] == data.get("name")), None)
+        if rel:
+            st.markdown(f"**{rel['name']}** · {rel['from']} → {rel['to']}")
+            st.markdown(t("graph.details.relation", a=rel["from"], rel=rel["name"], b=rel["to"], via=rel["via"]))
+        return
+    kind, _, name = str(data.get("id", "")).partition(":")
+    st.markdown(f"#### {name}")
+    st.markdown(f":gray-badge[{t(f'graph.kinds.{kind}')}]")
+    if kind == "class":
+        c = onto["classes"][name]
+        st.markdown(onto_text("classes", name, c["description"]))
+        rels = [r for r in onto["relationships"] if name in (r["from"], r["to"])]
+        if rels:
+            st.markdown(f"**{t('graph.details.relations')}**")
+            st.markdown("\n".join(f"- {r['from']} —`{r['name']}`→ {r['to']} · `{r['via']}`" for r in rels))
+        mets = [m for m, v in onto["metrics"].items() if v["table"] == c["table"]]
+        if mets:
+            st.markdown(t("graph.details.metrics_here", names=", ".join(f"`{m}`" for m in mets)))
+        st.caption(t("graph.details.key", column=c["key"]))
+        show_table(c["table"])
+    elif kind == "metric":
+        m = onto["metrics"][name]
+        st.markdown(onto_text("metrics", name, m["description"]))
+        st.code(f"SELECT {m['sql']}\nFROM {m['table']}", language="sql")
+        if not table_columns(m["table"]).empty:
+            value = queries.run(f"SELECT {m['sql']} AS v FROM {m['table']}").v[0]   # the formula, run on the warehouse now
+            shown = "–" if pd.isna(value) else f"{value:,.3f}".rstrip("0").rstrip(".")
+            st.metric(t("graph.details.value_now"), shown, help=t("graph.details.value_help"))
+        st.caption(t("graph.details.synonyms", words=", ".join(m.get("synonyms", []))))
+        show_table(m["table"])
+    elif kind == "table":
+        users = [f"`{c}`" for c, v in onto["classes"].items() if v["table"] == name]
+        users += [f"`{m}`" for m, v in onto["metrics"].items() if v["table"] == name]
+        st.markdown(t("graph.details.used_by", names=", ".join(users)))
+        show_table(name)
+
+
+def ontology_graph() -> None:
+    """The ontology as an interactive node graph, with a details panel for the clicked node."""
+    onto = semantics.load()
+    st.markdown(f"**{t('graph.title')}**")
+    st.caption(t("graph.intro"))
+    epoch = st.session_state.get("_chart_epoch", 0)
+    picked = charts.show(onto_graph_option(onto), key=f"onto_graph_{epoch}", height=560)
+    picked = picked or {}
+    if (picked.get("data") or {}).get("id") or picked.get("dataType") == "edge":
+        with st.container(border=True):
+            onto_details(onto, picked)
+    else:
+        st.caption(t("graph.hint"))
+    if academy.read("3-semantics/generated/gdelt.ttl"):
+        st.caption(t("graph.rdf", link=academy.file_link("3-semantics/generated/gdelt.ttl")))
+
+
 # ============================================================================= the lesson, top to bottom
 academy.header(t("title"), t("concept"), t("lesson"))
 learning.level_picker()
 academy.objectives(i18n.tl(f"{NS}.objectives"))
 learning.diagram(NS, "overview")
+ontology_graph()
 
 learning.concept(NS, "what_is_ontology")
 learning.concept(NS, "taxonomy_vs_ontology")
 learning.table(NS, "four_words")
+
+learning.diagram(NS, "semantic_stack")
+learning.concept(NS, "semantic_stack")
+learning.table(NS, "stack_compare")
+learning.concept(NS, "same_data_four_ways")
+learning.table(NS, "same_data_four_ways")
+learning.concept(NS, "kg_vs_semantic_layer")
 
 learning.concept(NS, "semantic_layer")
 
@@ -170,6 +303,18 @@ learning.concept(NS, "grounding_agents")
 learning.diagram(NS, "grounding")
 lookup_playground()
 learning.table(NS, "industry")
+
+# ----------------------------------------------------------------------------- platforms: OntoBricks, Unity Ontology, NVIDIA
+learning.concept(NS, "ontology_end_to_end")
+learning.diagram(NS, "end_to_end")
+learning.table(NS, "ontology_consumers")
+learning.concept(NS, "ontology_databricks")
+learning.diagram(NS, "databricks_map")
+learning.table(NS, "ontology_platforms")
+learning.concept(NS, "auto_ontology")
+learning.diagram(NS, "auto_pipeline")
+learning.table(NS, "hand_vs_auto")
+learning.concept(NS, "ontology_agentic_de")
 
 # ----------------------------------------------------------------------------- practise
 st.header(t("exercises.title"), anchor="exercises", divider="red")

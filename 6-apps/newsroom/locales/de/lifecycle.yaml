@@ -1,0 +1,189 @@
+# Seite „Daten- und Agenten-Lebenszyklus“ (views/lifecycle.py). Gleiche Schlüssel in ../en/ und ../ar/.
+title: Daten- und Agenten-Lebenszyklus
+lesson_tag: Die ganze Demo in einem Bild
+lesson: >-
+  Zwei Lebenszyklen laufen nebeneinander: Der Datenlebenszyklus bringt GDELT-Dateien bis zur Antwort, der agentische
+  Entwicklungszyklus baut, testet und schützt das System, das dies leistet. Jede Zahl auf dieser Seite wird live gezählt.
+open_page: "Seite öffnen: {page}"
+takeaway: >-
+  Die Kernaussage: Agenten ersetzen den Datenlebenszyklus nicht, sie wirken auf jede seiner Phasen. Spezifikationen
+  machen jede Phase nachverfolgbar, Evals und Leitplanken machen die Agenten darauf sicher, und Data Contracts und
+  Runbooks schließen den Kreis.
+kpi:
+  files: Geladene Dateien
+  files_help: GDELT-Dateien, die Bronze erreicht haben, aus meta.ingest_log (geladen / alle gesehenen Dateien).
+  articles: Artikel in Gold
+  articles_help: Zeilen in gold.fct_articles, der Tabelle, die die Seiten und der Analyst-Agent lesen.
+  checks: Bestandene Prüfungen
+  checks_help: Prüfungen aus 2-contracts/*.yaml, die nach dem letzten Build bestanden wurden (meta.dq_results).
+  fr: Funktionale Anforderungen
+  fr_help: FR-xx-Zeilen in 1-specs/spec.md. Jede ist mit Code, einer Prüfung oder einem Test verknüpft.
+  tasks: Erledigte Aufgaben
+  tasks_help: Abgehakte Kästchen in 1-specs/tasks.md, dem Bauplan, den die Coding-Agenten abgearbeitet haben.
+  evals: Eval-Fälle
+  evals_help: Verhaltenstests für die Agenten in 5-agents/evals/cases.yaml (kostenlos, offline).
+stages:
+  generation:
+    name: Erzeugung
+    here: GDELT veröffentlicht alle 15 Minuten Events- und GKG-Dateien.
+  ingestion:
+    name: Ingestion
+    here: Jede Datei wird einmal gelesen, in meta.ingest_log protokolliert und nach Bronze kopiert.
+  storage:
+    name: Speicherung
+    here: Eine DuckDB-Datei auf dem Laptop, Delta-Tabellen in Unity Catalog auf Databricks.
+  transformation:
+    name: Transformation
+    here: SQL bereinigt Bronze zu Silber und modelliert Silber zu einem Gold-Sternschema.
+  serving:
+    name: Bereitstellung
+    here: Gold versorgt die Nachrichtenseiten, die Dashboards und die Agenten.
+  undercurrents:
+    name: Querschnittsthemen
+    here: Sicherheit, Qualität, Orchestrierung, Betrieb und Governance, unter jeder Phase.
+data:
+  title: 1. Der Datenlebenszyklus mit echten Zeilenzahlen
+  intro: >-
+    Folgen Sie den Bändern von links nach rechts: GDELT-Dateien landen in **Bronze**, werden zu **Silber** bereinigt,
+    zu **Gold** modelliert, und Gold wird von den **Seiten** (grün) und den **Agenten** (violett) gelesen. Fahren Sie
+    über ein Kästchen, um Zeilenzahl, erzeugende Datei und Prüfungen zu sehen; klicken Sie für die Details.
+  legend: >-
+    Die Bandbreite wächst mit der Quadratwurzel der fließenden Zeilen, damit ein Protokoll mit 56 Zeilen neben einer Tabelle
+    mit 265.000 Zeilen sichtbar bleibt. Ein roter Rand und ⚠️ bedeuten: Eine Prüfung schlägt fehl.
+  pick: Klicken Sie auf ein Kästchen im Diagramm, um hier seine Details zu sehen.
+  files_events: GDELT-Events-Dateien
+  files_gkg: GDELT-GKG-Dateien
+  semantics: Semantische Regeln (ref.*)
+  tip_rows: "Zeilen: {n}"
+  tip_stage: "Phase: {stage}"
+  tip_file: "Erzeugt von: {file}"
+  tip_checks: "Prüfungen: {n} bestanden"
+  tip_click: Für Details klicken
+  tip_page: Eine App-Seite, die Gold-Tabellen liest.
+  tip_agent: Ein Agent, der das Data Warehouse über reine Lese-Werkzeuge liest.
+  tip_reads: "Liest: {tables}"
+  tip_flow: "{a} Zeilen hinein → {b} Zeilen heraus"
+  rows: Zeilen
+  stage: Phase im Lebenszyklus
+  checks: Bestandene Prüfungen
+  built_by: "Erzeugt von:"
+  passed: Bestanden
+  no_checks: Für diesen Knoten gibt es keine eigenen Prüfungen; die Tabellen, die er speist, werden geprüft.
+  read_by: "Gelesen von: {who}"
+agents:
+  analyst: Analyst-Agent
+  briefing: Briefing-Agent
+  pipeline-ops: Pipeline-Ops-Agent
+under:
+  title: "Die Querschnittsthemen: Sie wirken unter jeder Phase"
+  security: Sicherheit
+  security_n: "{read} Lese-Tools · {external} mit Freigabe"
+  security_what: Agenten lesen nur; das eine Werkzeug, das das System verändert, wartet auf ein Ja eines Menschen.
+  quality: Datenqualität
+  quality_n: "{n} Prüfungen"
+  quality_what: Jede Tabelle hat einen Data Contract, dessen SQL-Prüfungen nach jedem Build laufen.
+  orchestration: Orchestrierung
+  orchestration_n: "{n} Databricks-Ressourcen"
+  orchestration_what: run.py baut das lokale Data Warehouse; ein Bundle-Job und eine Pipeline tun dasselbe in der Cloud.
+  ops: DataOps
+  ops_n: "{runbooks} Runbooks · {faults} Fehlerarten"
+  ops_what: Das Chaos-Labor beschädigt Dateien absichtlich; Runbooks beschreiben, wie jeder Fehler behoben wird.
+  governance: Governance
+  governance_n: "{n} Data Contracts"
+  governance_what: Data Contracts und eine einzige semantische Schicht legen fest, was jede Tabelle und Kennzahl bedeutet.
+ring:
+  title: 2. Der agentische Entwicklungszyklus
+  intro: >-
+    So wurde die Demo selbst gebaut, von Coding-Agenten und Menschen gemeinsam. Jede Phase zeigt eine Zahl, die aus
+    ihrer Nachweisdatei gezählt wird. Nach **Verbessern** beginnt der Kreis wieder bei **Spezifizieren**: Ein neues
+    Runbook oder eine fehlschlagende Prüfung wird zur neuen Anforderung. Fahren Sie über eine Phase für eine
+    Zusammenfassung, klicken Sie für die Nachweise.
+  center: "GDELT Pulse\nagentischer\nLebenszyklus"
+  evidence: "Nachweise:"
+  tip_files: "Nachweise: {files}"
+  n_specify: "{fr} FR · {nfr} NFR"
+  n_plan: "{n} Entscheidungen"
+  n_build: "{n} Aufgaben"
+  n_evaluate: "{cases} Evals · {tests} Tests"
+  n_guard: "{n} Sicherheitsfälle"
+  n_deploy: "{pages} Seiten · {dbx} DBX"
+  n_observe: "{n} Prüfungen"
+  n_improve: "{runbooks} Runbooks"
+  specify:
+    name: Spezifizieren
+    what: Festhalten, was das System tun muss (funktionale Anforderungen) und wie gut (nicht-funktionale Anforderungen).
+    here: 1-specs/spec.md listet jede Anforderung mit Abnahmetest; traceability.md verknüpft jede mit Code und Prüfungen.
+  plan:
+    name: Planen
+    what: Die Architektur wählen und jede Entscheidung mit Begründung und verworfenen Alternativen festhalten.
+    here: 1-specs/plan.md enthält das Entscheidungsprotokoll (DuckDB, Lakeflow, Brückentabellen, Data Contracts, Agenten-Schleife).
+  build:
+    name: Bauen
+    what: Coding-Agenten setzen den Plan Aufgabe für Aufgabe um, ein Mensch prüft jede Änderung.
+    here: 1-specs/tasks.md ist die Checkliste; SQL, Pipelines und Agenten sind das Ergebnis.
+  evaluate:
+    name: Evaluieren
+    what: Verhalten testen, nicht nur Funktionen. Hat der Agent die richtigen Tools aufgerufen, Quellen genannt, Verbotenes vermieden?
+    here: 5-agents/evals/cases.yaml läuft offline mit einem geskripteten Modell, so wird jeder Push kostenlos geprüft.
+  guard:
+    name: Absichern
+    what: Eingaben, Tool-Aufrufe und Ausgaben prüfen, nicht vertrauenswürdige Daten einzäunen und vor Riskantem einen Menschen fragen.
+    here: Die Harness zäunt Schlagzeilen ein, der SQL-Guard erlaubt nur SELECT, die Ausgabe-Leitplanke entfernt Geheimnisse und unbekannte Links.
+  deploy:
+    name: Ausrollen
+    what: Dieselbe Logik auf den Laptop und in die Cloud bringen.
+    here: Streamlit betreibt den News Hub; databricks.yml rollt Pipeline, Job und Dashboard auf Databricks aus.
+  observe:
+    name: Beobachten
+    what: Daten und Agenten im Betrieb beobachten. Messen statt raten.
+    here: „Datenvertrauen“ zeigt jede Prüfung; jeder Agentenlauf hat einen Trace mit Tools, Tokens und Kosten.
+  improve:
+    name: Verbessern
+    what: Aus Fehlern lernen und die Lehre in Spezifikation, Prüfungen und Runbooks zurückführen.
+    here: Das Chaos-Labor fügt Fehler ein, der Pipeline-Ops-Agent folgt den Runbooks und schlägt eine Korrektur vor.
+bridge:
+  title: "3. Die Brücke: Wie jede agentische Phase auf jede Datenphase wirkt"
+  intro: >-
+    Zeilen sind die agentischen Phasen, Spalten die Datenphasen. Eine dunkle Zelle (●●) ist eine Kernverbindung,
+    eine helle (●) eine unterstützende. Fahren Sie über eine Zelle für die Erklärung, klicken Sie, um sie unten mit
+    Links offen zu halten.
+  legend: "●● Kernverbindung · ● unterstützend · leer: keine direkte Verbindung"
+  cells:
+    specify:
+      generation: FR-01 benennt die beiden GDELT-Feeds und die 15-Minuten-Dateien, die das System annehmen muss.
+      ingestion: FR-01 bis FR-04 definieren sichere Ingestion (beide Feeds, jede Datei einmal laden, fehlerhafte Dateien protokollieren und weitermachen).
+      storage: FR-02 legt die drei Schichten Bronze, Silber und Gold fest und was jede enthalten darf.
+      transformation: FR-05 und die folgenden Anforderungen definieren Deduplizierung, Domänen und das Gold-Modell.
+      serving: Die Anforderungen an Seiten und Agenten sagen, welche Fragen Gold beantworten muss, mit Quellen.
+      undercurrents: Die nicht-funktionalen Anforderungen (Kosten, Sicherheit, Sprachen, offline) gelten für jede Phase.
+    plan:
+      storage: Die Entscheidungen D1 und D2 wählen DuckDB auf dem Laptop und Lakeflow mit Delta-Tabellen in der Cloud.
+      transformation: D4 bis D6 legen die Zuordnung Themen → Domänen, die Brückentabellen und den additiven Tagesfakt fest.
+      serving: D11 entscheidet Streamlit auf dem Laptop, AI/BI-Dashboard und Genie auf Databricks.
+      undercurrents: D7 und D8 machen Data Contracts und eine semantische Schicht zur einzigen Wahrheit.
+    build:
+      ingestion: Coding-Agenten haben ingest.py aus der Spezifikation geschrieben, inklusive Protokoll und Umgang mit fehlerhaften Dateien.
+      transformation: Die Silber- und Gold-SQL-Dateien entstanden Aufgabe für Aufgabe und wurden gegen die Data Contracts geprüft.
+      serving: Die Seiten und die drei Agenten wurden gegen die Gold-Tabellen gebaut, nie gegen die Rohdateien.
+    evaluate:
+      transformation: sql_guard-Fälle belegen, dass Agenten-SQL nur lesen kann und die Kennzahlformeln zur Ontologie passen.
+      serving: Der Analyst muss aus Gold antworten, mit der richtigen Kennzahl und mindestens drei zitierten Quellen.
+      undercurrents: Unit-Tests und der Pipeline-Test bauen das Data Warehouse neu und führen jede Prüfung aus.
+    guard:
+      ingestion: Schlagzeilen sind nicht vertrauenswürdige Eingaben. Sie werden eingezäunt, und eine Prüfung findet versteckte Anweisungen.
+      serving: Agenten lesen Gold nur über einen SELECT-Guard; die Ausgabe-Leitplanke entfernt Geheimnisse, persönliche Daten und Links zu nicht zitierten Seiten.
+      undercurrents: Das einzige EXTERNAL-Werkzeug (Datei neu laden) läuft erst, wenn ein Mensch Ja sagt.
+    deploy:
+      ingestion: Auf Databricks lesen Auto Loader und Streaming-Tabellen jede neue Datei genau einmal.
+      storage: Dieselben Schichten liegen lokal in einer DuckDB-Datei und in der Cloud in Delta-Tabellen in Unity Catalog.
+      serving: Der News Hub läuft auf Streamlit; das AI/BI-Dashboard und ein Genie-Agent stellen Gold auf Databricks bereit.
+      undercurrents: Das Bundle (databricks.yml) rollt Job, Pipeline und Dashboard als Code aus.
+    observe:
+      ingestion: meta.ingest_log protokolliert jede Datei mit ihrem Status und, bei einem Fehler, dem Grund.
+      transformation: Prüfungen laufen nach jeder Schicht, so wird ein Problem dort gefunden, wo es entsteht.
+      serving: Jeder Agentenlauf hat einen Trace mit Tools, Tokens und Kosten, neben der Antwort angezeigt.
+      undercurrents: „Datenvertrauen“ zeigt Menschen jede Prüfung; Agenten lesen dieselben Ergebnisse über ein Werkzeug.
+    improve:
+      ingestion: Runbooks für beschädigte, leere und abweichende Dateien führen den Pipeline-Ops-Agenten zu einem sicheren Neuladen.
+      transformation: Auch für NULL-Spitzen und Duplikatfluten gibt es Runbooks, und jede Korrektur wird zu einer neuen Prüfung.
+      undercurrents: Chaos-Labor → fehlschlagende Prüfung → Runbook → neue Anforderung in der Spezifikation. Der Kreis schließt sich.

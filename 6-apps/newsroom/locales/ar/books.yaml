@@ -1,0 +1,241 @@
+# "كتابان وعرض واحد" (views/academy_roadmap.py، تُقرأ عبر progress.py). نفس المفاتيح في ../en و ../de.
+# المهارات ملخصات قصيرة بكلماتنا (من lecture/notes/books/)، وليست اقتباسات من الكتابين.
+# `file` مسار داخل المستودع: يقرؤه progress.py دائمًا من الملف الإنجليزي، فلا تترجمه.
+# `see_also` يشير إلى أقسام الأكاديمية (page = views/<page>.py، section = معرّف القسم)؛ ويتحقق اختبار من وجودها.
+title: كتابان وعرض واحد
+intro: >-
+  يغطي كتابان من O'Reilly نصفي هذه الدورة: البناء فوق النماذج الأساسية (foundation models)، وبناء أنظمة البيانات.
+  يسرد كل فصل أدناه المهارات التي يعلّمها، بكلماتنا، والموضع الذي يطبقها فيه GDELT Pulse. ضع علامة على الفصل
+  عندما تستطيع شرح مهاراته؛ فهو يُحتسب ضمن خارطة طريقك.
+note: >-
+  هذه ملخصات دراسية كتبها مؤلفو هذا العرض، وليست نصًا من الكتابين. اشترِ الكتابين أو استعرهما من الناشر أو من
+  مكتبتك.
+skills: "المهارات التي تكتسبها"
+academy: "أين تعرضها الأكاديمية"
+in_demo: "في هذا العرض:"
+publisher: "صفحة الناشر"
+progress: "{n} من {total} فصلًا"
+box: "أستطيع شرح مهارات هذا الفصل"
+books:
+  aieng:
+    title: AI Engineering
+    authors: Chip Huyen
+    edition: "O'Reilly, 2025"
+    url: "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+    blurb: كيف تبني تطبيقات موثوقة فوق النماذج الأساسية، من التقييم إلى الوكلاء والتغذية الراجعة.
+    chapters:
+      ch01:
+        title: "1. بناء التطبيقات بالنماذج الأساسية"
+        skills:
+          - ميّز تطبيق النماذج الأساسية من مشروع تعلّم الآلة التقليدي.
+          - قدّر هل تستحق حالة الاستخدام البناء بالذكاء الاصطناعي، وخطط لإطلاق حذر.
+          - سمِّ طبقات حزمة الذكاء الاصطناعي الثلاث - التطبيق والنموذج والبنية التحتية - وحدد أين تعمل.
+          - تعامل مع النموذج على أنه قابل للاستبدال؛ فبياناتك وتقييماتك هي ما يصنع المنتج.
+        see_also:
+          - {page: academy_start, section: what_is_this_demo}
+          - {page: academy_agents, section: what_is_agent}
+        file: 5-agents/README.md
+      ch02:
+        title: "2. فهم النماذج الأساسية"
+        skills:
+          - اشرح كيف تحدّ بيانات التدريب مما يعرفه النموذج، وبأي لغات وفي أي مجالات.
+          - اقرأ حجم النموذج بالمعاملات (parameters) والرموز (tokens)، وما يكلّفه ذلك.
+          - صِف ما بعد التدريب (post-training) - الضبط الدقيق الموجَّه (supervised finetuning) وضبط التفضيلات (preference tuning) - بكلمات بسيطة.
+          - استخدم إعدادات أخذ العينات (sampling) والمخرجات المهيكلة، واشرح لماذا تهلوس النماذج.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+        file: src/pulse/agents/llm.py
+      ch03:
+        title: "3. منهجية التقييم"
+        skills:
+          - اشرح لماذا يصعب تقييم الإجابات المفتوحة أكثر من تسمية فئة.
+          - اختر بين الفحوص المطابِقة ودرجات التشابه ونموذج يعمل حَكَمًا (LLM as judge).
+          - اعرف نقاط ضعف الحكّام الآليين، ومتى تقارن بين إجابتين بدلًا من ذلك.
+        see_also:
+          - {page: academy_agents, section: safety_evals}
+        file: 5-agents/evals/cases.yaml
+      ch04:
+        title: "4. تقييم أنظمة الذكاء الاصطناعي"
+        skills:
+          - حوّل هدف المنتج إلى معايير تقييم - القدرة والجودة واتباع التعليمات والتكلفة وزمن الاستجابة.
+          - اختر النموذج بعناية - فالمقاييس المرجعية العامة (benchmarks) قد تكون ملوثة أو بعيدة عن موضوعك.
+          - ابنِ خط معالجة (pipeline) للتقييم بإرشادات مكتوبة وشرائح اختبار.
+        see_also:
+          - {page: academy_agents, section: safety_evals}
+          - {page: academy_specs, section: nfr}
+        file: src/pulse/agents/evals.py
+      ch05:
+        title: "5. هندسة الموجِّهات"
+        skills:
+          - اكتب موجِّه نظام (system prompt) بدور وقواعد وأمثلة واضحة.
+          - ضع السياق المهم حيث يستفيد منه النموذج أكثر.
+          - قسّم المهمة الصعبة إلى خطوات، وأدِر إصدارات الموجِّهات كما تدير الكود.
+          - احمِ الموجِّهات من محاولات حقن الأوامر (prompt injection) وكسر القيود (jailbreak).
+        see_also:
+          - {page: academy_harness, section: prompt_injection}
+        file: 5-agents/prompts/analyst.md
+      ch06:
+        title: "6. التوليد المعزز بالاسترجاع (RAG) والوكلاء"
+        skills:
+          - استرجع السياق الصحيح - بحث بالكلمات المفتاحية أو بالتضمينات (embeddings) أو هجين، مع التقطيع (chunking) وإعادة الترتيب (reranking).
+          - صِف الوكيل بأنه نموذج لديه أدوات ويخطط في حلقة.
+          - افحص الخطة قبل تنفيذها، وأبقِ قائمة الأدوات صغيرة وآمنة.
+          - تعرّف على طرق فشل الوكلاء، وقيّمهم خطوة بخطوة.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+          - {page: academy_agents, section: tools_and_risk}
+        file: src/pulse/agents/team.py
+      ch07:
+        title: "7. الضبط الدقيق"
+        skills:
+          - اختر بين الموجِّهات والاسترجاع والضبط الدقيق (finetuning) - فالاسترجاع يضيف حقائق، والضبط الدقيق يغيّر الشكل.
+          - اشرح لماذا يستهلك الضبط الدقيق الذاكرة بشدة، وكيف تساعد المحوِّلات (adapters) مثل LoRA.
+          - اعرف دمج النماذج (model merging) طريقةً رخيصة لجمع المهارات.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+        file: 3-semantics/ontology.yaml
+      ch08:
+        title: "8. هندسة مجموعات البيانات"
+        skills:
+          - انتقِ البيانات حسب الجودة ثم التغطية ثم الكمية، بهذا الترتيب.
+          - اكتب إرشادات وسم (annotation) حتى يوسم الناس بالطريقة نفسها.
+          - استخدم البيانات الاصطناعية (synthetic data) بحذر، وافحصها قبل التدريب.
+          - نظّف البيانات وأزل تكرارها ونسّقها - وهذا هو عمل هندسة البيانات التقليدي.
+        see_also:
+          - {page: academy_foundations, section: quality}
+          - {page: academy_contracts, section: checks}
+        file: 4-pipelines/duckdb/20_silver.sql
+      ch09:
+        title: "9. تحسين الاستدلال"
+        skills:
+          - قِس زمن الاستجابة (الزمن حتى أول رمز، والزمن لكل رمز) والإنتاجية (throughput) والتكلفة.
+          - اعرف التسريع على مستوى النموذج - التكميم (quantization) والتقطير (distillation) وفك الترميز التخميني (speculative decoding).
+          - اعرف التسريع على مستوى الخدمة - التجميع على دفعات (batching) والتخزين المؤقت للموجِّهات (prompt caching) والتوازي.
+        see_also:
+          - {page: academy_harness, section: checkpoints}
+        file: src/pulse/agents/harness.py
+      ch10:
+        title: "10. المعمارية وتغذية المستخدمين الراجعة"
+        skills:
+          - طوّر نظام الذكاء الاصطناعي خطوة بخطوة - السياق وحواجز الأمان (guardrails) والتوجيه (routing) والتخزين المؤقت وأنماط الوكلاء.
+          - راقب كل استدعاء وتتبّعه، حتى يمكن تفسير حالات الفشل.
+          - اجمع التغذية الراجعة من المستخدمين وحوّلها إلى بيانات وتقييمات أفضل.
+        see_also:
+          - {page: academy_harness, section: what_is_harness}
+          - {page: academy_harness, section: checkpoints}
+        file: src/pulse/agents/guardrails.py
+  fode:
+    title: Fundamentals of Data Engineering
+    authors: Joe Reis & Matt Housley
+    edition: "O'Reilly, 2022"
+    url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/"
+    blurb: دورة حياة هندسة البيانات وتياراتها الخفية (undercurrents)، بمعزل عن أي أداة بعينها.
+    chapters:
+      ch01:
+        title: "1. التعريف بهندسة البيانات"
+        skills:
+          - اشرح ما يفعله مهندس البيانات وكيف تطور هذا الدور.
+          - حدد موقع الشركة على سلّم النضج في البيانات.
+          - وازن بين المهام التجارية والتقنية في هذا الدور.
+        see_also:
+          - {page: academy_foundations, section: what_is_de}
+        file: run.py
+      ch02:
+        title: "2. دورة حياة هندسة البيانات"
+        skills:
+          - تتبّع المراحل الخمس - التوليد والتخزين والاستيعاب (ingestion) والتحويل والتقديم.
+          - سمِّ التيارات الخفية - الأمن وإدارة البيانات وDataOps والمعمارية والتنسيق (orchestration) وهندسة البرمجيات.
+          - انظر إلى كل خطوة في خط المعالجة على أنها مرحلة من دورة الحياة.
+        see_also:
+          - {page: academy_foundations, section: what_is_de}
+          - {page: academy_foundations, section: orchestration}
+        file: src/pulse/pipelines/build.py
+      ch03:
+        title: "3. تصميم معمارية بيانات جيدة"
+        skills:
+          - طبّق المبادئ - التخطيط للفشل، والاقتران الضعيف (loose coupling)، والقرارات القابلة للتراجع، والأمن أولًا.
+          - قارن بين المستودع والبحيرة ومنصة lakehouse، وبين التصاميم الدفعية فقط والتصاميم المتدفقة (streaming).
+          - ميّز القرار الصعب التراجع عنه من القرار السهل، ووزّع جهدك تبعًا لذلك.
+        see_also:
+          - {page: academy_foundations, section: medallion}
+          - {page: academy_foundations, section: platforms}
+        file: 1-specs/plan.md
+      ch04:
+        title: "4. اختيار التقنيات"
+        skills:
+          - اختر الأدوات التي تناسب فريقك الحالي والسرعة التي تحتاجها.
+          - وازن بين التكلفة الإجمالية للملكية (TCO)، والبناء مقابل الشراء، والارتهان لمورّد (lock-in).
+          - فضّل المكونات المُدارة القابلة للتشغيل البيني (interoperable) حين تناسبك.
+        see_also:
+          - {page: academy_foundations, section: platforms}
+        file: databricks.yml
+      ch05:
+        title: "5. توليد البيانات في أنظمة المصدر"
+        skills:
+          - اعرف المصادر الشائعة - الملفات وواجهات البرمجة (APIs) وقواعد البيانات المعاملاتية وسجلات الأحداث.
+          - افهم التقاط تغيّر البيانات (CDC) وتغيّرات المخطط (schema) عند المصدر.
+          - اتفق مع مالكي المصادر على ما سيصل، ومتى.
+        see_also:
+          - {page: academy_foundations, section: sources_ingestion}
+          - {page: academy_contracts, section: what_is_contract}
+        file: src/pulse/core/gdelt.py
+      ch06:
+        title: "6. التخزين"
+        skills:
+          - اعرف المكونات الأولية - القرص والذاكرة وصيغ الملفات والضغط.
+          - قارن بين التخزين الكائني (object storage) والمستودعات والبحيرات ومنصات lakehouse.
+          - افصل الحوسبة عن التخزين، وأبقِ البيانات الساخنة بعيدة عن الباردة.
+        see_also:
+          - {page: academy_foundations, section: medallion}
+        file: src/pulse/core/warehouse.py
+      ch07:
+        title: "7. الاستيعاب"
+        skills:
+          - ميّز البيانات المحدودة من غير المحدودة، والمعالجة الدفعية (batch) من المتدفقة.
+          - اختر التكرار، والدفع أو السحب (push / pull)، والتزامن أو عدمه.
+          - اجعل عمليات التحميل لا يتغير ناتجها بالتكرار (idempotent) وجاهزة للبيانات المتأخرة أو المعدَّلة.
+        see_also:
+          - {page: academy_foundations, section: sources_ingestion}
+          - {page: academy_foundations, section: incremental}
+          - {page: academy_foundations, section: batch_streaming}
+        file: src/pulse/pipelines/ingest.py
+      ch08:
+        title: "8. الاستعلامات والنمذجة والتحويل"
+        skills:
+          - اقرأ كيف يُنفَّذ الاستعلام واجعله أسرع.
+          - انمذج البيانات مفاهيميًا ومنطقيًا وفيزيائيًا - مخططات النجمة (star schema) والجداول العريضة.
+          - حوّل البيانات دفعيًا أو تدفقيًا، باستخدام العروض (views) والعروض المادية (materialized views).
+        see_also:
+          - {page: academy_foundations, section: modelling}
+          - {page: academy_ontology, section: semantic_layer}
+        file: 4-pipelines/duckdb/30_gold.sql
+      ch09:
+        title: "9. تقديم البيانات"
+        skills:
+          - قدّم البيانات للتحليلات وتعلّم الآلة والأدوات التشغيلية.
+          - ابنِ الثقة بمستويات خدمة (service levels) وتعريف واحد مشترك لكل مقياس.
+          - أتِح الخدمة الذاتية (self-service) دون أن تفقد السيطرة.
+        see_also:
+          - {page: academy_ontology, section: metrics}
+          - {page: academy_ontology, section: semantic_layer}
+        file: 3-semantics/ontology.yaml
+      ch10:
+        title: "10. الأمن والخصوصية"
+        skills:
+          - تعامل مع الأمن على أنه الناس والعمليات والتقنية معًا.
+          - امنح أقل الصلاحيات (least privilege)، وشفّر، وسجّل، واحتفظ بنسخ احتياطية.
+          - اجمع فقط البيانات التي تحتاجها، واحترم قواعد الخصوصية.
+        see_also:
+          - {page: academy_agents, section: tools_and_risk}
+          - {page: academy_harness, section: owasp}
+        file: src/pulse/agents/guardrails.py
+      ch11:
+        title: "11. مستقبل هندسة البيانات"
+        skills:
+          - توقّع أدوات أبسط وأكثر إدارة، وبيانات حية أكثر.
+          - لاحظ تقارب هندسة البيانات وهندسة البرمجيات وهندسة تعلّم الآلة.
+          - استثمر الوقت الذي توفّره في التصميم والثقة والعمل التجاري.
+        see_also:
+          - {page: academy_agents, section: coding_agents}
+          - {page: academy_specs, section: spec_driven}
+        file: 7-platforms/databricks/README.md

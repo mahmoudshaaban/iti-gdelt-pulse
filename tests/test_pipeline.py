@@ -7,6 +7,7 @@ never touch data/warehouse/ and run in a few seconds.
 """
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -189,3 +190,107 @@ def test_old_warehouse_is_brought_up_to_date(tmp_path: Path) -> None:
         assert con.execute("SELECT count(*) FROM gold.fct_topic_daily").fetchone()[0] > 0   # new tables exist
     finally:
         con.close()
+
+
+# ----------------------------------------------------------------------------- lineage (parsed from the SQL)
+def test_lineage_parser_reads_targets_and_sources_but_not_ctes_or_comments():
+    from pulse.pipelines import lineage
+
+    sql = """
+    -- CREATE OR REPLACE TABLE gold.in_a_comment AS SELECT * FROM silver.nope
+    CREATE OR REPLACE TABLE silver.b AS
+    WITH typed AS (SELECT * FROM bronze.a)              -- typed is a CTE: no schema, so not a source
+    SELECT * FROM typed;
+    CREATE OR REPLACE TABLE gold.c AS
+    SELECT * FROM silver.b x JOIN ref.r USING (k) LEFT JOIN silver.b y USING (k);
+    """
+    steps = lineage.parse_sql(sql, "x.sql")
+    assert set(steps) == {"silver.b", "gold.c"}
+    assert steps["silver.b"].sources == ["bronze.a"]
+    assert steps["gold.c"].sources == ["ref.r", "silver.b"]          # sorted, de-duplicated
+    assert lineage.statement(sql, "gold.c").startswith("CREATE OR REPLACE TABLE gold.c")
+
+
+def test_lineage_of_the_real_pipeline_runs_from_files_to_gold():
+    from pulse.pipelines import lineage
+
+    steps = lineage.pipeline_steps()
+    assert steps["silver.articles"].sources == ["bronze.gkg"]
+    assert "silver.articles" in steps["gold.fct_articles"].sources
+    assert "file:GDELT GKG (*.gkg.csv.zip)" in lineage.upstream(steps, "gold.fct_articles")
+    assert "gold.topic_outlook" in lineage.downstream(steps, "bronze.gkg")
+    depth = lineage.depth(steps)
+    for step in steps.values():                                       # every arrow points left to right
+        assert all(depth[s] < depth[step.target] for s in step.sources)
+
+
+# ----------------------------------------------------------------------------- ontology export (OntoBricks) and auto-ontology
+def load_script(name: str):
+    """Import a script of 3-semantics/ (the folder name has a dash, so it is not a package)."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "3-semantics" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"semantics_{name}", path)
+    module = importlib.util.module_from_spec(spec)                # type: ignore[arg-type]
+    spec.loader.exec_module(module)                               # type: ignore[union-attr]
+    return module
+
+
+def test_ontology_export_is_turtle_with_a_unity_catalog_mapping(tmp_path):
+    export = load_script("export_owl")
+    owl, r2rml = export.write(out=tmp_path)
+    onto = semantics.load()
+    owl_text, r2rml_text = owl.read_text(encoding="utf-8"), r2rml.read_text(encoding="utf-8")
+    try:
+        import rdflib
+    except ImportError:                                           # no rdflib: the structural checks below still run
+        rdflib = None
+    if rdflib is not None:
+        g = rdflib.Graph().parse(data=owl_text, format="turtle")
+        owl_ns, base = rdflib.Namespace("http://www.w3.org/2002/07/owl#"), rdflib.Namespace(onto["namespace"])
+        assert set(g.subjects(rdflib.RDF.type, owl_ns.Class)) == {base[c] for c in onto["classes"]}
+        assert len(list(g.subjects(rdflib.RDF.type, owl_ns.ObjectProperty))) == len(onto["relationships"])
+        m = rdflib.Graph().parse(data=r2rml_text, format="turtle")
+        rr = rdflib.Namespace("http://www.w3.org/ns/r2rml#")
+        assert len(set(m.subjects(rdflib.RDF.type, rr.TriplesMap))) == len(onto["classes"]) + len(onto["relationships"])
+    for text in (owl_text, r2rml_text):
+        body = re.sub(r'"""[^"]*"""|"(?:[^"\\]|\\.)*"|<[^>\s]*>', '""', text)      # drop literals and IRIs
+        body = "\n".join(line for line in body.splitlines() if not line.lstrip().startswith("#"))
+        used = set(re.findall(r"(?<![\w:])([a-z][A-Za-z0-9]*):(?=[A-Za-z_])", body))
+        declared = set(re.findall(r"^@prefix (\w*):", text, flags=re.M))
+        assert used <= declared, used - declared                  # every prefix used is declared
+        blocks = [b for b in re.split(r"\n\s*\n", body) if b.strip() and not b.lstrip().startswith("@")]
+        assert all(b.rstrip().endswith(" .") for b in blocks)     # every statement is closed
+    for name, c in onto["classes"].items():
+        assert f":{name} a owl:Class" in owl_text
+        assert f'ucmap:table "iti_gdelt.{c["table"]}"' in owl_text  # the class says where its rows live
+        assert f"rr:class :{name} ]" in r2rml_text                # and how a row becomes a node
+    assert owl_text.count("\n    ontobricks:dataset ") == len(onto["classes"])   # OntoBricks links each class to its table
+
+
+def test_ontology_export_refuses_a_class_without_a_mapping(tmp_path):
+    export = load_script("export_owl")
+    onto = {**semantics.load()}
+    onto["classes"] = {**onto["classes"], "Person": {"description": "A person.", "table": "gold.dim_person", "key": "id"}}
+    assert export.check(onto) == ["class Person has no ENTITY_MAP entry"]
+    with pytest.raises(ValueError, match="Person"):
+        export.write(onto, out=tmp_path)
+
+
+def test_auto_ontology_proposes_candidates_with_support_and_waits_for_review(lab, tmp_path):
+    from pulse.core.config import ONTOLOGY_FILE
+
+    pipeline.build(lab)
+    before = ONTOLOGY_FILE.read_bytes()
+    auto = load_script("auto_ontology")
+    doc = auto.propose(lab, min_support=5)
+    assert doc["status"] == "needs_human_review" and doc["gate"]["approved"] is False
+    classes, relations = doc["candidate_classes"], doc["candidate_relations"]
+    assert {"Person", "Organization"} <= {c["proposed_name"] for c in classes}   # GDELT has them, our ontology not
+    assert len(classes) > 2 and relations
+    for cand in classes + relations:
+        assert cand["evidence"]["support_articles"] >= 1 and cand["review"] == "pending"
+    out = auto.write(doc, tmp_path / "candidates.yaml")
+    text = out.read_text(encoding="utf-8")
+    assert text.startswith("# GENERATED") and "REVIEW GATE" in text
+    assert ONTOLOGY_FILE.read_bytes() == before                    # the machine never edits the reviewed ontology

@@ -9,7 +9,15 @@ periods:
   30d: Last 30 days
   6m: Last 6 months
 new: new
-tooltip: "{country}\n{share} of the news · {change} vs before\n{n} articles"
+tip:
+  numbers: "{n} articles · {share} of the news · {change} vs before"
+  tone: "Tone: {tone}"
+  top_category: "Top category: {category}"
+  click: Click to open the country panel
+treemap:
+  title: Regions and countries
+  how: "Box size = articles that mention the country; colour = average tone (red negative, grey neutral, green positive). Click a region to drill down, use the path under the chart to go back up, click a country to open its panel."
+  region_tip: "{n} articles · {k} countries"
 caption: "{start} to {end}. Bubble size = share of all news that mentions the country; red = more attention than the period before, blue = less, grey = about the same. Click a bubble."
 pick: Open a country
 pick_placeholder: Or choose a country from the list...
@@ -23,6 +31,8 @@ latest: Latest stories
 no_stories: No stories in the current time window.
 open_feed: "Open all {name} news in the feed"
 mix: What it is in the news for
+mix_how: "Categories inside, their subcategories outside. Click a slice to zoom in, the centre to zoom out."
+open_sub: "Open {sub} news about {name} in the feed"
 share_line: "Share of the news mentioning {name} (weekly)"
 week: Week of
 top_title: Most in the news

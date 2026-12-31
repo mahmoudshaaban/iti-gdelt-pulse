@@ -1,0 +1,186 @@
+# Page "Data & agent lifecycle" (views/lifecycle.py). Same keys in ../ar/ and ../de/.
+title: Data & agent lifecycle
+lesson_tag: The whole demo in one picture
+lesson: >-
+  Two lifecycles run side by side: the data lifecycle moves GDELT files to answers, and the agentic development
+  lifecycle builds, tests and guards the system that does it. Every number on this page is counted live.
+open_page: "Open the page: {page}"
+takeaway: >-
+  The takeaway: agents do not replace the data lifecycle, they work on every stage of it. Specs make each stage
+  traceable, evals and guardrails make the agents safe on top of it, and contracts and runbooks close the loop.
+kpi:
+  files: Files loaded
+  files_help: GDELT files that reached bronze, from meta.ingest_log (loaded / all files seen).
+  articles: Articles in gold
+  articles_help: Rows in gold.fct_articles, the table the pages and the analyst agent read.
+  checks: Contract checks passing
+  checks_help: Checks from 2-contracts/*.yaml that passed after the last build (meta.dq_results).
+  fr: Functional requirements
+  fr_help: FR-xx rows in 1-specs/spec.md. Each one is traced to code, a check or a test.
+  tasks: Tasks done
+  tasks_help: Ticked boxes in 1-specs/tasks.md, the build plan the coding agents worked through.
+  evals: Eval cases
+  evals_help: Behaviour tests for the agents in 5-agents/evals/cases.yaml (free, offline).
+stages:
+  generation:
+    name: Generation
+    here: GDELT publishes Events and GKG files every 15 minutes.
+  ingestion:
+    name: Ingestion
+    here: Each file is read once, logged in meta.ingest_log and copied to bronze.
+  storage:
+    name: Storage
+    here: One DuckDB file on the laptop, Delta tables in Unity Catalog on Databricks.
+  transformation:
+    name: Transformation
+    here: SQL cleans bronze into silver and models silver into a gold star schema.
+  serving:
+    name: Serving
+    here: Gold feeds the News pages, the dashboards and the agents.
+  undercurrents:
+    name: Undercurrents
+    here: Security, quality, orchestration, ops and governance, under every stage.
+data:
+  title: 1. The data lifecycle, with real row counts
+  intro: >-
+    Follow the bands from left to right: GDELT files land in **bronze**, are cleaned into **silver**, modelled into
+    **gold**, and gold is read by the **pages** (green) and the **agents** (purple). Hover a box for its row count,
+    the file that builds it and its contract checks; click it for the details.
+  legend: >-
+    Band width grows with the square root of the rows that flow, so a 56-row log stays visible next to a table of
+    265,000 rows. A red border and ⚠️ mean a contract check is failing.
+  pick: Click a box in the diagram to see its details here.
+  files_events: GDELT Events files
+  files_gkg: GDELT GKG files
+  semantics: Semantic rules (ref.*)
+  tip_rows: "Rows: {n}"
+  tip_stage: "Stage: {stage}"
+  tip_file: "Built by: {file}"
+  tip_checks: "Contract checks: {n} passing"
+  tip_click: Click for details
+  tip_page: An app page that reads gold tables.
+  tip_agent: An agent that reads the warehouse through read-only tools.
+  tip_reads: "Reads: {tables}"
+  tip_flow: "{a} rows in → {b} rows out"
+  rows: Rows
+  stage: Lifecycle stage
+  checks: Checks passing
+  built_by: "Built by:"
+  passed: Passed
+  no_checks: No contract checks on this node; the tables it feeds are checked.
+  read_by: "Read by: {who}"
+agents:
+  analyst: Analyst agent
+  briefing: Briefing agent
+  pipeline-ops: Pipeline-ops agent
+under:
+  title: "The undercurrents: they run under every stage"
+  security: Security
+  security_n: "{read} read-only tools · {external} gated"
+  security_what: Agents only read; the one tool that changes the system waits for a human yes.
+  quality: Data quality
+  quality_n: "{n} checks"
+  quality_what: Every table has a contract whose SQL checks run after each build.
+  orchestration: Orchestration
+  orchestration_n: "{n} Databricks resources"
+  orchestration_what: run.py builds the laptop warehouse; a bundle job and pipeline do the same in the cloud.
+  ops: DataOps
+  ops_n: "{runbooks} runbooks · {faults} faults"
+  ops_what: The chaos lab breaks files on purpose; runbooks say how to fix each failure.
+  governance: Governance
+  governance_n: "{n} contracts"
+  governance_what: Contracts and one semantic layer define what each table and metric means.
+ring:
+  title: 2. The agentic development lifecycle
+  intro: >-
+    How the demo itself was built, with coding agents and humans together. Each stage shows a number counted from
+    its evidence file. After **improve**, the loop starts again at **specify**: a new runbook or a failing check
+    becomes a new requirement. Hover a stage for a summary, click it for the evidence.
+  center: "GDELT Pulse\nagentic\nlifecycle"
+  evidence: "Evidence:"
+  tip_files: "Evidence: {files}"
+  n_specify: "{fr} FR · {nfr} NFR"
+  n_plan: "{n} decisions"
+  n_build: "{n} tasks"
+  n_evaluate: "{cases} evals · {tests} tests"
+  n_guard: "{n} safety cases"
+  n_deploy: "{pages} pages · {dbx} DBX"
+  n_observe: "{n} checks"
+  n_improve: "{runbooks} runbooks"
+  specify:
+    name: Specify
+    what: Write down what the system must do (functional requirements) and how well (non-functional requirements).
+    here: 1-specs/spec.md lists every requirement with an acceptance test; traceability.md links each one to code and checks.
+  plan:
+    name: Plan
+    what: Choose the architecture and record every decision with the reason and the rejected alternatives.
+    here: 1-specs/plan.md holds the decision log (DuckDB, Lakeflow, bridge tables, contracts, the agent loop).
+  build:
+    name: Build
+    what: Coding agents implement the plan task by task, and a human reviews each change.
+    here: 1-specs/tasks.md is the checklist; the SQL, the pipelines and the agents are the result.
+  evaluate:
+    name: Evaluate
+    what: Test behaviour, not only functions. Did the agent call the right tools, cite sources, avoid forbidden actions?
+    here: 5-agents/evals/cases.yaml runs offline with a scripted model, so every push is checked for free.
+  guard:
+    name: Guard
+    what: Check inputs, tool calls and outputs, fence untrusted data, and ask a human before anything risky.
+    here: The harness fences headlines, the SQL guard allows only SELECT, the output guardrail removes secrets and unknown links.
+  deploy:
+    name: Deploy
+    what: Ship the same logic to the laptop and to the cloud.
+    here: Streamlit runs the News Hub; databricks.yml deploys the pipeline, job and dashboard to Databricks.
+  observe:
+    name: Observe
+    what: Watch the data and the agents in production. Measure, do not guess.
+    here: Data Trust shows every contract check; each agent run keeps a trace with tools, tokens and cost.
+  improve:
+    name: Improve
+    what: Learn from failures and feed the lesson back into the spec, the checks and the runbooks.
+    here: The chaos lab injects faults, the pipeline-ops agent follows the runbooks and proposes a fix.
+bridge:
+  title: "3. The bridge: how each agentic stage acts on each data stage"
+  intro: >-
+    Rows are the agentic stages, columns the data stages. A dark cell (●●) is a core link, a light cell (●) a
+    supporting one. Hover a cell for the explanation, click it to keep it open below with links.
+  legend: "●● core link · ● supporting link · empty: no direct link"
+  cells:
+    specify:
+      generation: FR-01 names the two GDELT feeds and the 15-minute files the system must accept.
+      ingestion: FR-01 to FR-04 define safe ingestion (both feeds, load each file once, log bad files and carry on).
+      storage: FR-02 fixes the three layers, bronze, silver and gold, and what each one may hold.
+      transformation: FR-05 and the following requirements define de-duplication, domains and the gold model.
+      serving: Requirements for the pages and agents say which questions gold must answer, with sources.
+      undercurrents: The non-functional requirements (cost, safety, languages, offline) apply to every stage.
+    plan:
+      storage: Decisions D1 and D2 pick DuckDB on the laptop and Lakeflow with Delta tables in the cloud.
+      transformation: D4 to D6 decide the themes-to-domains mapping, the bridge tables and the additive daily fact.
+      serving: D11 decides Streamlit on the laptop, AI/BI dashboard and Genie on Databricks.
+      undercurrents: D7 and D8 make contracts and one semantic layer the source of truth.
+    build:
+      ingestion: Coding agents wrote ingest.py from the spec, including the ledger and the bad-file handling.
+      transformation: The silver and gold SQL files were built task by task and checked against the contracts.
+      serving: The pages and the three agents were built against the gold tables, never the raw files.
+    evaluate:
+      transformation: sql_guard cases prove that agent SQL can only read, and metric formulas match the ontology.
+      serving: The analyst must answer from gold with the right metric and at least three cited sources.
+      undercurrents: Unit tests and the pipeline test rebuild the warehouse and run every contract check.
+    guard:
+      ingestion: Headlines are untrusted input. They are fenced, and a contract check catches hidden instructions.
+      serving: Agents only read gold through a SELECT-only guard; the output guardrail removes secrets, personal data and links to sites the agent did not cite.
+      undercurrents: The one EXTERNAL tool (re-ingest a file) runs only after a human says yes.
+    deploy:
+      ingestion: On Databricks, Auto Loader and streaming tables read each new file exactly once.
+      storage: The same layers live in a DuckDB file locally and in Unity Catalog Delta tables in the cloud.
+      serving: The News Hub runs on Streamlit; the AI/BI dashboard and a Genie agent serve gold on Databricks.
+      undercurrents: The bundle (databricks.yml) deploys the job, pipeline and dashboard as code.
+    observe:
+      ingestion: meta.ingest_log records every file with its status and the reason when it failed.
+      transformation: Contract checks run after each layer, so a problem is caught where it starts.
+      serving: Each agent run keeps a trace of tools, tokens and cost, shown next to the answer.
+      undercurrents: Data Trust shows every check to people; agents read the same results through a tool.
+    improve:
+      ingestion: Runbooks for corrupt, empty and drifted files guide the pipeline-ops agent to a safe re-ingest.
+      transformation: Null spikes and duplicate floods have runbooks too, and each fix becomes a new check.
+      undercurrents: Chaos lab → failing check → runbook → new requirement in the spec. The loop closes.

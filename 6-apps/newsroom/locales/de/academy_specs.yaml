@@ -364,7 +364,15 @@ sections:
 
         Der Mensch bleibt an den **Gates** in der Schleife: Spezifikation freigeben, Plan freigeben, Ergebnis gegen die
         Akzeptanztests prüfen. Dazwischen tippt der Agent.
+
+        **AGENTS.md ist jetzt ein gemeinsamer Standard.** Im Dezember 2025 gründete die Linux Foundation die **Agentic AI
+        Foundation (AAIF)**, mit MCP und `AGENTS.md` unter ihren Gründungsprojekten. Eine Datei mit Projektregeln lesen
+        Codex, GitHub Copilot, Cursor, Gemini CLI und weitere Coding-Agenten; Sie schreiben die Regeln also nur einmal. Im
+        Oktober 2026 übergab Anthropic **Agent Skills** (`SKILL.md`) an dieselbe Stiftung: Ein Skill ist ein
+        wiederverwendbares Vorgehen in einem Ordner. Der Agent sieht zuerst nur die kurze Beschreibung und lädt die
+        Details erst, wenn eine Aufgabe sie braucht (*Progressive Disclosure*).
       links:
+        - {title: "Agent Skills: das Format SKILL.md", url: "https://agentskills.io/", kind: docs}
         - {title: "Anthropic: Claude Code Best Practices", url: "https://www.anthropic.com/engineering/claude-code-best-practices", kind: article}
         - {title: "Martin Fowlers Website: Spec-driven Development verstehen (Kiro, spec-kit, Tessl)", url: "https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html", kind: article}
     advanced:
@@ -399,9 +407,13 @@ sections:
         category`, und der Agent schreibt `spec.md`. Sie lesen sie, korrigieren sie und starten erst dann den nächsten Schritt.
 
         Der Ordner `1-specs/` dieser Demo nutzt dieselben Dateinamen: `constitution.md`, `spec.md`, `plan.md`, `tasks.md`.
+
+        **Spec Kit 1.0** erschien am 21. August 2026 mit genau diesem Ablauf; die Schritte oben sind also der stabile
+        Weg, kein Experiment.
       links:
         - {title: "GitHub Spec Kit Repository (README und Installation)", url: "https://github.com/github/spec-kit", kind: repo}
         - {title: "Spezifikationsgetriebene Entwicklung, die Methode hinter Spec Kit", url: "https://github.com/github/spec-kit/blob/main/spec-driven.md", kind: docs}
+        - {title: "Dokumentationsseite von GitHub Spec Kit", url: "https://github.github.com/spec-kit/", kind: docs}
     intermediate:
       body: |
         Installieren Sie die CLI mit `uv tool install specify-cli`, führen Sie dann `specify init <project>` aus und wählen
@@ -467,7 +479,7 @@ sections:
         - {title: "Der Scrum Guide", url: "https://www.scrumguides.org/scrum-guide.html", kind: docs}
     advanced:
       body: |
-        BMAD entwickelt sich schnell. Version 7 gliedert die Arbeit in **Clarify -> Plan & Design -> Slice -> Build & Verify**,
+        BMAD entwickelt sich schnell: 2026 erreichte es **v6**, und Version 7 gliedert die Arbeit in **Clarify -> Plan & Design -> Slice -> Build & Verify**,
         mit benannten Personas (Mary die Analystin, John der PM, Sally die UX-Designerin, Winston der Architekt, Sofia die
         Product Ownerin, Amelia die Entwicklerin) und einer **Schnellspur**, die kleine, klare Änderungen direkt zum Build
         schickt. Testarchitektur ist ein optionales Modul.

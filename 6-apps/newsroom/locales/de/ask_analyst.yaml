@@ -26,3 +26,55 @@ thinking: Denkt nach und nutzt Tools ...
 error: "Der Analyst konnte nicht ausgeführt werden: {err}"
 clear: Unterhaltung löschen
 no_memory: "Jede Frage läuft für sich: Der Analyst erinnert sich nicht an frühere Fragen (ein bewusst einfaches Design)."
+context:
+  title: "Kontext-Inspektor: was das Modell im letzten Lauf gelesen hat"
+  lead: >-
+    Context Engineering heißt: auswählen, was das Modell in jeder Runde liest. Jeder farbige Block ist eine Schicht
+    des Kontexts aus dem letzten Lauf, in der Reihenfolge, in der das Modell sie liest. Fahren Sie mit der Maus über
+    einen Block, um den Anfang seines Textes zu lesen.
+  layers:
+    tools: Tool-Schemas
+    identity: Identität und Ziel (System-Prompt)
+    policy: Richtlinien und Sicherheitsregeln
+    task: Die Aufgabe des Nutzers
+    ontology: Ontologie-Ausschnitte (just in time geholt)
+    calls: Die Tool-Aufrufe des Modells
+    results: Tool-Ergebnisse (als nicht vertrauenswürdige Daten abgeschirmt)
+  stable: stabil, cachebar
+  dynamic: dynamisch, ändert sich bei jedem Lauf
+  tokens: "etwa {n} Token"
+  stable_total: Stabiles Präfix (Token)
+  dynamic_total: Dynamischer Teil (Token)
+  saving: Eingabekosten gespart bei einem Cache-Treffer
+  cache_line: Cache-Grenze
+  axis: geschätzte Token (Zeichen / 4)
+  why_order: >-
+    **Warum die Reihenfolge zählt.** Die API kann ein *Präfix* des Prompts zwischenspeichern: den Teil, der vom
+    ersten Zeichen an Wort für Wort gleich ist. Deshalb stehen die stabilen Schichten (Tool-Schemas, Identität,
+    Richtlinien) vorne und die dynamischen (Aufgabe, Ontologie-Ausschnitte, Tool-Ergebnisse) dahinter. Bei einem
+    Cache-Treffer kostet das stabile Präfix etwa 10 % des normalen Eingabepreises. Steht ein wechselnder Wert (ein
+    Zeitstempel, das heutige Datum) ganz oben, verfehlt jede Anfrage den Cache. Auch die Ontologie wird nicht vorab
+    eingefügt: Der Agent holt nur die Ausschnitte, die er braucht, genau dann, wenn er sie braucht. So bleibt der
+    Kontext klein und fokussiert.
+  note: >-
+    Schätzungen: etwa 4 Zeichen pro Token. Der Trace behält die ersten 1.500 Zeichen jedes Tool-Ergebnisses, die
+    Schicht der Tool-Ergebnisse kann in Wirklichkeit also größer sein. In jeder Runde liest das Modell den ganzen
+    Kontext erneut; deshalb zeigt die Kostenkarte mehr Token als dieser Balken.
+accuracy:
+  title: "Ausführungsgenauigkeit: ein Mini-BIRD-Benchmark auf GDELT"
+  lead: >-
+    Verhaltens-Evals prüfen, *was der Agent getan hat*. Dieser prüft, *ob seine Zahlen stimmen*: zehn Fragen mit je
+    einem von Menschen geprüften SQL. Der Analyst antwortet, dann laufen sein SQL und das geprüfte SQL auf denselben
+    Daten. Eine Frage gilt nur als richtig, wenn beide dieselben Zeilen liefern (in beliebiger Reihenfolge, Zahlen
+    bis auf 0,01 genau). Öffentliche Text-to-SQL-Benchmarks wie BIRD und Spider bewerten Agenten genauso.
+  run: Die zehn geprüften Fragen ausführen
+  offline_only: "Schalten Sie zuerst den Live-Modus aus: Der Benchmark stellt zehn Fragen und läuft offline, kostenlos."
+  score: Ausführungsgenauigkeit
+  col_question: Frage
+  col_domain: Feed
+  col_ok: Gleiches Ergebnis
+  col_detail: Unterschied
+  note: >-
+    Die geprüften Abfragen stehen in 5-agents/evals/verified_queries.yaml und laufen auch in `python run.py evals`.
+    Entfernen Sie eine Kennzahl wie article_tone aus der Ontologie, und der Wert sinkt: Der Analyst erfindet keine
+    Formel, also scheitert jede Frage, die sie braucht.

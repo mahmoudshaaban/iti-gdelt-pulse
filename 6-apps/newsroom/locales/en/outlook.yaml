@@ -26,8 +26,10 @@ chart:
   forecast: Forecast
   low: Likely low
   high: Likely high
+  band: Likely range
   now: now
 read:
+  caption: "How to read: solid line = what happened, dashed = the forecast, shaded band = the likely range (about 95% sure). Hover any chart for the week's numbers."
   title: How to read this chart
   items:
     - "**Solid line**: what really happened, week by week (the share of all news this topic got)."
@@ -84,6 +86,13 @@ cards:
   none_cooling: No topic is expected to cool by 10% or more.
   help: "{category}. Last 4 weeks: {now} of the news. Next 4 weeks (forecast): {next}."
   now_next: "now {now} → next {next}"
+movers:
+  title: Movers in the next four weeks
+  how: "Expected change of each subcategory's share: green bars rise, orange bars cool. Hover a bar for the numbers, click it for its stories."
+  hint: Click a bar to read the latest stories of that subcategory and to see its forecast up close below.
+  click: Click for the stories and the close-up
+  stories: Latest stories
+  no_stories: No stored stories for this subcategory yet.
 closer:
   title: Look closer at one topic
   pick: Topic

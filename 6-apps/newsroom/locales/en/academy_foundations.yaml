@@ -100,6 +100,40 @@ batch:
   try:
     - "In `7-platforms/databricks/resources/pipeline.yml`, find `continuous: false`. What would change if it were `true`?"
 
+incremental:
+  race_heading: "Race: full rebuild vs incremental load"
+  race_text: >-
+    A private in-memory DuckDB gets N articles copied from silver.articles. A new 15-minute slot brings 10% more, and
+    the landing folder also re-delivers an old file (5% duplicates). (a) rebuilds a small gold-like aggregate from all
+    rows; (b) inserts only the rows whose article_id is not yet in a ledger. Move the slider to grow the warehouse.
+  race_n: Articles already in the warehouse (N)
+  race_n_help: The new slot is always 10% of N. The real warehouse is never touched.
+  race_empty: Build the warehouse first (python run.py build) to run the race.
+  way_full: (a) Full rebuild
+  way_incremental: (b) Incremental
+  m_way: Way
+  m_time: Time (ms)
+  m_rows: Rows scanned
+  m_cost: "Notional cost per year (USD, {price} $/TB, every 15 min)"
+  same_yes: the same totals
+  same_no: DIFFERENT totals (a bug!)
+  race_result: >-
+    New articles: {new}. The full rebuild reads {ratio}x more rows, and both ways give {same}. Running the incremental
+    load a second time added {rerun} rows: the ledger makes it idempotent. At this tiny size the times are both a
+    millisecond or two (fixed overhead wins, and the incremental way runs two statements); rows scanned is what grows
+    with the data and what the cloud bills.
+  excerpt_note: "The same idea, for files: the ledger check in ingest.py that skips a file already loaded"
+  why: >-
+    Rows scanned is cost on a pay-per-query engine and time on every engine. A full rebuild grows with all history;
+    an incremental load grows only with what is new.
+  mistake: >-
+    An incremental load without a ledger or a key: the re-delivered file is counted twice. Incremental without
+    idempotency is a duplicate factory.
+  try:
+    - "Move the slider from 1,000 to the maximum. Which bar grows for (a), and which stays almost flat for (b)?"
+    - "In `race()`, delete `WHERE article_id NOT IN (...)` from the first INSERT. What happens to 'the same totals'?"
+    - "Read `ingest_file()` in `src/pulse/pipelines/ingest.py`. What plays the role of the ledger there, and what is its key?"
+
 quality:
   axis_checks: Checks
   legend_severity: Severity
@@ -357,6 +391,49 @@ sections:
       - {page: academy_foundations, section: sources_ingestion}
       - {page: academy_foundations, section: platforms}
       - {page: academy_specs, section: nfr}
+
+  incremental:
+    title: Idempotent and incremental loads
+    summary: Run it twice, get the same answer; read only what is new. The two habits that keep pipelines cheap and correct.
+    beginner:
+      body: |
+        At a concert you get a **stamp on your hand** at the door. Leave and come back, and the guard sees the stamp:
+        you are not counted twice. That is **idempotency**: doing the same thing again changes nothing.
+
+        Now the guard only checks the **people arriving**, not everyone already inside. That is an **incremental
+        load**: process only what is new. Our ingest ledger `meta.ingest_log` is the stamp; each file is its guest.
+      links:
+        - {title: "Wikipedia: Idempotence", url: "https://en.wikipedia.org/wiki/Idempotence", kind: article}
+    intermediate:
+      body: |
+        Three tools make a load safe to repeat:
+        - **a ledger** of what was processed (file name or key) and an anti-join: `WHERE id NOT IN (SELECT id FROM ledger)`;
+        - **MERGE / upsert** on a business key, so a late correction replaces the old row instead of adding a copy;
+        - **full overwrite of a partition** (for example one day), so a re-run of that day replaces it exactly.
+
+        On DuckDB this demo rebuilds silver and gold fully, because the sample is small and a full rebuild is the
+        simplest correct choice. On Databricks, streaming tables and materialized views refresh incrementally.
+        The race below shows when that starts to matter.
+      links:
+        - {title: "dbt: Incremental models", url: "https://docs.getdbt.com/docs/build/incremental-models", kind: docs}
+        - {title: "Databricks: Upsert into a Delta Lake table using MERGE", url: "https://docs.databricks.com/aws/en/delta/merge", kind: docs}
+    advanced:
+      body: |
+        Incremental is harder than it looks: **late data** (an article for yesterday arrives today), **updates and
+        deletes** (CDC), **schema changes**, and **back-fills** after a bug fix. Functional data engineering answers
+        with immutable, partitioned inputs and pure, re-runnable tasks: a run is a function of its inputs.
+
+        **Watch, the next step: table formats.** Delta Lake, Apache Iceberg and DuckLake (1.0 in 2026, metadata in a
+        SQL database) add ACID commits, MERGE, time travel and row-level change feeds on plain Parquet files, so
+        "what changed since the last run" becomes a query instead of a ledger you maintain by hand.
+      links:
+        - {title: "Maxime Beauchemin: Functional data engineering", url: "https://maximebeauchemin.medium.com/functional-data-engineering-a-modern-paradigm-for-batch-data-processing-2327ec32c42a", kind: article}
+        - {title: "DuckLake: an open table format with a SQL catalog", url: "https://ducklake.select/", kind: tool}
+        - {title: "Apache Iceberg", url: "https://iceberg.apache.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_foundations, section: batch_streaming}
+      - {page: academy_foundations, section: orchestration}
 
   quality:
     title: Data quality and contracts

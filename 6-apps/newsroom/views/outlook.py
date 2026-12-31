@@ -2,7 +2,8 @@
 
 What you see, top to bottom:
   1. "predictive analytics in three steps", for readers who never saw a forecast
-  2. one plain sentence with the main expectation, then "rising" and "cooling" cards
+  2. one plain sentence with the main expectation, then "rising" and "cooling" cards (each with a small chart:
+     hover it for the actual, the forecast and the band), then a ranked "movers" bar: click a bar for its stories
   3. one topic up close: solid line = what happened, dashed line = the forecast, shaded band = the likely range
   4. every topic in a table, then "how to read this", "how it works" (the real code) and honest limits
   5. a small playground: the same method on three toy patterns, so you can see how it behaves
@@ -27,6 +28,7 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
+import charts
 import filters
 import i18n
 import queries
@@ -66,35 +68,90 @@ def month_axis() -> alt.Axis:
     return alt.Axis(labelExpr=f"date(datum.value) + ' ' + {months}[month(datum.value)]", title=None, labelAngle=0)
 
 
-def forecast_chart(series: pd.DataFrame, color: str) -> alt.LayerChart:
+def hover_table(series: pd.DataFrame) -> pd.DataFrame:
+    """One row per week with the actual, the forecast and the band as ready text, for the hover tooltip.
+
+    The text is formatted here ("4.2%" or "–") so a week without a forecast shows a dash, not "null".
+    """
+    def pct(v: object) -> str:
+        return "–" if pd.isna(v) else f"{v:.1%}"
+
+    actual = series[series.kind == "actual"].set_index("week_start").share
+    ahead = series[series.kind == "forecast"].set_index("week_start")
+    weeks = pd.DataFrame({"week_start": sorted(series.week_start.unique())})
+    weeks["week"] = weeks.week_start.map(lambda d: date(d, "full"))
+    weeks["actual_txt"] = weeks.week_start.map(lambda w: pct(actual.get(w)))
+    weeks["forecast_txt"] = weeks.week_start.map(lambda w: pct(ahead.share.get(w)))
+    weeks["band_txt"] = weeks.week_start.map(
+        lambda w: f"{ahead.lower[w]:.1%} – {ahead.upper[w]:.1%}" if w in ahead.index else "–")
+    return weeks
+
+
+def forecast_chart(series: pd.DataFrame, color: str, height: int = 340, compact: bool = False) -> alt.LayerChart:
     """History (solid), forecast (dashed) and the likely range (shaded band) for one weekly series.
 
     `series` has columns week_start, share, lower, upper, kind ('actual' or 'forecast').
+    Hover anywhere: a vertical line follows the mouse and one tooltip gives the week's actual, forecast and band.
+    `compact` = a small version for the forecast cards (no axis titles, no "now" label).
     """
     series = series.copy()
-    series["week"] = series.week_start.map(lambda d: date(d, "full"))     # tooltip text in the reader's language
     actual = series[series.kind == "actual"]
     ahead = series[series.kind == "forecast"]
     joined = pd.concat([actual.tail(1), ahead])      # start the dashed line at the last real week, so the lines touch
-    x = alt.X("week_start:T", axis=month_axis())
-    y_title = t("outlook.chart.y")
+    x = alt.X("week_start:T", axis=None if compact else month_axis())
+    y_title = None if compact else t("outlook.chart.y")
+    y_axis = alt.Axis(format="%", tickCount=3) if compact else alt.Axis(format="%")
     band = alt.Chart(joined).mark_area(opacity=0.18, color=color).encode(
-        x=x, y=alt.Y("lower:Q", title=y_title, axis=alt.Axis(format="%")), y2="upper:Q")
-    past = alt.Chart(actual).mark_line(point=True, color=color, strokeWidth=2.5).encode(
-        x=x, y=alt.Y("share:Q", title=y_title),
+        x=x, y=alt.Y("lower:Q", title=y_title, axis=y_axis), y2="upper:Q")
+    past = alt.Chart(actual).mark_line(point=not compact, color=color, strokeWidth=2.5).encode(x=x, y="share:Q")
+    future = alt.Chart(joined).mark_line(strokeDash=[6, 4], point=not compact, color=color, strokeWidth=2.5).encode(
+        x=x, y="share:Q")
+    # The hover layer: an invisible rule per week; the nearest one to the mouse lights up and carries the tooltip.
+    hover = alt.selection_point(nearest=True, on="pointerover", fields=["week_start"], empty=False, clear="pointerout")
+    rule = alt.Chart(hover_table(series)).mark_rule(color=GRID, strokeWidth=8 if compact else 10).encode(
+        x="week_start:T", opacity=alt.condition(hover, alt.value(0.35), alt.value(0)),
         tooltip=[alt.Tooltip("week:N", title=t("outlook.chart.week")),
-                 alt.Tooltip("share:Q", title=t("outlook.chart.actual"), format=".1%")])
-    future = alt.Chart(joined).mark_line(strokeDash=[6, 4], point=True, color=color, strokeWidth=2.5).encode(
-        x=x, y="share:Q",
-        tooltip=[alt.Tooltip("week:N", title=t("outlook.chart.week")),
-                 alt.Tooltip("share:Q", title=t("outlook.chart.forecast"), format=".1%"),
-                 alt.Tooltip("lower:Q", title=t("outlook.chart.low"), format=".1%"),
-                 alt.Tooltip("upper:Q", title=t("outlook.chart.high"), format=".1%")])
+                 alt.Tooltip("actual_txt:N", title=t("outlook.chart.actual")),
+                 alt.Tooltip("forecast_txt:N", title=t("outlook.chart.forecast")),
+                 alt.Tooltip("band_txt:N", title=t("outlook.chart.band"))]).add_params(hover)
     # A dotted "now" line where history ends and the forecast begins; grey works on both themes.
     now = alt.Chart(actual.tail(1)).mark_rule(color=GRID, strokeDash=[2, 3]).encode(x="week_start:T")
-    now_label = alt.Chart(actual.tail(1)).mark_text(dx=4, color=GRID, align="left", baseline="top").encode(
-        x="week_start:T", y=alt.value(4), text=alt.value(t("outlook.chart.now")))   # y in pixels: top of the plot
-    return (band + now + now_label + past + future).properties(height=340)
+    layers = [band, now, past, future, rule]
+    if not compact:
+        layers.insert(2, alt.Chart(actual.tail(1)).mark_text(dx=4, color=GRID, align="left", baseline="top").encode(
+            x="week_start:T", y=alt.value(4), text=alt.value(t("outlook.chart.now"))))   # y in pixels: top of the plot
+    return alt.layer(*layers).properties(height=height)
+
+
+def movers_options(rows: pd.DataFrame) -> dict:
+    """ECharts ranked bar: expected change of share per subcategory, green = rising, orange = cooling. Bars are clickable."""
+    rows = rows.sort_values("change_pct")                    # ECharts draws the first category at the bottom
+    data = [{"value": round(float(r.change_pct), 1), "domain": r.domain, "subtopic": r.subtopic, "topic": r.topic,
+             "itemStyle": {"color": charts.TONE["positive"] if r.change_pct > 0 else "#E08A00",
+                           "borderRadius": [0, 4, 4, 0] if r.change_pct > 0 else [4, 0, 0, 4]},
+             "tooltip": {"formatter": tip_html(r.topic, [(t("outlook.table.category"), r.category),
+                                                    (t("outlook.table.recent"), f"{r.recent_share:.1%}"),
+                                                    (t("outlook.table.next"), f"{r.next_share:.1%}"),
+                                                    (t("outlook.table.change"), f"{r.change_pct:+.1f}%"),
+                                                    (t("outlook.table.trend"), r.trend_label)],
+                                          t("outlook.movers.click"))}}
+            for r in rows.itertuples()]
+    return charts.base(
+        grid={"left": 8, "right": 24, "top": 8, "bottom": 24, "containLabel": True},
+        xAxis={"type": "value", "axisLabel": {"formatter": "{value}%"},
+               "splitLine": {"lineStyle": {"color": "rgba(128,128,128,.2)"}}},
+        yAxis={"type": "category", "data": [r.topic for r in rows.itertuples()], "axisTick": {"show": False}},
+        series=[{"type": "bar", "data": data, "barMaxWidth": 18,
+                 "label": {"show": True, "position": "right", "formatter": "{c}%", "fontSize": 11,
+                           "color": charts.base()["textStyle"]["color"], "textBorderWidth": 0}}])   # crisp in dark mode
+
+
+def tip_html(title: str, rows: list[tuple[str, str]], hint: str = "") -> str:
+    """Tooltip HTML built in Python: a bold title, 'label: value' lines and an optional hint. Data is escaped."""
+    lines = [f"<b>{html.escape(title)}</b>"] + [f"{html.escape(k)}: <b>{html.escape(v)}</b>" for k, v in rows]
+    if hint:
+        lines.append(f"<span style='opacity:.7'>{html.escape(hint)}</span>")
+    return "<br/>".join(lines)
 
 
 def how_it_works() -> None:
@@ -197,30 +254,76 @@ background:rgba(128,128,128,.08); border-radius:6px; color:inherit">
 <div style="opacity:.75; margin-top:.2rem">{html.escape(detail)}</div></div>""", unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------- 2. rising and cooling cards
+st.caption(t("outlook.read.caption"), help=t("outlook.read.title"))   # how to read every chart below, in one line
+# Every weekly series this page draws, in one query (the cards and the close-up all read from it).
+all_series = safe_run(f"""SELECT o.domain, o.subtopic, o.week_start, o.share, o.lower, o.upper, o.kind
+                          FROM gold.fct_topic_forecast o WHERE {level} ORDER BY o.week_start""", params)
+if not all_series.empty:
+    all_series["week_start"] = pd.to_datetime(all_series.week_start)
+
+
+def series_of(domain: str, subtopic: str) -> pd.DataFrame:
+    """The weekly actual + forecast rows of one subcategory (from the single query above)."""
+    if all_series.empty:
+        return all_series
+    return all_series[(all_series.domain == domain) & (all_series.subtopic == subtopic)]
+
+
 for kind, rows in [("rising", outlook[outlook.trend == "rising"].head(4)),
                    ("cooling", outlook[outlook.trend == "cooling"].sort_values("change_pct").head(4))]:
     st.subheader(t(f"outlook.cards.{kind}"))
     if rows.empty:
         st.caption(t(f"outlook.cards.none_{kind}"))
         continue
-    cols = st.columns(4, border=True)
-    for col, r in zip(cols, rows.itertuples(), strict=False):
-        col.metric(r.topic, f"{r.next_share:.1%}", i18n.bidi(f"{r.change_pct:+.0f}%"),
+    cols = st.columns(4)   # always four slots, so cards keep one width; only filled slots get a border
+    for slot, r in zip(cols, rows.itertuples(), strict=False):
+        col = slot.container(border=True)
+        col.metric(r.topic, f"{r.next_share:.1%}", i18n.bidi(f"{r.change_pct:+.0f}%"), **ui.delta_style(r.change_pct),
                    help=t("outlook.cards.help", category=r.category, now=f"{r.recent_share:.1%}", next=f"{r.next_share:.1%}"))
+        mini = series_of(r.domain, r.subtopic)
+        if not mini.empty:   # a small chart per card: hover it for the actual, the forecast and the band
+            col.altair_chart(forecast_chart(mini, ui.DOMAIN_COLORS.get(r.domain, ui.NEUTRAL), height=110, compact=True),
+                             width="stretch")
         col.caption(t("outlook.cards.now_next", now=f"{r.recent_share:.1%}", next=f"{r.next_share:.1%}"))
+
+# ----------------------------------------------------------------------------- 2b. movers: ranked bar, click to drill through
+st.subheader(t("outlook.movers.title"))
+st.caption(t("outlook.movers.how"))
+ranked = pd.concat([outlook.nlargest(8, "change_pct"), outlook.nsmallest(8, "change_pct")])   # 8 up + 8 down at most
+ranked = ranked.drop_duplicates(["domain", "subtopic"])
+clicked = charts.show(movers_options(ranked), key=f"outlook-movers-{'-'.join(f.domains)}",
+                      height=max(260, 26 * len(ranked) + 40))
+bar = clicked.get("data") if clicked else None
+if isinstance(bar, dict) and bar.get("subtopic"):
+    key = f"{bar['domain']}|{bar['subtopic']}"
+    if st.session_state.get("_outlook_last_click") != key:     # a click is remembered: apply it once, not on every rerun
+        st.session_state["_outlook_last_click"] = key
+        st.session_state["outlook_topic"] = key                # the close-up below follows the clicked bar
+    with st.container(border=True):
+        st.markdown(f"#### {bar['topic']}")
+        stories = queries.feed(queries.Filters(domains=(bar["domain"],), subtopics=(bar["subtopic"],)), 5, order="outlets")
+        st.markdown(f"**{t('outlook.movers.stories')}**")
+        if stories.empty:
+            st.caption(t("outlook.movers.no_stories"))
+        else:
+            ui.feed_cards(stories)
+        if st.button(t("outlook.closer.read", topic=bar["topic"]), icon=":material/feed:", key="movers-feed"):
+            filters.set_filter(page="views/feed.py", domain=bar["domain"], sub=bar["subtopic"])
+else:
+    st.caption(t("outlook.movers.hint"))
 
 # ----------------------------------------------------------------------------- 3. one topic up close
 st.subheader(t("outlook.closer.title"))
 # Options are raw "domain|subtopic" keys (stable when the language changes); the reader sees the translated name.
 labels = {f"{d}|{s}": name_ for d, s, name_ in zip(outlook.domain, outlook.subtopic, outlook.topic, strict=True)}
+if st.session_state.get("outlook_topic") not in labels:   # e.g. sent from Trends, but not forecast under this filter
+    st.session_state.pop("outlook_topic", None)
 choice = st.selectbox(t("outlook.closer.pick"), list(labels), key="outlook_topic", format_func=labels.get)
 domain, subtopic = choice.split("|", 1)
 picked = labels[choice]
 row = outlook[(outlook.domain == domain) & (outlook.subtopic == subtopic)].iloc[0]
-series = safe_run("SELECT week_start, share, lower, upper, kind FROM gold.fct_topic_forecast "
-                  "WHERE domain = ? AND subtopic = ? ORDER BY week_start", [domain, subtopic])
+series = series_of(domain, subtopic)
 if not series.empty:
-    series["week_start"] = pd.to_datetime(series.week_start)
     st.altair_chart(forecast_chart(series, ui.DOMAIN_COLORS.get(domain, ui.NEUTRAL)), width="stretch")
 st.markdown(t("outlook.closer.legend"))
 st.markdown(f":{TREND_BADGE.get(row.trend, 'gray')}-badge[{row.trend_label}] "

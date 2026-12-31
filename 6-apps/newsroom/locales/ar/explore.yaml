@@ -1,0 +1,152 @@
+# صفحة استكشاف الأخبار (views/explore.py). المفاتيح نفسها الموجودة في ../en/explore.yaml.
+title: استكشف الأخبار
+lesson_concept: تحليلات التعمق (drill-down)
+lesson: "جدول ذهبي واحد يُعرض كتسلسل هرمي (فئة › فئة فرعية › دولة › خبر) وكوسوم (أشخاص، منظمات، موضوعات): تعمّق إلى التفاصيل، وارجع إلى المستوى الأعلى، وانتقل إلى الأخبار المرتبطة دون كتابة SQL."
+how_to: "طريقة الاستكشاف: ① مرّر المؤشر فوق مربع لترى ملخصًا سريعًا ② انقر عليه للتعمق فيه وفتح تفاصيله بالأسفل ③ استخدم المسار فوق المخطط للرجوع إلى المستوى الأعلى ④ انقر على وسم لترى أخباره فقط، هنا وفي آخر الأخبار."
+no_sub: موضوعات أخرى
+no_country: بلا دولة
+more: "+{n} أخرى"
+crumb_all: كل الفئات
+legend: "حجم المربع = عدد المقالات. اللون = متوسط النبرة: الأحمر سلبي، والرمادي محايد، والأخضر إيجابي."
+hint: انقر على مربع في الخريطة الشجرية (treemap) لفتح تفاصيله هنا، أو على خبر لترى الأخبار المرتبطة به.
+levels:
+  domain: فئة
+  sub: فئة فرعية
+  country: دولة
+  story: خبر
+tip:
+  articles: "عدد المقالات: {n} · {share} من التحديد"
+  outlets: "عدد وسائل الإعلام: {n}"
+  top: "أبرز عنوان: {title}"
+  more: "عدد المقالات في المربعات الأصغر: {n} (تعمّق لرؤيتها)"
+tags:
+  title: الوسوم
+  none: لا توجد وسوم في هذا التحديد.
+  new: جديد
+  trend: "الاتجاه: {trend}"
+  caption: "الحجم = عدد المقالات. يقارن ▲/▼ النصف الثاني من النافذة الزمنية بالنصف الأول. انقر على وسم لتصفية هذه الصفحة وآخر الأخبار."
+  kinds:
+    person: شخص
+    org: منظمة
+    theme: موضوع
+  kinds_plural:
+    person: الأشخاص
+    org: المنظمات
+    theme: الموضوعات
+details:
+  kind: "{kind} · التفاصيل حسب عوامل التصفية الحالية"
+  articles: المقالات
+  spark_help: يعرض المخطط الصغير عدد المقالات في اليوم خلال آخر 7 أيام من البيانات.
+  stories: الأخبار
+  share: الحصة
+  share_help: الحصة من كل المقالات في التحديد الحالي.
+  tone: متوسط النبرة
+  tone_help: "نبرة النص في GDELT: أقل من 0 سلبية، وأكثر من 0 إيجابية."
+  top: أبرز الأخبار (الأكثر تداولًا بين وسائل الإعلام أولًا)
+  outlets: وسائل الإعلام
+  outlet: وسيلة الإعلام
+  gone: لا توجد مقالات في هذا المربع حسب عوامل التصفية الحالية.
+  close: إغلاق التفاصيل
+  drill_hint: تعرض الخريطة الشجرية الآن محتوى هذا المربع. انقر على خبر فيها لترى الأخبار المرتبطة به.
+rel:
+  title: أخبار مرتبطة (تشترك في أشخاص أو منظمات أو موضوعات)
+  none: لا توجد أخبار مرتبطة في التحديد الحالي.
+  this: الخبر الذي اخترته
+  score: "درجة الوسوم المشتركة: {n} (الشخص أو المنظمة بـ 3، والموضوع بـ 1)"
+  tag_help: وسم مشترك. انقر عليه لتصفية الأخبار به.
+  shares: "يشترك في: {tags}"
+  open: التفاصيل
+  open_help: فتح تفاصيل هذا الخبر
+themes:
+  LEADER: القادة
+  GENERAL_GOVERNMENT: الحكومة
+  WB_696_PUBLIC_SECTOR_MANAGEMENT: القطاع العام
+  WB_723_PUBLIC_ADMINISTRATION: الإدارة العامة
+  WB_831_GOVERNANCE: الحوكمة
+  LEGISLATION: التشريع
+  EPU_POLICY_LAW: القانون
+  EPU_POLICY_CONGRESS: الكونغرس
+  EPU_POLICY_LAWMAKERS: المشرّعون
+  EPU_POLICY_LEGISLATION: سنّ القوانين
+  EPU_POLICY_POLITICAL: السياسة
+  ELECTION: الانتخابات
+  TAX_POLITICAL_PARTY: الأحزاب السياسية
+  DEMOCRACY: الديمقراطية
+  IDEOLOGY: الأيديولوجيا
+  APPOINTMENT: التعيينات
+  TAX_FNCACT_PRESIDENT: الرؤساء
+  TAX_FNCACT_PRIME_MINISTER: رؤساء الوزراء
+  TAX_FNCACT_MINISTER: الوزراء
+  NEGOTIATIONS: المفاوضات
+  CEASEFIRE: وقف إطلاق النار
+  SOVEREIGNTY: السيادة
+  TAX_ECON_PRICE: الأسعار
+  ECON_INFLATION: التضخم
+  ECON_STOCKMARKET: أسواق الأسهم
+  ECON_WORLDCURRENCIES: العملات
+  ECON_INTEREST_RATES: أسعار الفائدة
+  ECON_TAXATION: الضرائب
+  ECON_DEBT: الديون
+  ECON_OILPRICE: سعر النفط
+  FUELPRICES: أسعار الوقود
+  TAX_FOODSTAPLES: السلع الغذائية الأساسية
+  WB_2670_JOBS: الوظائف
+  UNEMPLOYMENT: البطالة
+  TAX_FNCACT_CEO: الرؤساء التنفيذيون
+  WB_1921_PRIVATE_SECTOR_DEVELOPMENT: القطاع الخاص
+  WB_405_BUSINESS_CLIMATE: مناخ الأعمال
+  WB_698_TRADE: التجارة
+  WB_135_TRANSPORT: النقل
+  WB_1803_TRANSPORT_INFRASTRUCTURE: البنية التحتية للنقل
+  WB_507_ENERGY_AND_EXTRACTIVES: الطاقة
+  WB_1920_FINANCIAL_SECTOR_DEVELOPMENT: القطاع المالي
+  WB_1104_MACROECONOMIC_VULNERABILITY_AND_DEBT: مخاطر الاقتصاد الكلي
+  WB_1235_CENTRAL_BANKS: البنوك المركزية
+  CYBER_ATTACK: الهجمات الإلكترونية
+  SURVEILLANCE: المراقبة
+  SCIENCE: العلوم
+  WB_667_ICT_INFRASTRUCTURE: البنية التحتية للاتصالات
+  SOC_INNOVATION: الابتكار
+  ARMEDCONFLICT: النزاع المسلح
+  MILITARY: الجيش
+  TAX_MILITARY_TITLE: الرتب العسكرية
+  TAX_WEAPONS: الأسلحة
+  WB_2432_FRAGILITY_CONFLICT_AND_VIOLENCE: الهشاشة والنزاع
+  WB_2433_CONFLICT_AND_VIOLENCE: النزاع والعنف
+  TERROR: الإرهاب
+  SECURITY_SERVICES: الأجهزة الأمنية
+  ARREST: الاعتقالات
+  SOC_GENERALCRIME: الجريمة
+  UNGP_CRIME_VIOLENCE: الجريمة والعنف
+  PROTEST: الاحتجاجات
+  KILL: القتل
+  CRISISLEX_T03_DEAD: الوفيات
+  CRISISLEX_T02_INJURED: الإصابات
+  TAX_DISEASE: الأمراض
+  WB_1406_DISEASES: الأمراض
+  MEDICAL: الطب
+  GENERAL_HEALTH: الصحة
+  CRISISLEX_C03_WELLBEING_HEALTH: الرفاه
+  WB_621_HEALTH_NUTRITION_AND_POPULATION: الصحة والتغذية
+  WB_635_PUBLIC_HEALTH: الصحة العامة
+  NATURAL_DISASTER: الكوارث الطبيعية
+  UNGP_FORESTS_RIVERS_OCEANS: الغابات والأنهار والمحيطات
+  WB_137_WATER: المياه
+  WB_435_AGRICULTURE_AND_FOOD_SECURITY: الزراعة والغذاء
+  WB_567_CLIMATE_CHANGE: تغير المناخ
+  ENV_OIL: النفط
+  ENV_MINING: التعدين
+  EDUCATION: التعليم
+  WB_470_EDUCATION: التعليم
+  SOC_POINTSOFINTEREST_UNIVERSITY: الجامعات
+  MEDIA_MSM: وسائل الإعلام الرئيسية
+  WB_694_BROADCAST_AND_MEDIA: البث والإعلام
+  EPU_CATS_MIGRATION_FEAR_FEAR: مخاوف الهجرة
+  EPU_CATS_MIGRATION_FEAR_MIGRATION: الهجرة
+  IMMIGRATION: الهجرة الوافدة
+  REFUGEES: اللاجئون
+  TAX_RELIGION: الدين
+  TAX_FNCACT_WOMEN: النساء
+  TAX_FNCACT_CHILDREN: الأطفال
+  WB_697_SOCIAL_PROTECTION_AND_LABOR: الحماية الاجتماعية
+  GEN_HOLIDAY: العطلات

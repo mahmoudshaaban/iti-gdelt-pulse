@@ -26,3 +26,53 @@ thinking: Thinking with tools...
 error: "The analyst could not run: {err}"
 clear: Clear conversation
 no_memory: "Each question runs on its own: the analyst does not remember earlier turns (a deliberate, simple design)."
+context:
+  title: "Context inspector: what the model read in the last run"
+  lead: >-
+    Context engineering means choosing what the model reads on every turn. Each coloured block is one layer of the
+    last run's context, in the order the model reads it. Hover a block to read the start of its text.
+  layers:
+    tools: Tool schemas
+    identity: Identity and goal (system prompt)
+    policy: Policy and safety rules
+    task: The user's task
+    ontology: Ontology snippets (fetched just in time)
+    calls: The model's tool calls
+    results: Tool results (fenced as untrusted data)
+  stable: stable, cacheable
+  dynamic: dynamic, changes every run
+  tokens: "about {n} tokens"
+  stable_total: Stable prefix (tokens)
+  dynamic_total: Dynamic part (tokens)
+  saving: Input cost saved on a cache hit
+  cache_line: cache breakpoint
+  axis: estimated tokens (characters / 4)
+  why_order: >-
+    **Why the order matters.** The API can cache a prompt *prefix*: the part that is identical, word for word, from
+    the first character. So the stable layers (tool schemas, identity, policy) come first and the dynamic ones
+    (task, ontology snippets, tool results) after them. On a cache hit the stable prefix costs about 10% of the normal
+    input price. Put one changing value (a timestamp, today's date) at the top and every request misses the cache.
+    The ontology is not pasted in up front either: the agent fetches only the snippets it needs, just in time, so the
+    context stays small and focused.
+  note: >-
+    Estimates: about 4 characters per token. The trace keeps the first 1,500 characters of each tool result, so the
+    tool-result layer can be larger in reality. Each turn the model re-reads the whole context, which is why the cost
+    card shows more tokens than this bar.
+accuracy:
+  title: "Execution accuracy: a mini BIRD benchmark on GDELT"
+  lead: >-
+    Behaviour evals check *what the agent did*. This one checks *whether its numbers are right*: ten questions with
+    a human-verified SQL each. The analyst answers, then its SQL and the verified SQL both run on the same data. A
+    question counts as correct only when both return the same rows (in any order, numbers within 0.01). Public
+    text-to-SQL benchmarks such as BIRD and Spider grade agents the same way.
+  run: Run the ten verified questions
+  offline_only: "Turn off live mode first: the benchmark asks ten questions and runs offline, for free."
+  score: Execution accuracy
+  col_question: Question
+  col_domain: Feed
+  col_ok: Same result
+  col_detail: Difference
+  note: >-
+    The verified queries are in 5-agents/evals/verified_queries.yaml and also run in `python run.py evals`. Remove a
+    metric such as article_tone from the ontology and the score drops: the analyst refuses to invent a formula, so
+    every question that needs it fails.

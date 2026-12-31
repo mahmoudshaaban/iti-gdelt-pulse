@@ -398,3 +398,48 @@ def test_level_choice_opens_sections_and_survives_other_pages(warehouse, laptop_
     at.switch_page("views/academy_ontology.py").run()
     assert not at.exception
     assert next(w for w in at.get("button_group") if w.key == "_level_top").value == "advanced"
+
+
+# ============================================================================ 5. Learning progress (progress.py)
+def test_progress_catalogue_is_stable_and_not_empty() -> None:
+    """The catalogue has every kind of item, unique ids, the same order twice, and a bit order that only grows."""
+    import progress
+
+    first, second = progress.all_items(), progress.all_items()
+    ids = [item.id for item in first]
+    assert ids and ids == [item.id for item in second] and ids == sorted(ids)
+    assert len(ids) == len(set(ids))
+    assert set(progress.KINDS) <= {item.kind for item in first}
+    pinned = progress.frozen_ids()
+    assert pinned and progress.order()[:len(pinned)] == pinned       # new items only ever go at the end
+    sample = set(ids[::7])
+    assert progress.decode(progress.encode(sample)) == sample        # the ?p= parameter round-trips
+    assert progress.decode("not base64 at all!") == set()            # a damaged link never breaks the page
+
+
+def test_ticked_item_survives_a_page_change(warehouse, laptop_mode, widget_language) -> None:
+    """Tick a section, change pages (the browser empties the URL), reload from the link: the tick is still there."""
+    item, key = "s:academy_foundations.medallion", "_pg_sec_s:academy_foundations.medallion"
+    at = start("en", widget_language)
+    at.switch_page("views/academy_foundations.py").run()
+    next(w for w in at.checkbox if w.key == key).check().run()
+    assert not at.exception
+    code = at.query_params.get("p")
+    code = code[0] if isinstance(code, list) else code
+    assert code and item in at.session_state["progress"]
+
+    at.query_params.clear()                            # a page change in the browser empties the URL
+    at.switch_page("views/feed.py").run()
+    at.query_params.clear()
+    at.switch_page("views/academy_roadmap.py").run()
+    assert not at.exception
+    assert item in at.session_state["progress"]
+    assert at.query_params.get("p") in (code, [code])  # written back by the Academy page
+
+    fresh = AppTest.from_file(APP, default_timeout=120)   # a reload or a shared link: a new session, only the URL
+    fresh.query_params["lang"] = "en"
+    fresh.query_params["p"] = code
+    fresh.run()
+    fresh.switch_page("views/academy_foundations.py").run()
+    assert not fresh.exception
+    assert next(w for w in fresh.checkbox if w.key == key).value

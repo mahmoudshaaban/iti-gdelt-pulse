@@ -1,0 +1,241 @@
+# "Two books, one demo" (views/academy_roadmap.py, read through progress.py). Same keys in ../ar and ../de.
+# The skills are short summaries in our own words (from lecture/notes/books/), not quotes from the books.
+# `file` is a repository path: progress.py always reads it from this English file, so do not translate it.
+# `see_also` points at Academy sections (page = views/<page>.py, section = its section id); a test checks they exist.
+title: Two books, one demo
+intro: >-
+  Two O'Reilly books cover the two halves of this course: building with foundation models, and building data systems.
+  Each chapter below lists the skills it teaches, in our own words, and where GDELT Pulse puts them to work. Tick a
+  chapter when you can explain its skills; it counts toward your roadmap.
+note: >-
+  These are study summaries written by the authors of this demo, not text from the books. Buy or borrow the books
+  from the publisher or your library.
+skills: "Skills you take away"
+academy: "Where the Academy shows it"
+in_demo: "In this demo:"
+publisher: "Publisher page"
+progress: "{n} of {total} chapters"
+box: "I can explain this chapter's skills"
+books:
+  aieng:
+    title: AI Engineering
+    authors: Chip Huyen
+    edition: "O'Reilly, 2025"
+    url: "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+    blurb: How to build reliable applications on top of foundation models, from evaluation to agents and feedback.
+    chapters:
+      ch01:
+        title: "1. Building applications with foundation models"
+        skills:
+          - Tell a foundation-model application apart from a classic machine-learning project.
+          - Judge whether a use case is worth building with AI, and plan a careful roll-out.
+          - Name the three layers of the AI stack - application, model, infrastructure - and where you work.
+          - Treat the model as replaceable; your data and your evaluations are what make the product.
+        see_also:
+          - {page: academy_start, section: what_is_this_demo}
+          - {page: academy_agents, section: what_is_agent}
+        file: 5-agents/README.md
+      ch02:
+        title: "2. Understanding foundation models"
+        skills:
+          - Explain how training data limits what a model knows, in which languages and domains.
+          - Read model size in parameters and tokens, and what it costs.
+          - Describe post-training (supervised finetuning, preference tuning) in plain words.
+          - Use sampling settings and structured output, and say why models hallucinate.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+        file: src/pulse/agents/llm.py
+      ch03:
+        title: "3. Evaluation methodology"
+        skills:
+          - Say why open-ended answers are harder to score than a class label.
+          - Choose between exact checks, similarity scores and a model acting as judge.
+          - Know the weak spots of AI judges and when to compare two answers instead.
+        see_also:
+          - {page: academy_agents, section: safety_evals}
+        file: 5-agents/evals/cases.yaml
+      ch04:
+        title: "4. Evaluating AI systems"
+        skills:
+          - Turn a product goal into evaluation criteria - capability, quality, instructions, cost, latency.
+          - Pick a model with care - public benchmarks can be contaminated or off-topic.
+          - Build an evaluation pipeline with written guidelines and test slices.
+        see_also:
+          - {page: academy_agents, section: safety_evals}
+          - {page: academy_specs, section: nfr}
+        file: src/pulse/agents/evals.py
+      ch05:
+        title: "5. Prompt engineering"
+        skills:
+          - Write a system prompt with a clear role, rules and examples.
+          - Place the important context where the model uses it best.
+          - Split a hard task into steps, and version prompts like code.
+          - Defend prompts against injection and jailbreak attempts.
+        see_also:
+          - {page: academy_harness, section: prompt_injection}
+        file: 5-agents/prompts/analyst.md
+      ch06:
+        title: "6. RAG and agents"
+        skills:
+          - Retrieve the right context - keyword, embedding or hybrid search, chunking and reranking.
+          - Describe an agent as a model with tools that plans in a loop.
+          - Check a plan before running it, and keep the tool list small and safe.
+          - Recognise how agents fail, and evaluate them step by step.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+          - {page: academy_agents, section: tools_and_risk}
+        file: src/pulse/agents/team.py
+      ch07:
+        title: "7. Finetuning"
+        skills:
+          - Decide between prompting, retrieval and finetuning - retrieval adds facts, finetuning changes form.
+          - Explain why finetuning is memory-hungry, and how adapters such as LoRA help.
+          - Know model merging as a cheap way to combine skills.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+        file: 3-semantics/ontology.yaml
+      ch08:
+        title: "8. Dataset engineering"
+        skills:
+          - Curate data for quality, coverage and quantity, in that order.
+          - Write annotation guidelines so that people label the same way.
+          - Use synthetic data carefully, and check it before training.
+          - Clean, deduplicate and format data - the classic data-engineering work.
+        see_also:
+          - {page: academy_foundations, section: quality}
+          - {page: academy_contracts, section: checks}
+        file: 4-pipelines/duckdb/20_silver.sql
+      ch09:
+        title: "9. Inference optimization"
+        skills:
+          - Measure latency (time to first token, time per token), throughput and cost.
+          - Know model-level speed-ups - quantization, distillation, speculative decoding.
+          - Know service-level speed-ups - batching, prompt caching, parallelism.
+        see_also:
+          - {page: academy_harness, section: checkpoints}
+        file: src/pulse/agents/harness.py
+      ch10:
+        title: "10. Architecture and user feedback"
+        skills:
+          - Grow an AI system step by step - context, guardrails, routing, caching, agent patterns.
+          - Monitor and trace every call, so failures can be explained.
+          - Collect user feedback and turn it into better data and evaluations.
+        see_also:
+          - {page: academy_harness, section: what_is_harness}
+          - {page: academy_harness, section: checkpoints}
+        file: src/pulse/agents/guardrails.py
+  fode:
+    title: Fundamentals of Data Engineering
+    authors: Joe Reis & Matt Housley
+    edition: "O'Reilly, 2022"
+    url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/"
+    blurb: The data engineering lifecycle and its undercurrents, independent of any one tool.
+    chapters:
+      ch01:
+        title: "1. Data engineering described"
+        skills:
+          - Explain what a data engineer does and how the role grew.
+          - Place a company on the data maturity ladder.
+          - Balance business and technical duties in the role.
+        see_also:
+          - {page: academy_foundations, section: what_is_de}
+        file: run.py
+      ch02:
+        title: "2. The data engineering lifecycle"
+        skills:
+          - Walk the five stages - generation, storage, ingestion, transformation, serving.
+          - Name the undercurrents - security, data management, DataOps, architecture, orchestration, software engineering.
+          - See every pipeline step as one stage of the lifecycle.
+        see_also:
+          - {page: academy_foundations, section: what_is_de}
+          - {page: academy_foundations, section: orchestration}
+        file: src/pulse/pipelines/build.py
+      ch03:
+        title: "3. Designing good data architecture"
+        skills:
+          - Apply the principles - plan for failure, loose coupling, reversible decisions, security first.
+          - Compare warehouse, lake and lakehouse, and batch-only versus streaming designs.
+          - Tell a hard-to-undo decision from an easy one, and spend effort accordingly.
+        see_also:
+          - {page: academy_foundations, section: medallion}
+          - {page: academy_foundations, section: platforms}
+        file: 1-specs/plan.md
+      ch04:
+        title: "4. Choosing technologies"
+        skills:
+          - Choose tools for the team you have and the speed you need.
+          - Weigh total cost of ownership, build versus buy, and lock-in.
+          - Prefer interoperable, managed parts when they fit.
+        see_also:
+          - {page: academy_foundations, section: platforms}
+        file: databricks.yml
+      ch05:
+        title: "5. Data generation in source systems"
+        skills:
+          - Know the common sources - files, APIs, transactional databases, event logs.
+          - Understand change data capture and schema changes at the source.
+          - Agree with source owners on what will arrive, and when.
+        see_also:
+          - {page: academy_foundations, section: sources_ingestion}
+          - {page: academy_contracts, section: what_is_contract}
+        file: src/pulse/core/gdelt.py
+      ch06:
+        title: "6. Storage"
+        skills:
+          - Know the raw ingredients - disk, memory, file formats, compression.
+          - Compare object storage, warehouses, lakes and lakehouses.
+          - Separate compute from storage, and keep hot and cold data apart.
+        see_also:
+          - {page: academy_foundations, section: medallion}
+        file: src/pulse/core/warehouse.py
+      ch07:
+        title: "7. Ingestion"
+        skills:
+          - Tell bounded from unbounded data, and batch from streaming.
+          - Choose frequency, push or pull, synchronous or asynchronous.
+          - Make loads idempotent and ready for late or changed data.
+        see_also:
+          - {page: academy_foundations, section: sources_ingestion}
+          - {page: academy_foundations, section: incremental}
+          - {page: academy_foundations, section: batch_streaming}
+        file: src/pulse/pipelines/ingest.py
+      ch08:
+        title: "8. Queries, modeling and transformation"
+        skills:
+          - Read how a query runs and make it faster.
+          - Model data conceptually, logically and physically - star schemas and wide tables.
+          - Transform in batch or streaming, with views and materialized views.
+        see_also:
+          - {page: academy_foundations, section: modelling}
+          - {page: academy_ontology, section: semantic_layer}
+        file: 4-pipelines/duckdb/30_gold.sql
+      ch09:
+        title: "9. Serving data"
+        skills:
+          - Serve data for analytics, machine learning and operational tools.
+          - Build trust with service levels and one shared definition of each metric.
+          - Enable self-service without losing control.
+        see_also:
+          - {page: academy_ontology, section: metrics}
+          - {page: academy_ontology, section: semantic_layer}
+        file: 3-semantics/ontology.yaml
+      ch10:
+        title: "10. Security and privacy"
+        skills:
+          - Treat security as people, process and technology together.
+          - Grant least privilege, encrypt, log and back up.
+          - Collect only the data you need, and respect privacy rules.
+        see_also:
+          - {page: academy_agents, section: tools_and_risk}
+          - {page: academy_harness, section: owasp}
+        file: src/pulse/agents/guardrails.py
+      ch11:
+        title: "11. The future of data engineering"
+        skills:
+          - Expect simpler, more managed tools and more live data.
+          - See data, software and machine-learning engineering converge.
+          - Spend the time saved on design, trust and the business.
+        see_also:
+          - {page: academy_agents, section: coding_agents}
+          - {page: academy_specs, section: spec_driven}
+        file: 7-platforms/databricks/README.md

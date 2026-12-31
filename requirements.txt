@@ -5,6 +5,7 @@ duckdb>=2.0.1          # the warehouse: one file, in-process SQL
 pyyaml>=6.0.5          # reads 2-contracts/ and 3-semantics/
 pandas>=3.1.2          # tables in the News Hub
 streamlit>=1.69.0      # the News Hub app (also installs altair and pydeck for charts and the map)
+streamlit-echarts>=0.7.0   # interactive graphs, treemaps, Sankey flows with tooltips and click-to-drill (bundled, works offline)
 anthropic>=2.25.0      # only for --live (Claude); the offline planner does not need an API key
 
 # Optional, uncomment what you need:

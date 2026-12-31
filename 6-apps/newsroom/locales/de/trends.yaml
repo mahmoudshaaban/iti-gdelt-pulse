@@ -47,9 +47,22 @@ corners:
   small_down: Klein und rückläufig
   big_down: Groß, aber rückläufig
 heat:
-  title: Heatmap
-  how_day: "Eine Zeile pro Thema, eine Zelle pro Tag. Kräftigere Farbe = größerer Anteil an den Nachrichten dieses Tages. Bewegen Sie den Mauszeiger über eine Zelle, um die Zahlen zu sehen."
-  how_week: "Eine Zeile pro Thema, eine Zelle pro Woche. Kräftigere Farbe = größerer Anteil an den Nachrichten dieser Woche. Bewegen Sie den Mauszeiger über eine Zelle, um die Zahlen zu sehen."
+  title: "Heatmap: Anteil jeder Unterkategorie im Zeitverlauf"
+  how_day: "Eine Zeile pro Unterkategorie (die 16 größten), eine Zelle pro Tag. Kräftigere Farbe = größerer Anteil an den Nachrichten dieses Tages. Bewegen Sie den Mauszeiger über eine Zelle, um die Zahlen zu sehen; klicken Sie darauf, um die Meldungen zu lesen."
+  how_week: "Eine Zeile pro Unterkategorie (die 16 größten), eine Zelle pro Woche. Kräftigere Farbe = größerer Anteil an den Nachrichten dieser Woche. Bewegen Sie den Mauszeiger über eine Zelle, um die Zahlen zu sehen; klicken Sie darauf, um die Meldungen zu lesen."
+drill:
+  hint: "Klicken Sie auf eine Zelle der Heatmap, um die Meldungen dahinter zu sehen (Drill-through)."
+  click: Klicken, um die Meldungen dieser Zelle zu lesen
+  week: "Woche vom {start} bis {end}"
+  stories: Wichtigste Meldungen dieser Zelle
+  no_stories: "Für diesen Zeitraum sind keine Schlagzeilen gespeichert. Die Tageszahlen reichen sechs Monate zurück, vollständige Artikel werden nur für die letzten Tage aufbewahrt."
+  feed: Diese Unterkategorie im Feed öffnen
+  outlook: Prognose im Ausblick ansehen
+calendar:
+  title: Nachrichtenvolumen pro Tag
+  how: "Ein Quadrat pro Tag; dunkleres Blau = mehr Artikel in der Stichprobe dieses Tages. Ein blasses Quadrat bedeutet weniger GDELT-Dateien, keine ruhige Welt. Klicken Sie auf einen Tag, um die führenden Kategorien zu sehen."
+  click: Klicken, um die führenden Kategorien dieses Tages zu sehen
+  day: "{day}: {n} Artikel in der Stichprobe. Größte Kategorien: {leaders}."
 movers:
   title: Größte Veränderungen
   how: Klicken Sie auf ein Thema, um die neuesten Meldungen dazu zu öffnen.

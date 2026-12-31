@@ -1,0 +1,56 @@
+# Die Seite „Wissensgraph“ (views/knowledge_graph.py, aufgebaut von graph.py). Gleiche Schlüssel wie ../en/knowledge_graph.yaml.
+title: Wissensgraph
+lesson_concept: Wissensgraph
+lesson: "Themen, Länder, Personen, Organisationen und Medien als ein Netzwerk: Zwei Knoten sind verbunden, wenn dieselben Artikel beide nennen. Zeigen Sie auf ein Element für eine Zusammenfassung, klicken Sie für Details."
+what_title: Was ist ein Wissensgraph, und wie ist dieser aufgebaut?
+what_body: |
+  Ein **Wissensgraph** speichert Fakten als **Knoten** (Dinge) und **Kanten** (ihre Beziehungen). So folgen Sie
+  Verbindungen, statt Tabellen einzeln zu lesen.
+
+  Dieser Graph entsteht aus den Gold-Tabellen und folgt der Ontologie in `3-semantics/ontology.yaml`:
+  - **Klassen der Ontologie werden zu Knotenarten:** Kategorie und Unterkategorie (`gold.bridge_article_domain`,
+    `bridge_article_subtopic`), Land (`bridge_article_country`), Person und Organisation (die Spalten `persons` und
+    `organizations` von `gold.fct_articles`) sowie die Quelle, also das Medium (`source_name`).
+  - **Beziehungen werden zu Kanten:** Zwei Knoten sind verbunden, wenn dieselben Artikel beide nennen (Kookkurrenz).
+    Das Kantengewicht ist die Zahl der gemeinsamen Artikel. Nur die stärksten Kanten werden gezeichnet, damit der Graph lesbar bleibt.
+  - **Größe und Farbe:** Knotengröße = Artikel (die Fläche wächst mit der Zahl), Farbe = Knotenart, Linienstärke = gemeinsame Artikel.
+
+  Klicken Sie in der Legende auf eine Art, um sie aus- oder einzublenden; scrollen Sie zum Zoomen, ziehen Sie zum Verschieben.
+  Die Filter oben gelten für alles.
+academy_link: "Mehr dazu: Ontologien und Wissensgraphen in der Akademie"
+kinds:
+  domain: Kategorie
+  subtopic: Unterkategorie
+  country: Land
+  person: Person
+  organization: Organisation
+  outlet: Medium
+search: Knoten finden
+search_placeholder: Thema, Land, Person, Organisation oder Medium suchen...
+hops_label: Nachbarschaft
+hops_1: 1 Schritt
+hops_2: 2 Schritte
+reset: Ganzen Graphen zeigen
+reset_help: Fokus aufheben und den ganzen Graphen wieder zeichnen.
+focus_on: "Fokus auf {name} ({hops}): Nur die Artikel rund um diesen Knoten werden gezeichnet."
+stats: "{nodes} Knoten · {edges} Kanten · Größe = Artikel, Farbe = Art, Linienstärke = gemeinsame Artikel"
+hint: Klicken Sie auf einen Knoten für seine Meldungen, seinen Verlauf und seine stärksten Nachbarn; auf eine Linie für die gemeinsamen Meldungen zweier Knoten.
+tip:
+  articles: "{n} Artikel"
+  latest: "Neueste: {title}"
+  shared: "{n} gemeinsame Artikel"
+details:
+  articles: Artikel
+  tone: Durchschnittliche Tonalität
+  tone_help: "GDELT-Tonalität von -100 (sehr negativ) bis +100 (sehr positiv); die meisten Meldungen liegen zwischen -10 und +5."
+  trend: Artikel pro Tag
+  focus1: Fokus (1 Schritt)
+  focus2: Fokus (2 Schritte)
+  focus_help: "Den Graphen um diesen Knoten neu zeichnen: 1 Schritt = direkte Nachbarn, 2 Schritte = auch deren Nachbarn."
+  open_feed: "Alle Meldungen zu {name} im Feed lesen"
+  neighbours: Stärkste Nachbarn (gemeinsame Artikel)
+  neighbour_help: Details dieses Knotens öffnen.
+  stories: Neueste Meldungen
+  no_stories: Keine Meldungen mit den aktuellen Filtern.
+  edge_help: Die Meldungen unten nennen beide Knoten. Öffnen Sie einen der beiden, um weiterzumachen.
+  open_node: "{name} öffnen"

@@ -359,7 +359,15 @@ sections:
 
         يبقى الإنسان في الحلقة عند **البوابات** (gates): اعتماد المواصفة، واعتماد الخطة، ومراجعة النتيجة مقابل
         اختبارات القبول. والوكيل يتولى الكتابة فيما بينها.
+
+        **أصبح AGENTS.md معيارًا مشتركًا.** في ديسمبر 2025 أسست مؤسسة لينكس (Linux Foundation) **مؤسسة الذكاء الاصطناعي الوكيلي
+        (Agentic AI Foundation, AAIF)**، وكان MCP و`AGENTS.md` من مشاريعها المؤسِّسة. ملف واحد لقواعد المشروع يقرؤه Codex
+        وGitHub Copilot وCursor وGemini CLI ووكلاء برمجة آخرون، فتكتب القواعد مرة واحدة. وفي أكتوبر 2026 تبرّعت Anthropic
+        بـ **مهارات الوكلاء (Agent Skills)** (`SKILL.md`) للمؤسسة نفسها: المهارة إجراء قابل لإعادة الاستخدام في مجلد، لا يرى
+        الوكيل منها في البداية إلا وصفها القصير، ثم يحمّل التفاصيل حين تحتاجها المهمة، وهذا هو *الإفصاح التدريجي*
+        (progressive disclosure).
       links:
+        - {title: "Agent Skills: صيغة SKILL.md", url: "https://agentskills.io/", kind: docs}
         - {title: "Anthropic: Claude Code best practices", url: "https://www.anthropic.com/engineering/claude-code-best-practices", kind: article}
         - {title: "Martin Fowler's site: Understanding spec-driven development (Kiro, spec-kit, Tessl)", url: "https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html", kind: article}
     advanced:
@@ -394,9 +402,12 @@ sections:
         category`، فيكتب الوكيل `spec.md`. تقرؤه وتصحّحه، وعندئذٍ فقط تشغّل الخطوة التالية.
 
         يستخدم مجلد هذا العرض `1-specs/` أسماء الملفات نفسها: `constitution.md` و`spec.md` و`plan.md` و`tasks.md`.
+
+        صدر **Spec Kit 1.0** في 21 أغسطس 2026 بهذا المسار نفسه، فالخطوات أعلاه هي الطريق المستقر، لا تجربة.
       links:
         - {title: "GitHub Spec Kit repository (README والتثبيت)", url: "https://github.com/github/spec-kit", kind: repo}
         - {title: "التطوير الموجَّه بالمواصفات، الطريقة التي تقوم عليها Spec Kit", url: "https://github.com/github/spec-kit/blob/main/spec-driven.md", kind: docs}
+        - {title: "موقع توثيق GitHub Spec Kit", url: "https://github.github.com/spec-kit/", kind: docs}
     intermediate:
       body: |
         ثبّت أداة سطر الأوامر بـ `uv tool install specify-cli`، ثم شغّل `specify init <project>` واختر أداة الذكاء الاصطناعي
@@ -462,7 +473,7 @@ sections:
         - {title: "The Scrum Guide", url: "https://www.scrumguides.org/scrum-guide.html", kind: docs}
     advanced:
       body: |
-        تتطور BMAD بسرعة. يعيد الإصدار 7 تجميع العمل في **التوضيح -> التخطيط والتصميم -> التقسيم -> البناء والتحقق**،
+        تتطور BMAD بسرعة: بلغت **الإصدار 6** في 2026، ويعيد الإصدار 7 تجميع العمل في **التوضيح -> التخطيط والتصميم -> التقسيم -> البناء والتحقق**،
         مع شخصيات مسمّاة (Mary المحللة، وJohn مدير المنتج، وSally مصممة تجربة المستخدم، وWinston المعماري، وSofia
         مالكة المنتج، وAmelia المطوّرة) و**مسار سريع** يرسل التغييرات الصغيرة والواضحة مباشرة إلى البناء. أما معمارية
         الاختبار فوحدة اختيارية.

@@ -97,6 +97,8 @@ def bar() -> None:
         st.query_params["theme"] = st.session_state["_theme"].lower()
     if st.session_state.get("level"):
         st.query_params["level"] = st.session_state["level"]        # the Academy reading level (learning.LEVEL_KEY)
+    import progress  # lazy: progress imports prefs
+    progress.sync_url()                                              # the Academy ticks (?p=) survive News pages too
 
     lang_col, theme_col = st.columns([5, 3], vertical_alignment="center")
     lang_col.segmented_control(t("common.prefs.language"), list(i18n.LANGS), key="_lang", on_change=_on_lang_change,

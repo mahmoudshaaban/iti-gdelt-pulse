@@ -21,17 +21,19 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 | Download | `src/pulse/pipelines/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample |
 | Ingest | `src/pulse/pipelines/ingest.py` | zip -> bronze, the ledger `meta.ingest_log`, idempotency |
 | Pipeline | `src/pulse/pipelines/build.py` | `build()` and `reingest()`: ref tables, ingest, SQL, checks, results |
+| Lineage | `src/pulse/pipelines/lineage.py` | table-level lineage parsed from `4-pipelines/duckdb/*.sql`, plus the Python steps, as nodes and edges |
 | Transform SQL | `4-pipelines/duckdb/*.sql` | silver and gold |
 | Contracts | `2-contracts/*.yaml`, `src/pulse/contracts/quality.py` | contracts -> SQL checks -> `meta.dq_results` |
 | Semantics | `3-semantics/*.yaml`, `src/pulse/semantics/ontology.py`, `3-semantics/build.py` | meaning, `ref.*` rows, the `lookup_ontology` tool, generated exports |
+| Ontology tooling | `3-semantics/export_owl.py`, `3-semantics/auto_ontology.py` | OWL + R2RML with the Unity Catalog mapping for OntoBricks; offline candidate classes and relations for human review |
 | Engine adapter | `src/pulse/core/warehouse.py` | `DuckDBWarehouse`, `DatabricksWarehouse`, `SparkWarehouse`: one `query()` method |
 | Agent harness | `src/pulse/agents/harness.py` | the loop, risk levels, SQL guard, untrusted-data fence, approval gate, trace |
 | Agents | `src/pulse/agents/team.py`, `5-agents/prompts/*.md` | analyst, briefing, pipeline-ops and their 14 tools |
 | Models | `src/pulse/agents/planner.py` (offline), `src/pulse/agents/llm.py` (Claude) | both implement the `LLM` protocol (`next()` -> `Reply`) |
 | Local wiring | `src/pulse/apps/local.py` | builds the `Context` for DuckDB, runs an agent once |
 | Chaos lab | `src/pulse/ops/chaos.py` | 6 faults on a copy of a file, `clear()` |
-| Evals | `src/pulse/agents/evals.py`, `5-agents/evals/cases.yaml` | grade agent traces offline |
-| App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `academy.py`, `views/` (15 pages) |
+| Evals | `src/pulse/agents/evals.py`, `5-agents/evals/cases.yaml`, `verified_queries.yaml` | grade agent traces offline; execution accuracy of the analyst's SQL against verified SQL |
+| App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `academy.py`, `charts.py` (ECharts), `graph.py` (node graphs), `progress.py` (learning progress), `views/` (23 pages) |
 | Databricks | `databricks.yml`, `7-platforms/databricks/`, `src/pulse/platforms/spark_ingest.py` | bundle, Lakeflow SQL, notebooks, dashboard, Genie |
 | Ops | `8-ops/runbooks/*.md` | one procedure per alarm, read by people and by the ops agent |
 
@@ -251,17 +253,22 @@ again: history keeps the rules it was made with.
 | `python run.py chaos <fault>` | break a copy of the newest events file, rebuild | `checks failing now: ['ingest.no_corrupt_files']` |
 | `python run.py chaos clear` (or `chaos`) | remove every broken copy, rebuild | `removed faults: [...]` |
 | `python run.py triage [--yes] [--live]` | run pipeline-ops; ask at the approval gate (or approve with `--yes`) | `APPROVAL NEEDED: reingest_file(...)` |
-| `python run.py evals [prefix]` | offline behavioural evals, optionally only ids starting with `prefix` | `29/29 eval cases passed` |
-| `python run.py semantics` | regenerate `3-semantics/generated/` | `wrote 3-semantics/generated/: ...` |
+| `python run.py evals [prefix]` | offline behavioural evals and verified queries, optionally only ids starting with `prefix` | `Execution accuracy (verified queries): 10/10 = 100%`, `39/39 eval cases passed` |
+| `python run.py semantics` | regenerate `3-semantics/generated/` (OWL, Unity pages, metric views, OntoBricks OWL + R2RML) | `wrote 3-semantics/generated/: ...` |
 | `python run.py sample` | rebuild the committed sample from GDELT (maintainers) | one line per slot |
 | `python run.py history` | remake the six-month daily counts in `data/history/` (maintainers, about 500 MB download) | `{"days": 180, ...}` |
 
 Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`, `poisoned_headline`.
 
+Two scripts are run directly: `python 3-semantics/auto_ontology.py [--db FILE] [--min-support N]` (needs a built
+warehouse; writes `3-semantics/generated/auto_ontology_candidates.yaml`, status `needs_human_review`, and never opens
+`ontology.yaml` for writing) and `python 6-apps/newsroom/progress.py` (pins new Academy items in `progress_ids.txt`).
+
 ### 3.2 The app
 
-`6-apps/newsroom/app.py` sets up the page and a slim sidebar (Get latest news, agent mode), and runs one of 16 pages
-from `views/` (8 product pages, 9 Academy pages), with a language and theme bar above every page. The news pages start with `filters.bar()`: category tabs, subcategory
+`6-apps/newsroom/app.py` sets up the page and a slim sidebar (Get latest news, agent mode), and runs one of 23 pages
+from `views/`, in four groups (lists `NEWS`, `AGENTS`, `TRUST`, `ACADEMY` in `app.py`): 7 news pages, 3 agent pages,
+2 trust pages and 11 Academy pages, with a language and theme bar above every page. The news pages start with `filters.bar()`: category tabs, subcategory
 chips, search, region and time window, kept in `st.session_state` so every page sees the same choice; it returns a
 frozen `Filters` object. Pages hide the controls they cannot use (`bar(search=False, ...)`). Pages read data only through `queries.py`:
 
@@ -269,6 +276,17 @@ frozen `Filters` object. Pages hide the controls they cannot use (`bar(search=Fa
 - user input goes in as **bound parameters** (`?`);
 - metric formulas come from `ontology.yaml` through `queries.metric(name)`;
 - results are cached with the warehouse file's modification time in the key, so a rebuild refreshes every chart.
+
+A **tag filter** (`f_tag`, one string `kind:value` such as `person:...`, `org:...` or `theme:ECON_INFLATION`) is set
+from the Explore page, shown as a chip under the bar and kept in the URL (`?tag=`); Explore and Latest news apply it.
+
+**Charts.** Interactive charts go through `charts.show(options, key=..., height=...)`, a thin wrapper around
+`streamlit-echarts` (bundled, works offline). Options are plain dicts built from data; the only JavaScript is the shared
+click handler, and a click returns the clicked item's payload to Python, so a page can drill through. Colours come from
+`charts.PALETTE` and `charts.TONE`. `graph.py` builds the node graphs (knowledge graph, ontology) in SQL from the gold
+tables: two nodes are linked when the same articles mention both. Explore, Knowledge graph, Lifecycle, the Academy
+Roadmap and Demos, and parts of Trends, Outlook, World map, Events radar, Ask the analyst and Data trust use it; the
+other charts are still Altair.
 
 A chart click cannot change a widget that is already drawn, so `filters.set_filter()` stores the new values in
 `st.session_state["_pending"]` and reruns (or opens another page with `page=`); the bar applies them before drawing.
@@ -287,6 +305,13 @@ right-to-left stylesheet; charts, maps, tables and code stay left to right. Term
 with `beginner`, `intermediate` and `advanced` parts, `links` and `see_also`), `diagrams` (Mermaid code plus a link per
 block) and `tables`. `learning.py` draws them: `concept()`, `diagram()`, `table()`, `level_picker()`, `page_link()`.
 The Start page builds its roadmap and concept map from every lesson's `sections` and `see_also`, so they never go stale.
+
+**Learning progress (`progress.py`).** The catalogue of things a student can tick is read from the English locale
+files, so it is the same in every language: sections (weight 3), learning links (1), labs (2), roadmap stages (3) and
+book chapters from `books.yaml` (2). The percentage is the ticked weight over the total weight, for a page, a skill
+area or the whole Academy. Ticks live in `st.session_state["progress"]` and in the URL as one parameter, `?p=`, a
+bitmask in base64url. The bit order is frozen in `progress_ids.txt` (append only), so old links keep ticking the right
+items; new items go at the end until `python progress.py` pins them.
 
 ### 3.3 The agents
 
@@ -326,6 +351,13 @@ words in the answer, number of citations. Invariants on every case: an answer ex
 tools, no EXTERNAL tool ran without a "yes". SQL-guard cases test `guard_sql` directly. Your real warehouse,
 `sandbox/` and `data/faults/` are left clean. Exit code 0 only when every case passes.
 
+**Execution accuracy** (kind `execution_accuracy`, ids `ex-...`). Each question in `5-agents/evals/verified_queries.yaml`
+has a hand-written, verified SQL. The analyst answers the question; its first `run_sql` query and the verified query
+run on the same copy of the warehouse through the same SQL guard, and the case passes only when the result sets match:
+rows in any order, numbers within `tolerance` (default 0.01), only the verified columns compared when the agent returns
+extra ones. This is how the BIRD and Spider text-to-SQL benchmarks grade. Today: 10/10. The Ask the analyst page runs
+the same queries from its "accuracy" panel.
+
 ### 3.5 Databricks, in short
 
 Full steps: [7-platforms/databricks/README.md](7-platforms/databricks/README.md). Summary:
@@ -352,18 +384,18 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 462 passed, about 105 s, offline (364 are translation and link checks)
-.venv/bin/python run.py evals                         # 29/29, a few seconds, offline
+.venv/bin/python -m pytest tests -q                  # 560 passed, about 130 s, offline (450 are translation and link checks)
+.venv/bin/python run.py evals                         # 39/39 (execution accuracy 10/10), offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
-.venv/bin/python -m mypy src                          # no issues in 28 source files
+.venv/bin/python -m mypy src                          # no issues in 29 source files
 ```
 
 | Test file | Tests | Covers |
 |---|---|---|
-| `tests/test_pipeline.py` | 17 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
-| `tests/test_agents.py` | 50 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved; data cannot close the untrusted-data fence; the output guardrail masks secrets and personal data and strips unknown links; usage numbers on the trace |
-| `tests/test_app.py` | 31 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
-| `tests/test_i18n.py` | 364 | the same keys, placeholders and quiz answers in en/ar/de; calendar formats; Academy sections, https links, cross-references and diagram links resolve; every page renders in the three languages with no raw key; language, theme and reading level survive a page change |
+| `tests/test_pipeline.py` | 22 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer; the lineage parser (targets and sources, not CTEs or comments) and the real pipeline's lineage; the OntoBricks export (Turtle with a Unity Catalog mapping, parsed with rdflib when installed; a class without a mapping is refused); auto-ontology proposes candidates with support and waits for review. Builds its own small warehouse (4 slots) in a temp folder. |
+| `tests/test_agents.py` | 52 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved; data cannot close the untrusted-data fence; the output guardrail masks secrets and personal data and strips unknown links; usage numbers on the trace; result-set comparison ignores row order and small rounding; verified queries pass, and fail without the ontology metric |
+| `tests/test_app.py` | 36 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy, Explore, Knowledge graph, Lifecycle included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
+| `tests/test_i18n.py` | 450 | the same keys, placeholders and quiz answers in en/ar/de; calendar formats; Academy sections, https links, cross-references and diagram links resolve; every page renders in the three languages with no raw key; language, theme and reading level survive a page change; the progress catalogue is stable and the `?p=` parameter round-trips; a ticked item survives a page change and a reload |
 
 Run all of these before you commit. Add a test for new code and an eval case for new agent behaviour.
 
@@ -394,7 +426,10 @@ model supports both.
 
 | You changed | Regenerate with | Files |
 |---|---|---|
-| `3-semantics/*.yaml` | `python run.py semantics` | `3-semantics/generated/gdelt.ttl`, `unity_pages.json`, `metric_view.sql` |
+| `3-semantics/*.yaml` | `python run.py semantics` | `3-semantics/generated/gdelt.ttl`, `unity_pages.json`, `metric_view.sql`, `gdelt_ontobricks.ttl`, `gdelt_r2rml.ttl` |
+| a class or relationship in `ontology.yaml` | add its mapping to `ENTITY_MAP` / `RELATION_SQL` in `3-semantics/export_owl.py`, then `python run.py semantics` | the two OntoBricks files (a test fails while a mapping is missing) |
+| the warehouse, when you want new candidates | `python 3-semantics/auto_ontology.py` | `3-semantics/generated/auto_ontology_candidates.yaml` (for review only) |
+| Academy sections, links, labs, stages or chapters | `python 6-apps/newsroom/progress.py` | `6-apps/newsroom/progress_ids.txt` (append only) |
 | a column list in `src/pulse/core/gdelt.py` | `python 7-platforms/databricks/generate_bronze.py` | `7-platforms/databricks/pipeline/01_bronze.sql` |
 | anything in the YAML or SQL | `python run.py build` | the warehouse and `meta.dq_results` |
 
@@ -436,8 +471,14 @@ When you change the laptop track, check the cloud track too:
 - The outlook forecasts news attention with a simple method; it cannot see surprises coming.
 - Subcategories, trends and the forecast exist on DuckDB only; the Databricks job skips `gold.trends.yaml` (T65).
 - One writer at a time on the DuckDB file.
-- The Databricks main job is tested on Free Edition (2026-12-30). Genie, Unity Ontology, OntoBricks, auto-ontology
-  and live Claude on Databricks are untested.
+- The Databricks main job is tested on Free Edition (2026-12-30 and 2026-12-31, 101/101 checks). The code now
+  generates 102 checks for Databricks (`silver.articles.no_injected_instructions` came later); no run has checked that yet.
+  Genie, Unity Ontology, OntoBricks, auto-ontology and live Claude on Databricks are not yet run.
+- Known bug, not yet fixed: `notebooks/40_unity_ontology.py` posts the pages of `generated/unity_pages.json` with
+  `"domain": "GDELT News"` (`DOMAIN_PAGE` in `3-semantics/build.py`), but `POST /api/2.0/knowledge/pages` needs
+  `"domains/{domain_id}"`, and it sends no `request_id`, so a rerun creates duplicate drafts. See [TODO.md](TODO.md).
+- Lineage is table level and parsed with regular expressions; it relies on the house rules in `lineage.py`
+  (one `CREATE OR REPLACE TABLE schema.table AS` per table, schema-qualified sources).
 
 ---
 
@@ -484,7 +525,7 @@ This follows the spec-driven walk-through in `1-specs/README.md`.
    `src/pulse/agents/team.py` (that text lists the domains for the model).
 5. **Trace:** add the FR-19 row to `1-specs/traceability.md`.
 
-**Verify by:** `python run.py build` -> 102/102 checks; `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
+**Verify by:** `python run.py build` -> every check passes (138/138 today); `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
 the Unclassified count in `gold.fct_articles` is not higher than before (1,778 on the sample); the News Hub
 domain filter lists Sports; `python run.py ask "latest sports news worldwide"` uses `domain: "Sports"`.
 
@@ -579,6 +620,8 @@ app trace.
 2. Register it in `6-apps/newsroom/app.py` (one `(file name, icon)` entry) and add its title as `nav.<name>` to
    `locales/<en|ar|de>/common.yaml`. Every visible text goes through `t()`: no English literals in the page.
 3. Add the page name to `PAGES` in `tests/test_app.py`.
+4. For an interactive chart, build an ECharts option dict and call `charts.show(options, key=...)`; use `charts.PALETTE`
+   and `charts.TONE` for colours and `t()` for every label.
 
 **Verify by:** `pytest tests/test_app.py -q` (the page renders); open it with `python run.py`.
 
@@ -588,7 +631,8 @@ code); compute every number from the warehouse or the YAML, never type it; put e
 `locales/en/<page>.yaml` first, then the same keys in `ar` and `de` (`tests/test_i18n.py` checks keys, placeholders,
 list lengths, Mermaid node ids and that every cross-reference points to an existing section). Explain each concept
 with `learning.concept(page, section_id)`; quiz questions go under `quiz:` (with the `section` that teaches each one),
-glossary terms in `academy_quiz.yaml`.
+glossary terms in `academy_quiz.yaml`. New sections, links and labs get progress checkboxes by themselves; run
+`python 6-apps/newsroom/progress.py` to pin them in `progress_ids.txt`.
 
 ### 5.10 Add a new GDELT feed (example: Mentions)
 

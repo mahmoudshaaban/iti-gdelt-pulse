@@ -1,0 +1,911 @@
+# Texts of the Academy page "The two technical demos: how they were built" (views/academy_demos.py).
+# Read by i18n.t("academy_demos.<key>") and by learning.concept / diagram / table.
+# Translations: ../ar/academy_demos.yaml and ../de/academy_demos.yaml: same keys, same {placeholders}, lists of the same
+# length, quiz answers at the same position. In Mermaid code translate only the LABELS in quotes.
+# Rule of this page: the Streamlit Academy holds ALL the explanation of both demos; Databricks holds only the code.
+concept: Two runtimes, one product
+lesson: "The same specs, contracts, ontology and agents run on a laptop (DuckDB + Streamlit) and on Databricks (Lakeflow, Unity Catalog, metric views, Genie, AI/BI). This page explains both demos, step by step, so you never need to open a workspace to understand them."
+live: "In this demo: see it live"
+files_involved: "Files involved:"
+link_lifecycle: "See the whole data and agent lifecycle"
+link_learn: "Open the project map"
+next: "Next: {page}"
+
+goals:
+  - "Explain why one data product can run on two runtimes, and which files they share unchanged."
+  - "Follow the laptop demo from `python run.py build` to the public Streamlit link, step by step."
+  - "Follow the Databricks demo from the bundle to the job graph: staging, Lakeflow, checks, metric views, agents, Genie, dashboard."
+  - "Say honestly what ran, when, and what has not run yet."
+  - "Reproduce both demos yourself, and know the limits of Databricks Free Edition."
+  - "Name what porting teaches: portable SQL, the contract `engines` field, cost and governance."
+
+# ----------------------------------------------------------------------------- "what runs where" map
+map:
+  title: "What runs where"
+  intro: "Every component of both demos on one map. Columns follow the data from left to right: sources, ingestion, transformation, checks, semantics, serving, agents, orchestration. Hover a node for its file and status; click it for details."
+  legend: "A solid circle has run. A faded circle with a dashed or dotted edge is written but not run yet, deployed but not checked by eye, or still to be built on Databricks."
+  pick: "Click a node on the map to read what it does, where its file is and whether it has run."
+  click_hint: "Click for details"
+  runtime_label: "Runtime:"
+  status_label: "Status:"
+  file_label: "File:"
+  read_more: "Read the step-by-step explanation"
+  runtimes:
+    laptop: "Laptop (DuckDB + Streamlit)"
+    both: "Shared by both"
+    databricks: "Databricks"
+  status:
+    tested: "tested offline on the laptop"
+    ran: "ran on Databricks Free Edition (2026-12-30/31)"
+    deployed: "deployed, not yet checked by eye"
+    not_run: "written, not run yet"
+    pending: "laptop only, Databricks parity pending (T65)"
+  nodes:
+    run_py:
+      name: "run.py"
+      desc: "One entry point for every laptop command: `app`, `build`, `ask`, `brief`, `chaos`, `triage`, `evals`, `contracts`. It is the laptop's orchestrator: it calls the pipeline, the agents and the app in the right order."
+    ingest:
+      name: "Ingest to bronze"
+      desc: "Opens every GDELT zip, splits each line on TAB, checks the column count and inserts the rows into `bronze.events` or `bronze.gkg`. Each file gets one row in the ledger `meta.ingest_log`, so a re-run skips files already loaded and a bad file becomes a row, not a crash."
+    duckdb_sql:
+      name: "Silver and gold SQL (DuckDB)"
+      desc: "`20_silver.sql` types, cleans and de-duplicates; `30_gold.sql` builds the star schema with bridges; `40_trends.sql` adds daily topic and country shares. Each file runs with `CREATE OR REPLACE TABLE`."
+    forecast:
+      name: "Trends and forecast"
+      desc: "Holt's damped trend on weekly topic shares, written to `gold.fct_topic_forecast` and `gold.topic_outlook`. It exists on the laptop only: the Databricks pipeline does not build subtopics, trends or the forecast yet (task T65)."
+    streamlit:
+      name: "Streamlit News Hub"
+      desc: "The reader: latest news, world map, trends, outlook, events radar, the agents, data trust, the chaos lab and this Academy, in three languages with light and dark themes."
+    chaos:
+      name: "Chaos lab"
+      desc: "Breaks a copy of a file in one of several named ways (corrupt zip, schema drift, empty file, duplicate flood, null spike, poisoned headline). A named contract check catches each fault, and the pipeline-ops agent diagnoses it."
+    evals:
+      name: "Agent evals"
+      desc: "Behaviour tests of the agents and the SQL guard. Each case sets up the world, runs the agent with the scripted planner and grades the trace: tools called, tools not called, words in the answer, citations."
+    cloud:
+      name: "Streamlit Community Cloud"
+      desc: "The public link of the laptop demo. The secret `PULSE_PUBLIC_DEMO = \"1\"` hides live Claude and locks the chaos lab, because every visitor shares one copy. After a change to a shared module the app needs a Reboot."
+    sample:
+      name: "GDELT sample files"
+      desc: "The committed sample in `data/sample/`: one 15-minute slot every 6 hours for 7 days, both feeds, 1 row in 2 kept for every country. Both runtimes read exactly these files."
+    specs:
+      name: "Specs"
+      desc: "Constitution, spec, plan, tasks and traceability. They say what both runtimes must do; task T65 is the open parity work on Databricks."
+    pulse:
+      name: "The pulse package"
+      desc: "`src/pulse/`: the Python engine both runtimes import. The `Warehouse` interface has one method, `query()`, with three implementations: DuckDB, a Databricks SQL warehouse and a Spark session."
+    quality:
+      name: "Contract checks (quality.py)"
+      desc: "Turns every YAML contract into SQL checks that return a `bad` count. The laptop runs it after `build`; on Databricks the notebook `20_quality.py` runs the same code with `load_checks('databricks')`."
+    contracts:
+      name: "Data contracts"
+      desc: "One YAML contract per table in `2-contracts/`. A contract may list `engines`: `gold.trends` says `[duckdb]`, so the Databricks job skips it until those tables exist there."
+    semantics:
+      name: "Semantic layer and ontology"
+      desc: "`ontology.yaml`, `domains.yaml`, `regions.yaml`: the meaning of every word and metric, written once. It feeds the `ref.*` tables on both runtimes, the metric views, the Unity Ontology pages and the OWL file for OntoBricks."
+    agents:
+      name: "The three agents"
+      desc: "analyst, briefing supervisor and pipeline-ops, with their tools, risk levels, SQL guard and approval gate. The agent code does not know which engine it talks to."
+    setup:
+      name: "00_setup"
+      desc: "Creates the catalog (if allowed), the schemas `meta ref bronze silver gold`, the volume `meta.files` and the `ref.*` tables from the semantic layer."
+    stage:
+      name: "10_stage_files"
+      desc: "Spark cannot read zip. This notebook checks each zip with the same `read_rows()` as the laptop, writes good ones into the volume as `.tsv.gz` and records every file in `meta.ingest_log`."
+    lakeflow:
+      name: "Lakeflow pipeline"
+      desc: "Three SQL files: bronze streaming tables with Auto Loader (`STREAM read_files`), silver materialized views with expectations, gold materialized views. Identical tables and columns to DuckDB."
+    dq_notebook:
+      name: "20_quality"
+      desc: "Runs every contract check that applies to Databricks and writes `meta.dq_results`, with the same columns as on the laptop."
+    metric_views:
+      name: "Metric views"
+      desc: "`gold.mv_events` and `gold.mv_articles`, generated from `ontology.yaml`. The dashboard, Genie and people ask `MEASURE(article_count)` and cannot get the formula wrong."
+    unity_ontology:
+      name: "Unity Ontology job"
+      desc: "A separate job that posts one DRAFT page per metric, domain, CAMEO type and region into Unity Ontology, for a domain expert to review. Deployed, not run yet."
+    ontobricks:
+      name: "OntoBricks"
+      desc: "Optional lab: import the generated OWL file and map it to the gold tables to get a knowledge graph you query with SPARQL. Not run yet; it needs Apps and other services that Free Edition may lack."
+    dashboard:
+      name: "AI/BI dashboard"
+      desc: "The News Hub as an AI/BI dashboard, defined in one `.lvdash.json` file and deployed by the bundle: News Hub, Events radar and Data trust pages with global filters. Deployed, not yet checked by eye."
+    genie:
+      name: "Genie space"
+      desc: "A chat box over the gold tables and metric views. Its instructions, example SQL and sample questions are files in `genie/`. Genie spaces have no bundle resource, so it is created by hand or by CLI. Not run yet."
+    agents_nb:
+      name: "30_agents"
+      desc: "Runs the same three agents on `SparkWarehouse`, with the scripted planner by default. The approval for a re-load is the job parameter `approve_reingest`, default false."
+    job:
+      name: "gdelt_pulse_job"
+      desc: "One job, six tasks in order: setup, stage_files, pipeline, quality, semantic_layer, agents. It ran with every task succeeding on Free Edition on 2026-12-30 and again on 2026-12-31."
+    bundle:
+      name: "databricks.yml (bundle)"
+      desc: "The Declarative Automation Bundle (formerly Asset Bundle): variables, includes, sync excludes and the dev target. `databricks bundle deploy` uploads the shared folders and creates the pipeline, the jobs and the dashboard."
+
+# ----------------------------------------------------------------------------- concept sections (learning.concept)
+sections:
+  two_runtimes:
+    title: "One product, two runtimes"
+    summary: "Specs, contracts, semantics, agents and sample data are files. The engine underneath is a detail you can swap."
+    beginner:
+      body: |
+        Think of a **recipe** cooked in two kitchens. At home you have a small stove; in a restaurant you have
+        industrial ovens, a head chef and a cold room. The recipe, the ingredients and the taste test are the same.
+        Only the equipment changes.
+
+        GDELT Pulse works the same way:
+
+        - **The recipe** is the set of files every runtime reads: the requirements (`1-specs/`), the data contracts
+          (`2-contracts/`), the meaning of words and metrics (`3-semantics/`), the agents (`src/pulse/agents/`,
+          `5-agents/`) and the GDELT sample files (`data/sample/`).
+        - **The home kitchen** is your laptop: DuckDB, one database file, and a Streamlit app. Free, offline, one command.
+        - **The restaurant** is Databricks: Unity Catalog for storage and permissions, a Lakeflow pipeline, metric
+          views, an AI/BI dashboard, Genie and Jobs, deployed with a bundle.
+
+        Both kitchens produce the **same gold tables, with the same names and columns**, so the same checks, the
+        same metrics and the same agents work on both. The map above shows which part lives where.
+      links:
+        - {title: "Databricks: What is a medallion architecture?", url: "https://www.databricks.com/glossary/medallion-architecture", kind: article}
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+    intermediate:
+      body: |
+        The port works because of three design choices:
+
+        1. **One interface for the engine.** `src/pulse/core/warehouse.py` defines `Warehouse` with a single method,
+           `query(sql)`. `DuckDBWarehouse`, `DatabricksWarehouse` and `SparkWarehouse` implement it. The contract
+           checks and the agent tools only ever call `query()`.
+        2. **Portable SQL.** The silver and gold SQL differs between the engines in three functions only
+           (dates, list unnesting, column exclusion). The table below lists them.
+        3. **Meaning in files.** The `ref.*` tables (countries, domains, theme rules, CAMEO codes) are loaded from
+           `3-semantics/*.yaml` on both runtimes by the same Python functions.
+
+        What differs is everything a platform does for you: how files arrive (a ledger vs Auto Loader), how tables
+        refresh (full rebuild vs materialized views), where rules run (after the load vs expectations inside it),
+        who may read what (a read-only file handle vs Unity Catalog grants) and how it is deployed (`python run.py`
+        vs `databricks bundle deploy`).
+      links:
+        - {title: "Databricks: What is Unity Catalog?", url: "https://docs.databricks.com/aws/en/data-governance/unity-catalog/", kind: docs}
+        - {title: "Wikipedia: Hexagonal architecture (ports and adapters)", url: "https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)", kind: article}
+    advanced:
+      body: |
+        - **Ports and adapters.** `Warehouse` is a port; the three classes are adapters. The agents' `Context` takes a
+          warehouse, a sandbox folder, input folders, a re-load function, a model factory and an approval function.
+          The laptop and the notebook fill these six fields differently; the agent code is identical.
+        - **Shared means unchanged, not copied.** The bundle root is `iti-gdelt-pulse/`, so `databricks bundle deploy`
+          uploads the very same `src/pulse/`, `2-contracts/`, `3-semantics/` and `data/sample/`. There is no second
+          copy that could drift.
+        - **Parity is a tested property, not a hope.** The Databricks silver and gold SQL, translated back
+          mechanically, produce row-for-row the DuckDB gold on the sample, and the workspace run matched every row
+          count and metric of DuckDB.
+        - **Where parity is not yet true, it is declared.** Subtopics, trends and the forecast exist on DuckDB only.
+          Their contract says `engines: [duckdb]`, so the Databricks job skips it on purpose instead of failing (T65).
+      links:
+        - {title: "Databricks: Declarative Automation Bundles", url: "https://docs.databricks.com/aws/en/dev-tools/bundles/", kind: docs}
+        - {title: "Open Data Contract Standard (ODCS)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_contracts, section: engines}
+      - {page: academy_ontology, section: semantic_layer}
+
+  laptop_demo:
+    title: "The laptop demo, step by step"
+    summary: "One command builds bronze, silver and gold in DuckDB, runs every contract check and opens the Streamlit News Hub."
+    beginner:
+      body: |
+        On the laptop, the whole data product is one folder and one command:
+
+        ```bash
+        python run.py
+        ```
+
+        It builds a small database file (`data/warehouse/gdelt.duckdb`) from the GDELT sample in about 9 seconds,
+        checks the data against its contracts, and opens the News Hub in your browser. Nothing costs money: the
+        agents are played by a **scripted planner** that gives the same answer every time.
+
+        The ten steps below follow the data from the files to the public link. Open each one: it shows the real
+        code it talks about, read live from the repository.
+      links:
+        - {title: "Streamlit documentation", url: "https://docs.streamlit.io/", kind: docs}
+        - {title: "GDELT 2.0 data and codebooks", url: "https://www.gdeltproject.org/data.html", kind: docs}
+    intermediate:
+      body: |
+        `pipeline.build()` in `src/pulse/pipelines/build.py` opens DuckDB as the only writer and runs five steps:
+
+        1. **Setup:** schemas `meta ref bronze silver gold` and the bronze tables, if missing.
+        2. **Reference data:** `ref.*` from `3-semantics/*.yaml`.
+        3. **Ingest:** each file is skipped if the ledger says `loaded`; otherwise `read_rows()` decides `loaded`,
+           `empty`, `corrupt` or `schema_drift`.
+        4. **Transform:** the SQL files of `4-pipelines/duckdb/` in name order, then the forecast.
+        5. **Check:** every contract check; results go to `meta.dq_results`.
+
+        `build()` is **idempotent**: run it twice and the second run loads nothing new and gives the same counts.
+        The app calls it once per process (`ensure_warehouse`), so a fresh deployment builds its own warehouse.
+      links:
+        - {title: "Fundamentals of Data Engineering (O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+        - {title: "Forecasting: Principles and Practice, Holt's linear trend", url: "https://otexts.com/fpp3/holt.html", kind: book}
+    advanced:
+      body: |
+        - **Laptop orchestration is plain Python.** `run.py` calls functions in order; there is no scheduler. This is
+          enough for one writer and one machine, and it keeps the lesson visible. On Databricks a Job takes this role.
+        - **Full rebuild on purpose.** Silver and gold are rebuilt on every run. That is fast for the sample and easy
+          to reason about; at scale you would switch to incremental models (Databricks does it with materialized views).
+        - **The public link is the same app with two switches off.** On Streamlit Community Cloud every visitor shares
+          one copy, so `PULSE_PUBLIC_DEMO = "1"` hides what costs money (live Claude) or changes shared data (the
+          chaos lab). The repository is the deployment: a push redeploys, and a change to a shared module needs a
+          **Reboot** of the app so Python reloads it.
+        - **Live mode is a switch, not a fork.** `make_llm_factory(live)` returns the scripted planner or `ClaudeLLM`;
+          everything else (tools, guard, approval, trace) is the same code.
+      links:
+        - {title: "Streamlit Community Cloud", url: "https://docs.streamlit.io/deploy/streamlit-community-cloud", kind: docs}
+        - {title: "Streamlit: Secrets management", url: "https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_agents, section: agents_in_demo}
+
+  databricks_demo:
+    title: "The Databricks demo, step by step"
+    summary: "A bundle deploys a Lakeflow pipeline, six notebooks, two jobs and a dashboard; one job runs the whole demo on serverless compute."
+    beginner:
+      body: |
+        On Databricks the same product is built by **one job**, a list of tasks that run in order. You deploy it
+        with two commands and start it with a third:
+
+        ```bash
+        databricks bundle deploy --var catalog=workspace
+        databricks bundle run gdelt_pulse_job --var catalog=workspace
+        ```
+
+        The job sets up the catalog, puts the GDELT files into a storage folder (a **volume**), runs a **pipeline**
+        that builds bronze, silver and gold, runs the same contract checks as the laptop, creates two **metric
+        views**, and runs the same three agents. A **dashboard** shows the news, and **Genie** lets people ask
+        questions in plain English.
+
+        The eleven steps below explain each piece, with the real code. You do not need a workspace to follow them.
+      links:
+        - {title: "Databricks Free Edition", url: "https://docs.databricks.com/aws/en/getting-started/free-edition", kind: docs}
+        - {title: "Databricks: Lakeflow Jobs", url: "https://docs.databricks.com/aws/en/jobs/", kind: docs}
+    intermediate:
+      body: |
+        | Databricks piece | What it does here | File |
+        |---|---|---|
+        | Bundle | declares variables (`catalog`, `secret_scope`, `warehouse_id`), includes the resources, uploads the shared folders | `databricks.yml` |
+        | Volume | `/Volumes/<catalog>/meta/files/` with `landing/`, `raw/`, `faults/` per feed and `sandbox/` | `00_setup.py` |
+        | Auto Loader | `STREAM read_files(..., format => 'text')`: each staged file is read exactly once | `pipeline/01_bronze.sql` |
+        | Expectations | rules inside the pipeline: warn, drop the row, or fail the update | `pipeline/02_silver.sql`, `03_gold.sql` |
+        | Materialized views | silver and gold, refreshed by the pipeline in dependency order | `pipeline/02_silver.sql`, `03_gold.sql` |
+        | Contract checks | the same checks as the laptop, for the contracts that apply to Databricks | `notebooks/20_quality.py` |
+        | Metric views | one formula per metric for the dashboard, Genie and people | `notebooks/25_semantic_layer.py` |
+        | AI/BI dashboard | the News Hub as code | `dashboard/gdelt_news_hub.lvdash.json` |
+        | Genie | plain-English questions over gold, guided by instructions and example SQL | `genie/` |
+
+        "**Expectations prevent, contracts detect**": expectations drop bad rows while loading; the contract checks
+        look at the result from outside afterwards (completeness, reconciliation, unknown codes).
+      links:
+        - {title: "Databricks: Lakeflow Spark Declarative Pipelines", url: "https://docs.databricks.com/aws/en/dlt/", kind: docs}
+        - {title: "Databricks: Manage data quality with expectations", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+        - {title: "Databricks: What is Auto Loader?", url: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/", kind: docs}
+    advanced:
+      body: |
+        - **Why stage files at all?** Spark cannot read zip. `10_stage_files` checks each zip with the laptop's
+          `read_rows()` and writes good files as `.tsv.gz`. Bad files never reach bronze, only the ledger.
+        - **Why `format => 'text'` and `split()`?** GDELT has no quoting. A CSV reader would glue columns when a title
+          holds a quote, so bronze reads each line as text and splits on TAB, exactly like the laptop.
+        - **Streaming tables vs materialized views.** Bronze is append-only, so a streaming table with checkpoints
+          gives exactly-once ingestion. Silver de-duplicates with `ROW_NUMBER()` over all rows, which needs a
+          materialized view.
+        - **A metric view join must be many-to-one.** One article can cover several domains, so the bridge is not
+          joined into `mv_articles` (it would inflate the counts). Genie and the agents use the bridge for "any domain".
+        - **Lessons from the real run:** pipelines accept only `**` globs; the workspace unpacks .zip files on upload
+          (`repack_sample` zips them again); volumes take whole-file writes only; Spark rejects `IN (subquery)` inside
+          `ORDER BY`; Spark binds `?` parameters with `spark.sql(sql, args=...)`.
+      links:
+        - {title: "Databricks: read_files table-valued function", url: "https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files", kind: docs}
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+        - {title: "Databricks: AI/BI Genie", url: "https://docs.databricks.com/aws/en/genie/", kind: docs}
+        - {title: "Databricks: AI/BI dashboards", url: "https://docs.databricks.com/aws/en/dashboards/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: batch_streaming}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_ontology, section: metrics}
+
+  status:
+    title: "What ran and what is next"
+    summary: "An honest status: the main Databricks job ran on Free Edition; Genie, the ontology job, OntoBricks, live Claude and trend parity have not."
+    beginner:
+      body: |
+        A demo is only useful if it tells the truth about itself. So here is the plain status, with dates.
+
+        - **The laptop demo** is tested every day by hundreds of offline tests, the agent evals and every contract
+          check. It also runs on a public Streamlit link.
+        - **The Databricks job** ran on Databricks **Free Edition** on **2026-12-30**, and again on **2026-12-31**
+          after the code moved into one subpackage per layer. Every task succeeded, every contract check passed, and
+          the row counts matched the laptop.
+        - **Not run yet:** the Genie space, the Unity Ontology job, OntoBricks, a check of the dashboard by eye, and
+          live Claude on either runtime (it costs money, so it waits for the owner's go-ahead).
+        - **Not built yet on Databricks:** subcategories, trends and the forecast (task T65).
+      links:
+        - {title: "Databricks Free Edition limitations", url: "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations", kind: docs}
+    intermediate:
+      body: |
+        Status words used on this page and on the map:
+
+        - **tested**: runs offline in CI or with `python run.py`, with a result you can repeat.
+        - **ran**: ran on a real Databricks workspace, with the result recorded in `7-platforms/databricks/README.md`.
+        - **deployed**: created in the workspace by `bundle deploy`, but nobody has looked at it by eye.
+        - **not run**: code and instructions exist; they have never run on a workspace.
+        - **pending**: not built yet; the task is open in `1-specs/tasks.md`.
+
+        The table below lists every item with its date and evidence. The source is `TODO.md` and the Databricks README.
+      links:
+        - {title: "Hamel Husain: Your AI product needs evals", url: "https://hamel.dev/blog/posts/evals/", kind: article}
+    advanced:
+      body: |
+        - **The count of checks moves with the contracts.** The recorded runs passed 101 of 101 checks on Databricks.
+          Contracts added since then (for example the check for poisoned headlines) raise the number the next run
+          will check; the box under the table computes it from the files now.
+        - **A recorded result is not a guarantee for the next run.** The workspace, the runtime and the CLI change.
+          That is why the README keeps the date, the CLI version (1.34.0) and the catalog (`workspace`) next to the result.
+        - **Open decision:** failing error checks only record results today; they do not fail the Databricks job.
+          Whether they should is still to be decided (`TODO.md`).
+        - **Parity plan (T65):** port `40_trends.sql` and the forecast to the pipeline, then remove `engines: [duckdb]`
+          from `gold.trends.yaml`, so the Databricks job checks those tables too.
+      links:
+        - {title: "Martin Fowler: Continuous Integration", url: "https://martinfowler.com/articles/continuousIntegration.html", kind: article}
+    see_also:
+      - {page: academy_specs, section: traceability}
+      - {page: academy_contracts, section: engines}
+
+  reproduce:
+    title: "Reproduce it yourself"
+    summary: "Laptop: three commands and no account. Databricks: a Free Edition workspace, the CLI 1.x and one variable."
+    beginner:
+      body: |
+        **On your laptop** you need Python 3.11 or newer. From the `iti-gdelt-pulse/` folder:
+
+        1. `python -m pip install -r requirements.txt`
+        2. `python run.py` builds the warehouse and opens the app.
+        3. Try `python run.py contracts`, `python run.py evals` and the chaos lab (commands in the box below).
+
+        **On Databricks** you need a free workspace and the Databricks command line:
+
+        1. Sign up for **Databricks Free Edition**.
+        2. Install the Databricks CLI, version 1.x, and log in with `databricks auth login`.
+        3. Deploy and run with `--var catalog=workspace` (Free Edition cannot create a new catalog from code).
+      links:
+        - {title: "Databricks Free Edition: sign up", url: "https://www.databricks.com/learn/free-edition", kind: tool}
+        - {title: "Databricks CLI: install", url: "https://docs.databricks.com/aws/en/dev-tools/cli/install", kind: docs}
+    intermediate:
+      body: |
+        After the job has run, look at the results in the workspace:
+
+        - **Data:** Catalog, then `<catalog>`, then `gold`. Open `fct_articles` and its lineage tab.
+        - **Pipeline:** Pipelines, then `gdelt_pulse_pipeline`: the graph and each table's data quality tab.
+        - **Checks:** `SELECT * FROM <catalog>.meta.dq_results ORDER BY passed, severity`.
+        - **Dashboard:** Dashboards, then *GDELT Pulse - News Hub*, then Publish.
+        - **Agent output:** the briefing in `/Volumes/<catalog>/meta/files/sandbox/`.
+
+        The chaos lab works on Databricks too: run the job with `--params inject_fault=corrupt_zip`, then with
+        `--params approve_reingest=true` to give the human "yes".
+      links:
+        - {title: "Databricks: Bundle commands", url: "https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands", kind: docs}
+    advanced:
+      body: |
+        - **`mode: development`** prefixes every resource with `[dev <your name>]` and pauses schedules, so several
+          students can share one workspace without clashing.
+        - **Pass the same `--var catalog=...` to `deploy` and `run`.** The dashboard's `dataset_catalog` and the job
+          parameter both come from it; a mismatch gives "table not found".
+        - **Live agents** need an Anthropic key in a secret scope (`gdelt_pulse`, key `anthropic_api_key`), never in
+          code; the notebook reads it with `dbutils.secrets.get`. It costs money.
+        - **Troubleshooting:** the Databricks README has a table of real errors and fixes (old CLI, glob patterns,
+          unpacked zips, the warehouse lookup).
+      links:
+        - {title: "Databricks: Secret management", url: "https://docs.databricks.com/aws/en/security/secrets/", kind: docs}
+    see_also:
+      - {page: academy_start, section: how_we_built_it}
+      - {page: academy_harness, section: approval_fatigue}
+
+  why_two:
+    title: "Why two runtimes?"
+    summary: "Porting a data product is the best test of its design: what moves unchanged was designed well."
+    beginner:
+      body: |
+        Why build the same thing twice? Because **moving** something shows what it is made of.
+
+        - What moved to Databricks **without a change** (contracts, semantics, agents, sample data) was written as
+          plain files with clear rules. That is good design.
+        - What had to be **rewritten** (three SQL functions, file staging, deployment) is the part that depends on
+          the platform. Now you know exactly where it is.
+
+        Students meet both worlds at work: a laptop or a small server for prototypes, and a managed platform for
+        teams, permissions and scale. This demo shows that you can learn the ideas once and use them in both.
+      links:
+        - {title: "Fundamentals of Data Engineering (O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+    intermediate:
+      body: |
+        Four lessons a student takes from the port:
+
+        1. **Portable SQL.** Keep transformations in plain SQL and isolate engine-specific functions. Here the list
+           is three: dates, unnesting, column exclusion.
+        2. **Contracts know their engines.** The optional `engines` field lets a new table ship on one runtime first,
+           without breaking the other.
+        3. **The cost model changes.** The laptop is free and offline; Databricks charges for serverless compute by
+           use (Free Edition is free within quotas). A design that rebuilds everything every run is cheap on a laptop
+           and costly at scale.
+        4. **Governance moves into the platform.** On the laptop, read-only means a read-only file handle. On
+           Databricks it means Unity Catalog grants, secret scopes and lineage you get for free.
+      links:
+        - {title: "Databricks: Serverless compute", url: "https://docs.databricks.com/aws/en/compute/serverless/", kind: docs}
+    advanced:
+      body: |
+        - **Defence in depth survives the port.** The SQL guard still runs inside the agents' tools on Databricks;
+          Unity Catalog `GRANT SELECT` adds a second line that the laptop cannot have.
+        - **Incrementality is a platform feature.** The laptop's ledger skips files; Auto Loader checkpoints do it at
+          scale, and materialized views refresh incrementally when they can. Same promise, different mechanism.
+        - **Semantics become governed assets.** On the laptop the ontology is YAML read by code. On Databricks the same
+          YAML becomes metric views, Unity Ontology draft pages and an OWL file: one source, several governed outputs.
+        - **The port is a spec, too.** The parity checklist (TECHNICAL.md 4.6) turns "keep both in sync" into steps a
+          person or a coding agent can follow and a reviewer can check.
+      links:
+        - {title: "Databricks: Unity Catalog lineage", url: "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: incremental}
+      - {page: academy_harness, section: checkpoints}
+      - {page: academy_ontology, section: knowledge_graph}
+
+# ----------------------------------------------------------------------------- diagrams (learning.diagram)
+diagrams:
+  laptop_arch:
+    title: "Laptop: DuckDB + Streamlit"
+    code: |
+      flowchart LR
+        S[("GDELT sample files")] --> I["ingest.py: bronze + ledger"]
+        SEM["3-semantics: ref tables"] --> G
+        I --> SV["20_silver.sql"]
+        SV --> G["30_gold.sql + 40_trends.sql"]
+        G --> F["forecast.py"]
+        G --> Q{"quality.py: contract checks"}
+        C["2-contracts"] --> Q
+        G --> AG["Agents: analyst, briefing, pipeline-ops"]
+        F --> APP["Streamlit News Hub"]
+        Q --> APP
+        AG --> APP
+        APP --> CL(["Streamlit Community Cloud"])
+    caption: "One process, one DuckDB file, one writer. run.py runs every step in order."
+    height: 420
+    links:
+      - {page: academy_demos, section: laptop_demo}
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_contracts, section: checks}
+  databricks_arch:
+    title: "Databricks: Lakeflow, Unity Catalog, AI/BI"
+    code: |
+      flowchart LR
+        S[("GDELT sample files")] --> ST["10_stage_files: zip to tsv.gz in a volume"]
+        SEM["3-semantics"] --> SET["00_setup: ref tables"]
+        ST --> BR["Bronze streaming tables: Auto Loader"]
+        BR --> SV["Silver materialized views + expectations"]
+        SV --> G["Gold materialized views"]
+        SET --> G
+        G --> Q{"20_quality: same contract checks"}
+        G --> MV["25: metric views"]
+        MV --> D["AI/BI dashboard"]
+        MV --> GE["Genie space"]
+        G --> AG["30_agents on SparkWarehouse"]
+        J(["gdelt_pulse_job runs every task"]) -.-> ST
+    caption: "Everything runs on serverless compute, ordered by one job and deployed by one bundle."
+    height: 420
+    links:
+      - {page: academy_demos, section: databricks_demo}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_ontology, section: metrics}
+
+# ----------------------------------------------------------------------------- tables (learning.table)
+tables:
+  side_by_side:
+    title: "Side by side: the same product on two runtimes"
+    columns: ["Concern", "Laptop (DuckDB + Streamlit)", "Databricks", "Shared, unchanged"]
+    rows:
+      - ["Ingestion", "`src/pulse/pipelines/ingest.py` inserts rows; ledger `meta.ingest_log` skips loaded files", "`notebooks/10_stage_files.py` stages zips as `.tsv.gz` in a volume; Auto Loader streaming tables (`pipeline/01_bronze.sql`)", "`read_rows()`, `data/sample/`"]
+      - ["Storage", "one file `data/warehouse/gdelt.duckdb`, schemas `meta ref bronze silver gold`", "Unity Catalog catalog (default `iti_gdelt`, `workspace` on Free Edition), same schemas, volume `meta.files`", "schema and table names"]
+      - ["Transformation", "`4-pipelines/duckdb/*.sql`, `CREATE OR REPLACE TABLE`, full rebuild", "`pipeline/02_silver.sql`, `03_gold.sql`, materialized views refreshed by Lakeflow", "the logic; three function names differ"]
+      - ["Quality", "contract checks after the build", "expectations inside the pipeline + the same contract checks in `20_quality.py`", "`2-contracts/*.yaml`, `quality.py`"]
+      - ["Semantics", "`ontology.py` and the `lookup_ontology` tool", "the same, plus metric views `mv_events`, `mv_articles`, Unity Ontology pages", "`3-semantics/*.yaml`"]
+      - ["Serving", "Streamlit News Hub and Academy", "AI/BI dashboard and Genie space", "gold tables and metrics"]
+      - ["Agents", "`DuckDBWarehouse(read_only=True)`; approval by button or terminal", "`SparkWarehouse`; read-only by UC grants; approval by job parameter", "`team.py`, `harness.py`, prompts"]
+      - ["Orchestration", "`run.py` calls each step in order", "`gdelt_pulse_job`: six tasks with `depends_on`", "the order of the steps"]
+      - ["Deployment", "`python run.py`; public link on Streamlit Community Cloud", "`databricks bundle deploy` from `databricks.yml`", "the repository"]
+      - ["Cost", "free, offline (live Claude optional and paid)", "serverless compute billed by use; free within Free Edition quotas", "the scripted planner is free on both"]
+    caption: "Paths of the Databricks column are relative to 7-platforms/databricks/."
+  sql_diff:
+    title: "DuckDB SQL versus Spark SQL in this pipeline"
+    columns: ["DuckDB (laptop)", "Spark SQL (Databricks)", "Why"]
+    rows:
+      - ["`TRY_STRPTIME(x, '%Y%m%d%H%M%S')`", "`try_to_timestamp(x, 'yyyyMMddHHmmss')`", "Spark uses Java date patterns"]
+      - ["`UNNEST(string_split(x, ';'))`", "`explode(split(x, ';'))`", "Spark's split takes a regex; ';' is a plain character"]
+      - ["`SELECT * EXCLUDE (rn)`", "`SELECT * EXCEPT (rn)`", "a different keyword, the same meaning"]
+      - ["`CREATE OR REPLACE TABLE`", "`CREATE OR REFRESH MATERIALIZED VIEW` / `STREAMING TABLE`", "the pipeline owns refresh and order"]
+      - ["Python `INSERT` in `ingest.py`", "`STREAM read_files(path, format => 'text')`", "Auto Loader reads each file once"]
+      - ["(none)", "`CONSTRAINT ... EXPECT (...) ON VIOLATION DROP ROW`", "rules inside the load"]
+    caption: "regexp_extract, split_part, NULLIF, TRY_CAST and GROUP BY ALL are the same in both engines."
+  status:
+    title: "Status of both demos, with dates"
+    columns: ["Item", "Runtime", "Status", "Date", "Evidence"]
+    rows:
+      - ["Build, every contract check, unit and UI tests", "Laptop", "tested", "2026-12-31", "`python run.py build`, `pytest`, CI"]
+      - ["Agent evals with the scripted planner", "Laptop", "tested, all pass", "2026-12-31", "`python run.py evals`"]
+      - ["Public app (`PULSE_PUBLIC_DEMO = \"1\"`)", "Streamlit Community Cloud", "live", "2026-12-31", "iti-gdelt-pulse.streamlit.app"]
+      - ["`bundle validate` and `bundle deploy` (CLI 1.34.0, `--var catalog=workspace`)", "Databricks Free Edition", "ran", "2026-12-30", "`7-platforms/databricks/README.md`"]
+      - ["`gdelt_pulse_job`: all six tasks succeeded, 101/101 checks, counts equal to DuckDB", "Databricks Free Edition", "ran", "2026-12-30, again 2026-12-31", "`README.md`, `TODO.md`"]
+      - ["AI/BI dashboard", "Databricks", "deployed, not checked by eye", "2026-12-30", "`dashboard/README.md`"]
+      - ["Genie space", "Databricks", "not run", "–", "`genie/README.md`"]
+      - ["Unity Ontology job `gdelt_pulse_publish_ontology`", "Databricks", "deployed, not run", "–", "`resources/job.yml`"]
+      - ["OntoBricks", "Databricks", "not run", "–", "`ontobricks/README.md`"]
+      - ["Chaos lab and `online_files` on the workspace", "Databricks", "written, not run", "–", "`notebooks/10_stage_files.py`"]
+      - ["Live Claude", "both", "not run (paid, waits for the owner's go-ahead)", "–", "`TODO.md`"]
+      - ["Parity: subcategories, trends, forecast (T65)", "Databricks", "pending", "–", "`1-specs/tasks.md`, `2-contracts/gold.trends.yaml`"]
+      - ["Decide whether failing error checks fail the job", "Databricks", "open decision", "–", "`TODO.md`"]
+    caption: "Sources: TODO.md, 7-platforms/databricks/README.md and 1-specs/tasks.md. Paths without a folder are in 7-platforms/databricks/."
+  free_edition:
+    title: "Databricks Free Edition: the limits we met"
+    columns: ["Limit", "What it meant for this demo", "What we did"]
+    rows:
+      - ["No new catalog from code (\"Metastore storage root URL does not exist\")", "`00_setup` cannot create `iti_gdelt`", "deploy and run with `--var catalog=workspace`; `00_setup` only warns"]
+      - ["Serverless compute only", "no clusters to configure", "every task is a serverless notebook; the pipeline sets `serverless: true`"]
+      - ["One starter SQL warehouse", "the dashboard needs a warehouse id", "`warehouse_id` looks up *Serverless Starter Warehouse* by name"]
+      - ["Usage quotas", "long or frequent runs can be stopped", "a small committed sample; triggered pipeline, not continuous"]
+      - ["Some services may be missing (Apps, Lakebase, model serving, Unity Ontology)", "OntoBricks and the ontology job may not run", "both are optional and kept apart from the main job"]
+      - ["CLI version", "CLI 0.267 fails on `parameters` and an expired key", "use Databricks CLI 1.x"]
+  lessons:
+    title: "What porting teaches"
+    columns: ["Lesson", "On the laptop", "On Databricks", "Remember"]
+    rows:
+      - ["Portable SQL", "DuckDB functions", "three Spark functions differ", "isolate engine-specific SQL"]
+      - ["Contract `engines` field", "every contract runs", "`gold.trends` is skipped until T65", "declare parity gaps; never let them fail silently"]
+      - ["Cost model", "free, offline", "pay per use (quotas on Free Edition)", "full rebuilds are cheap only when data is small"]
+      - ["Governance", "read-only file handle, `.env` key", "UC grants, secret scopes, lineage", "least privilege moves into the platform"]
+      - ["Incremental loading", "the ledger skips files", "Auto Loader checkpoints, incremental refresh", "same promise, different mechanism"]
+      - ["Semantics", "YAML read by code", "metric views, Unity pages, OWL", "write meaning once, publish it many ways"]
+      - ["Platform surprises", "none", "zips unpacked on upload, whole-file writes, `**` globs", "check what actually arrived"]
+
+# ----------------------------------------------------------------------------- the steps (expanders)
+steps:
+  build:
+    title: "`python run.py build`: one command"
+    body: |
+      `run.py` is the only entry point. `build` can first download the newest GDELT slots (`--online N`), then calls
+      `pipeline.build()` and prints the files loaded, the row counts and how many checks passed. Run it twice: the
+      second run prints `"skipped"` for every file and the same counts (idempotency).
+  bronze:
+    title: "Files to bronze, with a ledger"
+    body: |
+      The sample has {files} zip files (two feeds: events and GKG). `read_rows()` opens each zip, splits every line on
+      TAB (GDELT has no quoting, so a CSV parser would break on titles with quotes) and checks the column count.
+      The result is one of `loaded`, `empty`, `corrupt` or `schema_drift`. Good rows go to `bronze.events` or
+      `bronze.gkg` with `_source_file` for lineage; every file gets a row in `meta.ingest_log`.
+  medallion:
+    title: "Bronze to silver to gold (the SQL files)"
+    body: |
+      `20_silver.sql` turns text into types (`TRY_CAST`, `TRY_STRPTIME`), empty strings into NULL, de-duplicates
+      with `ROW_NUMBER()` and unnests theme and country lists into one row per pair. `30_gold.sql` builds the star
+      schema: dimensions from the semantic layer, one row per article, bridges for many-to-many, the primary domain
+      and country. `40_trends.sql` adds daily shares joined with six months of history.
+  checks:
+    title: "Every contract check"
+    body: |
+      `quality.py` turns {contracts} YAML contracts into {laptop} SQL checks. Each check returns a `bad` count;
+      `bad = 0` means pass. Required and unique columns generate checks for free; hand-written rules carry a
+      `remedy` that points to a runbook. Results go to `meta.dq_results`, read by the Data trust page and the
+      pipeline-ops agent.
+  forecast:
+    title: "Trends and the forecast"
+    body: |
+      `forecast.py` sums daily topic shares into weeks and runs Holt's damped trend on every topic with at least
+      8 weeks. It writes 4 forecast weeks with a band to `gold.fct_topic_forecast`, and rising, steady or cooling
+      labels to `gold.topic_outlook`. This step exists on the laptop only for now (T65).
+  pages:
+    title: "The app pages read gold"
+    body: |
+      The Streamlit app (`6-apps/newsroom/`) reads only gold tables, through cached read-only queries. Every text
+      comes from `locales/<en|ar|de>/`, so the app runs in three languages. Open a few pages:
+  agents:
+    title: "Agents: scripted planner or live Claude"
+    body: |
+      The three agents (analyst, briefing supervisor, pipeline-ops) run in the harness of `src/pulse/agents/harness.py`.
+      By default a **scripted planner** plays the model: free, offline and repeatable, so tests and evals can rely
+      on it. With `--live` or the sidebar switch, Claude plans the tool calls; tools, guard, approval and trace stay
+      the same code.
+  chaos:
+    title: "The chaos lab"
+    body: |
+      The chaos lab knows {faults} faults. Each breaks a **copy** of a file in `data/faults/` (a later input folder
+      wins), and a named check catches it. The pipeline-ops agent then reads the failing check and the ledger,
+      writes a fix proposal and asks before it re-loads; the default answer is no.
+  evals:
+    title: "Evals: test the behaviour"
+    body: |
+      `python run.py evals` runs {evals} cases from `5-agents/evals/cases.yaml` on a copy of the warehouse: agent
+      cases graded on their trace, and SQL-guard cases that test `guard_sql` directly. Exit code 0 only when every
+      case passes, so CI can run it.
+  cloud:
+    title: "Streamlit Community Cloud: the public link"
+    body: |
+      The public copy of this folder (github.com/mahmoudshaaban/iti-gdelt-pulse) is deployed on Streamlit Community
+      Cloud at iti-gdelt-pulse.streamlit.app. Three things make it work: the app builds its own warehouse on the
+      first visit (`ensure_warehouse`); the secret `PULSE_PUBLIC_DEMO = "1"` hides live Claude and locks the chaos
+      lab, because all visitors share one copy; and after a change to a shared module, the owner presses
+      **Reboot** in the Cloud console so Python loads the new code.
+  bundle:
+    title: "The bundle: `databricks.yml`"
+    body: |
+      The bundle root is `iti-gdelt-pulse/`, so `deploy` uploads the shared folders with the Databricks files. It
+      declares three variables: `catalog` (default `iti_gdelt`; on Free Edition pass `--var catalog=workspace`),
+      `secret_scope` and `warehouse_id` (looked up by name). It includes `resources/*.yml` (pipeline, jobs,
+      dashboard), excludes local build output from the upload, and has one target, `dev`, in development mode.
+      Use the Databricks CLI 1.x: 0.267 fails.
+  setup:
+    title: "Setup: catalog, schemas, volume, reference data"
+    body: |
+      `00_setup.py` tries to create the catalog and only warns if it cannot (Free Edition). It creates the five
+      schemas and the volume `meta.files` with `landing/`, `raw/` and `faults/` per feed, plus `sandbox/`. Then it
+      writes `ref.countries`, `ref.domains`, `ref.domain_rules` and `ref.cameo_root` from the semantic layer, with
+      the same functions the laptop uses.
+  staging:
+    title: "Stage files to a Unity Catalog volume"
+    body: |
+      `10_stage_files.py` first re-zips the sample (the workspace unpacks zips on upload). For each file it asks the
+      ledger whether it is already loaded, checks it with the laptop's `read_rows()`, and writes a good file as
+      `<name>.tsv.gz` in `landing/<feed>/`, in one whole-file write (volumes do not allow seeking). Bad files are
+      recorded, not staged. A run with no files fails loudly instead of "succeeding" with empty tables.
+  lakeflow:
+    title: "The Lakeflow pipeline: bronze, silver, gold"
+    body: |
+      `resources/pipeline.yml` declares a serverless, triggered pipeline whose code is every file in `pipeline/`,
+      with the two landing paths as parameters. **Bronze** (`01_bronze.sql`, generated from `src/pulse/core/gdelt.py`)
+      is two streaming tables over `STREAM read_files(..., format => 'text')`: Auto Loader reads each file once,
+      and `split(value, '\t', -1)` makes the columns. Bronze expectations only warn. **Silver** materialized
+      views carry expectations that drop bad rows or fail the update. **Gold** materialized views are the same
+      star schema as DuckDB.
+  quality:
+    title: "The same contract checks on Databricks"
+    body: |
+      `20_quality.py` calls `run_checks(SparkWarehouse(spark, catalog))`. The warehouse says its engine is
+      `databricks`, so `quality.load_checks('databricks')` skips contracts that list only other engines. Today that
+      gives {databricks} checks on Databricks and {laptop} on the laptop. Results overwrite `meta.dq_results`. The
+      job does not fail on a failing check on purpose: the agents task reacts to it.
+  metric_views:
+    title: "Metric views from the ontology"
+    body: |
+      `3-semantics/build.py` generates `metric_view.sql` from `ontology.yaml`: `gold.mv_events` (events per day,
+      country and CAMEO type) and `gold.mv_articles` (articles with primary country and domain). `25_semantic_layer.py`
+      runs both statements. Anyone then asks for a measure by name, such as `MEASURE(conflict_share)`, and the
+      platform applies the one formula.
+  dbx_agents:
+    title: "The agents on Databricks"
+    body: |
+      `30_agents.py` builds the agents' `Context` for Databricks: `SparkWarehouse` instead of DuckDB, the volume's
+      `sandbox/` for drafts, volume folders as input, a re-stage function for re-loads. In a scheduled job nobody can
+      click Approve, so the answer is the job parameter `approve_reingest`, false by default. Live Claude reads its
+      key from a secret scope.
+  ontology:
+    title: "Unity Ontology and OntoBricks (not run yet)"
+    body: |
+      A separate job, `gdelt_pulse_publish_ontology`, runs `40_unity_ontology.py`: it posts one DRAFT page per
+      metric, domain, CAMEO type and region from `3-semantics/generated/unity_pages.json`. A domain expert reviews
+      and publishes them: human approval for meaning, like the approval gate for actions. OntoBricks would import
+      the generated OWL file `gdelt.ttl` and map it to gold. Neither has run yet.
+  genie:
+    title: "The Genie space (not run yet)"
+    body: |
+      Genie answers plain-English questions by writing SQL over a small set of tables. It is only as good as its
+      context, so the context is files: `instructions.md` (rules for domains, FIPS country codes, regions, what
+      "latest" means, the caveat), `example_queries.sql` (one query per question shape) and `genie_agent.json`
+      (everything as one payload for the CLI). Genie spaces have no bundle resource yet, so `genie/README.md` gives
+      click steps and a CLI command.
+  dashboard:
+    title: "The AI/BI dashboard"
+    body: |
+      The dashboard is code: `gdelt_news_hub.lvdash.json`, deployed by `resources/dashboard.yml`. Its SQL uses bare
+      table names; `dataset_catalog` and `dataset_schema` fill in the catalog at deploy time, so the same file works
+      for any catalog. The table below is read from the JSON file: every page with its widgets.
+  job:
+    title: "The job graph"
+    body: |
+      `resources/job.yml` defines two jobs. `gdelt_pulse_job` runs six tasks; each waits for the one before it
+      (`depends_on`). Notebook tasks without a cluster run on serverless compute. Job parameters are pushed into
+      every notebook as widgets of the same name. The graph and the parameter table below are drawn from the YAML file.
+
+# ----------------------------------------------------------------------------- live labels and notes
+metrics:
+  sample_files: "Sample files (both feeds)"
+  checks_laptop: "Checks on the laptop"
+  contracts: "Data contracts"
+  faults: "Chaos faults"
+  eval_cases: "Eval cases"
+  checks_databricks: "Checks on Databricks"
+  duckdb_only: "Contracts on DuckDB only"
+  unity_pages: "Unity Ontology pages"
+  genie_tables: "Tables and metric views in Genie"
+  genie_questions: "Sample questions"
+
+excerpts:
+  protocol: "The one interface every engine implements: the checks and the agents only call query()"
+  spark_wh: "The Databricks adapter: the same query() on the notebook's Spark session, plus bound parameters"
+  build: "The build command: optional download, then the whole pipeline"
+  read_rows: "Split on TAB, check the width, return a status: a bad file becomes a value, not a crash"
+  silver: "Typed, cleaned and de-duplicated: ROW_NUMBER keeps the newest version of each event"
+  gold: "The semantic rule from domains.yaml as SQL: an article covers a domain when enough of its themes match"
+  load_checks: "The engines field at work: one function, two answers"
+  holt: "Holt's damped trend in 18 lines: no library, every step explained"
+  llm: "Live mode is a switch: the scripted planner or Claude, the rest is the same code"
+  faults: "Each fault names the check that must catch it"
+  public: "One environment variable turns the shared link into a safe public demo"
+  ensure: "A fresh deployment builds its own warehouse on the first visit"
+  bundle: "Variables, includes, sync excludes and the dev target"
+  setup: "Free Edition cannot create a catalog from code, so the notebook warns and goes on"
+  stage: "The same read_rows() as the laptop, then one whole-file write into the volume"
+  pipeline_yml: "A serverless, triggered pipeline; the landing paths are pipeline parameters"
+  bronze: "Auto Loader with format text: each line read once, split on TAB"
+  expectations: "Expectations: fail the update, drop the row, or only warn"
+  gold_mv: "The same gold rule as DuckDB, now a materialized view"
+  dq_notebook: "One contract, two engines: the same run_checks, a different warehouse"
+  metric_view: "Generated from ontology.yaml: one fact per view, dimensions as many-to-one joins"
+  measure: "Ask for a measure by name; the formula lives in the metric view"
+  context: "Only the Context changes: Spark warehouse, volume sandbox, approval from a job parameter"
+  unity: "Each page is posted as a draft for a domain expert to review"
+  genie: "One rule from the Genie instructions: primary domain versus the bridge"
+  genie_sql: "Example 1: any domain and any mention, through both bridges"
+  engines: "This contract runs on DuckDB only until Databricks builds its tables (T65)"
+
+cloud_status: "This copy of the app runs with the public demo switch {mode}."
+cloud_on: "on (live Claude hidden, chaos lab locked)"
+cloud_off: "off (everything available, as on a laptop)"
+checks_caption: "Contracts skipped on Databricks today: {contracts}. Computed from 2-contracts/ with quality.load_checks('databricks')."
+genie_questions: "Sample questions of the space (from genie_agent.json):"
+dashboard_columns: ["Page", "Widgets", "Widget types", "Titles"]
+dashboard_caption: "Read live from dashboard/gdelt_news_hub.lvdash.json. The Filters page holds the global filters that drive the news and events pages; the Data trust page has no date or region column, so filters never hide a failing check."
+job_tasks:
+  setup: "catalog, schemas, volume, ref tables"
+  stage_files: "zip to tsv.gz and the ledger"
+  pipeline: "Lakeflow: bronze, silver, gold"
+  quality: "contract checks to meta.dq_results"
+  semantic_layer: "two metric views"
+  agents: "three agents, offline planner"
+  unity_ontology: "draft pages in Unity Ontology"
+job_caption: "Drawn from resources/job.yml: one block per task, one arrow per depends_on. The ontology job is separate and optional."
+params_columns: ["Parameter", "Default", "Meaning"]
+job_params:
+  catalog: "where every table goes (workspace on Free Edition)"
+  secret_scope: "secret scope with the Anthropic key, only for live agents"
+  online_files: "greater than 0 also pulls the newest N GDELT slots (needs internet from serverless)"
+  inject_fault: "chaos lab: corrupt_zip or schema_drift breaks the newest events file"
+  live_agents: "true lets Claude plan the tool calls (costs money)"
+  approve_reingest: "the human yes for the pipeline-ops agent's re-load"
+status_caption: "The contracts now generate {n} checks for Databricks, computed from 2-contracts/. The next run will check all of them."
+reproduce:
+  laptop: "Laptop"
+  databricks: "Databricks Free Edition"
+
+exercises:
+  title: Exercises
+  items:
+    - level: beginner
+      title: "Find what is shared"
+      steps:
+        - "On the map, list every green node (shared by both runtimes)."
+        - "For each one, open its file on GitHub and say in one sentence why it can stay unchanged on Databricks."
+    - level: intermediate
+      title: "Spot the three SQL differences"
+      steps:
+        - "Open `4-pipelines/duckdb/20_silver.sql` and `7-platforms/databricks/pipeline/02_silver.sql` side by side."
+        - "Find the three function names that differ and explain each one."
+        - "Find one expectation in the Databricks file and the contract check in `2-contracts/` that matches it."
+    - level: intermediate
+      title: "Follow one number across both runtimes"
+      steps:
+        - "Pick the metric `conflict_share` in `3-semantics/ontology.yaml`."
+        - "Find where the laptop computes it, and where the metric view defines it in `3-semantics/generated/metric_view.sql`."
+        - "Explain why the dashboard, Genie and the agents cannot disagree on it."
+    - level: advanced
+      title: "Plan the T65 port"
+      steps:
+        - "Read `4-pipelines/duckdb/40_trends.sql` and `src/pulse/pipelines/forecast.py`."
+        - "Decide which part becomes Lakeflow SQL and which part stays Python (a notebook task)."
+        - "List the changes: pipeline SQL, `gold.trends.yaml` (`engines`), the job, the dashboard. Use the parity checklist in TECHNICAL.md 4.6."
+
+mistakes:
+  title: Common mistakes
+  items:
+    - "Copying the contracts or the semantic layer into the Databricks folder. Two copies drift apart; deploy the shared files instead."
+    - "Hard-coding the catalog name. Free Edition cannot create `iti_gdelt`; a variable (`--var catalog=workspace`) keeps one codebase for every workspace."
+    - "Reading GDELT with a CSV parser. Titles contain quotes; split on TAB, as both runtimes do."
+    - "Joining a many-to-many bridge into a metric view. Each article is then counted once per domain and every number grows."
+    - "Calling a demo \"tested on Databricks\" when only the main job ran. Say exactly what ran, when, and what did not."
+    - "Running live agents in a scheduled job without a default \"no\". Nobody is there to click Approve."
+
+takeaways:
+  - "If specs, contracts, semantics and agents are files, the platform is a detail: the gold tables are identical on both runtimes."
+  - "Only three SQL functions differ; file staging, refresh, rules inside the load, governance and deployment are what the platform adds."
+  - "Expectations prevent, contracts detect. Use both."
+  - "The contract `engines` field declares a parity gap instead of hiding it."
+  - "Be honest about status: the main job ran on Free Edition; Genie, the ontology job, OntoBricks, live Claude and T65 are still to do."
+
+quiz_ui:
+  title: Check yourself
+  intro: "Pick an answer to see why it is right or wrong. Nothing is saved."
+  score: "Score: {score} of {total}"
+
+quiz:
+  - question: "Which of these is shared, unchanged, by the laptop and the Databricks demo?"
+    options:
+      - "The Streamlit app"
+      - "The data contracts in 2-contracts/"
+      - "The Lakeflow pipeline SQL"
+    answer: 1
+    explain: "The bundle root is iti-gdelt-pulse/, so the same 2-contracts/, 3-semantics/, src/pulse/ and data/sample/ are deployed. The app and the pipeline SQL are runtime-specific."
+    section: two_runtimes
+  - question: "Why does the Databricks demo stage the GDELT zips as .tsv.gz first?"
+    options:
+      - "To make the files smaller"
+      - "Because Spark cannot read zip files, and bad files must stay out of bronze"
+      - "Because Unity Catalog forbids zip files"
+    answer: 1
+    explain: "10_stage_files checks each zip with the laptop's read_rows() and stages only good files; bad files become ledger rows."
+    section: databricks_demo
+  - question: "Bronze reads each line with format 'text' and splits it on TAB. Why not format 'csv'?"
+    options:
+      - "GDELT has no quoting, so a CSV parser can glue columns when a title holds a quote"
+      - "CSV is slower on serverless"
+      - "Auto Loader does not support CSV"
+    answer: 0
+    explain: "Both runtimes split on TAB for the same reason; the laptop's read_rows() does it in Python."
+    section: databricks_demo
+  - question: "What does 'expectations prevent, contracts detect' mean?"
+    options:
+      - "Expectations replace the contract checks on Databricks"
+      - "Expectations drop or stop bad rows during the load; the contract checks look at the result afterwards"
+      - "Contracts run only on the laptop"
+    answer: 1
+    explain: "20_quality.py runs the same contract checks after the pipeline; expectations act inside it. You want both."
+    section: databricks_demo
+  - question: "The Databricks job skips the contract gold.trends. Why?"
+    options:
+      - "It failed on Free Edition"
+      - "Its engines field says [duckdb]: subtopics, trends and the forecast are not built on Databricks yet (T65)"
+      - "Databricks cannot run YAML contracts"
+    answer: 1
+    explain: "quality.load_checks('databricks') skips contracts that do not name databricks, so the parity gap is declared, not hidden."
+    section: status
+  - question: "On Free Edition, `setup` cannot create the catalog iti_gdelt. What is the fix?"
+    options:
+      - "Edit every SQL file to use another name"
+      - "Deploy and run with --var catalog=workspace"
+      - "Use a classic cluster"
+    answer: 1
+    explain: "The catalog is a bundle variable passed into the pipeline, the job and the dashboard, so one flag changes it everywhere."
+    section: reproduce
+  - question: "Why does mv_articles use the primary domain and not the bridge table?"
+    options:
+      - "A metric view join must be many-to-one; the bridge would count an article once per domain"
+      - "The bridge table does not exist on Databricks"
+      - "Primary domains are more accurate"
+    answer: 0
+    explain: "For 'any article that touches Technology', Genie and the agents query the bridge directly."
+    section: databricks_demo
+  - question: "Which of these has NOT run yet on Databricks?"
+    options:
+      - "The pipeline task of gdelt_pulse_job"
+      - "The quality task (contract checks)"
+      - "The Genie space"
+    answer: 2
+    explain: "The main job ran with every task succeeding on 2026-12-30/31; Genie, the Unity Ontology job, OntoBricks and live Claude have not run."
+    section: status
+  - question: "On the public Streamlit link, why is the chaos lab locked?"
+    options:
+      - "It does not work on Streamlit Cloud"
+      - "Every visitor shares one copy of the app, so PULSE_PUBLIC_DEMO=1 turns off what changes shared data or costs money"
+      - "Streamlit forbids file writes"
+    answer: 1
+    explain: "On a laptop the variable is not set and everything works; on the shared link it protects all visitors."
+    section: laptop_demo

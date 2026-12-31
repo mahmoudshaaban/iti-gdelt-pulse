@@ -1,0 +1,154 @@
+# The Explore page (views/explore.py): treemap drill-down, tags, story drill-through. Read by i18n.t("explore.<key>").
+# Translations: ../ar/explore.yaml and ../de/explore.yaml (same keys, same {placeholders}).
+title: Explore the news
+lesson_concept: Drill-down analytics
+lesson: "One gold table seen as a hierarchy (category › subcategory › country › story) and as tags (people, organisations, themes): drill down, drill up and drill through without writing SQL."
+how_to: "How to explore: ① hover a box for a quick summary ② click it to drill down and open its details below ③ use the path above the chart to drill back up ④ click a tag to see only its stories, here and in Latest news."
+no_sub: Other subjects
+no_country: No country
+more: "+{n} more"
+crumb_all: All categories
+legend: "Box size = articles. Colour = average tone: red negative, grey neutral, green positive."
+hint: Click a box in the treemap to open its details here, or a story to see its related stories.
+levels:
+  domain: Category
+  sub: Subcategory
+  country: Country
+  story: Story
+tip:
+  articles: "{n} articles · {share} of the selection"
+  outlets: "{n} outlet(s)"
+  top: "Top headline: {title}"
+  more: "{n} articles in smaller boxes (drill down to see them)"
+tags:
+  title: Tags
+  none: No tags in this selection.
+  new: new
+  trend: "Trend: {trend}"
+  caption: "Size = articles. ▲/▼ compares the second half of the time window with the first half. Click a tag to filter this page and Latest news."
+  kinds:
+    person: Person
+    org: Organisation
+    theme: Theme
+  kinds_plural:
+    person: People
+    org: Organisations
+    theme: Themes
+details:
+  kind: "{kind} · details for the current filters"
+  articles: Articles
+  spark_help: The small chart shows articles per day over the last 7 days of data.
+  stories: Stories
+  share: Share
+  share_help: Share of all articles in the current selection.
+  tone: Average tone
+  tone_help: "GDELT tone of the text: below 0 negative, above 0 positive."
+  top: Top stories (most outlets first)
+  outlets: Outlets
+  outlet: Outlet
+  gone: This box has no articles with the current filters.
+  close: Close the details
+  drill_hint: The treemap now shows what is inside this box. Click a story there to see its related stories.
+rel:
+  title: Related stories (they share people, organisations or themes)
+  none: No related stories in the current selection.
+  this: The story you selected
+  score: "Shared tags score: {n} (a person or organisation counts 3, a theme 1)"
+  tag_help: Shared tag. Click to filter the news by it.
+  shares: "Shares: {tags}"
+  open: Details
+  open_help: Open the details of this story
+# Short labels for common GKG theme codes (data: silver.article_themes). Other codes are shown as cleaned text.
+themes:
+  LEADER: Leaders
+  GENERAL_GOVERNMENT: Government
+  WB_696_PUBLIC_SECTOR_MANAGEMENT: Public sector
+  WB_723_PUBLIC_ADMINISTRATION: Public administration
+  WB_831_GOVERNANCE: Governance
+  LEGISLATION: Legislation
+  EPU_POLICY_LAW: Law
+  EPU_POLICY_CONGRESS: Congress
+  EPU_POLICY_LAWMAKERS: Lawmakers
+  EPU_POLICY_LEGISLATION: Lawmaking
+  EPU_POLICY_POLITICAL: Politics
+  ELECTION: Elections
+  TAX_POLITICAL_PARTY: Political parties
+  DEMOCRACY: Democracy
+  IDEOLOGY: Ideology
+  APPOINTMENT: Appointments
+  TAX_FNCACT_PRESIDENT: Presidents
+  TAX_FNCACT_PRIME_MINISTER: Prime ministers
+  TAX_FNCACT_MINISTER: Ministers
+  NEGOTIATIONS: Negotiations
+  CEASEFIRE: Ceasefire
+  SOVEREIGNTY: Sovereignty
+  TAX_ECON_PRICE: Prices
+  ECON_INFLATION: Inflation
+  ECON_STOCKMARKET: Stock markets
+  ECON_WORLDCURRENCIES: Currencies
+  ECON_INTEREST_RATES: Interest rates
+  ECON_TAXATION: Taxes
+  ECON_DEBT: Debt
+  ECON_OILPRICE: Oil price
+  FUELPRICES: Fuel prices
+  TAX_FOODSTAPLES: Food staples
+  WB_2670_JOBS: Jobs
+  UNEMPLOYMENT: Unemployment
+  TAX_FNCACT_CEO: CEOs
+  WB_1921_PRIVATE_SECTOR_DEVELOPMENT: Private sector
+  WB_405_BUSINESS_CLIMATE: Business climate
+  WB_698_TRADE: Trade
+  WB_135_TRANSPORT: Transport
+  WB_1803_TRANSPORT_INFRASTRUCTURE: Transport infrastructure
+  WB_507_ENERGY_AND_EXTRACTIVES: Energy
+  WB_1920_FINANCIAL_SECTOR_DEVELOPMENT: Financial sector
+  WB_1104_MACROECONOMIC_VULNERABILITY_AND_DEBT: Macroeconomic risk
+  WB_1235_CENTRAL_BANKS: Central banks
+  CYBER_ATTACK: Cyber attacks
+  SURVEILLANCE: Surveillance
+  SCIENCE: Science
+  WB_667_ICT_INFRASTRUCTURE: Telecom infrastructure
+  SOC_INNOVATION: Innovation
+  ARMEDCONFLICT: Armed conflict
+  MILITARY: Military
+  TAX_MILITARY_TITLE: Military ranks
+  TAX_WEAPONS: Weapons
+  WB_2432_FRAGILITY_CONFLICT_AND_VIOLENCE: Fragility and conflict
+  WB_2433_CONFLICT_AND_VIOLENCE: Conflict and violence
+  TERROR: Terrorism
+  SECURITY_SERVICES: Security services
+  ARREST: Arrests
+  SOC_GENERALCRIME: Crime
+  UNGP_CRIME_VIOLENCE: Crime and violence
+  PROTEST: Protests
+  KILL: Killings
+  CRISISLEX_T03_DEAD: Deaths
+  CRISISLEX_T02_INJURED: Injuries
+  TAX_DISEASE: Diseases
+  WB_1406_DISEASES: Diseases
+  MEDICAL: Medicine
+  GENERAL_HEALTH: Health
+  CRISISLEX_C03_WELLBEING_HEALTH: Wellbeing
+  WB_621_HEALTH_NUTRITION_AND_POPULATION: Health and nutrition
+  WB_635_PUBLIC_HEALTH: Public health
+  NATURAL_DISASTER: Natural disasters
+  UNGP_FORESTS_RIVERS_OCEANS: Forests, rivers, oceans
+  WB_137_WATER: Water
+  WB_435_AGRICULTURE_AND_FOOD_SECURITY: Agriculture and food
+  WB_567_CLIMATE_CHANGE: Climate change
+  ENV_OIL: Oil
+  ENV_MINING: Mining
+  EDUCATION: Education
+  WB_470_EDUCATION: Education
+  SOC_POINTSOFINTEREST_UNIVERSITY: Universities
+  MEDIA_MSM: Mainstream media
+  WB_694_BROADCAST_AND_MEDIA: Broadcasting
+  EPU_CATS_MIGRATION_FEAR_FEAR: Migration fears
+  EPU_CATS_MIGRATION_FEAR_MIGRATION: Migration
+  IMMIGRATION: Immigration
+  REFUGEES: Refugees
+  TAX_RELIGION: Religion
+  TAX_FNCACT_WOMEN: Women
+  TAX_FNCACT_CHILDREN: Children
+  WB_697_SOCIAL_PROTECTION_AND_LABOR: Social protection
+  GEN_HOLIDAY: Holidays

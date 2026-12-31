@@ -1,0 +1,382 @@
+# Academy: the "agentic data engineer" roadmap (views/academy_roadmap.py).
+# Sources: lecture/notes/research-2026-12.md and the research notes behind it (checked 2026-12-31).
+title: Agentic data engineer roadmap
+concept: A learning path in nine stages
+lesson: >-
+  From SQL to agents that run a data platform, in nine rungs. Each rung has what to learn, a task that proves it in
+  GDELT Pulse, and the Academy lessons that teach it. Pick your level, find your rung, tick what you can explain.
+objectives:
+  - See the nine stages of an agentic data engineer, and how many weeks of self-study each one takes.
+  - Know what is must-know, good-to-know and only worth watching at each stage, in late 2026.
+  - Prove each stage with one concrete task in this repository.
+  - Track what you can already explain, and see your skills grow on the radar.
+rule_title: The rule of the ladder.
+rule: >-
+  Move up only when you can explain the rung below to someone else. Agents speed up stages 0–3; they never replace
+  them.
+focus: "Your level is {level}: focus on {first} to {last}. The other stages stay visible but faded."
+next: Test yourself in the Academy quiz
+
+path:
+  title: The path
+  caption: >-
+    Each circle is a stage. Its size is the weeks of self-study, its colour the level. Hover a circle for what to
+    learn and the task that proves it; click it to open the stage below.
+  legend: Bright circles belong to your level. A green arrow joins two stages you have ticked.
+  pick: Open a stage
+  tip_learn: "Learn:"
+  tip_prove: "Prove it in GDELT Pulse:"
+  tip_done: You can explain this
+
+ranks:
+  must: Must-know
+  good: Good-to-know
+  watch: Watch
+
+panel:
+  learn: "In one line:"
+  files: "Files:"
+  lessons: Where the Academy teaches it
+  links: Learn more (checked links)
+  prev: "Rung below: {stage}"
+  next: "Rung above: {stage}"
+
+selfcheck:
+  title: Self-check
+  intro: >-
+    Tick a stage only when you could explain it to a classmate without notes. Nothing leaves your browser; the ticks
+    last for this session.
+  box: I can explain this to someone else
+  progress: "{n} of {total} stages explained"
+  gap: "The rule says: climb in order. You skipped {stages}. Go back and make sure you can explain it."
+  next: "Your next rung: {stage}"
+  all_done: All nine rungs explained. Now teach one of them to someone else.
+  reset: Clear my ticks
+
+radar:
+  title: Your skills
+  caption: >-
+    The dashed outline is what the stages of your level grow. The filled shape is what you can already explain. Each
+    axis is the share of that skill the whole roadmap teaches.
+  you: You (ticked stages)
+  focus: "Stages for {level}"
+  skills:
+    sql: SQL
+    modelling: Modelling
+    contracts: Contracts
+    semantics: Semantics
+    platform: Platform
+    ai: AI for analytics
+    agents: Agents
+    operations: Operations
+    specs: Specs
+
+trends:
+  title: What's new in 2026
+  caption: >-
+    Dated landmarks from December 2024 to December 2026. Hover for what changed; click to open the stage it belongs
+    to.
+  legend: Must-know items belong in your toolbox now. Watch items are real but young, or still unproven.
+  stage: "Stage: {stage}"
+  opened: "Opened {stage}"
+  items:
+    effective_agents:
+      short: Effective agents
+      title: "Anthropic: Building effective agents"
+      when: Dec 2024
+      what: Workflows versus agents, and the advice to use the simplest pattern that works.
+    trifecta:
+      short: Lethal trifecta
+      title: "Simon Willison: the lethal trifecta"
+      when: Jun 2025
+      what: Private data, untrusted content and a way out together let an attacker steal data.
+    context_engineering:
+      short: Context engineering
+      title: "Anthropic: Effective context engineering"
+      when: Sep 2025
+      what: Context is a small budget; give the model just what the task needs, just in time.
+    rule_of_two:
+      short: Rule of Two
+      title: "Meta: Agents Rule of Two"
+      when: Oct 2025
+      what: In one session an agent may have at most two of untrusted input, sensitive data and the power to act.
+    owasp_agentic:
+      short: OWASP Agentic
+      title: OWASP Top 10 for Agentic Applications
+      when: Dec 2025
+      what: A checklist of the ten biggest agent risks, from goal hijack to rogue agents.
+    aaif:
+      short: AAIF
+      title: Agentic AI Foundation
+      when: Dec 2025
+      what: The Linux Foundation takes over MCP and AGENTS.md as open standards.
+    agent_evals:
+      short: Agent evals
+      title: "Anthropic: Demystifying evals for AI agents"
+      when: Jan 2026
+      what: Tasks, trials, transcripts and graders; regression evals for every change.
+    osi:
+      short: OSI
+      title: Open Semantic Interchange
+      when: Jan 2026
+      what: A vendor-neutral format for metrics and dimensions, now Apache Ossie. Early, but moving fast.
+    harness_engineering:
+      short: Harness engineering
+      title: "OpenAI: Harness engineering"
+      when: Feb 2026
+      what: The engineer designs the environment around the agent; feedback loops matter more than prompts.
+    genie_code:
+      short: Genie Code
+      title: Databricks Genie Code
+      when: Mar 2026
+      what: An agent that builds and debugs pipelines. Its accuracy claims have no published method.
+    a2a:
+      short: A2A 1.0
+      title: Agent2Agent protocol 1.0
+      when: Mar 2026
+      what: A standard way for agents from different vendors to talk to each other.
+    ducklake:
+      short: DuckLake 1.0
+      title: DuckLake 1.0
+      when: Apr 2026
+      what: A table format whose metadata lives in a SQL database; small data with time travel.
+    genie_one:
+      short: Genie Agents GA
+      title: Genie One and Genie Agents
+      when: Jun 2026
+      what: Natural-language agents over governed tables; the agent never has more rights than the person asking.
+    mcp_spec:
+      short: MCP 2026-07-28
+      title: MCP specification 2026-07-28
+      when: Jul 2026
+      what: A stateless core and a fixed tool order, so prompt caches hit more often.
+    spec_kit:
+      short: Spec Kit 1.0
+      title: GitHub Spec Kit 1.0
+      when: Aug 2026
+      what: "A spec workflow for coding agents: constitution, specify, plan, tasks, implement."
+    agent_skills:
+      short: Agent Skills
+      title: Agent Skills join the AAIF
+      when: Oct 2026
+      what: SKILL.md becomes an open format; agents load a procedure only when they need it.
+    always_on:
+      short: Always-on agents
+      title: Always-on background data agents
+      when: Nov 2026
+      what: Agents that run on a schedule inside governance rules. Announced, not yet proven.
+    bird:
+      short: BIRD 83.6%
+      title: "BIRD text-to-SQL: 83.6%"
+      when: Dec 2026
+      what: The best system still trails humans (about 93%). Ground the model and measure it.
+
+takeaways:
+  - The path has nine rungs. Climb in order, and move up only when you can explain the rung below.
+  - Fundamentals first. Agents speed up SQL, pipelines, trust and meaning; they never replace them.
+  - Every stage is proven by doing, with one task in this repository, not by reading.
+  - Semantics, contracts and evals are what make an agent trustworthy on data.
+  - Watch the new things, but build on the must-know ones.
+
+stages:
+  foundations:
+    title: Foundations
+    weeks: 4–6 weeks
+    short: The tools every later stage uses. An agent can write SQL for you; only you can tell whether it is right.
+    learn: SQL, Python, Git and the command line.
+    prove: Query the gold tables in DuckDB and read how `run.py` builds the warehouse from start to end.
+    must:
+      - {name: SQL, why: "Joins, GROUP BY and window functions: the language every data tool and agent finally speaks."}
+      - {name: "Python, Git and the command line", why: "To read, change and version the code that moves data."}
+    good:
+      - {name: DuckDB on a laptop, why: Most data fits on one machine; DuckDB queries it in seconds.}
+    watch:
+      - {name: AI coding assistants, why: Useful once you can check their output; they don't replace the basics.}
+    links:
+      - {title: "Joe Reis: Where data engineering is heading in 2026", url: "https://joereis.substack.com/p/where-data-engineering-is-heading", kind: article}
+      - {title: "MotherDuck: Big Data is Dead", url: "https://motherduck.com/blog/big-data-is-dead/", kind: article}
+  pipelines:
+    title: Pipelines
+    weeks: 3 weeks
+    short: Moving data in reliably, layer by layer, without loading anything twice.
+    learn: Ingestion, the medallion layers, idempotent loads and scheduling.
+    prove: Trace one GDELT file from bronze to gold, using `meta.ingest_log` and the SQL in `4-pipelines/duckdb/`.
+    must:
+      - {name: "Medallion layers (bronze, silver, gold)", why: "Raw, cleaned and business-ready data, each in its own layer."}
+      - {name: "Idempotent, incremental loads", why: Running a load twice must not load the data twice.}
+    good:
+      - {name: "Declarative pipelines (Spark 4.1, Lakeflow)", why: You declare the tables; the engine works out the order and the refresh.}
+      - {name: Asset-based orchestration, why: "Run when the data arrives, not at a fixed hour."}
+    watch:
+      - {name: DuckLake and Iceberg v3, why: Table formats that add time travel and row lineage.}
+    links:
+      - {title: Spark Declarative Pipelines guide, url: "https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html", kind: docs}
+      - {title: Airflow 3.2 release, url: "https://airflow.apache.org/blog/airflow-3.2.0/", kind: article}
+      - {title: DuckLake 1.0 announcement, url: "https://duckdb.org/2026/04/13/ducklake-10.html", kind: article}
+  trust:
+    title: Trust
+    weeks: 2 weeks
+    short: Written promises about the data, checked on every load, so bad data stops before anyone sees it.
+    learn: Data contracts, quality tests and lineage.
+    prove: Add one check to `2-contracts/silver.events.yaml`, then break it with a chaos fault and watch it fire.
+    must:
+      - {name: Data contracts (ODCS), why: "A written promise about a table: its columns, its rules and its owner."}
+      - {name: Quality checks as code, why: Tests that run on every load and stop bad data.}
+    good:
+      - {name: Lineage (OpenLineage), why: "Where each column came from, so you can trace a failure back to its source."}
+    watch:
+      - {name: ODCS v3.1 and newer, why: Adds relationships and stricter validation; the tools are still catching up.}
+    links:
+      - {title: Open Data Contract Standard (ODCS), url: "https://bitol-io.github.io/open-data-contract-standard/latest/home", kind: docs}
+      - {title: "dbt: Data tests", url: "https://docs.getdbt.com/docs/build/data-tests", kind: docs}
+      - {title: OpenLineage documentation, url: "https://openlineage.io/docs/", kind: docs}
+  meaning:
+    title: Meaning
+    weeks: 2 weeks
+    short: Define every metric once, so people, dashboards and agents all get the same number.
+    learn: Dimensional modelling, the semantic layer and metric views.
+    prove: Add a metric to `3-semantics/ontology.yaml`, regenerate the layer and use it in a metric view.
+    must:
+      - {name: Star schema (Kimball), why: "One fact table with dimension tables around it: easy to query, hard to misread."}
+      - {name: Semantic layer and metric views, why: "One metric, one formula, used by every dashboard and agent."}
+    good:
+      - {name: Ontology and knowledge graph, why: "The concepts and how they relate, readable by people and machines."}
+    watch:
+      - {name: Open Semantic Interchange (Apache Ossie), why: A vendor-neutral format for metrics; early but moving fast.}
+    links:
+      - {title: Kimball dimensional modelling techniques, url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: article}
+      - {title: "Databricks: Metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+      - {title: Apache Ossie (OSI), url: "https://ossie.apache.org/", kind: docs}
+  platform:
+    title: Platform
+    weeks: 3 weeks
+    short: The same pipeline on a governed cloud platform, where the catalog decides who may read what.
+    learn: "Databricks: Lakeflow pipelines, Unity Catalog grants and Genie."
+    prove: Deploy `databricks.yml` on Databricks Free Edition, then tune `genie/instructions.md` and ask Genie a question.
+    must:
+      - {name: Unity Catalog permissions (GRANT), why: "The catalog, not the file, decides who may read what."}
+      - {name: Lakeflow pipelines and jobs, why: The managed way to run the same medallion layers on Databricks.}
+    good:
+      - {name: Genie Agents, why: Questions in plain language over governed tables.}
+      - {name: FinOps basics, why: "Cost is a design choice: an incremental refresh beats a full one."}
+    watch:
+      - {name: Always-on background data agents, why: "Announced, not yet proven: watch them before you depend on them."}
+    links:
+      - {title: "Databricks: Genie One, Genie Ontology and Genie Agents", url: "https://www.databricks.com/blog/introducing-genie-one-genie-ontology-and-genie-agents", kind: article}
+      - {title: "Databricks: Managed MCP servers", url: "https://docs.databricks.com/gcp/en/generative-ai/mcp/managed-mcp", kind: docs}
+  ai_analytics:
+    title: AI for analytics
+    weeks: 2 weeks
+    short: Let a model answer data questions, but grounded in your definitions and measured against known answers.
+    learn: Text-to-SQL, grounding, verified queries and execution-accuracy evals.
+    prove: Write ten questions with verified SQL on the gold tables, compare result sets, then delete one metric from `ontology.yaml` and watch the score drop.
+    must:
+      - {name: Grounding text-to-SQL in the semantic layer, why: The model must use defined metrics instead of guessing formulas.}
+      - {name: Execution-accuracy evals, why: "Compare the result rows with a verified answer, not the SQL text."}
+    good:
+      - {name: Verified queries as examples, why: Known-good questions and SQL that both teach and test the model.}
+    watch:
+      - {name: "Benchmarks (BIRD, Spider 2.0)", why: "Even the best systems miss: about 84% against about 93% for humans."}
+    links:
+      - {title: "dbt: Semantic layer vs text-to-SQL (2026)", url: "https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026", kind: article}
+      - {title: BIRD leaderboard, url: "https://bird-bench.github.io/", kind: tool}
+      - {title: Spider 2.0, url: "https://spider2-sql.github.io/", kind: paper}
+  agents:
+    title: Agents
+    weeks: 3 weeks
+    short: A model in a loop with tools, under rules the code enforces, not the prompt.
+    learn: The tool loop, risk levels, approval, MCP and context engineering.
+    prove: Add a READ tool to the analyst in `src/pulse/agents/team.py`, plus an eval case in `5-agents/evals/cases.yaml`.
+    must:
+      - {name: Workflow versus agent, why: "Use the simplest pattern that works: most tasks need a recipe, not a chef."}
+      - {name: Context engineering, why: "Give the model only what this task needs, stable parts first."}
+      - {name: Tool risk levels and approval, why: "READ, WRITE and EXTERNAL: the dangerous buttons need a human."}
+    good:
+      - {name: MCP as the tool interface, why: "One standard plug for tools, like USB-C."}
+      - {name: Skills (SKILL.md), why: Reusable procedures the agent loads only when it needs them.}
+    watch:
+      - {name: Managed agents, why: "Hosted loops and sandboxes (Claude Managed Agents, Agent Bricks): real, but young."}
+    links:
+      - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+      - {title: "Anthropic: Effective context engineering for AI agents", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+      - {title: "Anthropic: Demystifying evals for AI agents", url: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", kind: article}
+  operate:
+    title: Operate
+    weeks: 2 weeks
+    short: Keep it running. Agents detect and diagnose; people approve anything that changes the system.
+    learn: Observability, runbooks, self-healing with a human in the loop, cost budgets.
+    prove: Run the chaos relay (inject a fault, predict the check, approve the fix), then write a new runbook in `8-ops/runbooks/`.
+    must:
+      - {name: Observability and traces, why: "A flight recorder of every step, with its time and its cost."}
+      - {name: Runbooks with a human in the loop, why: "Detect, diagnose, propose; a person approves the fix."}
+    good:
+      - {name: Guardrails at four checkpoints, why: "Input, tool call, tool result and output are each checked."}
+      - {name: Write-audit-publish, why: Agents write to a sandbox; a review publishes.}
+    watch:
+      - {name: Classifier-approved auto mode, why: A model reviews each risky step; it lowers the risk but does not remove it.}
+    links:
+      - {title: "OpenAI: Harness engineering", url: "https://openai.com/index/harness-engineering/", kind: article}
+      - {title: "Ben Lorica: Data engineering in 2026", url: "https://gradientflow.substack.com/p/data-engineering-for-machine-users", kind: article}
+      - {title: OWASP Top 10 for Agentic Applications 2026, url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/", kind: docs}
+  specs:
+    title: Specs and teams
+    weeks: ongoing
+    short: Say precisely what to build, let agents build it, and review what they made. You stay accountable.
+    learn: Spec-driven development (Spec Kit, BMAD) and reviewing agent output.
+    prove: Write a spec in `1-specs/` for a new feature, let a coding agent build it, and review the result against the spec.
+    must:
+      - {name: Spec-driven development, why: Write the spec first; the agent builds from it.}
+      - {name: Reviewing agent output, why: "You stay accountable for correct data, whoever wrote the code."}
+    good:
+      - {name: AGENTS.md and Spec Kit 1.0, why: "The safety notice every coding agent reads, and a spec workflow."}
+    watch:
+      - {name: Multi-agent teams, why: Sub-agents help mainly to keep contexts small; claims that they replace engineers are hype.}
+    links:
+      - {title: GitHub Spec Kit, url: "https://github.github.com/spec-kit/", kind: tool}
+      - {title: Agent Skills, url: "https://agentskills.io/", kind: docs}
+      - {title: "MotherDuck: The year of the data intelligence engineer", url: "https://motherduck.com/blog/2026-the-year-of-the-data-intelligence-engineer/", kind: article}
+
+# My progress (the whole Academy, computed by progress.py) and the labs checklist.
+dashboard:
+  title: My progress
+  caption: >-
+    Every box you tick in the Academy counts here: sections, learn-more resources, labs, roadmap stages and book
+    chapters. A section or a stage weighs 3, a lab or a chapter 2, a link 1. Your ticks stay in this browser and in
+    the page address (?p=), so a reload or a bookmark keeps them.
+  gauge_title: Roadmap completed
+  counted: "{n} of {total} items ticked. 100% means you have covered every topic of the site and the Academy."
+  rings_title: By kind of item
+  ring_tip: "{kind}: {n} / {total} ticked (each counts {w})"
+  kinds:
+    concept: Sections
+    link: Resources
+    lab: Labs
+    stage: Stages
+    chapter: Chapters
+  areas_title: By skill area
+  areas_you: You
+  areas:
+    overview: Overview
+    data_engineering: Data engineering
+    semantics: Semantics
+    contracts: Contracts
+    ai_engineering: AI engineering
+    agents: Agents
+    safety: Safety
+    specs: Specs
+    practice: Practice
+  heat_title: "Academy pages: how far you are on each (click a cell to open the page)"
+  heat_tip: "{pct}% done · {n} / {total} items"
+  heat_click: Click to open this page
+  stage_fill: "{pct}% filled"
+  next_title: "Next best steps for {level}"
+  all_done: Everything is ticked. Teach one topic to someone else.
+  share_title: My progress link
+  share_caption: Copy this address to continue on another device or to show your progress. It holds only your ticks.
+  reset: Reset my progress
+  reset_confirm: "This clears all {n} ticks on every Academy page. It cannot be undone, unless you saved your progress link."
+  reset_yes: Yes, clear everything
+labs:
+  title: Labs and exercises
+  caption: Every hands-on task of the Academy in one checklist. Tick a lab when you have done it on your own copy of the repository.
+  open: Open the exercises on this page

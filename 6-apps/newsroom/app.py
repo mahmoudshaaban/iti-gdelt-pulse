@@ -52,12 +52,15 @@ local.ensure_warehouse()                                # first start: build the
 
 # The page list. Titles come from locales/<lang>/common.yaml (nav.*), so the menu follows the chosen language.
 # url_path is fixed in English, so a link to a page works in every language.
-NEWS = [("feed", ":material/feed:"), ("world_map", ":material/public:"), ("trends", ":material/trending_up:"),
+NEWS = [("feed", ":material/feed:"), ("explore", ":material/explore:"), ("knowledge_graph", ":material/hub:"),
+        ("world_map", ":material/public:"), ("trends", ":material/trending_up:"),
         ("outlook", ":material/insights:"), ("events_radar", ":material/radar:")]
 AGENTS = [("ask_analyst", ":material/forum:"), ("daily_briefing", ":material/summarize:"),
           ("chaos_ops", ":material/science:")]
-TRUST = [("data_trust", ":material/verified:")]
-ACADEMY = [("academy_start", ":material/flag:"), ("academy_foundations", ":material/layers:"),
+TRUST = [("data_trust", ":material/verified:"), ("lifecycle", ":material/autorenew:")]
+ACADEMY = [("academy_start", ":material/flag:"), ("academy_roadmap", ":material/route:"),
+           ("academy_demos", ":material/developer_board:"),
+           ("academy_foundations", ":material/layers:"),
            ("academy_ontology", ":material/hub:"), ("academy_contracts", ":material/handshake:"),
            ("academy_agents", ":material/smart_toy:"), ("academy_harness", ":material/shield:"),
            ("academy_specs", ":material/checklist:"),

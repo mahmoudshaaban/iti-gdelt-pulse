@@ -1,0 +1,892 @@
+# نصوص صفحة الأكاديمية "العرضان التقنيان: كيف بُنيا" (views/academy_demos.py).
+# المفاتيح نفسها والعناصر النائبة {placeholders} نفسها وأطوال القوائم وإجابات الاختبار في المواضع نفسها كما في ../en/academy_demos.yaml.
+# في كود Mermaid تُترجم التسميات بين علامات التنصيص فقط.
+concept: بيئتا تشغيل ومنتج واحد
+lesson: "المواصفات وعقود البيانات والأنطولوجيا والوكلاء أنفسهم يعملون على حاسوب محمول (DuckDB + Streamlit) وعلى Databricks (Lakeflow وUnity Catalog وطرق عرض المقاييس وGenie وAI/BI). تشرح هذه الصفحة العرضين خطوة بخطوة، فلا تحتاج إلى فتح مساحة عمل لتفهمهما."
+live: "في هذا العرض: شاهده مباشرة"
+files_involved: "الملفات المعنية:"
+link_lifecycle: "شاهد دورة حياة البيانات والوكلاء كاملة"
+link_learn: "افتح خريطة المشروع"
+next: "التالي: {page}"
+
+goals:
+  - "أن تشرح لماذا يمكن لمنتج بيانات واحد أن يعمل على بيئتي تشغيل، وما الملفات التي تتشاركانها دون تغيير."
+  - "أن تتتبع عرض الحاسوب المحمول من `python run.py build` حتى رابط Streamlit العام، خطوة بخطوة."
+  - "أن تتتبع عرض Databricks من الحزمة إلى مخطط المهمة: التجهيز وLakeflow والفحوص وطرق عرض المقاييس والوكلاء وGenie ولوحة المعلومات."
+  - "أن تقول بصدق ما الذي جرى تشغيله ومتى، وما الذي لم يُشغَّل بعد."
+  - "أن تعيد إنتاج العرضين بنفسك، وأن تعرف حدود Databricks Free Edition."
+  - "أن تسمّي ما يعلّمه النقل: SQL قابل للنقل، وحقل `engines` في العقد، والتكلفة، والحوكمة."
+
+map:
+  title: "ما الذي يعمل وأين"
+  intro: "كل مكوّنات العرضين على خريطة واحدة. تتبع الأعمدة البيانات بحسب اتجاه القراءة: المصادر، ثم الاستيعاب، ثم التحويل، ثم الفحوص، ثم الدلالات، ثم التقديم، ثم الوكلاء، ثم التنسيق. مرّر المؤشر فوق عقدة لترى ملفها وحالتها، وانقر عليها للتفاصيل."
+  legend: "الدائرة المصمتة جرى تشغيلها. والدائرة الباهتة ذات الحافة المتقطعة أو المنقّطة مكتوبة لكنها لم تُشغَّل بعد، أو منشورة لكنها لم تُفحص بالعين، أو لم تُبنَ بعد على Databricks."
+  pick: "انقر على عقدة في الخريطة لتقرأ ما تفعله، وأين ملفها، وهل جرى تشغيلها."
+  click_hint: "انقر للتفاصيل"
+  runtime_label: "بيئة التشغيل:"
+  status_label: "الحالة:"
+  file_label: "الملف:"
+  read_more: "اقرأ الشرح خطوة بخطوة"
+  runtimes:
+    laptop: "الحاسوب المحمول (DuckDB + Streamlit)"
+    both: "مشترك بين البيئتين"
+    databricks: "Databricks"
+  status:
+    tested: "مُختبَر دون اتصال على الحاسوب المحمول"
+    ran: "جرى تشغيله على Databricks Free Edition (30 و31 ديسمبر 2026)"
+    deployed: "منشور، ولم يُفحص بالعين بعد"
+    not_run: "مكتوب، ولم يُشغَّل بعد"
+    pending: "على الحاسوب المحمول فقط، والتكافؤ على Databricks معلّق (T65)"
+  nodes:
+    run_py:
+      name: "run.py"
+      desc: "نقطة دخول واحدة لكل أوامر الحاسوب المحمول: `app` و`build` و`ask` و`brief` و`chaos` و`triage` و`evals` و`contracts`. هو منسّق الحاسوب المحمول: يستدعي خط المعالجة والوكلاء والتطبيق بالترتيب الصحيح."
+    ingest:
+      name: "الاستيعاب إلى الطبقة البرونزية"
+      desc: "يفتح كل ملف zip من GDELT، ويقسم كل سطر عند علامة TAB، ويتحقق من عدد الأعمدة، ثم يُدخل الصفوف في `bronze.events` أو `bronze.gkg`. يحصل كل ملف على صف في السجل `meta.ingest_log`، فيتخطى التشغيل المتكرر الملفات المحمّلة، ويصبح الملف التالف صفًّا لا انهيارًا."
+    duckdb_sql:
+      name: "SQL الطبقتين الفضية والذهبية (DuckDB)"
+      desc: "يحوّل `20_silver.sql` الأنواع وينظّف ويزيل التكرار، ويبني `30_gold.sql` مخطط النجمة مع الجداول الجسرية، ويضيف `40_trends.sql` الحصص اليومية لكل موضوع ودولة. يعمل كل ملف بأمر `CREATE OR REPLACE TABLE`."
+    forecast:
+      name: "الاتجاهات والتوقع"
+      desc: "اتجاه Holt المخمَّد على الحصص الأسبوعية للمواضيع، ويُكتب في `gold.fct_topic_forecast` و`gold.topic_outlook`. موجود على الحاسوب المحمول فقط: خط معالجة Databricks لا يبني الفئات الفرعية والاتجاهات والتوقع بعد (المهمة T65)."
+    streamlit:
+      name: "مركز الأخبار على Streamlit"
+      desc: "واجهة القارئ: أحدث الأخبار، وخريطة العالم، والاتجاهات، والنظرة المستقبلية، ورادار الأحداث، والوكلاء، والثقة في البيانات، ومختبر الفوضى، وهذه الأكاديمية، بثلاث لغات مع سمة فاتحة وداكنة."
+    chaos:
+      name: "مختبر الفوضى"
+      desc: "يُتلف نسخة من ملف بإحدى طرق مسمّاة (zip تالف، انحراف المخطط، ملف فارغ، فيضان تكرار، قفزة في القيم الفارغة، عنوان مسموم). يكتشف كل عطل فحصٌ مسمّى في العقود، ويشخّصه الوكيل pipeline-ops."
+    evals:
+      name: "تقييمات الوكلاء (evals)"
+      desc: "اختبارات سلوك للوكلاء ولحارس SQL. تُهيّئ كل حالة البيئة، وتشغّل الوكيل بالمخطِّط المبرمج مسبقًا، وتقيّم مسار التنفيذ: الأدوات المستدعاة وغير المستدعاة، والكلمات في الإجابة، والاستشهادات."
+    cloud:
+      name: "Streamlit Community Cloud"
+      desc: "الرابط العام لعرض الحاسوب المحمول. السر `PULSE_PUBLIC_DEMO = \"1\"` يخفي Claude المباشر ويقفل مختبر الفوضى، لأن كل الزوار يتشاركون نسخة واحدة. بعد تغيير وحدة مشتركة يحتاج التطبيق إلى إعادة تشغيل (Reboot)."
+    sample:
+      name: "ملفات عيّنة GDELT"
+      desc: "العيّنة المحفوظة في المستودع داخل `data/sample/`: فترة 15 دقيقة كل 6 ساعات لمدة 7 أيام، للتغذيتين، مع الاحتفاظ بصف من كل صفين لكل دولة. تقرأ بيئتا التشغيل هذه الملفات نفسها."
+    specs:
+      name: "المواصفات"
+      desc: "الدستور والمواصفة والخطة والمهام وقابلية التتبع. تحدد ما يجب أن تفعله البيئتان، والمهمة T65 هي عمل التكافؤ المفتوح على Databricks."
+    pulse:
+      name: "حزمة pulse"
+      desc: "`src/pulse/`: محرك Python الذي تستورده البيئتان. للواجهة `Warehouse` دالة واحدة هي `query()`، ولها ثلاثة تطبيقات: DuckDB، ومستودع SQL في Databricks، وجلسة Spark."
+    quality:
+      name: "فحوص العقود (quality.py)"
+      desc: "يحوّل كل عقد YAML إلى فحوص SQL تعيد عددًا اسمه `bad`. يشغّلها الحاسوب المحمول بعد `build`، وعلى Databricks يشغّل الدفتر `20_quality.py` الكود نفسه عبر `load_checks('databricks')`."
+    contracts:
+      name: "عقود البيانات"
+      desc: "عقد YAML لكل جدول في `2-contracts/`. يمكن للعقد أن يذكر `engines`: يقول `gold.trends` القيمة `[duckdb]`، فتتخطاه مهمة Databricks حتى توجد تلك الجداول هناك."
+    semantics:
+      name: "الطبقة الدلالية والأنطولوجيا"
+      desc: "`ontology.yaml` و`domains.yaml` و`regions.yaml`: معنى كل كلمة وكل مقياس مكتوبًا مرة واحدة. تغذّي جداول `ref.*` في البيئتين، وطرق عرض المقاييس، وصفحات Unity Ontology، وملف OWL الخاص بـ OntoBricks."
+    agents:
+      name: "الوكلاء الثلاثة"
+      desc: "analyst والمشرف briefing وpipeline-ops، مع أدواتهم ومستويات المخاطر وحارس SQL وبوابة الموافقة. كود الوكلاء لا يعرف أي محرك يخاطب."
+    setup:
+      name: "00_setup"
+      desc: "ينشئ الكتالوج (إن كان مسموحًا)، والمخططات `meta ref bronze silver gold`، ووحدة التخزين `meta.files`، وجداول `ref.*` من الطبقة الدلالية."
+    stage:
+      name: "10_stage_files"
+      desc: "لا يستطيع Spark قراءة zip. يتحقق هذا الدفتر من كل ملف zip بالدالة `read_rows()` نفسها المستخدمة على الحاسوب المحمول، ويكتب الملفات السليمة في وحدة التخزين بصيغة `.tsv.gz`، ويسجّل كل ملف في `meta.ingest_log`."
+    lakeflow:
+      name: "خط معالجة Lakeflow"
+      desc: "ثلاثة ملفات SQL: جداول تدفق برونزية مع Auto Loader (`STREAM read_files`)، وطرق عرض مجسَّدة فضية مع اشتراطات الجودة، وطرق عرض مجسَّدة ذهبية. الجداول والأعمدة مطابقة لـ DuckDB."
+    dq_notebook:
+      name: "20_quality"
+      desc: "يشغّل كل فحص عقد ينطبق على Databricks ويكتب `meta.dq_results` بالأعمدة نفسها الموجودة على الحاسوب المحمول."
+    metric_views:
+      name: "طرق عرض المقاييس"
+      desc: "`gold.mv_events` و`gold.mv_articles`، مولَّدتان من `ontology.yaml`. تطلب لوحة المعلومات وGenie والناس `MEASURE(article_count)` فلا يمكن أن يخطئوا في الصيغة."
+    unity_ontology:
+      name: "مهمة Unity Ontology"
+      desc: "مهمة منفصلة تنشر صفحة مسودة (DRAFT) لكل مقياس ومجال ونوع CAMEO ومنطقة في Unity Ontology، ليراجعها خبير المجال. منشورة ولم تُشغَّل بعد."
+    ontobricks:
+      name: "OntoBricks"
+      desc: "مختبر اختياري: استيراد ملف OWL المولَّد وربطه بالجداول الذهبية للحصول على رسم بياني معرفي يُستعلَم عنه بلغة SPARQL. لم يُشغَّل بعد، ويحتاج إلى Apps وخدمات أخرى قد لا تتوفر في Free Edition."
+    dashboard:
+      name: "لوحة معلومات AI/BI"
+      desc: "مركز الأخبار في صورة لوحة معلومات AI/BI، معرَّفة في ملف `.lvdash.json` واحد وتنشرها الحزمة: صفحات News Hub وEvents radar وData trust مع عوامل تصفية عامة. منشورة ولم تُفحص بالعين بعد."
+    genie:
+      name: "مساحة Genie"
+      desc: "صندوق محادثة فوق الجداول الذهبية وطرق عرض المقاييس. تعليماتها وأمثلة SQL والأسئلة النموذجية ملفات في `genie/`. ليس لمساحات Genie مورد في الحزمة، لذا تُنشأ يدويًّا أو عبر سطر الأوامر. لم تُشغَّل بعد."
+    agents_nb:
+      name: "30_agents"
+      desc: "يشغّل الوكلاء الثلاثة أنفسهم على `SparkWarehouse`، بالمخطِّط المبرمج مسبقًا افتراضيًّا. الموافقة على إعادة التحميل هي معامل المهمة `approve_reingest`، وقيمته الافتراضية false."
+    job:
+      name: "gdelt_pulse_job"
+      desc: "مهمة واحدة بست مهام فرعية بالترتيب: setup ثم stage_files ثم pipeline ثم quality ثم semantic_layer ثم agents. جرى تشغيلها بنجاح كل المهام الفرعية على Free Edition في 30 ديسمبر 2026، ثم مجددًا في 31 ديسمبر 2026."
+    bundle:
+      name: "databricks.yml (الحزمة)"
+      desc: "حزمة الأتمتة التصريحية (Declarative Automation Bundle، سابقًا Asset Bundle): المتغيرات والتضمينات واستثناءات المزامنة والهدف dev. يرفع الأمر `databricks bundle deploy` المجلدات المشتركة وينشئ خط المعالجة والمهام ولوحة المعلومات."
+
+sections:
+  two_runtimes:
+    title: "منتج واحد وبيئتا تشغيل"
+    summary: "المواصفات والعقود والدلالات والوكلاء وبيانات العيّنة كلها ملفات. أما المحرك تحتها فتفصيل يمكن استبداله."
+    beginner:
+      body: |
+        تخيّل **وصفة طبخ** تُطهى في مطبخين. في البيت لديك موقد صغير، وفي المطعم أفران صناعية ورئيس طهاة وغرفة تبريد.
+        الوصفة والمكونات واختبار المذاق واحدة، ولا يتغير إلا العتاد.
+
+        يعمل GDELT Pulse بالطريقة نفسها:
+
+        - **الوصفة** هي الملفات التي تقرؤها كل بيئة تشغيل: المتطلبات (`1-specs/`)، وعقود البيانات (data contracts)
+          في `2-contracts/`، ومعنى الكلمات والمقاييس (`3-semantics/`)، والوكلاء (`src/pulse/agents/` و`5-agents/`)،
+          وملفات عيّنة GDELT (`data/sample/`).
+        - **مطبخ البيت** هو حاسوبك المحمول: DuckDB وملف قاعدة بيانات واحد وتطبيق Streamlit. مجاني، يعمل دون اتصال، بأمر واحد.
+        - **المطعم** هو Databricks: كتالوج Unity Catalog للتخزين والصلاحيات، وخط معالجة (pipeline) من Lakeflow،
+          وطرق عرض المقاييس (metric views)، ولوحة معلومات AI/BI، وGenie، والمهام (Jobs)، وكلها تُنشر بحزمة واحدة.
+
+        ينتج المطبخان **الجداول الذهبية نفسها بالأسماء والأعمدة نفسها**، لذلك تعمل الفحوص والمقاييس والوكلاء أنفسهم على
+        البيئتين. تُظهر الخريطة أعلاه أين يقع كل جزء.
+      links:
+        - {title: "Databricks: What is a medallion architecture?", url: "https://www.databricks.com/glossary/medallion-architecture", kind: article}
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+    intermediate:
+      body: |
+        ينجح النقل بفضل ثلاثة قرارات تصميمية:
+
+        1. **واجهة واحدة للمحرك.** يعرّف `src/pulse/core/warehouse.py` الواجهة `Warehouse` بدالة واحدة هي `query(sql)`،
+           وتطبّقها `DuckDBWarehouse` و`DatabricksWarehouse` و`SparkWarehouse`. لا تستدعي فحوص العقود وأدوات الوكلاء
+           إلا `query()`.
+        2. **SQL قابل للنقل.** لا يختلف SQL الطبقتين الفضية والذهبية بين المحركين إلا في ثلاث دوال (التواريخ، وفك
+           القوائم، واستثناء الأعمدة). يسردها الجدول أدناه.
+        3. **المعنى في ملفات.** تُحمَّل جداول `ref.*` (الدول والمجالات وقواعد المواضيع ورموز CAMEO) من
+           `3-semantics/*.yaml` في البيئتين بدوال Python نفسها.
+
+        يختلف كل ما تقوم به المنصة نيابة عنك: كيف تصل الملفات (سجل أم Auto Loader)، وكيف تُحدَّث الجداول (إعادة بناء
+        كاملة أم طرق عرض مجسَّدة)، وأين تُطبَّق القواعد (بعد التحميل أم اشتراطات الجودة (expectations) أثناءه)، ومن
+        يحق له قراءة ماذا (مقبض ملف للقراءة فقط أم صلاحيات Unity Catalog)، وكيف يُنشر (`python run.py` أم
+        `databricks bundle deploy`).
+      links:
+        - {title: "Databricks: What is Unity Catalog?", url: "https://docs.databricks.com/aws/en/data-governance/unity-catalog/", kind: docs}
+        - {title: "Wikipedia: Hexagonal architecture (ports and adapters)", url: "https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)", kind: article}
+    advanced:
+      body: |
+        - **المنافذ والمحوّلات (ports and adapters).** `Warehouse` منفذ، والأصناف الثلاثة محوّلات. يتلقى `Context`
+          الخاص بالوكلاء مستودعًا ومجلد عزل (sandbox) ومجلدات إدخال ودالة إعادة تحميل ومصنع نماذج ودالة موافقة. يملأ
+          الحاسوب المحمول والدفتر هذه الحقول الستة بطريقتين مختلفتين، أما كود الوكلاء فواحد.
+        - **المشترك يعني دون تغيير، لا نسخة.** جذر الحزمة هو `iti-gdelt-pulse/`، لذلك يرفع `databricks bundle deploy`
+          المجلدات نفسها: `src/pulse/` و`2-contracts/` و`3-semantics/` و`data/sample/`. لا توجد نسخة ثانية قد تنحرف.
+        - **التكافؤ خاصية مُختبَرة لا أمنية.** عند ترجمة SQL الطبقتين في Databricks آليًّا إلى DuckDB، ينتج الطبقة
+          الذهبية نفسها صفًّا بصف على العيّنة، وطابق التشغيل في مساحة العمل كل أعداد الصفوف والمقاييس في DuckDB.
+        - **حيث لا يتحقق التكافؤ بعد، يُعلَن ذلك.** الفئات الفرعية والاتجاهات والتوقع موجودة في DuckDB فقط. يقول عقدها
+          `engines: [duckdb]`، فتتخطاه مهمة Databricks عمدًا بدل أن تفشل (T65).
+      links:
+        - {title: "Databricks: Declarative Automation Bundles", url: "https://docs.databricks.com/aws/en/dev-tools/bundles/", kind: docs}
+        - {title: "Open Data Contract Standard (ODCS)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_contracts, section: engines}
+      - {page: academy_ontology, section: semantic_layer}
+
+  laptop_demo:
+    title: "عرض الحاسوب المحمول خطوة بخطوة"
+    summary: "أمر واحد يبني الطبقات البرونزية والفضية والذهبية في DuckDB، ويشغّل كل فحوص العقود، ويفتح مركز الأخبار على Streamlit."
+    beginner:
+      body: |
+        على الحاسوب المحمول، منتج البيانات كله مجلد واحد وأمر واحد:
+
+        ```bash
+        python run.py
+        ```
+
+        يبني ملف قاعدة بيانات صغيرًا (`data/warehouse/gdelt.duckdb`) من عيّنة GDELT في نحو 9 ثوانٍ، ويفحص البيانات
+        مقابل عقودها، ثم يفتح مركز الأخبار في متصفحك. لا شيء يكلّف مالًا: يؤدي دور الوكلاء **مخطِّط مبرمج مسبقًا**
+        (scripted planner) يعطي الإجابة نفسها في كل مرة.
+
+        تتبع الخطوات العشر أدناه البيانات من الملفات إلى الرابط العام. افتح كل خطوة: تعرض الكود الحقيقي الذي تتحدث
+        عنه، مقروءًا مباشرة من المستودع.
+      links:
+        - {title: "Streamlit documentation", url: "https://docs.streamlit.io/", kind: docs}
+        - {title: "GDELT 2.0 data and codebooks", url: "https://www.gdeltproject.org/data.html", kind: docs}
+    intermediate:
+      body: |
+        تفتح الدالة `pipeline.build()` في `src/pulse/pipelines/build.py` قاعدة DuckDB بوصفها الكاتب الوحيد، وتنفّذ
+        خمس خطوات:
+
+        1. **التهيئة:** المخططات `meta ref bronze silver gold` والجداول البرونزية إن لم تكن موجودة.
+        2. **البيانات المرجعية:** جداول `ref.*` من `3-semantics/*.yaml`.
+        3. **الاستيعاب (ingestion):** يُتخطى كل ملف يقول السجل إنه `loaded`، وإلا تقرر `read_rows()` إحدى الحالات
+           `loaded` أو `empty` أو `corrupt` أو `schema_drift`.
+        4. **التحويل:** ملفات SQL في `4-pipelines/duckdb/` بترتيب أسمائها، ثم التوقع.
+        5. **الفحص:** كل فحوص العقود، وتُكتب النتائج في `meta.dq_results`.
+
+        الدالة `build()` لا يتغير ناتجها بالتكرار (idempotent): شغّلها مرتين فلن يحمّل التشغيل الثاني شيئًا جديدًا وسيعطي
+        الأعداد نفسها. يستدعيها التطبيق مرة واحدة لكل عملية (`ensure_warehouse`)، فيبني كل نشر جديد مستودعه الخاص.
+      links:
+        - {title: "Fundamentals of Data Engineering (O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+        - {title: "Forecasting: Principles and Practice, Holt's linear trend", url: "https://otexts.com/fpp3/holt.html", kind: book}
+    advanced:
+      body: |
+        - **التنسيق على الحاسوب المحمول Python بسيط.** يستدعي `run.py` الدوال بالترتيب، ولا يوجد مجدول. هذا يكفي لكاتب
+          واحد على جهاز واحد، ويُبقي الدرس مرئيًّا. على Databricks تتولى المهمة (Job) هذا الدور.
+        - **إعادة بناء كاملة عمدًا.** تُعاد الطبقتان الفضية والذهبية في كل تشغيل. هذا سريع للعيّنة وسهل الفهم، أما على نطاق
+          واسع فتنتقل إلى نماذج تزايدية (تفعلها Databricks بطرق العرض المجسَّدة).
+        - **الرابط العام هو التطبيق نفسه مع إيقاف ميزتين.** على Streamlit Community Cloud يتشارك كل الزوار نسخة واحدة،
+          لذلك يخفي `PULSE_PUBLIC_DEMO = "1"` ما يكلّف مالًا (Claude المباشر) أو يغيّر بيانات مشتركة (مختبر الفوضى).
+          المستودع هو النشر: كل دفع (push) يعيد النشر، وتغيير وحدة مشتركة يحتاج إلى **إعادة تشغيل (Reboot)** التطبيق
+          ليعيد Python تحميلها.
+        - **الوضع المباشر مفتاح لا تفرّع.** تعيد `make_llm_factory(live)` المخطِّط المبرمج مسبقًا أو `ClaudeLLM`، وكل ما
+          عدا ذلك (الأدوات والحارس والموافقة ومسار التنفيذ) هو الكود نفسه.
+      links:
+        - {title: "Streamlit Community Cloud", url: "https://docs.streamlit.io/deploy/streamlit-community-cloud", kind: docs}
+        - {title: "Streamlit: Secrets management", url: "https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_agents, section: agents_in_demo}
+
+  databricks_demo:
+    title: "عرض Databricks خطوة بخطوة"
+    summary: "تنشر حزمة واحدة خط معالجة Lakeflow وستة دفاتر ومهمتين ولوحة معلومات، وتشغّل مهمة واحدة العرض كله على حوسبة بلا خوادم."
+    beginner:
+      body: |
+        على Databricks يبني المنتجَ نفسه **مهمة واحدة** (job)، أي قائمة من المهام الفرعية تعمل بالترتيب. تنشرها بأمرين
+        وتشغّلها بثالث:
+
+        ```bash
+        databricks bundle deploy --var catalog=workspace
+        databricks bundle run gdelt_pulse_job --var catalog=workspace
+        ```
+
+        تهيّئ المهمة الكتالوج، وتضع ملفات GDELT في مجلد تخزين يسمى **وحدة تخزين (volume)**، وتشغّل **خط معالجة** يبني
+        الطبقات البرونزية والفضية والذهبية، وتشغّل فحوص العقود نفسها الموجودة على الحاسوب المحمول، وتنشئ **طريقتي عرض
+        للمقاييس**، وتشغّل الوكلاء الثلاثة أنفسهم. تعرض **لوحة معلومات** الأخبار، ويتيح **Genie** للناس طرح الأسئلة
+        بلغة طبيعية.
+
+        تشرح الخطوات الإحدى عشرة أدناه كل جزء بالكود الحقيقي. لا تحتاج إلى مساحة عمل لتتابعها.
+      links:
+        - {title: "Databricks Free Edition", url: "https://docs.databricks.com/aws/en/getting-started/free-edition", kind: docs}
+        - {title: "Databricks: Lakeflow Jobs", url: "https://docs.databricks.com/aws/en/jobs/", kind: docs}
+    intermediate:
+      body: |
+        | مكوّن Databricks | ما يفعله هنا | الملف |
+        |---|---|---|
+        | الحزمة (bundle) | تعلن المتغيرات (`catalog` و`secret_scope` و`warehouse_id`)، وتضمّن الموارد، وترفع المجلدات المشتركة | `databricks.yml` |
+        | وحدة التخزين (volume) | `/Volumes/<catalog>/meta/files/` مع `landing/` و`raw/` و`faults/` لكل تغذية، و`sandbox/` | `00_setup.py` |
+        | Auto Loader | `STREAM read_files(..., format => 'text')`: يُقرأ كل ملف مجهَّز مرة واحدة بالضبط | `pipeline/01_bronze.sql` |
+        | اشتراطات الجودة (expectations) | قواعد داخل خط المعالجة: تحذير، أو إسقاط الصف، أو إيقاف التحديث | `pipeline/02_silver.sql` و`03_gold.sql` |
+        | طرق العرض المجسَّدة (materialized views) | الطبقتان الفضية والذهبية، يحدّثهما خط المعالجة بترتيب الاعتماديات | `pipeline/02_silver.sql` و`03_gold.sql` |
+        | فحوص العقود | الفحوص نفسها الموجودة على الحاسوب المحمول، للعقود التي تنطبق على Databricks | `notebooks/20_quality.py` |
+        | طرق عرض المقاييس | صيغة واحدة لكل مقياس للوحة المعلومات وGenie والناس | `notebooks/25_semantic_layer.py` |
+        | لوحة معلومات AI/BI | مركز الأخبار في صورة كود | `dashboard/gdelt_news_hub.lvdash.json` |
+        | Genie | أسئلة بلغة طبيعية فوق الطبقة الذهبية، توجّهها تعليمات وأمثلة SQL | `genie/` |
+
+        "**الاشتراطات تمنع، والعقود تكتشف**": تُسقط الاشتراطات الصفوف السيئة أثناء التحميل، ثم تنظر فحوص العقود إلى
+        النتيجة من الخارج (الاكتمال، والمطابقة، والرموز المجهولة).
+      links:
+        - {title: "Databricks: Lakeflow Spark Declarative Pipelines", url: "https://docs.databricks.com/aws/en/dlt/", kind: docs}
+        - {title: "Databricks: Manage data quality with expectations", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+        - {title: "Databricks: What is Auto Loader?", url: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/", kind: docs}
+    advanced:
+      body: |
+        - **لماذا التجهيز أصلًا؟** لا يستطيع Spark قراءة zip. يتحقق `10_stage_files` من كل ملف zip بدالة `read_rows()`
+          الخاصة بالحاسوب المحمول، ويكتب الملفات السليمة بصيغة `.tsv.gz`. لا تصل الملفات التالفة إلى الطبقة البرونزية
+          أبدًا، بل إلى السجل فقط.
+        - **لماذا `format => 'text'` و`split()`؟** لا تستخدم GDELT علامات التنصيص لحماية الحقول. قارئ CSV سيدمج الأعمدة
+          عندما يحتوي عنوان على علامة تنصيص، لذلك تقرأ الطبقة البرونزية كل سطر نصًّا وتقسمه عند TAB، تمامًا كالحاسوب المحمول.
+        - **جداول التدفق أم طرق العرض المجسَّدة.** الطبقة البرونزية تُلحَق بها البيانات فقط، فيضمن جدول التدفق
+          (streaming table) مع نقاط التحقق استيعاب كل ملف مرة واحدة بالضبط. أما الطبقة الفضية فتزيل التكرار بـ
+          `ROW_NUMBER()` على كل الصفوف، وهذا يحتاج إلى طريقة عرض مجسَّدة.
+        - **الربط في طريقة عرض المقاييس يجب أن يكون متعدد إلى واحد.** قد يغطي المقال عدة مجالات، لذلك لا يُربط الجدول
+          الجسري (bridge table) في `mv_articles` (لأنه سيضخّم الأعداد). يستخدم Genie والوكلاء الجدول الجسري لسؤال "أي مجال".
+        - **دروس من التشغيل الحقيقي:** لا تقبل خطوط المعالجة إلا أنماط `**`، وتفك مساحة العمل ضغط ملفات .zip عند الرفع
+          (`repack_sample` يعيد ضغطها)، ولا تقبل وحدات التخزين إلا كتابة الملف كاملًا دفعة واحدة، ويرفض Spark
+          `IN (subquery)` داخل `ORDER BY`، ويربط Spark معاملات `?` عبر `spark.sql(sql, args=...)`.
+      links:
+        - {title: "Databricks: read_files table-valued function", url: "https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files", kind: docs}
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+        - {title: "Databricks: AI/BI Genie", url: "https://docs.databricks.com/aws/en/genie/", kind: docs}
+        - {title: "Databricks: AI/BI dashboards", url: "https://docs.databricks.com/aws/en/dashboards/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: batch_streaming}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_ontology, section: metrics}
+
+  status:
+    title: "ما الذي جرى تشغيله وما التالي"
+    summary: "حالة صادقة: جرى تشغيل مهمة Databricks الرئيسية على Free Edition، ولم يُشغَّل بعد Genie ومهمة الأنطولوجيا وOntoBricks وClaude المباشر وتكافؤ الاتجاهات."
+    beginner:
+      body: |
+        لا يفيد العرض إلا إذا قال الحقيقة عن نفسه. هذه هي الحالة ببساطة، مع التواريخ.
+
+        - **عرض الحاسوب المحمول** تختبره يوميًّا مئات الاختبارات دون اتصال، وتقييمات الوكلاء، وكل فحوص العقود. ويعمل
+          أيضًا على رابط Streamlit عام.
+        - **مهمة Databricks** جرى تشغيلها على Databricks **Free Edition** في **30 ديسمبر 2026**، ثم مجددًا في
+          **31 ديسمبر 2026** بعد نقل الكود إلى حزمة فرعية لكل طبقة. نجحت كل المهام الفرعية، ونجحت كل فحوص العقود،
+          وطابقت أعداد الصفوف الحاسوبَ المحمول.
+        - **لم يُشغَّل بعد:** مساحة Genie، ومهمة Unity Ontology، وOntoBricks، وفحص لوحة المعلومات بالعين، وClaude
+          المباشر على أي من البيئتين (يكلّف مالًا، فينتظر موافقة صاحب المشروع).
+        - **لم يُبنَ بعد على Databricks:** الفئات الفرعية والاتجاهات والتوقع (المهمة T65).
+      links:
+        - {title: "Databricks Free Edition limitations", url: "https://docs.databricks.com/aws/en/getting-started/free-edition-limitations", kind: docs}
+    intermediate:
+      body: |
+        كلمات الحالة المستخدمة في هذه الصفحة وعلى الخريطة:
+
+        - **مُختبَر**: يعمل دون اتصال في التكامل المستمر أو عبر `python run.py`، بنتيجة يمكنك تكرارها.
+        - **جرى تشغيله**: عمل على مساحة عمل Databricks حقيقية، والنتيجة مسجّلة في `7-platforms/databricks/README.md`.
+        - **منشور**: أنشأه `bundle deploy` في مساحة العمل، لكن لم ينظر إليه أحد بالعين.
+        - **لم يُشغَّل**: الكود والتعليمات موجودة، لكنها لم تعمل قط على مساحة عمل.
+        - **معلّق**: لم يُبنَ بعد، والمهمة مفتوحة في `1-specs/tasks.md`.
+
+        يسرد الجدول أدناه كل بند مع تاريخه ودليله. المصدر هو `TODO.md` وملف README الخاص بـ Databricks.
+      links:
+        - {title: "Hamel Husain: Your AI product needs evals", url: "https://hamel.dev/blog/posts/evals/", kind: article}
+    advanced:
+      body: |
+        - **عدد الفحوص يتغير مع العقود.** نجحت التشغيلات المسجّلة في 101 من 101 فحص على Databricks. العقود المضافة بعدها
+          (مثل فحص العناوين المسمومة) ترفع العدد الذي سيفحصه التشغيل التالي، ويحسبه المربع تحت الجدول من الملفات الآن.
+        - **النتيجة المسجّلة ليست ضمانًا للتشغيل التالي.** تتغير مساحة العمل وبيئة التشغيل وسطر الأوامر. لهذا يحتفظ ملف
+          README بالتاريخ وإصدار سطر الأوامر (1.34.0) والكتالوج (`workspace`) بجانب النتيجة.
+        - **قرار مفتوح:** فحوص الأخطاء الفاشلة تُسجَّل نتائجها فقط اليوم، ولا تُفشل مهمة Databricks. لم يُحسم بعد هل يجب
+          أن تفعل ذلك (`TODO.md`).
+        - **خطة التكافؤ (T65):** نقل `40_trends.sql` والتوقع إلى خط المعالجة، ثم حذف `engines: [duckdb]` من
+          `gold.trends.yaml`، لتفحص مهمة Databricks تلك الجداول أيضًا.
+      links:
+        - {title: "Martin Fowler: Continuous Integration", url: "https://martinfowler.com/articles/continuousIntegration.html", kind: article}
+    see_also:
+      - {page: academy_specs, section: traceability}
+      - {page: academy_contracts, section: engines}
+
+  reproduce:
+    title: "أعد إنتاجه بنفسك"
+    summary: "الحاسوب المحمول: ثلاثة أوامر دون حساب. Databricks: مساحة عمل Free Edition وسطر الأوامر 1.x ومتغير واحد."
+    beginner:
+      body: |
+        **على حاسوبك المحمول** تحتاج إلى Python 3.11 أو أحدث. من المجلد `iti-gdelt-pulse/`:
+
+        1. `python -m pip install -r requirements.txt`
+        2. `python run.py` يبني المستودع ويفتح التطبيق.
+        3. جرّب `python run.py contracts` و`python run.py evals` ومختبر الفوضى (الأوامر في المربع أدناه).
+
+        **على Databricks** تحتاج إلى مساحة عمل مجانية وسطر أوامر Databricks:
+
+        1. سجّل في **Databricks Free Edition**.
+        2. ثبّت Databricks CLI بالإصدار 1.x، وسجّل الدخول بالأمر `databricks auth login`.
+        3. انشر وشغّل مع `--var catalog=workspace` (لا تستطيع Free Edition إنشاء كتالوج جديد من الكود).
+      links:
+        - {title: "Databricks Free Edition: sign up", url: "https://www.databricks.com/learn/free-edition", kind: tool}
+        - {title: "Databricks CLI: install", url: "https://docs.databricks.com/aws/en/dev-tools/cli/install", kind: docs}
+    intermediate:
+      body: |
+        بعد تشغيل المهمة، اطّلع على النتائج في مساحة العمل:
+
+        - **البيانات:** Catalog ثم `<catalog>` ثم `gold`. افتح `fct_articles` وتبويب تتبع النَّسب (lineage).
+        - **خط المعالجة:** Pipelines ثم `gdelt_pulse_pipeline`: المخطط وتبويب جودة البيانات لكل جدول.
+        - **الفحوص:** `SELECT * FROM <catalog>.meta.dq_results ORDER BY passed, severity`.
+        - **لوحة المعلومات:** Dashboards ثم *GDELT Pulse - News Hub* ثم Publish.
+        - **مخرجات الوكلاء:** الموجز في `/Volumes/<catalog>/meta/files/sandbox/`.
+
+        يعمل مختبر الفوضى على Databricks أيضًا: شغّل المهمة مع `--params inject_fault=corrupt_zip`، ثم مع
+        `--params approve_reingest=true` لتعطي "نعم" البشرية.
+      links:
+        - {title: "Databricks: Bundle commands", url: "https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands", kind: docs}
+    advanced:
+      body: |
+        - **`mode: development`** يضيف البادئة `[dev <اسمك>]` إلى كل مورد ويوقف الجداول الزمنية، فيتشارك عدة طلاب مساحة
+          عمل واحدة دون تعارض.
+        - **مرّر `--var catalog=...` نفسه إلى `deploy` و`run`.** يأتي منه كل من `dataset_catalog` في لوحة المعلومات
+          ومعامل المهمة، وأي اختلاف يعطي الخطأ "table not found".
+        - **الوكلاء المباشرون** يحتاجون إلى مفتاح Anthropic في نطاق أسرار (`gdelt_pulse`، والمفتاح `anthropic_api_key`)،
+          لا في الكود أبدًا، ويقرؤه الدفتر بـ `dbutils.secrets.get`. وهذا يكلّف مالًا.
+        - **حل المشكلات:** في ملف README الخاص بـ Databricks جدول بأخطاء حقيقية وحلولها (سطر أوامر قديم، أنماط glob،
+          ملفات zip مفكوكة، البحث عن المستودع).
+      links:
+        - {title: "Databricks: Secret management", url: "https://docs.databricks.com/aws/en/security/secrets/", kind: docs}
+    see_also:
+      - {page: academy_start, section: how_we_built_it}
+      - {page: academy_harness, section: approval_fatigue}
+
+  why_two:
+    title: "لماذا بيئتا تشغيل؟"
+    summary: "نقل منتج البيانات أفضل اختبار لتصميمه: ما ينتقل دون تغيير كان مصممًا جيدًا."
+    beginner:
+      body: |
+        لماذا نبني الشيء نفسه مرتين؟ لأن **النقل** يكشف مما يتكوّن الشيء.
+
+        - ما انتقل إلى Databricks **دون تغيير** (العقود والدلالات والوكلاء وبيانات العيّنة) كان مكتوبًا ملفات بسيطة
+          بقواعد واضحة. هذا تصميم جيد.
+        - ما وجب **إعادة كتابته** (ثلاث دوال SQL، وتجهيز الملفات، والنشر) هو الجزء المرتبط بالمنصة. والآن تعرف مكانه بالضبط.
+
+        يلتقي الطلاب في العمل بالعالمين: حاسوب محمول أو خادم صغير للنماذج الأولية، ومنصة مُدارة للفرق والصلاحيات
+        والتوسع. يُظهر هذا العرض أنك تتعلم الأفكار مرة واحدة وتستخدمها في كليهما.
+      links:
+        - {title: "Fundamentals of Data Engineering (O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+    intermediate:
+      body: |
+        أربعة دروس يأخذها الطالب من النقل:
+
+        1. **SQL قابل للنقل.** أبقِ التحويلات في SQL بسيط واعزل الدوال الخاصة بكل محرك. هنا القائمة ثلاث دوال:
+           التواريخ، وفك القوائم، واستثناء الأعمدة.
+        2. **العقود تعرف محركاتها.** يتيح الحقل الاختياري `engines` أن يظهر جدول جديد على بيئة تشغيل أولًا دون كسر الأخرى.
+        3. **نموذج التكلفة يتغير.** الحاسوب المحمول مجاني ويعمل دون اتصال، أما Databricks فتحاسب على الحوسبة بلا خوادم
+           (serverless) بحسب الاستخدام (وFree Edition مجانية ضمن حصص محددة). التصميم الذي يعيد بناء كل شيء في كل تشغيل
+           رخيص على الحاسوب المحمول ومكلف على نطاق واسع.
+        4. **الحوكمة تنتقل إلى المنصة.** على الحاسوب المحمول تعني "للقراءة فقط" مقبض ملف للقراءة فقط. وعلى Databricks
+           تعني صلاحيات Unity Catalog ونطاقات الأسرار وتتبع النَّسب دون جهد إضافي.
+      links:
+        - {title: "Databricks: Serverless compute", url: "https://docs.databricks.com/aws/en/compute/serverless/", kind: docs}
+    advanced:
+      body: |
+        - **الدفاع متعدد الطبقات يصمد بعد النقل.** يبقى حارس SQL يعمل داخل أدوات الوكلاء على Databricks، ويضيف
+          `GRANT SELECT` في Unity Catalog خطًّا ثانيًا لا يمكن للحاسوب المحمول توفيره.
+        - **التحميل التزايدي ميزة منصة.** يتخطى سجل الحاسوب المحمول الملفات، وتفعل نقاط تحقق Auto Loader ذلك على نطاق
+          واسع، وتُحدَّث طرق العرض المجسَّدة تزايديًّا حين يمكن. الوعد نفسه بآلية مختلفة.
+        - **الدلالات تصبح أصولًا محكومة.** على الحاسوب المحمول الأنطولوجيا ملف YAML يقرؤه الكود. وعلى Databricks يصبح
+          ملف YAML نفسه طرق عرض للمقاييس ومسودات صفحات في Unity Ontology وملف OWL: مصدر واحد ومخرجات محكومة متعددة.
+        - **النقل مواصفة هو الآخر.** تحوّل قائمة تحقق التكافؤ (TECHNICAL.md 4.6) عبارة "أبقِ الاثنين متزامنين" إلى خطوات
+          يتبعها شخص أو وكيل برمجة ويتحقق منها المراجع.
+      links:
+        - {title: "Databricks: Unity Catalog lineage", url: "https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: incremental}
+      - {page: academy_harness, section: checkpoints}
+      - {page: academy_ontology, section: knowledge_graph}
+
+diagrams:
+  laptop_arch:
+    title: "الحاسوب المحمول: DuckDB + Streamlit"
+    code: |
+      flowchart LR
+        S[("ملفات عيّنة GDELT")] --> I["ingest.py: الطبقة البرونزية + السجل"]
+        SEM["3-semantics: الجداول المرجعية"] --> G
+        I --> SV["20_silver.sql"]
+        SV --> G["30_gold.sql + 40_trends.sql"]
+        G --> F["forecast.py"]
+        G --> Q{"quality.py: فحوص العقود"}
+        C["2-contracts"] --> Q
+        G --> AG["الوكلاء: analyst وbriefing وpipeline-ops"]
+        F --> APP["مركز الأخبار على Streamlit"]
+        Q --> APP
+        AG --> APP
+        APP --> CL(["Streamlit Community Cloud"])
+    caption: "عملية واحدة وملف DuckDB واحد وكاتب واحد. ينفّذ run.py كل خطوة بالترتيب."
+    height: 420
+    links:
+      - {page: academy_demos, section: laptop_demo}
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_contracts, section: checks}
+  databricks_arch:
+    title: "Databricks: Lakeflow وUnity Catalog وAI/BI"
+    code: |
+      flowchart LR
+        S[("ملفات عيّنة GDELT")] --> ST["10_stage_files: من zip إلى tsv.gz في وحدة تخزين"]
+        SEM["3-semantics"] --> SET["00_setup: الجداول المرجعية"]
+        ST --> BR["جداول تدفق برونزية: Auto Loader"]
+        BR --> SV["طرق عرض مجسَّدة فضية + اشتراطات الجودة"]
+        SV --> G["طرق عرض مجسَّدة ذهبية"]
+        SET --> G
+        G --> Q{"20_quality: فحوص العقود نفسها"}
+        G --> MV["25: طرق عرض المقاييس"]
+        MV --> D["لوحة معلومات AI/BI"]
+        MV --> GE["مساحة Genie"]
+        G --> AG["30_agents على SparkWarehouse"]
+        J(["gdelt_pulse_job يشغّل كل مهمة فرعية"]) -.-> ST
+    caption: "كل شيء يعمل على حوسبة بلا خوادم، تنظّمه مهمة واحدة وتنشره حزمة واحدة."
+    height: 420
+    links:
+      - {page: academy_demos, section: databricks_demo}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_ontology, section: metrics}
+
+tables:
+  side_by_side:
+    title: "جنبًا إلى جنب: المنتج نفسه على بيئتي تشغيل"
+    columns: ["الجانب", "الحاسوب المحمول (DuckDB + Streamlit)", "Databricks", "مشترك دون تغيير"]
+    rows:
+      - ["الاستيعاب", "`src/pulse/pipelines/ingest.py` يُدخل الصفوف، والسجل `meta.ingest_log` يتخطى الملفات المحمّلة", "`notebooks/10_stage_files.py` يجهّز ملفات zip بصيغة `.tsv.gz` في وحدة تخزين، وجداول تدفق Auto Loader (`pipeline/01_bronze.sql`)", "`read_rows()` و`data/sample/`"]
+      - ["التخزين", "ملف واحد `data/warehouse/gdelt.duckdb`، والمخططات `meta ref bronze silver gold`", "كتالوج Unity Catalog (الافتراضي `iti_gdelt`، و`workspace` على Free Edition)، والمخططات نفسها، ووحدة التخزين `meta.files`", "أسماء المخططات والجداول"]
+      - ["التحويل", "`4-pipelines/duckdb/*.sql`، و`CREATE OR REPLACE TABLE`، وإعادة بناء كاملة", "`pipeline/02_silver.sql` و`03_gold.sql`، وطرق عرض مجسَّدة يحدّثها Lakeflow", "المنطق، وتختلف أسماء ثلاث دوال"]
+      - ["الجودة", "فحوص العقود بعد البناء", "اشتراطات الجودة داخل خط المعالجة + فحوص العقود نفسها في `20_quality.py`", "`2-contracts/*.yaml` و`quality.py`"]
+      - ["الدلالات", "`ontology.py` والأداة `lookup_ontology`", "الشيء نفسه، إضافة إلى طرق عرض المقاييس `mv_events` و`mv_articles` وصفحات Unity Ontology", "`3-semantics/*.yaml`"]
+      - ["التقديم", "مركز الأخبار والأكاديمية على Streamlit", "لوحة معلومات AI/BI ومساحة Genie", "الجداول الذهبية والمقاييس"]
+      - ["الوكلاء", "`DuckDBWarehouse(read_only=True)`، والموافقة بزر أو من الطرفية", "`SparkWarehouse`، والقراءة فقط عبر صلاحيات UC، والموافقة بمعامل المهمة", "`team.py` و`harness.py` والموجِّهات"]
+      - ["التنسيق", "`run.py` يستدعي كل خطوة بالترتيب", "`gdelt_pulse_job`: ست مهام فرعية مع `depends_on`", "ترتيب الخطوات"]
+      - ["النشر", "`python run.py`، ورابط عام على Streamlit Community Cloud", "`databricks bundle deploy` من `databricks.yml`", "المستودع"]
+      - ["التكلفة", "مجاني ودون اتصال (Claude المباشر اختياري ومدفوع)", "حوسبة بلا خوادم تُحاسَب بالاستخدام، ومجانية ضمن حصص Free Edition", "المخطِّط المبرمج مسبقًا مجاني على البيئتين"]
+    caption: "مسارات عمود Databricks نسبية إلى 7-platforms/databricks/."
+  sql_diff:
+    title: "SQL في DuckDB مقابل Spark SQL في خط المعالجة هذا"
+    columns: ["DuckDB (الحاسوب المحمول)", "Spark SQL (Databricks)", "السبب"]
+    rows:
+      - ["`TRY_STRPTIME(x, '%Y%m%d%H%M%S')`", "`try_to_timestamp(x, 'yyyyMMddHHmmss')`", "يستخدم Spark أنماط التاريخ في Java"]
+      - ["`UNNEST(string_split(x, ';'))`", "`explode(split(x, ';'))`", "تأخذ split في Spark تعبيرًا نمطيًّا، و';' حرف عادي"]
+      - ["`SELECT * EXCLUDE (rn)`", "`SELECT * EXCEPT (rn)`", "كلمة مفتاحية مختلفة بالمعنى نفسه"]
+      - ["`CREATE OR REPLACE TABLE`", "`CREATE OR REFRESH MATERIALIZED VIEW` / `STREAMING TABLE`", "خط المعالجة يتولى التحديث والترتيب"]
+      - ["`INSERT` من Python في `ingest.py`", "`STREAM read_files(path, format => 'text')`", "يقرأ Auto Loader كل ملف مرة واحدة"]
+      - ["(لا يوجد)", "`CONSTRAINT ... EXPECT (...) ON VIOLATION DROP ROW`", "قواعد داخل التحميل"]
+    caption: "الدوال regexp_extract وsplit_part وNULLIF وTRY_CAST وGROUP BY ALL متماثلة في المحركين."
+  status:
+    title: "حالة العرضين مع التواريخ"
+    columns: ["البند", "بيئة التشغيل", "الحالة", "التاريخ", "الدليل"]
+    rows:
+      - ["البناء وكل فحوص العقود واختبارات الوحدات والواجهة", "الحاسوب المحمول", "مُختبَر", "2026-12-31", "`python run.py build` و`pytest` والتكامل المستمر"]
+      - ["تقييمات الوكلاء بالمخطِّط المبرمج مسبقًا", "الحاسوب المحمول", "مُختبَر، وكلها ناجحة", "2026-12-31", "`python run.py evals`"]
+      - ["التطبيق العام (`PULSE_PUBLIC_DEMO = \"1\"`)", "Streamlit Community Cloud", "متاح", "2026-12-31", "iti-gdelt-pulse.streamlit.app"]
+      - ["`bundle validate` و`bundle deploy` (سطر الأوامر 1.34.0، و`--var catalog=workspace`)", "Databricks Free Edition", "جرى تشغيله", "2026-12-30", "`7-platforms/databricks/README.md`"]
+      - ["`gdelt_pulse_job`: نجحت المهام الفرعية الست، و101/101 فحص، والأعداد مطابقة لـ DuckDB", "Databricks Free Edition", "جرى تشغيله", "2026-12-30، ثم 2026-12-31", "`README.md` و`TODO.md`"]
+      - ["لوحة معلومات AI/BI", "Databricks", "منشورة، ولم تُفحص بالعين", "2026-12-30", "`dashboard/README.md`"]
+      - ["مساحة Genie", "Databricks", "لم تُشغَّل", "–", "`genie/README.md`"]
+      - ["مهمة Unity Ontology `gdelt_pulse_publish_ontology`", "Databricks", "منشورة، ولم تُشغَّل", "–", "`resources/job.yml`"]
+      - ["OntoBricks", "Databricks", "لم يُشغَّل", "–", "`ontobricks/README.md`"]
+      - ["مختبر الفوضى و`online_files` في مساحة العمل", "Databricks", "مكتوب، ولم يُشغَّل", "–", "`notebooks/10_stage_files.py`"]
+      - ["Claude المباشر", "البيئتان", "لم يُشغَّل (مدفوع، وينتظر موافقة صاحب المشروع)", "–", "`TODO.md`"]
+      - ["التكافؤ: الفئات الفرعية والاتجاهات والتوقع (T65)", "Databricks", "معلّق", "–", "`1-specs/tasks.md` و`2-contracts/gold.trends.yaml`"]
+      - ["تقرير هل تُفشل فحوص الأخطاء الفاشلة المهمة", "Databricks", "قرار مفتوح", "–", "`TODO.md`"]
+    caption: "المصادر: TODO.md و7-platforms/databricks/README.md و1-specs/tasks.md. المسارات التي لا تذكر مجلدًا موجودة في 7-platforms/databricks/."
+  free_edition:
+    title: "Databricks Free Edition: الحدود التي واجهناها"
+    columns: ["الحد", "ما عناه لهذا العرض", "ما فعلناه"]
+    rows:
+      - ["لا يمكن إنشاء كتالوج جديد من الكود (\"Metastore storage root URL does not exist\")", "لا يستطيع `00_setup` إنشاء `iti_gdelt`", "النشر والتشغيل مع `--var catalog=workspace`، ويكتفي `00_setup` بالتحذير"]
+      - ["حوسبة بلا خوادم فقط", "لا توجد عناقيد لضبطها", "كل مهمة فرعية دفتر بلا خوادم، ويضبط خط المعالجة `serverless: true`"]
+      - ["مستودع SQL مبدئي واحد", "تحتاج لوحة المعلومات إلى معرّف مستودع", "يبحث `warehouse_id` عن *Serverless Starter Warehouse* بالاسم"]
+      - ["حصص الاستخدام", "قد تُوقَف التشغيلات الطويلة أو المتكررة", "عيّنة صغيرة محفوظة، وخط معالجة يُشغَّل عند الطلب لا باستمرار"]
+      - ["قد تغيب بعض الخدمات (Apps وLakebase وModel Serving وUnity Ontology)", "قد لا يعمل OntoBricks ومهمة الأنطولوجيا", "كلاهما اختياري ومنفصل عن المهمة الرئيسية"]
+      - ["إصدار سطر الأوامر", "يفشل الإصدار 0.267 مع `parameters` ومع مفتاح منتهي الصلاحية", "استخدم Databricks CLI 1.x"]
+  lessons:
+    title: "ما يعلّمه النقل"
+    columns: ["الدرس", "على الحاسوب المحمول", "على Databricks", "تذكّر"]
+    rows:
+      - ["SQL قابل للنقل", "دوال DuckDB", "تختلف ثلاث دوال في Spark", "اعزل SQL الخاص بكل محرك"]
+      - ["حقل `engines` في العقد", "كل العقود تعمل", "يُتخطى `gold.trends` حتى T65", "أعلن فجوات التكافؤ ولا تتركها تفشل بصمت"]
+      - ["نموذج التكلفة", "مجاني ودون اتصال", "الدفع بحسب الاستخدام (حصص في Free Edition)", "إعادة البناء الكاملة رخيصة فقط حين تكون البيانات صغيرة"]
+      - ["الحوكمة", "مقبض ملف للقراءة فقط ومفتاح في `.env`", "صلاحيات UC ونطاقات الأسرار وتتبع النَّسب", "مبدأ أقل الصلاحيات ينتقل إلى المنصة"]
+      - ["التحميل التزايدي", "السجل يتخطى الملفات", "نقاط تحقق Auto Loader والتحديث التزايدي", "الوعد نفسه بآلية مختلفة"]
+      - ["الدلالات", "YAML يقرؤه الكود", "طرق عرض المقاييس وصفحات Unity وOWL", "اكتب المعنى مرة وانشره بطرق كثيرة"]
+      - ["مفاجآت المنصة", "لا شيء", "فك ضغط zip عند الرفع، والكتابة الكاملة للملف، وأنماط `**`", "تحقّق مما وصل فعلًا"]
+
+steps:
+  build:
+    title: "`python run.py build`: أمر واحد"
+    body: |
+      `run.py` هو نقطة الدخول الوحيدة. يمكن لـ `build` أن ينزّل أولًا أحدث فترات GDELT (`--online N`)، ثم يستدعي
+      `pipeline.build()` ويطبع الملفات المحمّلة وأعداد الصفوف وعدد الفحوص الناجحة. شغّله مرتين: يطبع التشغيل الثاني
+      `"skipped"` لكل ملف والأعداد نفسها (عدم تغيّر الناتج بالتكرار).
+  bronze:
+    title: "من الملفات إلى الطبقة البرونزية مع سجل"
+    body: |
+      في العيّنة {files} ملف zip (تغذيتان: الأحداث وGKG). تفتح `read_rows()` كل ملف zip، وتقسم كل سطر عند TAB (لا
+      تستخدم GDELT علامات التنصيص لحماية الحقول، فيتعثر محلل CSV في العناوين التي تحتويها)، وتتحقق من عدد الأعمدة.
+      النتيجة إحدى الحالات `loaded` أو `empty` أو `corrupt` أو `schema_drift`. تذهب الصفوف السليمة إلى `bronze.events`
+      أو `bronze.gkg` مع `_source_file` لتتبع النَّسب (lineage)، ويحصل كل ملف على صف في `meta.ingest_log`.
+  medallion:
+    title: "من البرونزية إلى الفضية إلى الذهبية (ملفات SQL)"
+    body: |
+      يحوّل `20_silver.sql` النص إلى أنواع (`TRY_CAST` و`TRY_STRPTIME`)، والنصوص الفارغة إلى NULL، ويزيل التكرار بـ
+      `ROW_NUMBER()`، ويفك قوائم المواضيع والدول إلى صف لكل زوج. ويبني `30_gold.sql` مخطط النجمة (star schema):
+      أبعاد من الطبقة الدلالية، وصف لكل مقال، وجداول جسرية للعلاقات متعددة إلى متعدد، والمجال والدولة الأساسيين.
+      ويضيف `40_trends.sql` حصصًا يومية مدموجة مع ستة أشهر من التاريخ.
+  checks:
+    title: "كل فحوص العقود"
+    body: |
+      يحوّل `quality.py` عدد {contracts} من عقود YAML إلى {laptop} فحص SQL. يعيد كل فحص عددًا اسمه `bad`، و`bad = 0`
+      تعني النجاح. الأعمدة الإلزامية والفريدة تولّد فحوصها تلقائيًّا، والقواعد المكتوبة يدويًّا تحمل `remedy` يشير إلى دليل
+      تشغيل (runbook). تُكتب النتائج في `meta.dq_results`، وتقرؤها صفحة الثقة في البيانات والوكيل pipeline-ops.
+  forecast:
+    title: "الاتجاهات والتوقع"
+    body: |
+      يجمع `forecast.py` الحصص اليومية للمواضيع في أسابيع، ويطبّق اتجاه Holt المخمَّد على كل موضوع له 8 أسابيع على
+      الأقل. يكتب 4 أسابيع متوقعة مع نطاق الثقة في `gold.fct_topic_forecast`، وتصنيف صاعد أو مستقر أو متراجع في
+      `gold.topic_outlook`. هذه الخطوة موجودة على الحاسوب المحمول فقط حاليًّا (T65).
+  pages:
+    title: "صفحات التطبيق تقرأ الطبقة الذهبية"
+    body: |
+      لا يقرأ تطبيق Streamlit (`6-apps/newsroom/`) إلا الجداول الذهبية، عبر استعلامات مخزّنة مؤقتًا للقراءة فقط. كل نص
+      يأتي من `locales/<en|ar|de>/`، لذلك يعمل التطبيق بثلاث لغات. افتح بعض الصفحات:
+  agents:
+    title: "الوكلاء: مخطِّط مبرمج مسبقًا أو Claude مباشر"
+    body: |
+      يعمل الوكلاء الثلاثة (analyst والمشرف briefing وpipeline-ops) داخل الإطار المشغِّل (harness) في
+      `src/pulse/agents/harness.py`. افتراضيًّا يؤدي **مخطِّط مبرمج مسبقًا** دور النموذج: مجاني ودون اتصال وقابل للتكرار،
+      فتعتمد عليه الاختبارات والتقييمات. ومع `--live` أو مفتاح الشريط الجانبي يخطط Claude لاستدعاءات الأدوات، وتبقى
+      الأدوات والحارس والموافقة ومسار التنفيذ هي الكود نفسه.
+  chaos:
+    title: "مختبر الفوضى"
+    body: |
+      يعرف مختبر الفوضى {faults} أعطال. كل عطل يُتلف **نسخة** من ملف في `data/faults/` (مجلد الإدخال اللاحق يفوز)، ويكتشفه
+      فحص مسمّى. ثم يقرأ الوكيل pipeline-ops الفحص الفاشل والسجل، ويكتب اقتراح إصلاح، ويطلب الإذن قبل إعادة التحميل،
+      والإجابة الافتراضية هي الرفض.
+  evals:
+    title: "التقييمات: اختبار السلوك"
+    body: |
+      يشغّل `python run.py evals` عدد {evals} حالة من `5-agents/evals/cases.yaml` على نسخة من المستودع: حالات وكلاء
+      تُقيَّم بمسار تنفيذها، وحالات لحارس SQL تختبر `guard_sql` مباشرة. رمز الخروج 0 فقط حين تنجح كل الحالات، فيمكن
+      للتكامل المستمر تشغيله.
+  cloud:
+    title: "Streamlit Community Cloud: الرابط العام"
+    body: |
+      النسخة العامة من هذا المجلد (github.com/mahmoudshaaban/iti-gdelt-pulse) منشورة على Streamlit Community Cloud
+      في iti-gdelt-pulse.streamlit.app. ثلاثة أمور تجعلها تعمل: يبني التطبيق مستودعه بنفسه عند أول زيارة
+      (`ensure_warehouse`)، ويخفي السر `PULSE_PUBLIC_DEMO = "1"` Claude المباشر ويقفل مختبر الفوضى لأن كل الزوار
+      يتشاركون نسخة واحدة، وبعد تغيير وحدة مشتركة يضغط المالك **Reboot** في لوحة التحكم السحابية ليحمّل Python الكود الجديد.
+  bundle:
+    title: "الحزمة: `databricks.yml`"
+    body: |
+      جذر الحزمة هو `iti-gdelt-pulse/`، لذلك يرفع `deploy` المجلدات المشتركة مع ملفات Databricks. تعلن الحزمة ثلاثة
+      متغيرات: `catalog` (الافتراضي `iti_gdelt`، وعلى Free Edition مرّر `--var catalog=workspace`)، و`secret_scope`،
+      و`warehouse_id` (يُبحث عنه بالاسم). وتضمّن `resources/*.yml` (خط المعالجة والمهام ولوحة المعلومات)، وتستثني
+      مخرجات البناء المحلية من الرفع، ولها هدف واحد هو `dev` في وضع التطوير. استخدم Databricks CLI 1.x، فالإصدار 0.267 يفشل.
+  setup:
+    title: "التهيئة: الكتالوج والمخططات ووحدة التخزين والبيانات المرجعية"
+    body: |
+      يحاول `00_setup.py` إنشاء الكتالوج ويكتفي بالتحذير إن لم يستطع (Free Edition). ينشئ المخططات الخمسة ووحدة التخزين
+      `meta.files` مع `landing/` و`raw/` و`faults/` لكل تغذية، إضافة إلى `sandbox/`. ثم يكتب `ref.countries` و`ref.domains`
+      و`ref.domain_rules` و`ref.cameo_root` من الطبقة الدلالية، بالدوال نفسها التي يستخدمها الحاسوب المحمول.
+  staging:
+    title: "تجهيز الملفات في وحدة تخزين Unity Catalog"
+    body: |
+      يعيد `10_stage_files.py` أولًا ضغط العيّنة (تفك مساحة العمل ضغط ملفات zip عند الرفع). ولكل ملف يسأل السجل هل حُمّل
+      من قبل، ويتحقق منه بدالة `read_rows()` الخاصة بالحاسوب المحمول، ويكتب الملف السليم باسم `<name>.tsv.gz` في
+      `landing/<feed>/` بعملية كتابة واحدة للملف كاملًا (لا تسمح وحدات التخزين بالتنقل داخل الملف). تُسجَّل الملفات
+      التالفة ولا تُجهَّز. والتشغيل الذي لا يجد ملفات يفشل بوضوح بدل أن "ينجح" بجداول فارغة.
+  lakeflow:
+    title: "خط معالجة Lakeflow: البرونزية والفضية والذهبية"
+    body: |
+      يعلن `resources/pipeline.yml` خط معالجة بلا خوادم يُشغَّل عند الطلب، وكوده كل ملف في `pipeline/`، ومساراه للهبوط
+      معاملات. **الطبقة البرونزية** (`01_bronze.sql`، مولَّد من `src/pulse/core/gdelt.py`) جدولا تدفق فوق
+      `STREAM read_files(..., format => 'text')`: يقرأ Auto Loader كل ملف مرة واحدة، و`split(value, '\t', -1)` يكوّن
+      الأعمدة. اشتراطات الطبقة البرونزية تحذّر فقط. أما طرق العرض المجسَّدة **الفضية** فتحمل اشتراطات تُسقط الصفوف السيئة
+      أو توقف التحديث. وطرق العرض المجسَّدة **الذهبية** هي مخطط النجمة نفسه في DuckDB.
+  quality:
+    title: "فحوص العقود نفسها على Databricks"
+    body: |
+      يستدعي `20_quality.py` الدالة `run_checks(SparkWarehouse(spark, catalog))`. يعلن المستودع أن محركه `databricks`،
+      فتتخطى `quality.load_checks('databricks')` العقود التي لا تذكر إلا محركات أخرى. اليوم يعطي ذلك {databricks} فحصًا
+      على Databricks و{laptop} على الحاسوب المحمول. تحلّ النتائج محل `meta.dq_results`. ولا تفشل المهمة عند فشل فحص
+      عمدًا: المهمة الفرعية agents هي التي تتفاعل معه.
+  metric_views:
+    title: "طرق عرض المقاييس من الأنطولوجيا"
+    body: |
+      يولّد `3-semantics/build.py` الملف `metric_view.sql` من `ontology.yaml`: `gold.mv_events` (الأحداث لكل يوم ودولة
+      ونوع CAMEO) و`gold.mv_articles` (المقالات مع الدولة والمجال الأساسيين). يشغّل `25_semantic_layer.py` العبارتين.
+      بعدها يطلب أي شخص مقياسًا باسمه، مثل `MEASURE(conflict_share)`، فتطبّق المنصة الصيغة الواحدة.
+  dbx_agents:
+    title: "الوكلاء على Databricks"
+    body: |
+      يبني `30_agents.py` سياق الوكلاء `Context` لـ Databricks: `SparkWarehouse` بدل DuckDB، و`sandbox/` في وحدة التخزين
+      للمسودات، ومجلدات وحدة التخزين للإدخال، ودالة لإعادة التجهيز عند إعادة التحميل. في مهمة مجدولة لا أحد يستطيع
+      النقر على "موافقة"، لذلك تأتي الإجابة من معامل المهمة `approve_reingest`، وقيمته الافتراضية false. ويقرأ Claude
+      المباشر مفتاحه من نطاق أسرار.
+  ontology:
+    title: "Unity Ontology وOntoBricks (لم يُشغَّلا بعد)"
+    body: |
+      تشغّل مهمة منفصلة، `gdelt_pulse_publish_ontology`، الدفتر `40_unity_ontology.py`: ينشر صفحة مسودة (DRAFT) لكل
+      مقياس ومجال ونوع CAMEO ومنطقة من `3-semantics/generated/unity_pages.json`. يراجعها خبير المجال وينشرها: موافقة بشرية
+      على المعنى، مثل بوابة الموافقة على الأفعال. وكان OntoBricks سيستورد ملف OWL المولَّد `gdelt.ttl` ويربطه بالطبقة
+      الذهبية. لم يُشغَّل أي منهما بعد.
+  genie:
+    title: "مساحة Genie (لم تُشغَّل بعد)"
+    body: |
+      يجيب Genie عن الأسئلة بلغة طبيعية بكتابة SQL فوق مجموعة صغيرة من الجداول. وهو جيد بقدر سياقه فقط، لذلك السياق
+      ملفات: `instructions.md` (قواعد المجالات، ورموز الدول بمعيار FIPS، والمناطق، ومعنى "الأحدث"، والتحفّظ)، و
+      `example_queries.sql` (استعلام لكل شكل من أشكال الأسئلة)، و`genie_agent.json` (كل ذلك حمولةً واحدة لسطر
+      الأوامر). ليس لمساحات Genie مورد في الحزمة بعد، لذلك يقدّم `genie/README.md` خطوات النقر وأمرًا لسطر الأوامر.
+  dashboard:
+    title: "لوحة معلومات AI/BI"
+    body: |
+      لوحة المعلومات كود: `gdelt_news_hub.lvdash.json`، ينشرها `resources/dashboard.yml`. يستخدم SQL فيها أسماء جداول
+      مجردة، ويكمل `dataset_catalog` و`dataset_schema` اسم الكتالوج عند النشر، فيعمل الملف نفسه مع أي كتالوج. الجدول
+      أدناه مقروء من ملف JSON: كل صفحة مع عناصرها.
+  job:
+    title: "مخطط المهمة"
+    body: |
+      يعرّف `resources/job.yml` مهمتين. تشغّل `gdelt_pulse_job` ست مهام فرعية، كل منها تنتظر سابقتها (`depends_on`).
+      المهام الفرعية من نوع الدفاتر التي لا تحدد عنقودًا تعمل على حوسبة بلا خوادم. وتُمرَّر معاملات المهمة إلى كل دفتر
+      بوصفها عناصر إدخال بالاسم نفسه. المخطط وجدول المعاملات أدناه مرسومان من ملف YAML.
+
+metrics:
+  sample_files: "ملفات العيّنة (التغذيتان)"
+  checks_laptop: "الفحوص على الحاسوب المحمول"
+  contracts: "عقود البيانات"
+  faults: "أعطال الفوضى"
+  eval_cases: "حالات التقييم"
+  checks_databricks: "الفحوص على Databricks"
+  duckdb_only: "عقود على DuckDB فقط"
+  unity_pages: "صفحات Unity Ontology"
+  genie_tables: "الجداول وطرق عرض المقاييس في Genie"
+  genie_questions: "أسئلة نموذجية"
+
+excerpts:
+  protocol: "الواجهة الوحيدة التي يطبّقها كل محرك: الفحوص والوكلاء لا يستدعون إلا query()"
+  spark_wh: "محوّل Databricks: الدالة query() نفسها على جلسة Spark في الدفتر، مع معاملات مربوطة"
+  build: "أمر build: تنزيل اختياري ثم خط المعالجة كله"
+  read_rows: "قسّم عند TAB، وتحقق من العرض، وأعد حالة: يصبح الملف التالف قيمة لا انهيارًا"
+  silver: "أنواع وتنظيف وإزالة تكرار: يحتفظ ROW_NUMBER بأحدث نسخة من كل حدث"
+  gold: "القاعدة الدلالية من domains.yaml في صورة SQL: يغطي المقال مجالًا حين يطابقه عدد كافٍ من مواضيعه"
+  load_checks: "حقل engines أثناء العمل: دالة واحدة وإجابتان"
+  holt: "اتجاه Holt المخمَّد في 18 سطرًا: دون مكتبة، وكل خطوة مشروحة"
+  llm: "الوضع المباشر مفتاح: المخطِّط المبرمج مسبقًا أو Claude، والباقي هو الكود نفسه"
+  faults: "كل عطل يسمّي الفحص الذي يجب أن يكتشفه"
+  public: "متغير بيئة واحد يجعل الرابط المشترك عرضًا عامًّا آمنًا"
+  ensure: "كل نشر جديد يبني مستودعه الخاص عند أول زيارة"
+  bundle: "المتغيرات والتضمينات واستثناءات المزامنة والهدف dev"
+  setup: "لا تستطيع Free Edition إنشاء كتالوج من الكود، فيحذّر الدفتر ويكمل"
+  stage: "الدالة read_rows() نفسها الموجودة على الحاسوب المحمول، ثم كتابة واحدة للملف كاملًا في وحدة التخزين"
+  pipeline_yml: "خط معالجة بلا خوادم يُشغَّل عند الطلب، ومسارات الهبوط معاملات له"
+  bronze: "Auto Loader بصيغة text: كل سطر يُقرأ مرة ويُقسم عند TAB"
+  expectations: "اشتراطات الجودة: إيقاف التحديث، أو إسقاط الصف، أو التحذير فقط"
+  gold_mv: "قاعدة الطبقة الذهبية نفسها في DuckDB، الآن طريقة عرض مجسَّدة"
+  dq_notebook: "عقد واحد ومحركان: الدالة run_checks نفسها ومستودع مختلف"
+  metric_view: "مولَّد من ontology.yaml: حقيقة واحدة لكل طريقة عرض، والأبعاد روابط متعدد إلى واحد"
+  measure: "اطلب المقياس باسمه، فالصيغة تعيش في طريقة عرض المقاييس"
+  context: "لا يتغير إلا Context: مستودع Spark، وعزل في وحدة التخزين، وموافقة من معامل المهمة"
+  unity: "تُنشر كل صفحة مسودةً ليراجعها خبير المجال"
+  genie: "قاعدة من تعليمات Genie: المجال الأساسي مقابل الجدول الجسري"
+  genie_sql: "المثال 1: أي مجال وأي ذكر، عبر الجدولين الجسريين"
+  engines: "يعمل هذا العقد على DuckDB فقط حتى تبني Databricks جداوله (T65)"
+
+cloud_status: "تعمل هذه النسخة من التطبيق ومفتاح العرض العام {mode}."
+cloud_on: "مُفعَّل (Claude المباشر مخفي ومختبر الفوضى مقفل)"
+cloud_off: "متوقف (كل شيء متاح كما على الحاسوب المحمول)"
+checks_caption: "العقود التي تُتخطى على Databricks اليوم: {contracts}. محسوبة من 2-contracts/ بالدالة quality.load_checks('databricks')."
+genie_questions: "الأسئلة النموذجية للمساحة (من genie_agent.json):"
+dashboard_columns: ["الصفحة", "العناصر", "أنواع العناصر", "العناوين"]
+dashboard_caption: "مقروء مباشرة من dashboard/gdelt_news_hub.lvdash.json. تحتوي صفحة Filters على عوامل التصفية العامة التي تتحكم في صفحتي الأخبار والأحداث، وليس لصفحة Data trust عمود تاريخ أو منطقة، فلا تخفي عوامل التصفية أي فحص فاشل."
+job_tasks:
+  setup: "الكتالوج والمخططات ووحدة التخزين والجداول المرجعية"
+  stage_files: "من zip إلى tsv.gz والسجل"
+  pipeline: "Lakeflow: البرونزية والفضية والذهبية"
+  quality: "فحوص العقود إلى meta.dq_results"
+  semantic_layer: "طريقتا عرض للمقاييس"
+  agents: "ثلاثة وكلاء بالمخطِّط دون اتصال"
+  unity_ontology: "مسودات صفحات في Unity Ontology"
+job_caption: "مرسوم من resources/job.yml: كتلة لكل مهمة فرعية وسهم لكل depends_on. مهمة الأنطولوجيا منفصلة واختيارية."
+params_columns: ["المعامل", "القيمة الافتراضية", "المعنى"]
+job_params:
+  catalog: "مكان كل الجداول (workspace على Free Edition)"
+  secret_scope: "نطاق الأسرار الذي يحوي مفتاح Anthropic، للوكلاء المباشرين فقط"
+  online_files: "إذا كان أكبر من 0 تُنزَّل أيضًا أحدث N فترات من GDELT (يحتاج إلى إنترنت من الحوسبة بلا خوادم)"
+  inject_fault: "مختبر الفوضى: corrupt_zip أو schema_drift يُتلف أحدث ملف أحداث"
+  live_agents: "true تجعل Claude يخطط لاستدعاءات الأدوات (يكلّف مالًا)"
+  approve_reingest: "موافقة الإنسان على إعادة التحميل التي يطلبها الوكيل pipeline-ops"
+status_caption: "تولّد العقود الآن {n} فحصًا لـ Databricks، محسوبة من 2-contracts/. سيفحصها التشغيل التالي كلها."
+reproduce:
+  laptop: "الحاسوب المحمول"
+  databricks: "Databricks Free Edition"
+
+exercises:
+  title: تمارين
+  items:
+    - level: beginner
+      title: "اعثر على المشترك"
+      steps:
+        - "على الخريطة، اكتب قائمة بكل العقد الخضراء (المشتركة بين البيئتين)."
+        - "لكل عقدة، افتح ملفها على GitHub وقل في جملة واحدة لماذا يمكن أن يبقى دون تغيير على Databricks."
+    - level: intermediate
+      title: "اعثر على الفروق الثلاثة في SQL"
+      steps:
+        - "افتح `4-pipelines/duckdb/20_silver.sql` و`7-platforms/databricks/pipeline/02_silver.sql` جنبًا إلى جنب."
+        - "اعثر على أسماء الدوال الثلاث المختلفة واشرح كلًّا منها."
+        - "اعثر على اشتراط جودة واحد في ملف Databricks وعلى فحص العقد المطابق له في `2-contracts/`."
+    - level: intermediate
+      title: "تتبّع رقمًا واحدًا عبر البيئتين"
+      steps:
+        - "اختر المقياس `conflict_share` في `3-semantics/ontology.yaml`."
+        - "اعثر على مكان حسابه على الحاسوب المحمول، وعلى تعريفه في طريقة عرض المقاييس داخل `3-semantics/generated/metric_view.sql`."
+        - "اشرح لماذا لا يمكن أن تختلف لوحة المعلومات وGenie والوكلاء عليه."
+    - level: advanced
+      title: "خطّط لنقل T65"
+      steps:
+        - "اقرأ `4-pipelines/duckdb/40_trends.sql` و`src/pulse/pipelines/forecast.py`."
+        - "قرّر أي جزء يصبح SQL في Lakeflow وأي جزء يبقى Python (مهمة فرعية من نوع دفتر)."
+        - "اسرد التغييرات: SQL خط المعالجة، و`gold.trends.yaml` (`engines`)، والمهمة، ولوحة المعلومات. استعن بقائمة تحقق التكافؤ في TECHNICAL.md 4.6."
+
+mistakes:
+  title: أخطاء شائعة
+  items:
+    - "نسخ العقود أو الطبقة الدلالية إلى مجلد Databricks. النسختان تنحرفان مع الوقت، فانشر الملفات المشتركة بدلًا من ذلك."
+    - "تثبيت اسم الكتالوج في الكود. لا تستطيع Free Edition إنشاء `iti_gdelt`، والمتغير (`--var catalog=workspace`) يُبقي قاعدة كود واحدة لكل مساحة عمل."
+    - "قراءة GDELT بمحلل CSV. العناوين تحتوي علامات تنصيص، فقسّم عند TAB كما تفعل البيئتان."
+    - "ربط جدول جسري متعدد إلى متعدد داخل طريقة عرض المقاييس. عندها يُعدّ كل مقال مرة لكل مجال ويكبر كل رقم."
+    - "وصف عرض بأنه \"مُختبَر على Databricks\" بينما لم تعمل إلا المهمة الرئيسية. قل بالضبط ما الذي عمل ومتى وما الذي لم يعمل."
+    - "تشغيل وكلاء مباشرين في مهمة مجدولة دون \"لا\" افتراضية. لا أحد هناك لينقر على موافقة."
+
+takeaways:
+  - "إذا كانت المواصفات والعقود والدلالات والوكلاء ملفات، فالمنصة تفصيل: الجداول الذهبية متطابقة في البيئتين."
+  - "لا تختلف إلا ثلاث دوال SQL، أما تجهيز الملفات والتحديث والقواعد أثناء التحميل والحوكمة والنشر فهي ما تضيفه المنصة."
+  - "الاشتراطات تمنع، والعقود تكتشف. استخدم الاثنين."
+  - "حقل `engines` في العقد يعلن فجوة التكافؤ بدل أن يخفيها."
+  - "كن صادقًا في الحالة: جرى تشغيل المهمة الرئيسية على Free Edition، وما زال Genie ومهمة الأنطولوجيا وOntoBricks وClaude المباشر وT65 قيد الانتظار."
+
+quiz_ui:
+  title: اختبر نفسك
+  intro: "اختر إجابة لترى لماذا هي صحيحة أو خاطئة. لا يُحفظ شيء."
+  score: "النتيجة: {score} من {total}"
+
+quiz:
+  - question: "أي مما يلي تتشاركه عروض الحاسوب المحمول وDatabricks دون تغيير؟"
+    options:
+      - "تطبيق Streamlit"
+      - "عقود البيانات في 2-contracts/"
+      - "SQL خط معالجة Lakeflow"
+    answer: 1
+    explain: "جذر الحزمة هو iti-gdelt-pulse/، لذلك تُنشر المجلدات نفسها 2-contracts/ و3-semantics/ وsrc/pulse/ وdata/sample/. أما التطبيق وSQL خط المعالجة فخاصّان ببيئة التشغيل."
+    section: two_runtimes
+  - question: "لماذا يجهّز عرض Databricks ملفات zip من GDELT بصيغة .tsv.gz أولًا؟"
+    options:
+      - "لتصغير حجم الملفات"
+      - "لأن Spark لا يستطيع قراءة ملفات zip، ويجب أن تبقى الملفات التالفة خارج الطبقة البرونزية"
+      - "لأن Unity Catalog يمنع ملفات zip"
+    answer: 1
+    explain: "يتحقق 10_stage_files من كل ملف zip بدالة read_rows() الخاصة بالحاسوب المحمول ولا يجهّز إلا الملفات السليمة، وتصبح التالفة صفوفًا في السجل."
+    section: databricks_demo
+  - question: "تقرأ الطبقة البرونزية كل سطر بصيغة 'text' وتقسمه عند TAB. لماذا لا تستخدم صيغة 'csv'؟"
+    options:
+      - "لا تستخدم GDELT علامات التنصيص لحماية الحقول، فقد يدمج محلل CSV الأعمدة حين يحتوي عنوان على علامة تنصيص"
+      - "صيغة CSV أبطأ على الحوسبة بلا خوادم"
+      - "لا يدعم Auto Loader صيغة CSV"
+    answer: 0
+    explain: "تقسم البيئتان عند TAB للسبب نفسه، ويفعل ذلك read_rows() على الحاسوب المحمول بلغة Python."
+    section: databricks_demo
+  - question: "ما معنى \"الاشتراطات تمنع، والعقود تكتشف\"؟"
+    options:
+      - "الاشتراطات تحل محل فحوص العقود على Databricks"
+      - "الاشتراطات تُسقط الصفوف السيئة أو توقفها أثناء التحميل، ثم تنظر فحوص العقود إلى النتيجة بعده"
+      - "العقود تعمل على الحاسوب المحمول فقط"
+    answer: 1
+    explain: "يشغّل 20_quality.py فحوص العقود نفسها بعد خط المعالجة، أما الاشتراطات فتعمل داخله. تحتاج إلى الاثنين."
+    section: databricks_demo
+  - question: "تتخطى مهمة Databricks العقد gold.trends. لماذا؟"
+    options:
+      - "لأنه فشل على Free Edition"
+      - "لأن حقل engines فيه يقول [duckdb]: الفئات الفرعية والاتجاهات والتوقع لم تُبنَ بعد على Databricks (T65)"
+      - "لأن Databricks لا تستطيع تشغيل عقود YAML"
+    answer: 1
+    explain: "تتخطى quality.load_checks('databricks') العقود التي لا تذكر databricks، فتكون فجوة التكافؤ معلنة لا مخفية."
+    section: status
+  - question: "على Free Edition لا تستطيع `setup` إنشاء الكتالوج iti_gdelt. ما الحل؟"
+    options:
+      - "تعديل كل ملفات SQL لتستخدم اسمًا آخر"
+      - "النشر والتشغيل مع --var catalog=workspace"
+      - "استخدام عنقود تقليدي"
+    answer: 1
+    explain: "الكتالوج متغير في الحزمة يُمرَّر إلى خط المعالجة والمهمة ولوحة المعلومات، فخيار واحد يغيّره في كل مكان."
+    section: reproduce
+  - question: "لماذا تستخدم mv_articles المجال الأساسي لا الجدول الجسري؟"
+    options:
+      - "لأن الربط في طريقة عرض المقاييس يجب أن يكون متعدد إلى واحد، والجدول الجسري سيعدّ المقال مرة لكل مجال"
+      - "لأن الجدول الجسري غير موجود على Databricks"
+      - "لأن المجالات الأساسية أدق"
+    answer: 0
+    explain: "لسؤال \"أي مقال يتناول التقنية\" يستعلم Genie والوكلاء من الجدول الجسري مباشرة."
+    section: databricks_demo
+  - question: "أي مما يلي لم يُشغَّل بعد على Databricks؟"
+    options:
+      - "المهمة الفرعية pipeline في gdelt_pulse_job"
+      - "المهمة الفرعية quality (فحوص العقود)"
+      - "مساحة Genie"
+    answer: 2
+    explain: "جرى تشغيل المهمة الرئيسية بنجاح كل مهامها الفرعية في 30 و31 ديسمبر 2026، ولم يُشغَّل Genie ولا مهمة Unity Ontology ولا OntoBricks ولا Claude المباشر."
+    section: status
+  - question: "لماذا يكون مختبر الفوضى مقفلًا على رابط Streamlit العام؟"
+    options:
+      - "لأنه لا يعمل على Streamlit Cloud"
+      - "لأن كل الزوار يتشاركون نسخة واحدة من التطبيق، فيوقف PULSE_PUBLIC_DEMO=1 ما يغيّر البيانات المشتركة أو يكلّف مالًا"
+      - "لأن Streamlit يمنع الكتابة في الملفات"
+    answer: 1
+    explain: "على الحاسوب المحمول لا يكون المتغير مضبوطًا فيعمل كل شيء، وعلى الرابط المشترك يحمي كل الزوار."
+    section: laptop_demo

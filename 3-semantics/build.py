@@ -7,8 +7,10 @@ One source of meaning, three generated outputs (all in 3-semantics/generated/, n
     ontology.yaml ─┐
     domains.yaml  ─┼──►  generated/gdelt.ttl          OWL ontology (Turtle) → import into OntoBricks
     regions.yaml  ─┘──►  generated/unity_pages.json   Unity Ontology Pages  → notebooks/40_unity_ontology.py
-                   └──►  generated/metric_view.sql    2 UC metric views     → notebooks/25_semantic_layer.py
-                                                      (the semantic layer for the AI/BI dashboard and Genie)
+                   ├──►  generated/metric_view.sql    2 UC metric views     → notebooks/25_semantic_layer.py
+                   │                                  (the semantic layer for the AI/BI dashboard and Genie)
+                   └──►  generated/gdelt_ontobricks.ttl + gdelt_r2rml.ttl  (export_owl.py: OWL with the Unity Catalog
+                                                      mapping + R2RML → OntoBricks, see 7-platforms/databricks/ontobricks/)
     (notebooks/ = 7-platforms/databricks/notebooks/)
 
 Why generate instead of writing them by hand? If "conflict_share" or the Technology themes change, we edit ONE
@@ -31,6 +33,9 @@ OUT = HERE / "generated"
 sys.path.insert(0, str(ROOT / "src"))                  # reuse the YAML readers of the pipeline: one parser, one meaning
 
 from pulse.semantics import ontology as semantics  # noqa: E402
+
+sys.path.insert(0, str(HERE))
+import export_owl  # noqa: E402  (same folder: OWL + R2RML for OntoBricks, with the Unity Catalog mapping)
 
 CATALOG = "iti_gdelt"          # Unity Catalog name of the Databricks demo (25_semantic_layer.py swaps it if yours differs)
 DOMAIN_PAGE = "GDELT News"     # the Unity Ontology "domain" every page belongs to
@@ -246,6 +251,8 @@ def main() -> int:
     (OUT / "unity_pages.json").write_text(json.dumps(pages, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (OUT / "metric_view.sql").write_text(to_metric_views(onto), encoding="utf-8")
     print(f"wrote 3-semantics/generated/: gdelt.ttl, unity_pages.json ({len(pages)} pages), metric_view.sql (2 metric views)")
+    paths = export_owl.write(onto)
+    print("wrote 3-semantics/generated/: " + ", ".join(p.name for p in paths) + " (OWL + R2RML for OntoBricks)")
     return 0
 
 

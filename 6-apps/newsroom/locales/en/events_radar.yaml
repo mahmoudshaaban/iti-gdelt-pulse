@@ -42,3 +42,14 @@ evidence:
   goldstein_help: "-10 destabilising ... +10 stabilising"
   source: Source
   caption: "Every event row links to the news article GDELT coded it from: the citation an agent should give too."
+flow:
+  title: Who does what to whom
+  how: "Actor 1 country (left) → event type (middle) → actor 2 country (right); a wider flow = more events. Codes are CAMEO country codes (USA, RUS ...). Showing {shown} of {total} events that name both actors' countries, top {k} on each side. Hover a node or flow for events, average Goldstein and tone; click it for the source articles."
+  hint: Click a node or a flow to see the events behind it, each with its source article.
+  click: Click for the events and their sources
+  tip: "{n} events · Goldstein {g} · tone {tone}"
+  actor1: Actor 1 country
+  actor2: Actor 2 country
+  tone: Tone
+  evidence: "The {n} most-reported events behind your selection"
+  none: No events in the current scope name the countries of both actors.

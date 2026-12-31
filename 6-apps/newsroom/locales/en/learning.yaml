@@ -10,3 +10,16 @@ learn_more: Learn more
 go_deeper: "Go deeper: {level}"
 related: "Connected ideas: follow a link to see how this concept is used elsewhere"
 explore_blocks: "Explore each block:"
+# Learning progress (progress.py): checkboxes, the gauge, the page bar and the milestones.
+progress:
+  studied: "✓ I've studied this"
+  studied_help: Tick when you could explain this section to a classmate. It counts toward your Academy roadmap gauge.
+  link_box: Mark this resource as done
+  complete: Studied
+  sidebar_title: My Academy progress
+  items: "{n} / {total} items ticked"
+  this_page: "This page: {pct}% ({n} / {total} items)"
+  milestone_25: "25% of the roadmap done. A great start: keep going!"
+  milestone_50: "Halfway there: 50% of the roadmap done."
+  milestone_75: "75% done. The last stretch!"
+  milestone_100: "100%! You have covered every topic of the Academy. Now teach it to someone else."

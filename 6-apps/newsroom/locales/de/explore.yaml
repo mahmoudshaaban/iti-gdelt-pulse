@@ -1,0 +1,152 @@
+# Die Seite „Nachrichten erkunden“ (views/explore.py). Gleiche Schlüssel wie ../en/explore.yaml.
+title: Nachrichten erkunden
+lesson_concept: Drill-down-Analyse
+lesson: "Eine Gold-Tabelle als Hierarchie (Kategorie › Unterkategorie › Land › Meldung) und als Schlagwörter (Personen, Organisationen, Themen): Sie gehen in die Tiefe, wieder nach oben und zu verwandten Meldungen, ganz ohne SQL."
+how_to: "So erkunden Sie: ① Zeigen Sie auf ein Feld für eine kurze Zusammenfassung ② Klicken Sie darauf, um hineinzugehen und die Details unten zu öffnen ③ Mit dem Pfad über dem Diagramm gehen Sie wieder nach oben ④ Klicken Sie auf ein Schlagwort, um nur seine Meldungen zu sehen, hier und unter „Neueste Nachrichten“."
+no_sub: Sonstige Themen
+no_country: Kein Land
+more: "+{n} weitere"
+crumb_all: Alle Kategorien
+legend: "Feldgröße = Artikel. Farbe = durchschnittliche Tonalität: rot negativ, grau neutral, grün positiv."
+hint: Klicken Sie auf ein Feld der Treemap, um hier seine Details zu öffnen, oder auf eine Meldung, um verwandte Meldungen zu sehen.
+levels:
+  domain: Kategorie
+  sub: Unterkategorie
+  country: Land
+  story: Meldung
+tip:
+  articles: "{n} Artikel · {share} der Auswahl"
+  outlets: "Medien: {n}"
+  top: "Top-Schlagzeile: {title}"
+  more: "{n} Artikel in kleineren Feldern (gehen Sie hinein, um sie zu sehen)"
+tags:
+  title: Schlagwörter
+  none: Keine Schlagwörter in dieser Auswahl.
+  new: neu
+  trend: "Trend: {trend}"
+  caption: "Größe = Artikel. ▲/▼ vergleicht die zweite Hälfte des Zeitfensters mit der ersten. Ein Klick auf ein Schlagwort filtert diese Seite und „Neueste Nachrichten“."
+  kinds:
+    person: Person
+    org: Organisation
+    theme: Thema
+  kinds_plural:
+    person: Personen
+    org: Organisationen
+    theme: Themen
+details:
+  kind: "{kind} · Details für die aktuellen Filter"
+  articles: Artikel
+  spark_help: Das kleine Diagramm zeigt die Artikel pro Tag in den letzten 7 Tagen der Daten.
+  stories: Meldungen
+  share: Anteil
+  share_help: Anteil an allen Artikeln der aktuellen Auswahl.
+  tone: Durchschnittliche Tonalität
+  tone_help: "GDELT-Tonalität des Textes: unter 0 negativ, über 0 positiv."
+  top: Top-Meldungen (die meisten Medien zuerst)
+  outlets: Medien
+  outlet: Medium
+  gone: Dieses Feld hat mit den aktuellen Filtern keine Artikel.
+  close: Details schließen
+  drill_hint: Die Treemap zeigt jetzt den Inhalt dieses Felds. Klicken Sie dort auf eine Meldung, um verwandte Meldungen zu sehen.
+rel:
+  title: Verwandte Meldungen (gemeinsame Personen, Organisationen oder Themen)
+  none: Keine verwandten Meldungen in der aktuellen Auswahl.
+  this: Die gewählte Meldung
+  score: "Punkte für gemeinsame Schlagwörter: {n} (Person oder Organisation 3, Thema 1)"
+  tag_help: Gemeinsames Schlagwort. Klicken Sie darauf, um die Nachrichten danach zu filtern.
+  shares: "Gemeinsam: {tags}"
+  open: Details
+  open_help: Details dieser Meldung öffnen
+themes:
+  LEADER: Staatsführung
+  GENERAL_GOVERNMENT: Regierung
+  WB_696_PUBLIC_SECTOR_MANAGEMENT: Öffentlicher Sektor
+  WB_723_PUBLIC_ADMINISTRATION: Öffentliche Verwaltung
+  WB_831_GOVERNANCE: Regierungsführung
+  LEGISLATION: Gesetzgebung
+  EPU_POLICY_LAW: Recht
+  EPU_POLICY_CONGRESS: Kongress
+  EPU_POLICY_LAWMAKERS: Abgeordnete
+  EPU_POLICY_LEGISLATION: Gesetzgebungsverfahren
+  EPU_POLICY_POLITICAL: Politik
+  ELECTION: Wahlen
+  TAX_POLITICAL_PARTY: Parteien
+  DEMOCRACY: Demokratie
+  IDEOLOGY: Ideologie
+  APPOINTMENT: Ernennungen
+  TAX_FNCACT_PRESIDENT: Präsidenten
+  TAX_FNCACT_PRIME_MINISTER: Regierungschefs
+  TAX_FNCACT_MINISTER: Minister
+  NEGOTIATIONS: Verhandlungen
+  CEASEFIRE: Waffenruhe
+  SOVEREIGNTY: Souveränität
+  TAX_ECON_PRICE: Preise
+  ECON_INFLATION: Inflation
+  ECON_STOCKMARKET: Aktienmärkte
+  ECON_WORLDCURRENCIES: Währungen
+  ECON_INTEREST_RATES: Zinsen
+  ECON_TAXATION: Steuern
+  ECON_DEBT: Schulden
+  ECON_OILPRICE: Ölpreis
+  FUELPRICES: Kraftstoffpreise
+  TAX_FOODSTAPLES: Grundnahrungsmittel
+  WB_2670_JOBS: Arbeitsplätze
+  UNEMPLOYMENT: Arbeitslosigkeit
+  TAX_FNCACT_CEO: Konzernchefs
+  WB_1921_PRIVATE_SECTOR_DEVELOPMENT: Privatwirtschaft
+  WB_405_BUSINESS_CLIMATE: Geschäftsklima
+  WB_698_TRADE: Handel
+  WB_135_TRANSPORT: Verkehr
+  WB_1803_TRANSPORT_INFRASTRUCTURE: Verkehrsinfrastruktur
+  WB_507_ENERGY_AND_EXTRACTIVES: Energie
+  WB_1920_FINANCIAL_SECTOR_DEVELOPMENT: Finanzsektor
+  WB_1104_MACROECONOMIC_VULNERABILITY_AND_DEBT: Makroökonomische Risiken
+  WB_1235_CENTRAL_BANKS: Zentralbanken
+  CYBER_ATTACK: Cyberangriffe
+  SURVEILLANCE: Überwachung
+  SCIENCE: Wissenschaft
+  WB_667_ICT_INFRASTRUCTURE: Telekommunikationsinfrastruktur
+  SOC_INNOVATION: Innovation
+  ARMEDCONFLICT: Bewaffneter Konflikt
+  MILITARY: Militär
+  TAX_MILITARY_TITLE: Militärische Ränge
+  TAX_WEAPONS: Waffen
+  WB_2432_FRAGILITY_CONFLICT_AND_VIOLENCE: Fragilität und Konflikt
+  WB_2433_CONFLICT_AND_VIOLENCE: Konflikt und Gewalt
+  TERROR: Terrorismus
+  SECURITY_SERVICES: Sicherheitsbehörden
+  ARREST: Festnahmen
+  SOC_GENERALCRIME: Kriminalität
+  UNGP_CRIME_VIOLENCE: Kriminalität und Gewalt
+  PROTEST: Proteste
+  KILL: Tötungen
+  CRISISLEX_T03_DEAD: Todesfälle
+  CRISISLEX_T02_INJURED: Verletzte
+  TAX_DISEASE: Krankheiten
+  WB_1406_DISEASES: Krankheiten
+  MEDICAL: Medizin
+  GENERAL_HEALTH: Gesundheit
+  CRISISLEX_C03_WELLBEING_HEALTH: Wohlbefinden
+  WB_621_HEALTH_NUTRITION_AND_POPULATION: Gesundheit und Ernährung
+  WB_635_PUBLIC_HEALTH: Öffentliche Gesundheit
+  NATURAL_DISASTER: Naturkatastrophen
+  UNGP_FORESTS_RIVERS_OCEANS: Wälder, Flüsse, Ozeane
+  WB_137_WATER: Wasser
+  WB_435_AGRICULTURE_AND_FOOD_SECURITY: Landwirtschaft und Ernährung
+  WB_567_CLIMATE_CHANGE: Klimawandel
+  ENV_OIL: Öl
+  ENV_MINING: Bergbau
+  EDUCATION: Bildung
+  WB_470_EDUCATION: Bildung
+  SOC_POINTSOFINTEREST_UNIVERSITY: Universitäten
+  MEDIA_MSM: Leitmedien
+  WB_694_BROADCAST_AND_MEDIA: Rundfunk und Medien
+  EPU_CATS_MIGRATION_FEAR_FEAR: Migrationsängste
+  EPU_CATS_MIGRATION_FEAR_MIGRATION: Migration
+  IMMIGRATION: Einwanderung
+  REFUGEES: Geflüchtete
+  TAX_RELIGION: Religion
+  TAX_FNCACT_WOMEN: Frauen
+  TAX_FNCACT_CHILDREN: Kinder
+  WB_697_SOCIAL_PROTECTION_AND_LABOR: Sozialschutz
+  GEN_HOLIDAY: Feiertage

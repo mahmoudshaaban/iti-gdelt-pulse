@@ -41,3 +41,14 @@ evidence:
   goldstein_help: "-10 destabilisierend ... +10 stabilisierend"
   source: Quelle
   caption: "Jede Ereigniszeile verweist auf den Nachrichtenartikel, aus dem GDELT sie codiert hat: die Quelle, die auch ein Agent angeben sollte."
+flow:
+  title: Wer tut was mit wem
+  how: "Land von Akteur 1 (links) → Ereignistyp (Mitte) → Land von Akteur 2 (rechts); ein breiterer Fluss = mehr Ereignisse. Die Kürzel sind CAMEO-Ländercodes (USA, RUS ...). Angezeigt werden {shown} von {total} Ereignissen, die die Länder beider Akteure nennen, jeweils die {k} größten pro Seite. Bewegen Sie den Mauszeiger über einen Knoten oder Fluss für Ereignisse, durchschnittlichen Goldstein-Wert und Tonalität; klicken Sie darauf für die Quellartikel."
+  hint: Klicken Sie auf einen Knoten oder Fluss, um die Ereignisse dahinter mit ihrem Quellartikel zu sehen.
+  click: Klicken für Ereignisse und Quellen
+  tip: "{n} Ereignisse · Goldstein {g} · Tonalität {tone}"
+  actor1: Land von Akteur 1
+  actor2: Land von Akteur 2
+  tone: Tonalität
+  evidence: "Die {n} meistberichteten Ereignisse hinter Ihrer Auswahl"
+  none: Im aktuellen Bereich nennt kein Ereignis die Länder beider Akteure.

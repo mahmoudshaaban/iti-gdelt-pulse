@@ -48,9 +48,22 @@ corners:
   small_down: Small and fading
   big_down: Big but fading
 heat:
-  title: Heat map
-  how_day: "One row per topic, one cell per day. A stronger colour = a bigger share of that day's news. Hover a cell for the numbers."
-  how_week: "One row per topic, one cell per week. A stronger colour = a bigger share of that week's news. Hover a cell for the numbers."
+  title: "Heat map: share of each subcategory over time"
+  how_day: "One row per subcategory (the 16 biggest), one cell per day. A stronger colour = a bigger share of that day's news. Hover a cell for the numbers, click it to read its stories."
+  how_week: "One row per subcategory (the 16 biggest), one cell per week. A stronger colour = a bigger share of that week's news. Hover a cell for the numbers, click it to read its stories."
+drill:
+  hint: "Click a cell in the heat map to drill through to the stories behind it."
+  click: Click to read the stories of this cell
+  week: "week of {start} to {end}"
+  stories: Top stories in this cell
+  no_stories: "No headlines stored for this period. Daily counts go back six months, but full articles are kept for the most recent days only."
+  feed: Open this subcategory in the feed
+  outlook: See its forecast in Outlook
+calendar:
+  title: News volume per day
+  how: "One square per day; a darker blue = more articles sampled that day. A pale square is a day with fewer GDELT files, not a quiet world. Click a day for the categories that led it."
+  click: Click for the categories that led this day
+  day: "{day}: {n} articles sampled. Biggest categories: {leaders}."
 movers:
   title: Biggest movers
   how: Click a topic to open the latest stories about it.

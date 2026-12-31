@@ -46,6 +46,11 @@ nav:
   academy_contracts: Data contracts
   academy_agents: Agentic data engineering
   academy_harness: Harness and guardrails
+  explore: Explore the news
+  knowledge_graph: Knowledge graph
+  lifecycle: Data & agent lifecycle
+  academy_roadmap: Agentic data engineer roadmap
+  academy_demos: "The two technical demos: how they were built"
   academy_specs: Requirements & spec-driven
   learn: Project map
   academy_quiz: Quiz & discussion

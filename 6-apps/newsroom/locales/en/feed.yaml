@@ -22,3 +22,10 @@ where:
   country: Country
   articles: Articles
   caption: Bubble colour = the country's main topic. Click a bubble to read only that country's news.
+tags:
+  label: Tags of this story
+hover:
+  outlets: "{n} outlet(s)"
+  person: "People: {names}"
+  org: "Organisations: {names}"
+  theme: "Theme: {names}"

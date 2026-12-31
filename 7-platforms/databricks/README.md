@@ -2,6 +2,8 @@
 
 > **Status: tested on Databricks Free Edition (serverless), 2026-12-30.** `gdelt_pulse_job` passed end to end: 56 files staged,
 > 101/101 contract checks, row counts and metric-view numbers equal to DuckDB, offline agents ran on Spark.
+> The code now generates **102** checks for Databricks (`silver.articles.no_injected_instructions` was added after
+> those runs); no run has confirmed 102/102 yet.
 > Not yet run: live Claude, Genie, Unity Ontology, OntoBricks; the dashboard is deployed but not checked by eye.
 > Details at the end ([What is tested](#what-is-tested-and-what-is-not)).
 > If a step fails, the [Troubleshooting](#troubleshooting) table is the first place to look.
@@ -196,6 +198,8 @@ Verified **offline** (no workspace, no credentials):
 Auto Loader with `format => 'text'` and the bronze `split()` projection; pipeline parameters; expectations; `information_schema`
 on streaming tables and materialized views; both metric views with `MEASURE()`; `%pip` on serverless; the offline agents on
 Spark SQL. Result: 56 files staged, **101/101** contract checks, every row count and metric equal to DuckDB.
+Today `quality.load_checks("databricks")` returns 102 checks (one prompt-injection check added later); the next run
+should report 102/102.
 
 Fixed on the way (each is a lesson): pipelines accept only `**` globs; the workspace **unpacks .zip files** on upload
 (`spark_ingest.repack_sample` zips them again); volumes take whole-file writes only (zips are built in memory);

@@ -10,6 +10,11 @@ objectives:
   - أن تصنِّف بنفسك قائمة من موضوعات GDELT (themes) بالقاعدة نفسها التي يستخدمها SQL.
   - أن تقول لماذا يجب تعريف المقياس (metric) مرة واحدة فقط، وأين يعرِّفه هذا العرض.
   - أن تشرح لماذا يختلق الوكيل الذي يسأل الطبقة الدلالية أولًا أشياء أقل.
+  - ضع التصنيف الهرمي والأنطولوجيا والطبقة الدلالية والرسم البياني المعرفي في مكدّس واحد، وقل ماذا تضيف كل طبقة إلى ما تحتها.
+  - تتبَّع مقالًا حقيقيًا واحدًا عبر المنظورات الأربعة، مع الملف والأعمدة التي تحفظ كل منظور.
+  - تتبَّع الأنطولوجيا من ontology.yaml إلى خط المعالجة والوكيل و Databricks والتقييمات.
+  - اشرح ماذا يضيف كل من OntoBricks و Unity Ontology وطرق عرض المقاييس (metric views) على Databricks، وما حالة كل منها.
+  - شغِّل مسودة أنطولوجيا آلية، وقرِّر أي مقترحاتها يستحق عبور بوابة المراجعة.
 
 diagrams:
   overview:
@@ -66,6 +71,99 @@ diagrams:
       - {label: الأدوات ومستوى المخاطر, page: academy_agents, section: tools_and_risk}
       - {label: الوكلاء في هذا العرض, page: academy_agents, section: agents_in_demo}
       - {label: التقييمات (evals), page: academy_agents, section: safety_evals}
+  semantic_stack:
+    title: "المكدّس الدلالي: كل طبقة تضيف نوعًا واحدًا من المعنى"
+    height: 620
+    code: |
+      flowchart TB
+        D[("البيانات<br/>silver.article_themes، gold.fct_articles")]
+        T["1 · التصنيف الهرمي<br/>domains.yaml<br/>التكنولوجيا › الذكاء الاصطناعي والأتمتة"]
+        O["2 · الأنطولوجيا<br/>ontology.yaml، gdelt.ttl<br/>المقال يذكر دولة"]
+        S["3 · الطبقة الدلالية<br/>metrics: و metric_view.sql<br/>MEASURE(article_count)"]
+        K["4 · الرسم البياني المعرفي<br/>الجداول الجسرية في gold، OntoBricks، صفحة الرسم<br/>هذا المقال ← الإمارات العربية المتحدة"]
+        A["وكلاء الذكاء الاصطناعي<br/>lookup_ontology، run_sql"]
+        B["ذكاء الأعمال والتطبيق<br/>لوحة AI/BI، Genie، مركز الأخبار"]
+        D -->|"ينتمي إلى: يضع كل مقال في صندوق"| T
+        T -->|"يُعرِّف: ما الأشياء وكيف ترتبط"| O
+        O -->|"يحسب: صيغة واحدة لكل رقم"| S
+        S -->|"يربط: أشياء حقيقية كعُقد وحواف"| K
+        D -.->|"الصفوف تصبح حوافًا"| K
+        S --> B
+        S --> A
+        K --> A
+    caption: "اقرأه من الأسفل إلى الأعلى كسؤال يزداد ثراءً: أي صندوق؟ ← ما هذا الشيء؟ ← كم، محسوبًا بطريقة واحدة؟ ← بماذا يرتبط؟ يُملأ الرسم البياني المعرفي من البيانات، وتشكّله الأنطولوجيا."
+    links:
+      - {label: التصنيف الهرمي, section: taxonomy_vs_ontology}
+      - {label: الأنطولوجيا, section: what_is_ontology}
+      - {label: الطبقة الدلالية, section: semantic_layer}
+      - {label: الرسم البياني المعرفي, section: knowledge_graph}
+      - {label: وكلاء الذكاء الاصطناعي, section: grounding_agents}
+      - {label: "مقال واحد، أربعة منظورات", section: same_data_four_ways}
+      - {label: "رسم معرفي أم طبقة دلالية؟", section: kg_vs_semantic_layer}
+      - {label: افتح الرسم المعرفي الحي, page: knowledge_graph}
+  end_to_end:
+    title: "ملف واحد للمعنى وستة مستهلكين: الأنطولوجيا من البداية إلى النهاية"
+    code: |
+      flowchart LR
+        Y["ontology.yaml + domains.yaml + regions.yaml"] --> P["ontology.py: قارئ واحد"]
+        P --> R[("جداول ref، ثم أبعاد الطبقة الذهبية وجداولها الجسرية")]
+        Y --> B["build.py"]
+        B --> MV["metric_view.sql: metric views في Unity Catalog"]
+        B --> UP["unity_pages.json: صفحات Unity Catalog"]
+        Y --> X["export_owl.py"]
+        X --> OW["OWL + R2RML: رسم OntoBricks البياني"]
+        P --> L["أداة lookup_ontology"]
+        L --> A["وكيل المحلل: استعلام SELECT واحد بصيغتنا"]
+        R --> A
+        A --> E["تقييمات التنفيذ: الأرقام نفسها التي يعطيها SQL الموثَّق"]
+        W[("موضوعات الطبقة الفضية والأشخاص والمنظمات")] --> AU["auto_ontology.py: مقترحات"]
+        AU --> H{"مراجعة بشرية"}
+        H -- مقبول، عبر طلب دمج --> Y
+    caption: "يُكتب المعنى مرة واحدة، على اليسار. وكل ما على اليمين يُولَّد منه أو يُقرأ منه، فلا مجال لأن ينحرف عنه. والطريق الوحيد إلى ontology.yaml هو طلب دمج (pull request) تمت مراجعته: مقترحات الآلة تتوقف عند بوابة المراجعة."
+    links:
+      - {label: المسار خطوة بخطوة, section: ontology_end_to_end}
+      - {label: طرق عرض المقاييس (metric views), section: semantic_layer}
+      - {label: OntoBricks و Unity Ontology, section: ontology_databricks}
+      - {label: الوكيل المستند إلى مصدر, section: grounding_agents}
+      - {label: المقترحات الآلية, section: auto_ontology}
+      - {label: تقييمات التنفيذ, page: academy_agents, section: safety_evals}
+  databricks_map:
+    title: "أين تذهب أنطولوجيتنا على Databricks"
+    code: |
+      flowchart LR
+        Y["3-semantics: ملف YAML بعد المراجعة"] --> MV["metric views: أرقام معتمدة"]
+        Y --> PG["صفحات UC، كمسودة DRAFT"]
+        PG --> S{"أمين البيانات ينشرها"}
+        Y --> OB["OntoBricks: OWL + R2RML"]
+        MV --> UO["Unity Ontology: معرفة منمذَجة"]
+        S --> UO
+        Q["لوحات المعلومات وSQL والدفاتر"] -.-> LS["مقتطفات متعلَّمة"]
+        LS -.-> UO
+        UO --> G["Genie وأي وكيل يعمل عبر MCP"]
+        OB --> KG[("الرسم البياني المعرفي: SPARQL و SHACL")]
+        KG --> G
+    caption: "الخطوط المتصلة: معنى نكتبه ونراجعه. الخطوط المنقطة: معرفة يتعلمها Databricks بنفسه. وعندما يتعارض الاثنان، يقدِّم Unity Ontology المعرفة المنمذَجة أولًا."
+    links:
+      - {label: Databricks بالتفصيل, section: ontology_databricks}
+      - {label: طرق عرض المقاييس (metric views), section: semantic_layer}
+      - {label: الرسوم البيانية المعرفية, section: knowledge_graph}
+      - {label: استخدامات الوكلاء, section: ontology_agentic_de}
+  auto_pipeline:
+    title: "البناء الآلي للأنطولوجيا: الآلة تقترح والإنسان يقرر"
+    code: |
+      flowchart LR
+        D[("الجداول وسجل الاستعلامات والمستندات")] --> P1["1. التوصيف: ماذا يظهر، وكم مرة، ومع ماذا"]
+        P1 --> P2["2. الاقتراح: أصناف وعلاقات، مع أعداد الدعم"]
+        P2 --> P3["3. التسمية والوصف: نموذج لغوي كبير"]
+        P3 --> G{"4. بوابة المراجعة البشرية"}
+        G -- مقبول --> PR["5. طلب دمج إلى ontology.yaml"]
+        PR --> T["إعادة البناء والعقود والتقييمات"]
+        G -- مرفوض --> X["مستبعَد، مع ذكر السبب"]
+    caption: "الخطوتان 1 و2 رخيصتان وقابلتان للتكرار. والخطوة 3 هي حيث يساعد النموذج اللغوي الكبير (LLM)، وهي أيضًا حيث قد يختلق أشياء. أما الخطوة 4 فلا تنتقل إلى الآلة أبدًا."
+    links:
+      - {label: البناء الآلي, section: auto_ontology}
+      - {label: البوابة نفسها لأفعال الوكلاء, page: academy_harness, section: checkpoints}
+      - {label: العقود بعد إعادة البناء, page: academy_contracts, section: checks}
 
 tables:
   four_words:
@@ -89,6 +187,59 @@ tables:
       - ["W3C SKOS", "معيار للتصنيفات الهرمية والمكانز (أعم / أخص)", "شجرة مجال -> فئة فرعية"]
       - ["قواعد بيانات الرسوم البيانية (Neo4j وغيرها)", "تخزِّن الرسوم البيانية المعرفية وتستعلم عنها", "روابط مقال -> دولة -> منطقة في الطبقة الذهبية"]
     caption: يحتفظ هذا العرض بكل شيء في ملفات YAML صغيرة عن قصد، حتى يستطيع الطلاب قراءة النموذج الدلالي كله في عشر دقائق.
+  stack_compare:
+    title: التصنيف الهرمي والأنطولوجيا والطبقة الدلالية والرسم البياني المعرفي، مقارنةً
+    columns: [المفهوم, عمَّ يجيب, البنية, اللغة الرسمية, من يستخدمه, مكانه في Pulse, كيف يساعد الوكيل]
+    rows:
+      - ["التصنيف الهرمي (taxonomy)", "في أي صندوق يوضع؟", "شجرة (أعم / أخص)", "SKOS، أو قائمة YAML بسيطة", "الناس الذين يتصفحون ويصفّون", "3-semantics/domains.yaml (مجالات › فئات فرعية)؛ gold.bridge_article_domain، gold.bridge_article_subtopic", "التوجيه (routing): يختار الفئة وعامل التصفية الصحيحين للسؤال"]
+      - ["الأنطولوجيا (ontology)", "ما هذا الشيء، وكيف يمكن أن يرتبط بغيره؟", "مخطط بقواعد: أصناف وعلاقات وقيود", "OWL و RDFS فوق RDF؛ أو YAML كما هنا", "المصمِّمون ومهندسو البيانات والمستدِلّات الآلية (reasoners) والوكلاء", "3-semantics/ontology.yaml (classes، relationships)؛ generated/gdelt.ttl", "الإسناد (grounding): يعرف أن CAMEO 14 = احتجاج، وأي جدول يحفظ المقالات"]
+      - ["الطبقة الدلالية (semantic layer)، أو النموذج الدلالي (semantic model)", "كيف نحسب هذا الرقم بالطريقة نفسها في كل مرة؟", "مقاييس وأبعاد فوق الجداول", "YAML مع SQL (dbt MetricFlow، metric views)؛ DAX في Power BI؛ OSI / Ossie للتبادل", "أدوات ذكاء الأعمال ولوحات المعلومات والتطبيقات والوكلاء", "metrics: و dimensions: في ontology.yaml؛ generated/metric_view.sql (gold.mv_articles، gold.mv_events)", "مقاييس صحيحة: يعيد استخدام الصيغة المتفق عليها بدل اختراع SQL"]
+      - ["الرسم البياني المعرفي (knowledge graph)", "أي الأشياء الحقيقية مترابطة، وكيف؟", "رسم من النُّسخ (instances): عُقد وحواف", "ثلاثيات RDF (SPARQL)، أو رسم الخصائص (property graph) مع Cypher و GQL", "المحللون الذين يستكشفون، والبحث، ووكلاء GraphRAG", "gold.bridge_article_country، gold.bridge_article_domain، fct_articles.persons / organizations؛ graph.py؛ صفحة الرسم المعرفي؛ OntoBricks", "الاستدلال متعدد الخطوات (multi-hop): ينتقل من المقال إلى دولته ووسيلة الإعلام والأشخاص"]
+    caption: "اقرأ الجدول من الأعلى إلى الأسفل: كل صف يضيف شيئًا. الأنظمة الحقيقية تجمع الأربعة؛ و Pulse يكتب الثلاثة الأولى مرة واحدة في 3-semantics/ ويشتق الرابع من طبقة gold."
+  same_data_four_ways:
+    title: "مقال حقيقي واحد، أربعة منظورات (article_id 20261225000000-66)"
+    columns: [المنظور, السؤال الذي يجيب عنه, "أين يُكتب (ملف، جدول، أعمدة)", ماذا يقول عن هذا المقال]
+    rows:
+      - ["البيانات الخام", "ماذا سجّل GDELT؟", "silver.article_themes (article_id، theme)؛ gold.fct_articles (title، source_name، published_date، tone، persons، organizations)", "\"Zoro Marketing and Technology DWC-LLC Appoints Ammar Towir as Chief Executive Officer\"، stratfordbeaconherald.com، 2026-12-25، النبرة 1.02، و31 موضوعًا آليًا مثل TECH_AUTOMATION و SCIENCE و TAX_MILITARY_TITLE_OFFICER"]
+      - ["التصنيف الهرمي", "أي صندوق؟", "domains.yaml: Technology (min_hits 1) › AI & automation [TECH_AUTOMATION، …] و Science & space [SCIENCE، …]؛ gold.bridge_article_subtopic (domain، subtopic، theme_hits)", "التكنولوجيا › الذكاء الاصطناعي والأتمتة (وكذلك التكنولوجيا › العلوم والفضاء). وأيضًا الأمن والنزاعات › الحرب والشؤون العسكرية، لأن كلمة \"Officer\" في \"Chief Executive Officer\" ولّدت موضوعات الرتب العسكرية"]
+      - ["الأنطولوجيا", "ما نوع هذه الأشياء، وكيف يمكن أن ترتبط؟", "ontology.yaml: الأصناف Article (gold.fct_articles، article_id) و Country و Domain و Source؛ العلاقات mentions و coversDomain و publishedBy؛ generated/gdelt.ttl (:Article، :mentions …)", "هذا مقال (Article). يمكن أن يذكر دولًا كثيرة، ويغطي مجالات كثيرة، وتنشره وسيلة إعلام (Source) واحدة بالضبط. النبرة (tone) سمة من سمات المقال، لا شيء قائم بذاته"]
+      - ["الطبقة الدلالية", "كم، محسوبًا بالطريقة المتفق عليها؟", "ontology.yaml: metrics.article_count = COUNT(DISTINCT article_id)، article_tone = AVG(tone)؛ generated/metric_view.sql: iti_gdelt.gold.mv_articles (published_date، domain = المجال الأساسي، country)", "يُعَدّ مرة واحدة فقط، في المجال الأساسي التكنولوجيا (تعادل 2-2 مع الأمن والنزاعات، يُحسم بترتيب domains.yaml)، في أسبوع 2026-12-21، عبر SELECT DATE_TRUNC('WEEK', published_date), domain, MEASURE(article_count) … GROUP BY ALL"]
+      - ["الرسم البياني المعرفي", "بماذا يرتبط؟", "gold.bridge_article_country (country_fips، mentions)؛ gold.bridge_article_domain (domain، theme_hits)؛ gold.fct_articles (source_name، persons، organizations)؛ 6-apps/newsroom/graph.py", "حواف من هذا المقال إلى الإمارات العربية المتحدة (AE، ذكرتان، منطقة الشرق الأوسط وشمال أفريقيا)، والتكنولوجيا، والأمن والنزاعات، والذكاء الاصطناعي والأتمتة، والشخص \"ammar towir\"، والمنظمة \"newsfile corp\"، ووسيلة الإعلام stratfordbeaconherald.com"]
+    caption: "الصفوف نفسها، وأربعة أسئلة. لاحظ الخطأ الذي يصعد إلى الأعلى: إعلان تعيين مدير تنفيذي صار \"الأمن والنزاعات\" في التصنيف الهرمي وحافةً في الرسم. طبقات المعنى لا تكون أفضل من القواعد التي تحتها."
+  ontology_consumers:
+    title: "من يقرأ الأنطولوجيا في GDELT Pulse، وماذا يكسب"
+    columns: ["المستهلك", "ماذا يقرأ", "ماذا يكسب"]
+    rows:
+      - ["خط المعالجة (pipeline)", "`ontology.py` -> `ref.cameo_root`, `ref.domain_rules`, `ref.countries`", "أبعاد الطبقة الذهبية وجداولها الجسرية تُبنى من البيانات لا من الكود: إضافة مجال جديد مجرد تعديل في YAML"]
+      - ["عقود البيانات", "`gold.dim_domain.matches_semantics`, `gold.dim_country.few_unknown_regions`", "أي ربط معطوب يُفشل البناء (هكذا اكتُشفت مشكلة النرويج)"]
+      - ["التطبيق", "`queries.metric(...)`", "كل مخطط يستخدم الصيغة نفسها التي يستخدمها الوكلاء"]
+      - ["وكيل المحلل", "`lookup_ontology` (أداة READ)", "معانينا وصيغنا بدل التخمين؛ ويرفض الإجابة عندما تغيب الصيغة"]
+      - ["أداة `search_news`", "`domain_names()`, `region_names()`, `resolve_country()`", "قيم التصفية المجهولة تصبح أخطاء مفيدة، لا استعلامات فارغة أو خاطئة"]
+      - ["تقييمات التنفيذ", "SQL الموثَّق مقابل SQL الوكيل", "تُكتشف الصيغة التي تغيَّرت بصمت، حتى لو بدت الإجابة صحيحة"]
+      - ["Databricks", "`metric_view.sql`, `unity_pages.json`, `gdelt_ontobricks.ttl` + `gdelt_r2rml.ttl`", "يتشارك Genie ولوحات المعلومات والرسم البياني المعرفي تعريفاتنا"]
+    caption: "سبعة مستهلكين ومصدر واحد للمعنى. غيِّر التعريف مرة واحدة، فيتبعه الجميع في البناء التالي."
+  ontology_platforms:
+    title: "أدوات الأنطولوجيا في السوق (الوضع في 2026-12-31)"
+    columns: ["الأداة", "الجهة والحالة", "ماذا تفعل", "ما الذي يغذيها في هذا العرض"]
+    rows:
+      - ["metric views في Unity Catalog", "Databricks؛ متاحة رسميًا (GA) منذ أبريل 2026 (بعض ميزات الربط في مرحلة Beta)", "صيغة واحدة محوكمة لكل مقياس، مع مرادفات لأدوات الذكاء الاصطناعي", "`3-semantics/generated/metric_view.sql`"]
+      - ["Unity Ontology (سابقًا Genie Ontology)", "Databricks؛ متاحة رسميًا (GA) منذ نوفمبر 2026، وأُعيدت تسميتها في ديسمبر 2026؛ أول كود مفتوح المصدر على فرع من Unity Catalog OSS", "المجالات والصفحات وmetric views (معرفة منمذَجة) إضافة إلى مقتطفات متعلَّمة من الاستخدام، مرتبة بواسطة OntoRank، ومقدَّمة عبر MCP", "`unity_pages.json` (صفحات تُنشأ كمسودة DRAFT)"]
+      - ["OntoBricks", "Databricks Labs؛ الإصدار v0.10.0؛ الكود متاح للاطلاع (source-available) بلا دعم رسمي", "أنطولوجيا OWL + ربط R2RML على جداول UC -> رسم بياني معرفي مع SPARQL و SHACL و OWL 2 RL و MCP", "`gdelt_ontobricks.ttl` + `gdelt_r2rml.ttl`"]
+      - ["NVIDIA Auto Ontology", "NVIDIA؛ رخصة Apache-2.0؛ الإصدار v1.5.0 (ديسمبر 2026)", "تصوغ مسودة طبقة دلالية من المخططات وسجل الاستعلامات والعينات بنماذج Nemotron؛ يعتمدها الخبراء؛ وMCP للوكلاء", "`3-semantics/auto-ontology/` (اختياري، يحتاج Docker ومفتاحًا)"]
+      - ["NVIDIA txt2kg", "دليل عملي (playbook) من NVIDIA لأجهزة DGX Spark و DGX Station", "نموذج لغوي محلي يستخرج ثلاثيات (triples) من المستندات إلى ArangoDB أو Neo4j", "غير مستخدَم: مدخلاتنا جداول لا مستندات"]
+      - ["`auto_ontology.py` (هذا العرض)", "سكربت تعليمي يعمل دون اتصال، بلا نموذج لغوي", "يقترح أصنافًا وعلاقات مرشحة مع أعداد الدعم، ويتوقف عند بوابة المراجعة", "`silver.article_themes` والأشخاص والمنظمات"]
+    caption: "أسماء المنتجات تتغير بسرعة (صار Genie Ontology اسمه Unity Ontology خلال ستة أسابيع). تعلَّم الوظائف: أرقام معتمدة، وتعريفات محوكمة، ورسم بياني للروابط، ومسودات آلية مع مراجعة بشرية."
+  hand_vs_auto:
+    title: "أنطولوجيا مكتوبة يدويًا مقابل أنطولوجيا آلية"
+    columns: ["السؤال", "مكتوبة يدويًا (ملفنا ontology.yaml)", "مسودة آلية (NVIDIA و OntoBricks Generate و auto_ontology.py)"]
+    rows:
+      - ["الوقت حتى أول إصدار", "من ساعات إلى أسابيع", "دقائق"]
+      - ["تجد الجداول والأعمدة وعلاقات الربط", "نعم، إن بحث عنها أحد", "نعم، بشكل منهجي"]
+      - ["تعرف أن رمز CAMEO رقم 14 يعني الاحتجاج", "نعم، من دليل الرموز", "فقط إن ذكر ذلك مستند أو عينة"]
+      - ["تعرف أن GDELT يعدّ التغطية لا الحقيقة", "نعم (التحفُّظ)", "لا"]
+      - ["الأخطاء المعتادة", "ثغرات وأجزاء قديمة", "أصناف مختلَقة، وضوضاء تُحسب بنية، وظهور مشترك يُحسب علاقة"]
+      - ["من يعتمدها", "مالك الأنطولوجيا", "المالك نفسه: الاعتماد أو المراجعة وظيفة لا تلغيها أي أداة"]
+    caption: "أفضل ممارسة هي الجمع بينهما: دع الآلة تقترح، وقِس كل مقترح، ودع إنسانًا يقرر."
 
 sections:
   what_is_ontology:
@@ -424,6 +575,517 @@ sections:
       - {page: academy_agents, section: tools_and_risk}
       - {page: academy_agents, section: safety_evals}
       - {page: academy_contracts, section: contracts_and_agents}
+  semantic_stack:
+    title: "المكدّس الدلالي: التصنيف الهرمي، الأنطولوجيا، الطبقة الدلالية، الرسم البياني المعرفي"
+    summary: أربع طرق لتدوين المعنى. كل واحدة تُبنى على التي قبلها وتجيب عن سؤال جديد.
+    beginner:
+      body: |
+        **الدلالة (semantics)** تعني ببساطة *المعنى*. قد يخزّن الجدول القيمة `14` في عمود؛ أما الدلالة فهي أن تعرف أن
+        `14` تعني *احتجاج*. تتعامل الحواسيب مع البنية بسهولة (أعمدة وأنواع)، لكن المعنى هو ما ينقصها، وهو أكثر ما يخطئ
+        فيه الناس ولوحات المعلومات ووكلاء الذكاء الاصطناعي.
+
+        تخيَّل **مكتبة**، وأربع طرق لتدوين معناها:
+
+        | في المكتبة | المصطلح | ماذا يضيف |
+        |---|---|---|
+        | لافتات الرفوف: *علوم › حوسبة › ذكاء اصطناعي* | **التصنيف الهرمي (taxonomy)** | في أي صندوق يوضع الكتاب |
+        | القواعد: *للكتاب مؤلف أو أكثر، والمؤلف شخص، والكتاب يتناول موضوعات* | **الأنطولوجيا (ontology)** | ما الأشياء وكيف يجوز أن ترتبط |
+        | تعريفات أمين المكتبة المتفق عليها: *"الكتاب الرائج" = أكثر من 100 إعارة في الشهر* | **الطبقة الدلالية (semantic layer)** | كيف يُحسب رقم بالطريقة نفسها في كل مرة |
+        | الشبكة الفعلية: *هذا الكتاب، لهذا المؤلف، أُعير 130 مرة في ديسمبر* | **الرسم البياني المعرفي (knowledge graph)** | الأشياء الحقيقية وروابطها |
+
+        **في GDELT Pulse:** *التكنولوجيا › الذكاء الاصطناعي والأتمتة* تصنيف هرمي (`domains.yaml`). و*المقال يذكر
+        دولة* أنطولوجيا (`ontology.yaml`). و*article_count = COUNT(DISTINCT article_id)* طبقة دلالية. و*هذا المقال
+        يذكر الإمارات العربية المتحدة* حافة واحدة في الرسم البياني المعرفي.
+
+        ثلاث خرافات تخلَّص منها الآن:
+        - *"الرسم البياني المعرفي هو الأنطولوجيا."* لا: الأنطولوجيا كتاب القواعد، والرسم هو الحقائق المدوَّنة وفقها.
+        - *"الطبقة الدلالية قائمة فئات."* لا: الفئات تصنيف هرمي؛ أما الطبقة الدلالية فتحسب الأرقام.
+        - *"لا أنطولوجيا من دون RDF."* لا: أنطولوجيا Pulse ملف YAML صغير، و RDF مجرد طريقة واحدة لنشرها.
+      links:
+        - {title: "Wikipedia: Semantics", url: "https://en.wikipedia.org/wiki/Semantics", kind: article}
+        - {title: "W3C: معايير الويب الدلالي", url: "https://www.w3.org/standards/semanticweb/", kind: docs}
+        - {title: "Noy and McGuinness: Ontology Development 101", url: "https://protege.stanford.edu/publications/ontology_development/ontology101.pdf", kind: paper}
+    intermediate:
+      body: |
+        **من أين جاءت هذه المصطلحات: الويب الدلالي (Semantic Web).** في عام 2001 اقترح تيم بيرنرز-لي وجيمس هندلر
+        وأورا لاسيلا ويبًا تستطيع الآلات قراءته. وحوّلت W3C الفكرة إلى مجموعة معايير ما زالت المرجع اللغوي حتى اليوم:
+        - **RDF**: كل حقيقة ثلاثية (triple) *فاعل – محمول – مفعول*، ولكل شيء معرّف عالمي (IRI)،
+          مثل `<https://example.org/gdelt-pulse#Domain_Technology>`.
+        - **SKOS**: معيار خفيف للتصنيفات الهرمية والمكانز: `skos:prefLabel` و`skos:altLabel` (المرادفات)
+          و`skos:broader` / `skos:narrower` (الشجرة).
+        - **RDFS و OWL**: لغتان للأنطولوجيا: أصناف، وخصائص لها مجال (domain) ومدى (range)، ومنطق (أصناف متنافية،
+          وعدد العناصر المسموح) يستطيع مستدِلّ آلي (reasoner) التحقق منه.
+        - **SPARQL** للاستعلام عن الثلاثيات، و**SHACL** للتحقق منها (فكّر فيه كعقد بيانات (data contract) للرسوم).
+
+        **كيف تتراص الطبقات في Pulse**، ملف لكل طبقة:
+        1. التصنيف الهرمي: `3-semantics/domains.yaml`، سبعة مجالات بفئاتها الفرعية وأنماط الموضوعات.
+        2. الأنطولوجيا: `classes` و`relationships` في `3-semantics/ontology.yaml`. ينشرها `3-semantics/build.py`
+           بصيغة OWL/Turtle (`generated/gdelt.ttl`)؛ تصبح المرادفات `skos:altLabel` وأنماط الموضوعات `skos:hiddenLabel`.
+        3. الطبقة الدلالية: `metrics` و`dimensions` في الملف نفسه، وتُولَّد منها metric views في Unity Catalog
+           (`generated/metric_view.sql`).
+        4. الرسم البياني المعرفي: الجداول الجسرية في طبقة gold هي حوافه؛ يرسمها `6-apps/newsroom/graph.py` في صفحة
+           الرسم المعرفي، ويستطيع OntoBricks تحويلها إلى ثلاثيات RDF على Databricks.
+
+        **"الطبقة الدلالية" في الصناعة اليوم.** الفكرة نفسها بأسماء مختلفة: **dbt Semantic Layer** (نماذج دلالية
+        ومقاييس يحسبها MetricFlow)، و**Databricks metric views** (أبعاد ومقاييس بصيغة YAML يُستعلم عنها بـ`MEASURE()`)،
+        و**النماذج الدلالية في Power BI** (جداول وعلاقات ومقاييس DAX؛ وكان اسمها *datasets* حتى 2023). ولأن لكل أداة
+        صيغتها، أطلقت Snowflake و Salesforce/Tableau و dbt Labs وغيرها مبادرة **Open Semantic Interchange (OSI)** في
+        سبتمبر 2025: صيغة YAML واحدة للمقاييس والأبعاد والروابط. وفي يوليو 2026 دخلت حاضنة Apache باسم
+        **Apache Ossie**. المشروع حديث، فتعامل معه كاتجاه يستحق المتابعة لا كمعيار مستقر.
+
+        **متى تكفي كل طبقة؟**
+        - إذا احتجت إلى عوامل تصفية وتنقّل فقط ← يكفي تصنيف هرمي.
+        - إذا وجب أن تتفق فرق أو وكلاء عدة على معنى الأشياء ← أضف أنطولوجيا (و YAML بداية جيدة).
+        - إذا وجب أن تعرض لوحات المعلومات والوكلاء الأرقام نفسها ← أضف طبقة دلالية.
+        - إذا كانت الأسئلة عن الروابط ("من يرتبط بمن، عبر خطوتين أو ثلاث") ← أضف رسمًا بيانيًا معرفيًا.
+      links:
+        - {title: "W3C SKOS Primer", url: "https://www.w3.org/TR/skos-primer/", kind: docs}
+        - {title: "W3C RDF 1.1 Primer", url: "https://www.w3.org/TR/rdf11-primer/", kind: docs}
+        - {title: "W3C OWL 2 Overview", url: "https://www.w3.org/TR/owl2-overview/", kind: docs}
+        - {title: "dbt: About the dbt Semantic Layer", url: "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl", kind: docs}
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+        - {title: "Microsoft Learn: النماذج الدلالية في Power BI", url: "https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-understand", kind: docs}
+    advanced:
+      body: |
+        **الفروق الدقيقة** التي تحسم معظم النقاشات:
+        - **المخطط مقابل الحقائق (TBox مقابل ABox).** في منطق الأوصاف (description logic) يحمل *TBox* المصطلحات (أصناف،
+          خصائص، مسلَّمات)، ويحمل *ABox* التقريرات عن الأفراد. الأنطولوجيا في معظمها TBox؛ والرسم البياني المعرفي
+          بيانات ABox ينظّمها TBox. وتعريف توم غروبر الكلاسيكي: الأنطولوجيا *"توصيف صريح لتصوُّر مفاهيمي"*. ورسم من
+          النُّسخ بلا مخطط متفق عليه هو رسم، لا رسم معرفي بعد.
+        - **`skos:broader` ليست `rdfs:subClassOf`.** تقول SKOS إن "الذكاء الاصطناعي والأتمتة مفهوم أخص من التكنولوجيا"،
+          وهذا مفيد للتصفح. أما الاشتقاق في OWL فيقول "كل عضو في A *هو* عضو في B"، وسيفرضه المستدِلّ الآلي. يصادف
+          أن Pulse يجعل الأمرين صحيحين (الفئة الفرعية تتطلب مجالها، انظر `gold.bridge_article_subtopic`)، لكن التصنيف
+          الهرمي يَعِد عمومًا بأقل مما تَعِد به الأنطولوجيا.
+        - **الأنطولوجيا تصف، والطبقة الدلالية تحسب.** لا تعرف OWL شيئًا اسمه `SUM` أو الحُبَيبية (grain) أو قابلية
+          الجمع (additivity). والطبقة الدلالية قائمة على هذه بالذات: `avg_tone = SUM(tone_sum) / NULLIF(SUM(events), 0)`،
+          وجدول حقائق واحد لكل metric view، وروابط متعدد-إلى-واحد فقط. لا تحل إحداهما محل الأخرى.
+        - **العالم المفتوح مقابل العالم المغلق.** تعامل OWL و RDF الثلاثية الغائبة على أنها *مجهولة*؛ ويعامل SQL و
+          metric views الصف الغائب على أنه *صفر*. "لا مقالات ذكاء اصطناعي عن النرويج" حقيقة في المستودع، وسؤال مفتوح في OWL.
+        - **RDF مقابل رسم الخصائص (property graph).** يضع RDF كل حقيقة في ثلاثيات بمعرّفات IRI عالمية، وهذا مثالي للربط
+          بين المؤسسات. أما رسوم الخصائص (Neo4j و Cypher و ISO GQL) فتضع خصائص مفتاح–قيمة على العُقد *والحواف*، وهذا
+          مريح لأوزان مثل `mentions`. المعرفة نفسها بترميزين.
+
+        **إلى أين يتجه المجال (2025–2026).** الطبقات تتقارب: صارت metric views تحمل بيانات وصفية للوكلاء (مرادفات،
+        أسماء عرض) وعلاقات كي يختار مساعدو الذكاء الاصطناعي مسار الربط الصحيح؛ وتسعى OSI/Ossie إلى نقل تعريفات المقاييس
+        بين الأدوات؛ ويسترجع GraphRAG أحياء الرسم كسياق للنموذج اللغوي. كلام الموردين يسبق الممارسة، فاحكم على كل منها
+        باختبار واحد: هل يمنح الوكيل معنى *واحدًا* متفقًا عليه يستطيع التحقق منه؟
+
+        **فجوات صريحة في Pulse** (تمارين جيدة):
+        - يصدّر `gdelt.ttl` المجالات، لكنه لا يصدّر الفئات الفرعية بوصفها `skos:Concept` مع `skos:broader`.
+        - تعرض صفحة الرسم المعرفي عُقدًا من نوع *شخص* و*منظمة*، بينما لا يعرّف `ontology.yaml` إلا `Actor`. لقد سبق
+          الرسمُ أنطولوجياه؛ أضف الصنفين، وإلا فلن يستطيع الوكلاء إسنادهما.
+        - حواف الصفحة تقوم على التزامن ("ذُكرا في المقالات نفسها")، لا على علاقات ذات أنواع مثل `publishedBy`. والحواف
+          ذات الأنواع هي ما ينتجه OntoBricks من ربط OWL.
+      links:
+        - {title: "W3C SKOS Reference: broader ليست subclass", url: "https://www.w3.org/TR/skos-reference/", kind: docs}
+        - {title: "W3C SHACL: التحقق من رسوم RDF", url: "https://www.w3.org/TR/shacl/", kind: docs}
+        - {title: "Hogan et al.: Knowledge Graphs (survey)", url: "https://arxiv.org/abs/2003.02320", kind: paper}
+        - {title: "Apache Ossie (incubating)، المعروف سابقًا باسم Open Semantic Interchange", url: "https://ossie.apache.org/", kind: docs}
+        - {title: "Databricks SQL: الدالة measure", url: "https://docs.databricks.com/aws/en/sql/language-manual/functions/measure", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_contracts, section: what_is_contract}
+
+  same_data_four_ways:
+    title: "مقال واحد، أربعة منظورات"
+    summary: تتبَّع مقالًا حقيقيًا واحدًا من GDELT، من الموضوعات الخام إلى صندوق، ثم صنف، ثم رقم، ثم مجموعة حواف.
+    beginner:
+      body: |
+        في 25 ديسمبر 2026 قرأ GDELT هذا المقال على stratfordbeaconherald.com:
+        *"Zoro Marketing and Technology DWC-LLC Appoints Ammar Towir as Chief Executive Officer"*.
+        هذا هو المقال نفسه من أربعة منظورات:
+
+        1. **التصنيف الهرمي (taxonomy): أي صندوق؟** *التكنولوجيا › الذكاء الاصطناعي والأتمتة*، لأن أحد موضوعاته `TECH_AUTOMATION`.
+        2. **الأنطولوجيا (ontology): ما هو؟** إنه *مقال*. المقالات *تذكر* دولًا، و*تغطي* مجالات، و*تنشرها* وسيلة إعلام.
+           وله *نبرة* (هنا 1.02، إيجابية قليلًا).
+        3. **الطبقة الدلالية (semantic layer): كم؟** يُعَدّ مقالًا **واحدًا** في التكنولوجيا، في أسبوع 21 ديسمبر.
+           كل من يسأل "كم مقالًا تقنيًا في ذلك الأسبوع؟" يحصل على الرقم نفسه، لأن الجميع يستخدم الصيغة نفسها.
+        4. **الرسم البياني المعرفي (knowledge graph): بماذا يرتبط؟** المقال عُقدة مرتبطة بـ*الإمارات العربية المتحدة*،
+           وبالشخص *Ammar Towir*، وبالمنظمة *Newsfile Corp*، وبوسيلة الإعلام التي نشرته.
+
+        مفاجأة واحدة: المقال **أيضًا** في *الأمن والنزاعات*. فقد وسم GDELT عبارة "Chief Executive **Officer**" بموضوعات
+        الرتب العسكرية. يوضح الجدول أدناه أين يُحفظ كل منظور، ويشرح المستوى المتقدم لماذا يهم هذا الخطأ.
+      links:
+        - {title: "The GDELT Project: data and documentation", url: "https://www.gdeltproject.org/data.html", kind: docs}
+        - {title: "Wikipedia: Knowledge graph", url: "https://en.wikipedia.org/wiki/Knowledge_graph", kind: article}
+    intermediate:
+      body: |
+        المقال نفسه في الكود، طبقة بعد طبقة.
+
+        **التصنيف الهرمي**: `domains.yaml` والجدول الجسري الذي يُنتجه في طبقة gold:
+        ```yaml
+        Technology:
+          min_hits: 1
+          subtopics:
+            AI & automation: [WB_2457_ARTIFICIAL_INTELLIGENCE%, TECH_AUTOMATION, TECH_BIGDATA, TECH_SUPERCOMPUTING]
+        ```
+        `gold.bridge_article_subtopic` → `(20261225000000-66, Technology, AI & automation, 1)`.
+
+        **الأنطولوجيا**: `ontology.yaml`، مُصدَّرة إلى `generated/gdelt.ttl`:
+        ```turtle
+        :mentions a owl:ObjectProperty ; rdfs:domain :Article ; rdfs:range :Country .
+        ```
+
+        **الطبقة الدلالية**: الـmetric view المسماة `gold.mv_articles`، مولَّدة من `metrics.article_count`:
+        ```sql
+        SELECT DATE_TRUNC('WEEK', published_date) AS week, domain, MEASURE(article_count) AS articles
+        FROM iti_gdelt.gold.mv_articles
+        GROUP BY ALL ORDER BY week, domain;
+        ```
+        *حصة* التكنولوجيا في ذلك الأسبوع هي هذا الصف مقسومًا على كل مقالات الأسبوع. يعرّف Pulse حصة واحدة بالفعل،
+        `conflict_share`، في `metrics:`؛ وإضافة `article_share` هي تمرين المستوى المتوسط في هذه الصفحة.
+
+        **الرسم البياني المعرفي**: الحقائق كثلاثيات (ما سيُخرجه OntoBricks من صفوف gold):
+        ```turtle
+        :article_20261225000000-66 a :Article ;
+            :mentions :Country_AE ;
+            :coversDomain :Domain_Technology , :Domain_SecurityConflict ;
+            :publishedBy :Source_stratfordbeaconherald_com .
+        :Country_AE :inRegion :Region_MiddleEastNorthAfrica .
+        ```
+        كل ثلاثية تأتي من صف واحد في gold: `gold.bridge_article_country` و`gold.bridge_article_domain`
+        و`gold.fct_articles.source_name` و`gold.dim_country.region`.
+      links:
+        - {title: "W3C RDF 1.1 Primer: الثلاثيات و Turtle", url: "https://www.w3.org/TR/rdf11-primer/", kind: docs}
+        - {title: "Databricks SQL: الدالة measure", url: "https://docs.databricks.com/aws/en/sql/language-manual/functions/measure", kind: docs}
+    advanced:
+      body: |
+        ما يعلّمه هذا المقال الواحد عن المكدّس كله:
+        - **الأخطاء تصعد إلى الأعلى.** الموضوعان `TAX_MILITARY_TITLE` و`TAX_MILITARY_TITLE_OFFICER` يطابقان النمط
+          `TAX_MILITARY_TITLE%`. تطابقان تبلغان `min_hits: 2`، فيقول التصنيف الهرمي *الأمن والنزاعات*، وتصنّفه الأنطولوجيا
+          كعلاقة `coversDomain`، ويرسم الرسم حافة خاطئة بثقة. وسيستشهد بها وكيل GraphRAG دون تردد. أصلح الخطأ في
+          الأسفل (نمط أضيق)، لا في الرسم أبدًا.
+        - **`min_hits` يعمل كما ينبغي.** `EPU_ECONOMY_HISTORIC` (الاقتصاد) و`APPOINTMENT` (السياسة) تطابق واحد لكل
+          منهما: غير كافٍ، فلا ينتمي المقال إلى هذين المجالين. التكنولوجيا تحتاج إلى تطابق واحد، وحصلت على اثنين
+          (`TECH_AUTOMATION` و`SCIENCE`).
+        - **التعادل قرار نمذجة.** للتكنولوجيا وللأمن والنزاعات تطابقان لكل منهما. يختار `primary_domain` التكنولوجيا
+          فقط لأنها تأتي أولًا في `domains.yaml`. كل مخطط مبني على `gold.mv_articles` يرث هذا الاختيار، فوثّقه، كما
+          يفعل التعليق في أعلى `metric_view.sql`.
+        - **الهوية أصعب جزء في الرسم.** `AE` (رمز FIPS) مفتاح ثابت؛ أما الشخص `ammar towir` فنص بحروف صغيرة من قائمة
+          مفصولة بـ`;` في `fct_articles.persons`. تهجئتان مختلفتان ستصبحان عُقدتين. والرسوم المعرفية الحقيقية تنفق معظم
+          جهدها على مطابقة الكيانات (entity resolution).
+        - **السمات مقابل العُقد.** تبقى `tone` رقمًا على المقال. تحويل كل رقم إلى عُقدة يضخّم الرسم ولا يخدم أي سؤال.
+      links:
+        - {title: "Hogan et al.: Knowledge Graphs (survey)", url: "https://arxiv.org/abs/2003.02320", kind: paper}
+    see_also:
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_foundations, section: quality}
+      - {page: academy_agents, section: agents_in_demo}
+
+  kg_vs_semantic_layer:
+    title: رسم بياني معرفي أم طبقة دلالية؟
+    summary: "أحدهما يجيب عن \"كم، محسوبًا بطريقة واحدة؟\"، والآخر عن \"بماذا يرتبط؟\". يحتاج الوكلاء إلى كليهما، لأسئلة مختلفة."
+    beginner:
+      body: |
+        نوعان من الأسئلة:
+        - *"كم مقالًا تقنيًا هذا الأسبوع، حسب المنطقة؟"* ← **رقم**. تجيب عنه **الطبقة الدلالية (semantic layer)**:
+          صيغة واحدة متفق عليها، مقسّمة حسب أبعاد متفق عليها.
+        - *"أي وسائل الإعلام تنشر أخبارًا تقنية تذكر الإمارات، ومن الأشخاص الذين يظهرون فيها؟"* ← **مسار**. يجيب عنه
+          **الرسم البياني المعرفي (knowledge graph)**، بالانتقال من عُقدة إلى عُقدة.
+
+        مثال المكتبة مرة أخرى: تعريفات أمين المكتبة تخبرك *كم كتابًا رائجًا* لديك؛ وشبكة الكتب والمؤلفين تخبرك
+        *أي المؤلفين يشتركون في ناشر واحد*.
+
+        في Pulse، تستخدم صفحة **اسأل المحلل** الطبقة الدلالية (المقاييس وجداول gold)، وتتيح لك صفحة **الرسم المعرفي**
+        أن تتنقل بين الروابط بنفسك.
+      links:
+        - {title: "Wikipedia: Semantic layer", url: "https://en.wikipedia.org/wiki/Semantic_layer", kind: article}
+        - {title: "Neo4j: What is a graph database?", url: "https://neo4j.com/docs/getting-started/graph-database/", kind: docs}
+    intermediate:
+      body: |
+        | شكل السؤال | الطبقة الأنسب | مثال من Pulse |
+        |---|---|---|
+        | مجاميع، اتجاهات، حصص، ترتيب | الطبقة الدلالية | `MEASURE(article_count)` حسب المجال والأسبوع |
+        | "هل X معرَّف، وما معناه؟" | الأنطولوجيا | `lookup_ontology("protest")` → CAMEO 14 |
+        | "أي صندوق، أي عامل تصفية؟" | التصنيف الهرمي | أزرار المجالات والفئات الفرعية في مركز الأخبار |
+        | الجيران، المسارات، "ما الذي يربط A بـB؟" | الرسم البياني المعرفي | التركيز على *التكنولوجيا* في صفحة الرسم المعرفي، خطوتان |
+
+        كيف يوجّه الوكيل السؤال: يبدأ المحلل بـ**إسناد** الكلمات عبر `lookup_ontology` (التصنيف الهرمي والأنطولوجيا)،
+        ثم ينفّذ استعلام `SELECT` **واحدًا** بالصيغة المتفق عليها (الطبقة الدلالية). أما سؤال الرسم فسيستدعي أداة أخرى
+        تعيد حيًّا من الرسم. إشارة التوجيه هي شكل السؤال، لا موضوعه.
+      links:
+        - {title: "dbt: About MetricFlow", url: "https://docs.getdbt.com/docs/build/about-metricflow", kind: docs}
+        - {title: "W3C SPARQL 1.1 Query Language", url: "https://www.w3.org/TR/sparql11-query/", kind: docs}
+    advanced:
+      body: |
+        موازنات يجب وزنها قبل البناء:
+        - **التجميع مكانه مستودع البيانات.** عدّ ملايين المقالات أسبوعيًا مسح عمودي؛ ومخزن الرسوم يفعله ببطء. احتفظ
+          بالحقائق في gold واشتق الرسم منها، كما يفعل Pulse.
+        - **تحويل النص إلى SQL فوق المقاييس مقابل GraphRAG.** الوكلاء الذين يستعلمون الطبقة الدلالية يقدّمون أرقامًا
+          دقيقة قابلة للتحقق (يعرضون الـSQL). أما GraphRAG (Microsoft، 2024) فيلخّص مجتمعات الرسم كسياق للنموذج اللغوي،
+          وهو أقوى في الأسئلة الواسعة مثل *"ما الموضوعات الرئيسية؟"*، لكن التحقق من إجاباته أصعب.
+        - **مصدر واحد للمعنى.** ولِّد الاثنين من الأنطولوجيا نفسها: يولّد Pulse الـmetric views *و* OWL من
+          `3-semantics/`. ونموذجان مكتوبان يدويًا للعمل نفسه يتباعدان خلال أسابيع.
+        - **الهجين هو الطبيعي.** استخدم الرسم لتعرف *أي* الكيانات مهمة، ثم اسأل الطبقة الدلالية عن أرقامها، مستخدمًا
+          معرّفات الرسم كعوامل تصفية.
+      links:
+        - {title: "Edge et al.: From Local to Global, a GraphRAG approach (paper)", url: "https://arxiv.org/abs/2404.16130", kind: paper}
+        - {title: "Microsoft GraphRAG documentation", url: "https://microsoft.github.io/graphrag/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: workflow_vs_agent}
+      - {page: academy_agents, section: multi_agent}
+      - {page: academy_foundations, section: platforms}
+  ontology_end_to_end:
+    title: كيف يستخدم هذا العرض أنطولوجيته من البداية إلى النهاية
+    summary: ملف YAML واحد تمت مراجعته يصبح جداول مرجعية وطرق عرض للمقاييس (metric views) وصفحات Unity Catalog ورسمًا بيانيًا بصيغة OWL وأساسًا يستند إليه الوكيل، ثم تتحقق التقييمات من النتيجة.
+    beginner:
+      body: |
+        فكِّر في الأنطولوجيا (ontology) على أنها **قاموس المشروع**. نكتبها مرة واحدة، في `3-semantics/`،
+        ويستخدم الجميع النسخة نفسها:
+
+        - **خط المعالجة (pipeline)** يستخدمها لفرز كل مقال في مجالات وكل حدث في أنواع؛
+        - **التطبيق** يستخدمها لحساب كل رقم بالصيغة المتفق عليها؛
+        - **وكيل المحلل** يبحث فيها عن الكلمات قبل أن يكتب أي SQL؛
+        - **Databricks** يتلقى نسخًا مولَّدة: طرق عرض المقاييس (metric views) والصفحات وملف OWL لرسم بياني معرفي (knowledge graph)؛
+        - **التقييمات (evals)** تتحقق من أن أرقام الوكيل تطابق الأرقام التي يعد بها القاموس.
+
+        اقرأ المخطط من اليسار إلى اليمين: ملف واحد للمعنى على اليسار، وستة مستهلكين على اليمين.
+        والطريق الوحيد للعودة إلى الملف هو مراجعة إنسان.
+      links:
+        - {title: "W3C: دليل تمهيدي إلى OWL 2", url: "https://www.w3.org/TR/owl2-primer/", kind: docs}
+        - {title: "Anthropic: بناء وكلاء فعّالين", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+    intermediate:
+      body: |
+        المسار نفسه، مع أسماء الملفات. افتحها جنبًا إلى جنب:
+
+        1. **القراءة مرة واحدة.** يحلِّل `src/pulse/semantics/ontology.py` ملفات YAML الثلاثة (مع تخزين مؤقت لكل عملية).
+        2. **التحميل كبيانات.** يكتب خط المعالجة `ref.cameo_root` و `ref.domain_rules` و `ref.countries`. ثم يحوِّلها
+           SQL إلى `gold.dim_cameo_root` و `gold.dim_domain` و `gold.dim_country` والجداول الجسرية.
+        3. **التوليد للأدوات الأخرى.** يكتب `3-semantics/build.py` (`python run.py semantics`) الملف
+           `metric_view.sql` (طريقتا عرض للمقاييس)، و `unity_pages.json` (43 صفحة: مقاييس ومجالات وأنواع CAMEO
+           ومناطق) و `gdelt.ttl`. ويضيف `3-semantics/export_owl.py` الملف `gdelt_ontobricks.ttl` (بصيغة OWL، مع
+           جدول Unity Catalog الذي يقف خلف كل صنف (class)) والملف `gdelt_r2rml.ttl` (كيف يصبح الصف عقدة في الرسم البياني).
+        4. **إسناد الوكيل إلى مصدر.** يسجِّل `src/pulse/agents/team.py` الأداة `lookup_ontology` كأداة **READ**. يبحث
+           المحلل عن كل مقياس ومجال وكلمة تخص الأحداث، ثم يلصق الصيغة المُعادة في استعلام SELECT واحد.
+           وإذا غابت صيغة، يجيب المخطِّط: "الأنطولوجيا ليس فيها تعريف... ولن أختلق واحدًا".
+        5. **التحقق.** تشغِّل `grade_execution` في `src/pulse/agents/evals.py` استعلام SQL الخاص بالوكيل واستعلام SQL موثَّقًا على
+           مستودع البيانات نفسه، وتقارن الصفوف.
+      links:
+        - {title: "W3C R2RML: لغة الربط من قواعد البيانات العلائقية إلى RDF", url: "https://www.w3.org/TR/r2rml/", kind: docs}
+        - {title: "Databricks: طرق عرض المقاييس في Unity Catalog", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+    advanced:
+      body: |
+        ما يحافظ على صدق هذا في فريق حقيقي:
+
+        - **مولَّد، لا منسوخ.** كل مستهلك يقرأ ملف YAML نفسه أو ملفًا مولَّدًا منه.
+          الصيغة المنسوخة يدويًا هي المصدر الكلاسيكي لعبارة "لوحة المعلومات تقول 42، والوكيل يقول 39".
+        - **التصدير يرفض الكذب.** تقارن `export_owl.check()` بين `ontology.yaml` والربط الفعلي بالجداول
+          (`ENTITY_MAP` و `RELATION_SQL`). أضف صنفًا دون أن تقول أي جدول يحمله، فيفشل التصدير ويفشل
+          `test_ontology_export_refuses_a_class_without_a_mapping`.
+        - **المعنى مقابل التمديدات.** الأصناف والعلاقات والمفردات والصيغ تعيش في ملف YAML الذي يقرؤه الوكلاء.
+          أما الربط على مستوى الأعمدة فيعيش بجوار أداة التصدير، لأن أداة الرسم البياني وحدها تحتاجه. هذا فصل
+          مقصود لا مصادفة: أبقِ سياق الوكيل صغيرًا.
+        - **التقييمات تقيس الأنطولوجيا، لا النموذج فقط.** يصف التوثيق في بداية `evals.py` التجربة:
+          احذف `article_tone` فيرفض الوكيل خمسة أسئلة (10/10 تصبح 5/10). غيِّر `AVG` إلى `MEDIAN`
+          فلا يلاحظ ذلك إلا تقييم التنفيذ، لأن الإجابة ما زالت تبدو صحيحة.
+        - **إصدارات كما في واجهة برمجية (API).** `version: 2.0.0` في `ontology.yaml`. الصيغة المتغيرة تغيِّر التاريخ، لذا
+          تحتاج إلى ملاحظة إصدار وحالة تقييم محدَّثة.
+      links:
+        - {title: "Sequeda وآخرون: الرسوم البيانية المعرفية ودقة النماذج اللغوية على SQL المؤسسات (ورقة بحثية)", url: "https://arxiv.org/abs/2311.07509", kind: paper}
+        - {title: "Anthropic: هندسة السياق الفعّالة لوكلاء الذكاء الاصطناعي", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+    see_also:
+      - {page: academy_ontology, section: semantic_stack}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+  ontology_databricks:
+    title: "الأنطولوجيا على Databricks: OntoBricks و Unity Ontology وطرق عرض المقاييس"
+    summary: يحفظ Databricks المعنى في ثلاثة أماكن، للأرقام وللكلمات وللروابط. ويولِّد هذا العرض مدخلات الثلاثة كلها من ملف YAML نفسه.
+    beginner:
+      body: |
+        على Databricks، يمكن لأنطولوجيتنا أن تعيش في ثلاثة أماكن، كل منها لسؤال مختلف:
+
+        - **طرق عرض المقاييس (metric views)** تجيب عن *"كيف نحسبه؟"*: صيغة واحدة معتمدة لكل رقم، داخل Unity Catalog.
+        - **Unity Ontology** (كان اسمه *Genie Ontology* حتى ديسمبر 2026) يجيب عن *"ماذا تعني هذه الكلمة
+          هنا؟"*. يحتوي على **الصفحات (Pages)** (تعريفات قصيرة لها مالك)، و**المجالات (Domains)** (مجموعات من البيانات المترابطة)
+          وطرق عرض المقاييس. ويتعلم أيضًا تلميحات بنفسه من لوحات المعلومات والاستعلامات.
+        - **OntoBricks** يجيب عن *"كيف يرتبط هذا بذاك؟"*: يحوِّل الجداول إلى **رسم بياني معرفي (knowledge graph)** يمكنك
+          التنقل فيه، مثل: مقال -> يذكر -> مصر -> في منطقة -> الشرق الأوسط وشمال أفريقيا.
+
+        الحالة بصراحة: طرق عرض المقاييس و Unity Ontology منتجات من Databricks. أما OntoBricks فمشروع مجاني من
+        **Databricks Labs** بلا دعم رسمي. وخطوات OntoBricks لدينا مكتوبة لكنها لم تُشغَّل بعد.
+      links:
+        - {title: "مدونة Databricks: تقديم Unity Ontology (ديسمبر 2026)", url: "https://databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai", kind: article}
+        - {title: "OntoBricks على GitHub (Databricks Labs)", url: "https://github.com/databrickslabs/ontobricks", kind: repo}
+    intermediate:
+      body: |
+        **ربط أنطولوجيتنا بجداول Unity Catalog.** يحتاج الرسم البياني إلى أمرين: الأصناف (المعنى) والمكان الذي
+        تعيش فيه صفوفها (الربط). يكتب `3-semantics/export_owl.py` الاثنين، بالصيغة التي يستوردها OntoBricks:
+
+        - `gdelt_ontobricks.ttl`: كل صنف OWL يحمل `ontobricks:dataset` (وسم OntoBricks الخاص، مع
+          `fullName` للجدول) ووسومنا `ucmap:table` و `ucmap:keyColumn` و `ucmap:labelColumn`.
+          *Article* -> `iti_gdelt.gold.fct_articles`، والمفتاح `article_id`، والتسمية `title`.
+        - `gdelt_r2rml.ttl`: معيار **R2RML** من W3C. صف واحد من `fct_articles` يصبح العقدة `...#Article/{article_id}`.
+          وصف واحد من `bridge_article_country` يصبح الحافة *Article mentions Country* (المقال يذكر الدولة).
+
+        استورد الملفين في OntoBricks (Ontology -> Import، ثم Mapping -> Import)، وابنِ الرسم البياني، واسأل بلغة SPARQL.
+        الخطوات موجودة في `7-platforms/databricks/ontobricks/README.md`.
+
+        **الصفحات وطرق عرض المقاييس.** ينشئ الدفتر `25_semantic_layer.py` طرق عرض المقاييس. وينشر الدفتر
+        `40_unity_ontology.py` صفحاتنا كمسودة **DRAFT** عبر `POST /api/2.0/knowledge/pages`، ثم ينشرها
+        أمين البيانات (steward). ملاحظة: تحتاج الواجهة البرمجية إلى المجال بصيغة `domains/{domain_id}`، لذا أنشئ المجال أولًا.
+      links:
+        - {title: "توثيق Databricks: Unity Ontology", url: "https://docs.databricks.com/aws/en/genie/genie-ontology", kind: docs}
+        - {title: "توثيق Databricks: صفحات Unity Catalog", url: "https://docs.databricks.com/aws/en/uc-semantics/pages", kind: docs}
+        - {title: "دليل مستخدم OntoBricks", url: "https://github.com/databrickslabs/ontobricks/blob/master/docs/user-guide.md", kind: docs}
+    advanced:
+      body: |
+        **ما يكسبه الوكيل**، وما يجب الانتباه إليه:
+
+        - **باب واحد لكل وكيل.** يقدِّم Unity Ontology معرفته عبر **MCP** (`ontology_search`،
+          `ontology_submit_feedback`، `ontology_create_page`)، مع تطبيق صلاحيات Unity Catalog لكل مستخدم.
+          ويوفِّر OntoBricks و NVIDIA Auto Ontology أيضًا خوادم MCP. وأداتنا `lookup_ontology` هي الفكرة نفسها، في
+          عشرة أسطر.
+        - **المنمذَج يتفوق على المتعلَّم.** يرتِّب Unity Ontology المعرفة التي تعرِّفها وتعتمدها (طرق عرض المقاييس والصفحات)
+          فوق المقتطفات التي يتعلمها من الاستخدام (OntoRank). لا يمكن تعديل المقتطفات المتعلَّمة، بل تجاوزها فقط
+          بمعرفة منمذَجة. لهذا نولِّد تعريفات معتمدة بدل أن نأمل أن يعلِّمها الاستخدام.
+        - **الرسوم البيانية للمسارات، والمستودعات للمجاميع.** اسأل OntoBricks *"أي وسائل الإعلام تربط بين هاتين
+          الدولتين؟"*. واسأل طريقة عرض المقاييس *"كم مقالًا في اليوم؟"*. الرسم البياني الذي يضطر إلى تجميع
+          ملايين الصفوف بطيء ومكلف.
+        - **المعايير المفتوحة تقلل الارتهان لمورِّد واحد (lock-in).** OWL و R2RML و SPARQL و SHACL معايير من W3C. ويعلن Unity Ontology
+          دعم الاستيراد والتصدير بصيغة RDF/OWL، وأول كود مفتوح المصدر له موجود على فرع من Unity Catalog OSS.
+        - **تكاليف مسار Labs.** يحتاج OntoBricks إلى Apps ومستودع SQL (SQL warehouse) و Lakebase Autoscaling. وتسمح Free Edition
+          بـ 3 تطبيقات (Apps) ومشروع Lakebase واحد، فيُفترض أن يكفي ذلك لكنه لم يُختبر. والرسم البياني نسخة: خطِّط
+          لتحديثه (المزامنة) كأي جدول مشتق آخر.
+      links:
+        - {title: "مدونة Databricks: إتاحة Genie Ontology رسميًا (نوفمبر 2026)", url: "https://databricks.com/blog/announcing-ga-genie-ontology", kind: article}
+        - {title: "Unity Catalog OSS: فرع ontology", url: "https://github.com/unitycatalog/unitycatalog/tree/ontology", kind: repo}
+        - {title: "OntoBricks: تفاصيل الأنطولوجيا ومفردات ontobricks", url: "https://github.com/databrickslabs/ontobricks/blob/master/docs/advanced_features.md", kind: docs}
+        - {title: "W3C SHACL: لغة قيود الأشكال", url: "https://www.w3.org/TR/shacl/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: knowledge_graph}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_agents, section: tools_and_risk}
+
+  auto_ontology:
+    title: البناء الآلي للأنطولوجيا (من NVIDIA وبالنماذج اللغوية الكبيرة)
+    summary: تستطيع الآلة أن تصوغ مسودة أصناف وعلاقات من البيانات أو المستندات في دقائق. لكنها لا تستطيع أن تعرف أيها صحيح، لذا يراجع إنسان كل مقترح.
+    beginner:
+      body: |
+        كتابة أنطولوجيا (ontology) يدويًا عمل بطيء. لذلك صارت الأدوات **تصوغ مسودة** لك: تقرأ الجداول، أو
+        الاستعلامات التي شغَّلها الناس، أو كومة من المستندات، وتقترح: *"هذه تبدو الأشياء الرئيسية، وهذه
+        تبدو علاقاتها"*.
+
+        تخيَّل متدربًا ذكيًا يرتِّب مستودعًا طوال الليل. في الصباح تبدو الرفوف مرتبة. بعض
+        الملصقات رائعة، وبعضها خاطئ، وبضعة صناديق على الرف الخطأ. لن ترسل شيئًا
+        إلى العملاء قبل أن تتحقق.
+
+        جرِّب أداتنا: `python 3-semantics/auto_ontology.py`. على عينتنا التي تضم نحو 10,000 مقال تقترح
+        الصنفين **Person** و **Organization**، وهما صنفان (classes) غير موجودين في أنطولوجيتنا. وتُظهر أيضًا لماذا يجب أن
+        يتحقق إنسان: فقد وسم GDELT *los angeles* على أنها شخص و *united states* على أنها منظمة.
+      links:
+        - {title: "NVIDIA Auto Ontology على GitHub", url: "https://github.com/NVIDIA/auto-ontology", kind: repo}
+        - {title: "ويكيبيديا: الأنطولوجيا (علم المعلومات)", url: "https://en.wikipedia.org/wiki/Ontology_(information_science)", kind: article}
+    intermediate:
+      body: |
+        تتبع كل الأدوات الخطوات الخمس نفسها (انظر المخطط): **التوصيف -> الاقتراح -> التسمية -> المراجعة ->
+        النشر**.
+
+        - **NVIDIA Auto Ontology** (رخصة Apache-2.0، الإصدار v1.5.0) تقرأ المخططات (schemas) والمفاتيح وسجل الاستعلامات وعينات من القيم.
+          نماذج Nemotron التي تقدِّمها NVIDIA NIM تجد مرشحات الربط بين الجداول، وتكتب أوصاف الأعمدة، وتسمي المصطلحات،
+          وتقترح مقاييس SQL. ثم **يعتمد** الخبراء المصطلحات، ويستخدمها الوكلاء عبر خادم MCP الخاص بها.
+          وتصدِّر بصيغة Apache Ossie YAML.
+        - **NVIDIA txt2kg** تفعل ذلك للمستندات: نموذج لغوي محلي يستخرج ثلاثيات فاعل-مسند-مفعول (subject-predicate-object) إلى
+          ArangoDB أو Neo4j.
+        - **OntoBricks Generate** يشغِّل معالجًا من ثلاث مراحل Detect -> Review -> Complete (الاكتشاف -> المراجعة -> الإكمال) على Databricks.
+        - **أداتنا `auto_ontology.py`** تنفِّذ الخطوتين 1 و2 بـ SQL بسيط، دون اتصال ومجانًا. وتكتب
+          `generated/auto_ontology_candidates.yaml` مع `status: needs_human_review`، ولكل مرشح
+          **عدد دعم (support count)**. ومن أمثلة ما تقترحه: عائلات الموضوعات مثل `TAX_FNCACT` (1,240 موضوعًا عن المهن)، وأزواج الموضوعات
+          ذات **الرفع (lift)** المرتفع، والذكر المشترك بين شخص -> منظمة. والدالة `name_candidates()` تحدد الموضع الذي
+          يُوصَل فيه نموذج لغوي كبير.
+      links:
+        - {title: "دليل NVIDIA txt2kg العملي (من النص إلى رسم بياني معرفي)", url: "https://build.nvidia.com/spark/txt2kg/overview", kind: docs}
+        - {title: "دليل مستخدم OntoBricks (معالج Generate)", url: "https://github.com/databrickslabs/ontobricks/blob/master/docs/user-guide.md", kind: docs}
+    advanced:
+      body: |
+        **المخاطر، والبوابة التي تتعامل معها:**
+
+        - **أصناف مختلَقة أو مشوَّشة.** يسمي النموذج مجموعة ما بثقة حتى عندما تكون مجرد تمديدات تقنية. في
+          مخرجاتنا، `CRISISLEX` و `GENERAL` عائلتا وسوم من GDELT، لا مفاهيم يتحدث عنها أهل العمل.
+        - **الظهور المشترك ليس علاقة.** من أبرز أزواج شخص -> منظمة لدينا: Donald Trump ->
+          Associated Press (وكالة الأنباء التي كتبت الخبر) و Fidel Castro -> United States (خصم، لا
+          جهة عمل). أعداد الدعم تُظهر الدليل، لكنها لا تثبت المعنى.
+        - **الهوية أولًا.** الشخص نفسه مكتوبًا بثلاث طرق يصبح ثلاث عقد. وحل الكيانات (entity resolution) يأتي قبل
+          أي صنف جديد.
+        - **المستندات مدخلات غير موثوقة.** المستند الذي يُغذّى به أداة الاستخراج قد يحمل تعليمات. سيِّجه كما تسيِّج
+          أي نتيجة أداة، ولا تسمح له أبدًا بالكتابة في الأنطولوجيا مباشرة.
+        - **البوابة.** مخرجات الآلة تذهب إلى ملف مراجعة. يقبل إنسان كل بند أو يرفضه، والبنود المقبولة
+          لا تصل إلى `ontology.yaml` إلا عبر طلب دمج (pull request)، مع إعادة البناء والعقود والتقييمات. ويقولها ملف README من NVIDIA
+          بوضوح: *"تعديلات الخبراء واعتمادهم يظلان ضروريين" (Expert edits and certification remain essential)*، و*"احكم على الأنطولوجيا بمقدار التحسن
+          الذي تضيفه إلى إجابات الوكيل مقارنة بالوكيل نفسه من دونها" (Judge an ontology by the lift it gives agent answers over the same agent without it.)*. وتقييمات التنفيذ لدينا هي اختبار التحسن هذا.
+      links:
+        - {title: "Babaei Giglou وآخرون: LLMs4OL، النماذج اللغوية الكبيرة لتعلُّم الأنطولوجيا (ورقة بحثية)", url: "https://arxiv.org/abs/2307.16648", kind: paper}
+        - {title: "Edge وآخرون: من المحلي إلى الشامل، نهج GraphRAG (ورقة بحثية)", url: "https://arxiv.org/abs/2404.16130", kind: paper}
+    see_also:
+      - {page: academy_ontology, section: what_is_ontology}
+      - {page: academy_harness, section: checkpoints}
+      - {page: academy_harness, section: prompt_injection}
+      - {page: academy_contracts, section: checks}
+
+  ontology_agentic_de:
+    title: الأنطولوجيا للذكاء الاصطناعي الوكيلي ولهندسة البيانات
+    summary: بالنسبة إلى الوكلاء، الأنطولوجيا هي الخريطة التي تبقي كلماتهم وأرقامهم صحيحة. وبالنسبة إلى مهندسي البيانات، هي عقد على المعنى له إصدارات ويُختبر ويُحوكم.
+    beginner:
+      body: |
+        أربع كلمات يختلط معناها: **التصنيف الهرمي (taxonomy)** (صناديق)، و**الأنطولوجيا (ontology)** (أشياء وعلاقات وقواعد)، و**الطبقة
+        الدلالية (semantic layer)** (صيغ متفق عليها) و**الرسم البياني المعرفي (knowledge graph)** (حقائق فعلية مترابطة). يقارن القسم الخاص بالمكدّس
+        الدلالي بينها بالتفصيل. وهنا ننظر إلى *الغرض* منها.
+
+        - **بالنسبة إلى وكيل الذكاء الاصطناعي**، الأنطولوجيا خريطة. من دونها يخمِّن الوكيل ماذا تعني *protest* أو *tone*
+          وأي جدول يستخدم. ومعها يبحث الوكيل عن الكلمة ويستخدم تعريفنا.
+        - **بالنسبة إلى مهندس البيانات**، الأنطولوجيا وعد بشأن المعنى، كما أن عقد البيانات (data contract) وعد بشأن
+          الأعمدة. وهي مكتوبة ومراجَعة ولها إصدارات وتُختبر في كل بناء.
+      links:
+        - {title: "Anthropic: هندسة السياق الفعّالة لوكلاء الذكاء الاصطناعي", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+        - {title: "بروتوكول سياق النموذج (MCP)", url: "https://modelcontextprotocol.io/", kind: docs}
+    intermediate:
+      body: |
+        أربع وظائف تؤديها الأنطولوجيا في منصة بيانات وكيلية. وكل واحدة منها موجودة في هذا العرض:
+
+        1. **الإسناد إلى مصدر (grounding).** يستدعي المحلل `lookup_ontology` قبل أي SQL، فتصبح *protest* رمز CAMEO رقم 14
+           وتصبح *tone* هي `AVG(tone)` على `gold.fct_articles`.
+        2. **دقة تحويل النص إلى SQL (text-to-SQL).** في معيار قياس معروف (Sequeda وآخرون، 2023)، أجاب GPT-4 عن أسئلة
+           مؤسسية بدقة 16% عندما عمل على SQL مباشرة، وبدقة 54% عندما مرَّ عبر أنطولوجيا
+           ورسم بياني معرفي. ما يفوت النماذج هو المعنى، لا الصياغة.
+        3. **ضوابط أمان (guardrails) على المدخلات.** لا تقبل `search_news` إلا المجالات والمناطق التي تعرفها الأنطولوجيا. والقيمة
+           الخاطئة تصبح خطأً يستطيع النموذج إصلاحه، لا نتيجة فارغة صامتة.
+        4. **الحوكمة.** مالك واحد، ومراجعة عبر طلبات الدمج، ونسخ مولَّدة، وصفحات تُنشأ كمسودة DRAFT لأمين البيانات،
+           وصلاحيات Unity Catalog. القواعد نفسها المطبقة على أي منتج بيانات في بيئة الإنتاج.
+      links:
+        - {title: "Sequeda وآخرون: الرسوم البيانية المعرفية ودقة النماذج اللغوية على SQL المؤسسات (ورقة بحثية)", url: "https://arxiv.org/abs/2311.07509", kind: paper}
+        - {title: "BIRD: معيار قياس كبير لتحويل النص إلى SQL", url: "https://bird-bench.github.io/", kind: tool}
+    advanced:
+      body: |
+        أنماط ومفاضلات كما هي في 2026:
+
+        - **الأنطولوجيا كسياق عند الحاجة (just-in-time).** لا تلصق الفهرس كله في الموجِّه (prompt). وفِّر أداة
+          بحث، ليسحب النموذج المصطلحات التي يحتاجها فقط. فيبقى السياق صغيرًا وقابلًا للتخزين المؤقت. هذه هي
+          رؤية *هندسة السياق (context engineering)*، وهي النمط الذي يقف خلف `lookup_ontology` و MCP في Unity Ontology
+          و`search_terms` / `get_term` لدى NVIDIA.
+        - **GraphRAG عندما تكون الأسئلة عن الروابط.** استرجع جوارًا من الرسم البياني المعرفي
+          (OntoBricks و txt2kg) لأسئلة من نوع "كيف يرتبط X بـ Y". وأبقِ الأرقام على طرق عرض المقاييس: الرسم البياني
+          المسترجَع كنص ليس آلة حاسبة.
+        - **التحقق من الجهتين.** عقود البيانات تتحقق من الجداول. وأشكال SHACL (في OntoBricks) تتحقق من الرسم البياني.
+          وتقييمات التنفيذ تتحقق من الوكيل. والأنطولوجيا بلا اختبارات تنحرف كأي مستند.
+        - **طبقات السياق تتقارب.** Databricks (Unity Ontology) و NVIDIA (Auto Ontology) وأدوات Labs
+          (OntoBricks) كلها تقدِّم معنى محوكمًا للوكلاء عبر MCP، مع صياغة آلية للمسودات واعتماد
+          بشري. تعلَّم النمط؛ فأسماء المنتجات تتغير.
+        - **لا تُفرط في النمذجة.** كل صنف تضيفه يجب أن يُغذّى ويُختبر ويُشرح. أضف صنفًا عندما يحتاجه سؤال حقيقي
+          أو مستهلك، كما في حالة Person الذي يقترحه `auto_ontology.py` ولا يستخدمه أي مستهلك بعد.
+      links:
+        - {title: "Edge وآخرون: من المحلي إلى الشامل، نهج GraphRAG (ورقة بحثية)", url: "https://arxiv.org/abs/2404.16130", kind: paper}
+        - {title: "مدونة Databricks: تقديم Unity Ontology (ديسمبر 2026)", url: "https://databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai", kind: article}
+        - {title: "W3C SHACL: لغة قيود الأشكال", url: "https://www.w3.org/TR/shacl/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: semantic_stack}
+      - {page: academy_ontology, section: grounding_agents}
+      - {page: academy_harness, section: checkpoints}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+# ---- optional extras: append to `objectives` and `quiz` of the page
 
 live:
   excerpt_note: مجال الاقتصاد كما هو مكتوب في ملف YAML. فئاته الفرعية تأتي بعد هذا المقتطف في الملف.
@@ -491,6 +1153,10 @@ mistakes:
   - نسخ SQL الخاص بمقياس داخل مخطط. التغيير التالي في التعريف سيحدِّث نسخة واحدة ويفوِّت الأخرى.
   - فرض فئة واحدة لكل مقال. الموضوعات المتداخلة حقيقة؛ استخدم جدولًا جسريًا ومجالًا أساسيًا للمخططات التي يجب أن يكون مجموعها 100%.
   - "كتابة نمط عام أكثر من اللازم: %SPORT% يطابق أيضًا WB_135_TRANSPORT. اختبر الأنماط الجديدة على موضوعات حقيقية أولًا."
+  - "تسمية الرسم البياني المعرفي أنطولوجيا. الأنطولوجيا كتاب القواعد (المقال يذكر دولة)؛ والرسم هو الحقائق (هذا المقال يذكر AE)."
+  - "تسمية قائمة الفئات طبقةً دلالية. الفئات ترتّب؛ أما الطبقة الدلالية فتحسب الأرقام بصيغة واحدة متفق عليها."
+  - "انتظار RDF قبل كتابة الأنطولوجيا. ملف YAML مُراجَع أنطولوجيا؛ صدِّرها إلى OWL حين تحتاج أداة أخرى إلى ذلك."
+  - "إصلاح حافة خاطئة داخل الرسم. أصلح القاعدة التي تحتها (نمط الموضوع)، وإلا أعاد البناء التالي الخطأ."
 
 takeaways:
   - التصنيف الهرمي يرتِّب، والأنطولوجيا تربط وتقيِّد أيضًا، والطبقة الدلالية تحسب، والرسم البياني المعرفي يحمل الحقائق.
@@ -539,3 +1205,111 @@ quiz:
       - نقارنها بملف YAML الذي راجعه الخبراء؛ الآلة تكتب المسودة، والإنسان يراجع
     answer: 2
     explain: المسودة تجد الجداول والأعمدة لكنها لا تعرف أن رمز CAMEO رقم 14 يعني احتجاج، ولا أن GDELT يعد التغطية لا الحقيقة.
+  - section: semantic_stack
+    question: "\"الكتاب الرائج = أكثر من 100 إعارة في الشهر\". في مثال المكتبة، أي طبقة هذه؟"
+    options:
+      - التصنيف الهرمي
+      - الأنطولوجيا
+      - الطبقة الدلالية
+      - الرسم البياني المعرفي
+    answer: 2
+    explain: إنها طريقة متفق عليها لحساب شيء من البيانات، يستخدمها الجميع. في Pulse يؤدي article_count و metric views الدور نفسه.
+  - section: semantic_stack
+    question: أنطولوجيا Pulse ملف YAML، لا RDF. هل تظل أنطولوجيا؟
+    options:
+      - لا، يجب أن تُكتب الأنطولوجيا بلغة OWL
+      - نعم؛ فهي تعرّف أصنافًا وعلاقات وقواعد، ويستطيع build.py نشرها بصيغة OWL حين تحتاج أداة إلى ذلك
+      - فقط إذا تحقق منها مستدِلّ آلي
+    answer: 1
+    explain: اللغة اختيار للنشر. ما يجعل الشيء أنطولوجيا هو الاتفاق الصريح والمشترك على المفاهيم والعلاقات والقواعد.
+  - section: same_data_four_ways
+    question: المقال 20261225000000-66، وهو إعلان تعيين مدير تنفيذي، مربوط بالأمن والنزاعات. أين تُصلح ذلك؟
+    options:
+      - تحذف الحافة من الرسم البياني المعرفي
+      - تغيّر نمط الموضوع في domains.yaml (القاعدة التي تحته) ثم تعيد البناء
+      - تعدّل الـmetric view
+    answer: 1
+    explain: "الحافة سببها أن TAX_MILITARY_TITLE% يطابق موضوعات كلمة \"Officer\". أصلح القاعدة؛ فكل طبقة فوقها تُولَّد منها من جديد."
+  - section: kg_vs_semantic_layer
+    question: أي سؤال يجيب عنه الرسم البياني المعرفي أفضل من الطبقة الدلالية؟
+    options:
+      - كم مقالًا تقنيًا نُشر هذا الأسبوع؟
+      - ما متوسط نبرة أخبار الاقتصاد حسب المنطقة؟
+      - أي الأشخاص ووسائل الإعلام يربطون الأخبار التقنية عن الإمارات؟
+    answer: 2
+    explain: المجاميع والمتوسطات أسئلة طبقة دلالية. أما المسارات والجيران فأسئلة رسم.
+  - section: auto_ontology
+    question: 'يقترح auto_ontology.py العلاقة "Donald Trump affiliatedWith Associated Press"، مدعومة بـ 112 مقالًا. ماذا تفعل؟'
+    options:
+      - أقبلها، لأن 112 مقالًا دليل قوي
+      - أرفضها. الذكر المشترك ليس انتماءً، و Associated Press هي الوكالة التي كتبت الأخبار
+      - أترك القرار للنموذج اللغوي في التشغيل التالي
+    answer: 1
+    explain: أعداد الدعم تُظهر عدد مرات ظهور اسمين معًا، لا سبب ذلك. يقرر إنسان يعرف المجال، والبنود المقبولة لا تدخل ontology.yaml إلا عبر طلب دمج (pull request).
+  - section: ontology_databricks
+    question: 'أي مكان في Databricks يجيب عن السؤال "كيف يرتبط هذا المقال بتلك المنطقة؟"'
+    options:
+      - طريقة عرض للمقاييس (metric view)
+      - صفحة في Unity Catalog
+      - رسم بياني معرفي، مبني مثلًا بواسطة OntoBricks من ملفي OWL و R2RML لدينا
+    answer: 2
+    explain: طرق عرض المقاييس تعطي أرقامًا معتمدة، والصفحات تعطي تعريفات. أما الروابط فهي مسارات في رسم بياني.
+  - section: ontology_end_to_end
+    question: غيَّر أحدهم conflict_share في ontology.yaml. ما الذي يحدِّثه في طرق عرض المقاييس وفي OntoBricks؟
+    options:
+      - لا شيء؛ يجب تعديلهما يدويًا
+      - "python run.py semantics: يعيد build.py و export_owl.py توليد كل الملفات الناتجة من ملف YAML"
+      - يعيد وكيل المحلل كتابتهما عند السؤال التالي
+    answer: 1
+    explain: الملفات المولَّدة لا يمكن أن تنحرف عن ملف YAML. أما المنسوخة يدويًا فتنحرف دائمًا، عاجلًا أم آجلًا.
+
+# الأنطولوجيا في صورة رسم بياني تفاعلي من العُقد (ontology_graph() في views/academy_ontology.py)، تُقرأ من 3-semantics/ontology.yaml.
+graph:
+  title: "أنطولوجيا هذا العرض التوضيحي في صورة رسم بياني تستكشفه بنفسك"
+  intro: "الدوائر الزرقاء أصناف (classes) تمثل الأشياء، والمعيّنات الحمراء مقاييس (لكل منها صيغة واحدة)، والمربعات الرمادية هي الجداول الذهبية التي تنفّذها. الأسهم المسمّاة هي العلاقات. مرّر المؤشر لترى التعريف والصيغة، وانقر لترى التفاصيل والقيمة الحالية والأعمدة التي تقف خلفها. انقر على نوع في وسيلة الإيضاح لإخفائه."
+  hint: انقر على صنف أو مقياس أو جدول أو سهم مسمّى لترى تفاصيله هنا.
+  rdf: "الأنطولوجيا نفسها بصيغة RDF/OWL (Turtle)، يولّدها 3-semantics/build.py: {link}"
+  kinds:
+    class: صنف
+    metric: مقياس
+    table: جدول ذهبي
+  edges:
+    implemented_by: يُخزَّن في هذا الجدول
+    computed_on: يُحسب على هذا الجدول
+  tip:
+    table: "الجدول الذهبي: {table} · المفتاح: {column}"
+    formula: "الصيغة: {sql}"
+    via: "عبر {via}"
+    table_hint: انقر لترى أعمدته وعدد صفوفه.
+  details:
+    relations: العلاقات
+    metrics_here: "مقاييس تُحسب على الجدول نفسه: {names}"
+    key: "عمود المفتاح: {column}"
+    value_now: القيمة الآن (المستودع كاملًا)
+    value_help: الصيغة أعلاه، تُنفَّذ الآن على مستودع البيانات المحلي دون عوامل تصفية.
+    synonyms: "كلمات يستخدمها الناس للتعبير عنه: {words}"
+    used_by: "يستخدمه: {names}"
+    table_line: "`{table}`: عدد الصفوف {rows}، وعدد الأعمدة {n}"
+    no_table: "`{table}` غير موجود في مستودع البيانات المحلي."
+    col_name: العمود
+    col_type: النوع
+    relation: "يمكن أن يرتبط كل {a} بـ {b} عبر العلاقة **{rel}**. وفي مستودع البيانات يتحقق الربط عبر `{via}`."
+  classes:
+    Article: مقال إخباري واحد قرأه GDELT (من تغذية GKG)، بعنوانه ووسيلة الإعلام التي نشرته وموضوعاته وأماكنه ونبرته.
+    Event: فعل قام به طرف تجاه طرف آخر، يستخرجه GDELT من المقالات الإخبارية (من تغذية Events).
+    Actor: شخص أو جماعة أو مؤسسة أو دولة تشارك في حدث (Actor1 يفعل، وActor2 يتلقى الفعل).
+    Country: دولة، تُعرَّف برمز FIPS 10-4 في GDELT (EG = مصر، UK = المملكة المتحدة).
+    Region: منطقة من العالم تضم عدة دول، مثل الشرق الأوسط وشمال أفريقيا (regions.yaml).
+    Domain: مجال إخباري مثل التكنولوجيا أو الاقتصاد أو السياسة، مستخلص من موضوعات GKG (domains.yaml).
+    Source: وسيلة الإعلام التي نشرت المقال، مثل ahram.org.eg.
+    EventType: واحد من رموز CAMEO الجذرية العشرين، مثل 14 = احتجاج. وتُجمع في 4 فئات رباعية.
+    QuadClass: العائلات الأربع الكبرى للأحداث (لفظي/مادي × تعاون/نزاع).
+  metrics:
+    article_count: عدد المقالات الإخبارية المختلفة.
+    source_count: عدد وسائل الإعلام المختلفة (تنوع التغطية).
+    article_tone: متوسط نبرة المقالات، من -100 (سلبية جدًا) إلى +100 (إيجابية جدًا). ومعظم الأخبار بين -10 و+5.
+    event_count: عدد الأحداث المختلفة.
+    event_coverage: عدد المقالات الإخبارية التي تذكر الأحداث (التغطية، لا الأهمية).
+    avg_tone: متوسط نبرة المقالات التي تتناول الأحداث، من -100 إلى +100.
+    avg_goldstein: متوسط درجة Goldstein لنوع الحدث، من -10 (الأكثر زعزعة للاستقرار) إلى +10 (الأكثر دعمًا للاستقرار).
+    conflict_share: حصة الأحداث التي تمثل نزاعًا (الفئة الرباعية 3 أو 4)، بين 0 و1.

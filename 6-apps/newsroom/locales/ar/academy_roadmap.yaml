@@ -1,0 +1,379 @@
+# الأكاديمية: خارطة طريق مهندس البيانات الوكيلي (views/academy_roadmap.py).
+title: خارطة طريق مهندس البيانات الوكيلي (agentic)
+concept: مسار تعلّم من تسع مراحل
+lesson: >-
+  من SQL إلى وكلاء يديرون منصة بيانات، في تسع درجات. لكل درجة ما تتعلّمه، ومهمة تثبته في GDELT Pulse، ودروس
+  الأكاديمية التي تشرحه. اختر مستواك، وحدّد درجتك، وضع علامة على ما تستطيع شرحه.
+objectives:
+  - تعرّف على المراحل التسع لمهندس البيانات الوكيلي، وعدد أسابيع التعلّم الذاتي لكل منها.
+  - اعرف ما هو ضروري، وما هو مفيد، وما يكفي أن تراقبه في كل مرحلة، كما في أواخر 2026.
+  - أثبت كل مرحلة بمهمة واحدة ملموسة في هذا المستودع.
+  - تابع ما تستطيع شرحه الآن، وشاهد مهاراتك تنمو على المخطط الراداري.
+rule_title: قاعدة السلّم.
+rule: >-
+  لا تصعد إلا عندما تستطيع شرح الدرجة التي تحتها لشخص آخر. الوكلاء يسرّعون المراحل 0–3، لكنهم لا يحلّون محلها أبدًا.
+focus: "مستواك {level}: ركّز على المراحل من {first} إلى {last}. تبقى المراحل الأخرى ظاهرة لكن باهتة."
+next: اختبر نفسك في اختبار الأكاديمية
+
+path:
+  title: المسار
+  caption: >-
+    كل دائرة مرحلة. حجمها عدد أسابيع التعلّم الذاتي، ولونها المستوى. مرّر المؤشر فوق دائرة لترى ما تتعلّمه والمهمة
+    التي تثبته، وانقر عليها لتفتح المرحلة في الأسفل.
+  legend: الدوائر الزاهية تخص مستواك. يصل سهم أخضر بين مرحلتين وضعت عليهما علامة.
+  pick: افتح مرحلة
+  tip_learn: "تعلّم:"
+  tip_prove: "أثبته في GDELT Pulse:"
+  tip_done: تستطيع شرح هذه المرحلة
+
+ranks:
+  must: ضروري
+  good: مفيد
+  watch: للمراقبة
+
+panel:
+  learn: "في سطر واحد:"
+  files: "الملفات:"
+  lessons: أين تشرحه الأكاديمية
+  links: للاستزادة (روابط تم التحقق منها)
+  prev: "الدرجة الأدنى: {stage}"
+  next: "الدرجة الأعلى: {stage}"
+
+selfcheck:
+  title: التقييم الذاتي
+  intro: >-
+    ضع علامة على مرحلة فقط عندما تستطيع شرحها لزميل دون ملاحظات. لا يغادر شيء متصفحك، وتبقى العلامات طوال هذه
+    الجلسة.
+  box: أستطيع شرح هذا لشخص آخر
+  progress: "{n} من {total} مراحل تستطيع شرحها"
+  gap: "القاعدة تقول: اصعد بالترتيب. لقد تخطّيت {stages}. ارجع وتأكد أنك تستطيع شرحها."
+  next: "درجتك التالية: {stage}"
+  all_done: شرحت الدرجات التسع كلها. الآن علّم إحداها لشخص آخر.
+  reset: امسح علاماتي
+
+radar:
+  title: مهاراتك
+  caption: >-
+    الخط المتقطع هو ما تنمّيه مراحل مستواك. الشكل المملوء هو ما تستطيع شرحه الآن. كل محور هو حصة تلك المهارة مما
+    تعلّمه الخارطة كلها.
+  you: أنت (المراحل المعلَّمة)
+  focus: "مراحل مستوى {level}"
+  skills:
+    sql: SQL
+    modelling: النمذجة
+    contracts: العقود
+    semantics: الدلالات
+    platform: المنصة
+    ai: الذكاء الاصطناعي للتحليلات
+    agents: الوكلاء
+    operations: التشغيل
+    specs: المواصفات
+
+trends:
+  title: الجديد في 2026
+  caption: >-
+    محطات مؤرخة من ديسمبر 2024 إلى ديسمبر 2026. مرّر المؤشر لترى ما تغيّر، وانقر لتفتح المرحلة التي تنتمي إليها.
+  legend: العناصر الضرورية مكانها في أدواتك الآن. عناصر المراقبة حقيقية لكنها حديثة، أو لم تثبت بعد.
+  stage: "المرحلة: {stage}"
+  opened: "فُتحت {stage}"
+  items:
+    effective_agents:
+      short: وكلاء فعّالون
+      title: "Anthropic: بناء وكلاء فعّالين (Building effective agents)"
+      when: ديسمبر 2024
+      what: سير العمل (workflow) مقابل الوكيل، ونصيحة استخدام أبسط نمط يؤدي الغرض.
+    trifecta:
+      short: الثالوث القاتل
+      title: "Simon Willison: الثالوث القاتل (lethal trifecta)"
+      when: يونيو 2025
+      what: بيانات خاصة ومحتوى غير موثوق وطريق للخروج معًا تتيح للمهاجم سرقة البيانات.
+    context_engineering:
+      short: هندسة السياق
+      title: "Anthropic: هندسة السياق الفعّالة (context engineering)"
+      when: سبتمبر 2025
+      what: السياق ميزانية صغيرة؛ أعطِ النموذج ما تحتاجه المهمة فقط، في وقته.
+    rule_of_two:
+      short: قاعدة الاثنين
+      title: "Meta: قاعدة الاثنين للوكلاء (Agents Rule of Two)"
+      when: أكتوبر 2025
+      what: "في الجلسة الواحدة يجمع الوكيل اثنين على الأكثر من ثلاثة: مدخلات غير موثوقة، بيانات حساسة، وقدرة على التنفيذ."
+    owasp_agentic:
+      short: OWASP للوكلاء
+      title: قائمة OWASP لأكبر 10 مخاطر لتطبيقات الوكلاء
+      when: ديسمبر 2025
+      what: قائمة تحقق بأكبر عشرة مخاطر للوكلاء، من اختطاف الهدف إلى الوكلاء المارقين.
+    aaif:
+      short: AAIF
+      title: مؤسسة الذكاء الاصطناعي الوكيلي (Agentic AI Foundation)
+      when: ديسمبر 2025
+      what: تتبنّى مؤسسة Linux معيارَي MCP و AGENTS.md كمعايير مفتوحة.
+    agent_evals:
+      short: تقييمات الوكلاء
+      title: "Anthropic: تبسيط تقييمات وكلاء الذكاء الاصطناعي (evals)"
+      when: يناير 2026
+      what: مهام ومحاولات وسجلات ومقيّمون؛ وتقييمات انحدار مع كل تغيير.
+    osi:
+      short: OSI
+      title: Open Semantic Interchange
+      when: يناير 2026
+      what: صيغة محايدة للمقاييس والأبعاد، أصبحت Apache Ossie. ما زالت مبكرة لكنها تتطور بسرعة.
+    harness_engineering:
+      short: هندسة الإطار المشغِّل
+      title: "OpenAI: هندسة الإطار المشغِّل (Harness engineering)"
+      when: فبراير 2026
+      what: يصمّم المهندس البيئة حول الوكيل؛ حلقات التغذية الراجعة أهم من التعليمات.
+    genie_code:
+      short: Genie Code
+      title: Databricks Genie Code
+      when: مارس 2026
+      what: وكيل يبني خطوط المعالجة ويصلحها. ادعاءات دقته بلا منهجية منشورة.
+    a2a:
+      short: A2A 1.0
+      title: بروتوكول Agent2Agent 1.0
+      when: مارس 2026
+      what: طريقة قياسية لتتحاور وكلاء من مورّدين مختلفين.
+    ducklake:
+      short: DuckLake 1.0
+      title: DuckLake 1.0
+      when: أبريل 2026
+      what: صيغة جداول تُحفظ بياناتها الوصفية في قاعدة SQL؛ بيانات صغيرة مع السفر عبر الزمن (time travel).
+    genie_one:
+      short: إتاحة Genie Agents
+      title: Genie One و Genie Agents
+      when: يونيو 2026
+      what: وكلاء باللغة الطبيعية فوق جداول محكومة؛ لا يملك الوكيل صلاحيات أكثر من الشخص الذي يسأل.
+    mcp_spec:
+      short: MCP 2026-07-28
+      title: مواصفة MCP بتاريخ 2026-07-28
+      when: يوليو 2026
+      what: نواة عديمة الحالة وترتيب ثابت للأدوات، فتصيب ذاكرة التخزين المؤقت للتعليمات أكثر.
+    spec_kit:
+      short: Spec Kit 1.0
+      title: GitHub Spec Kit 1.0
+      when: أغسطس 2026
+      what: "سير عمل بالمواصفات لوكلاء البرمجة: الدستور، التحديد، الخطة، المهام، التنفيذ."
+    agent_skills:
+      short: مهارات الوكلاء
+      title: انضمام Agent Skills إلى AAIF
+      when: أكتوبر 2026
+      what: يصبح SKILL.md صيغة مفتوحة؛ يحمّل الوكيل الإجراء فقط عندما يحتاجه.
+    always_on:
+      short: وكلاء دائمو التشغيل
+      title: وكلاء بيانات يعملون في الخلفية باستمرار
+      when: نوفمبر 2026
+      what: وكلاء يعملون وفق جدول داخل قواعد الحوكمة. أُعلن عنهم ولم يثبتوا بعد.
+    bird:
+      short: BIRD 83.6%
+      title: "BIRD لتحويل النص إلى SQL: 83.6%"
+      when: ديسمبر 2026
+      what: أفضل نظام ما زال خلف البشر (نحو 93%). اربط النموذج بالتعريفات وقِس أداءه.
+
+takeaways:
+  - للمسار تسع درجات. اصعد بالترتيب، ولا تنتقل إلا عندما تستطيع شرح الدرجة التي تحتها.
+  - الأساسيات أولًا. الوكلاء يسرّعون SQL وخطوط المعالجة والثقة والمعنى، لكنهم لا يحلّون محلها.
+  - كل مرحلة تُثبت بالعمل، بمهمة واحدة في هذا المستودع، لا بالقراءة.
+  - الدلالات والعقود والتقييمات هي ما يجعل الوكيل جديرًا بالثقة مع البيانات.
+  - راقب الجديد، لكن ابنِ على ما هو ضروري.
+
+stages:
+  foundations:
+    title: الأساسيات
+    weeks: 4–6 أسابيع
+    short: الأدوات التي تستخدمها كل مرحلة لاحقة. يستطيع الوكيل كتابة SQL لك، لكنك وحدك تعرف إن كان صحيحًا.
+    learn: SQL و Python و Git وسطر الأوامر.
+    prove: استعلم عن الجداول الذهبية في DuckDB، واقرأ كيف يبني `run.py` المستودع من البداية إلى النهاية.
+    must:
+      - {name: SQL, why: "الربط (JOIN) و GROUP BY ودوال النوافذ: اللغة التي تتحدثها في النهاية كل أداة بيانات وكل وكيل."}
+      - {name: "Python و Git وسطر الأوامر", why: "لتقرأ الشيفرة التي تنقل البيانات وتعدّلها وتدير نسخها."}
+    good:
+      - {name: DuckDB على الحاسوب المحمول, why: "معظم البيانات تتسع لجهاز واحد، و DuckDB يستعلم عنها في ثوانٍ."}
+    watch:
+      - {name: مساعدات البرمجة بالذكاء الاصطناعي, why: "مفيدة عندما تستطيع مراجعة مخرجاتها، ولا تغني عن الأساسيات."}
+    links:
+      - {title: "Joe Reis: إلى أين تتجه هندسة البيانات في 2026", url: "https://joereis.substack.com/p/where-data-engineering-is-heading", kind: article}
+      - {title: "MotherDuck: البيانات الضخمة ماتت (Big Data is Dead)", url: "https://motherduck.com/blog/big-data-is-dead/", kind: article}
+  pipelines:
+    title: خطوط المعالجة
+    weeks: 3 أسابيع
+    short: إدخال البيانات بموثوقية، طبقة بعد طبقة، دون تحميل أي شيء مرتين.
+    learn: الاستيعاب (ingestion)، وطبقات الميدالية، والتحميل المتكرر الآمن، والجدولة.
+    prove: تتبّع ملف GDELT واحدًا من البرونزي إلى الذهبي، مستخدمًا `meta.ingest_log` وملفات SQL في `4-pipelines/duckdb/`.
+    must:
+      - {name: "طبقات الميدالية (برونزي، فضي، ذهبي)", why: "بيانات خام، ثم منظّفة، ثم جاهزة للأعمال، كل منها في طبقتها."}
+      - {name: "تحميل متكرر آمن (idempotent) وتزايدي", why: "تشغيل التحميل مرتين يجب ألا يحمّل البيانات مرتين."}
+    good:
+      - {name: "خطوط معالجة تصريحية (Spark 4.1، Lakeflow)", why: "تصرّح بالجداول، ويحدد المحرك الترتيب والتحديث."}
+      - {name: تنسيق قائم على الأصول (assets), why: "شغّل عند وصول البيانات، لا في ساعة ثابتة."}
+    watch:
+      - {name: "DuckLake و Iceberg v3", why: "صيغ جداول تضيف السفر عبر الزمن وتتبع نسب الصفوف."}
+    links:
+      - {title: دليل Spark Declarative Pipelines, url: "https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html", kind: docs}
+      - {title: إصدار Airflow 3.2, url: "https://airflow.apache.org/blog/airflow-3.2.0/", kind: article}
+      - {title: إعلان DuckLake 1.0, url: "https://duckdb.org/2026/04/13/ducklake-10.html", kind: article}
+  trust:
+    title: الثقة
+    weeks: أسبوعان
+    short: وعود مكتوبة عن البيانات تُفحص مع كل تحميل، فتتوقف البيانات السيئة قبل أن يراها أحد.
+    learn: عقود البيانات، واختبارات الجودة، وتتبع النَّسب (lineage).
+    prove: أضف فحصًا واحدًا إلى `2-contracts/silver.events.yaml`، ثم اكسره بعطل من مختبر الفوضى وشاهده يُطلق التنبيه.
+    must:
+      - {name: عقود البيانات (ODCS), why: "وعد مكتوب عن جدول: أعمدته وقواعده ومالكه."}
+      - {name: فحوص الجودة كشيفرة, why: "اختبارات تعمل مع كل تحميل وتوقف البيانات السيئة."}
+    good:
+      - {name: تتبع النَّسب (OpenLineage), why: "من أين جاء كل عمود، لتتبع العطل حتى مصدره."}
+    watch:
+      - {name: ODCS v3.1 وما بعده, why: "يضيف العلاقات وتحققًا أكثر صرامة، والأدوات ما زالت تلحق به."}
+    links:
+      - {title: معيار عقود البيانات المفتوح (ODCS), url: "https://bitol-io.github.io/open-data-contract-standard/latest/home", kind: docs}
+      - {title: "dbt: اختبارات البيانات", url: "https://docs.getdbt.com/docs/build/data-tests", kind: docs}
+      - {title: توثيق OpenLineage, url: "https://openlineage.io/docs/", kind: docs}
+  meaning:
+    title: المعنى
+    weeks: أسبوعان
+    short: عرّف كل مقياس مرة واحدة، فيحصل الناس ولوحات المعلومات والوكلاء على الرقم نفسه.
+    learn: النمذجة البعدية، والطبقة الدلالية (semantic layer)، وعروض المقاييس (metric views).
+    prove: أضف مقياسًا إلى `3-semantics/ontology.yaml`، وأعد توليد الطبقة، واستخدمه في عرض مقاييس.
+    must:
+      - {name: المخطط النجمي (Kimball), why: "جدول حقائق واحد حوله جداول أبعاد: سهل الاستعلام وصعب سوء الفهم."}
+      - {name: الطبقة الدلالية وعروض المقاييس, why: "مقياس واحد بصيغة واحدة، تستخدمه كل لوحة وكل وكيل."}
+    good:
+      - {name: الأنطولوجيا والرسم البياني المعرفي, why: "المفاهيم وعلاقاتها، مقروءة للبشر والآلات."}
+    watch:
+      - {name: Open Semantic Interchange (Apache Ossie), why: "صيغة محايدة للمقاييس؛ مبكرة لكنها تتطور بسرعة."}
+    links:
+      - {title: تقنيات النمذجة البعدية من Kimball, url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: article}
+      - {title: "Databricks: عروض المقاييس (Metric views)", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+      - {title: Apache Ossie (OSI), url: "https://ossie.apache.org/", kind: docs}
+  platform:
+    title: المنصة
+    weeks: 3 أسابيع
+    short: خط المعالجة نفسه على منصة سحابية محكومة، حيث يقرر الكتالوج من يقرأ ماذا.
+    learn: "Databricks: خطوط Lakeflow، وصلاحيات Unity Catalog، و Genie."
+    prove: انشر `databricks.yml` على Databricks Free Edition، ثم حسّن `genie/instructions.md` واطرح سؤالًا على Genie.
+    must:
+      - {name: صلاحيات Unity Catalog (GRANT), why: "الكتالوج، لا الملف، يقرر من يقرأ ماذا."}
+      - {name: خطوط ومهام Lakeflow, why: "الطريقة المُدارة لتشغيل طبقات الميدالية نفسها على Databricks."}
+    good:
+      - {name: Genie Agents, why: "أسئلة بلغة بسيطة فوق جداول محكومة."}
+      - {name: أساسيات FinOps, why: "التكلفة قرار تصميمي: التحديث التزايدي أفضل من الكامل."}
+    watch:
+      - {name: وكلاء بيانات يعملون في الخلفية باستمرار, why: "أُعلن عنهم ولم يثبتوا بعد: راقبهم قبل أن تعتمد عليهم."}
+    links:
+      - {title: "Databricks: Genie One و Genie Ontology و Genie Agents", url: "https://www.databricks.com/blog/introducing-genie-one-genie-ontology-and-genie-agents", kind: article}
+      - {title: "Databricks: خوادم MCP المُدارة", url: "https://docs.databricks.com/gcp/en/generative-ai/mcp/managed-mcp", kind: docs}
+  ai_analytics:
+    title: الذكاء الاصطناعي للتحليلات
+    weeks: أسبوعان
+    short: دع النموذج يجيب عن أسئلة البيانات، لكن مربوطًا بتعريفاتك ومقيسًا على إجابات معروفة.
+    learn: تحويل النص إلى SQL (text-to-SQL)، والربط بالتعريفات (grounding)، والاستعلامات الموثّقة، وتقييمات دقة التنفيذ.
+    prove: اكتب عشرة أسئلة مع SQL موثّق على الجداول الذهبية، وقارن مجموعات النتائج، ثم احذف مقياسًا من `ontology.yaml` وشاهد النتيجة تنخفض.
+    must:
+      - {name: ربط text-to-SQL بالطبقة الدلالية, why: "يجب أن يستخدم النموذج المقاييس المعرّفة بدل تخمين الصيغ."}
+      - {name: تقييمات دقة التنفيذ, why: "قارن صفوف النتيجة بإجابة موثّقة، لا نص SQL."}
+    good:
+      - {name: الاستعلامات الموثّقة كأمثلة, why: "أسئلة و SQL معروفة الصحة تعلّم النموذج وتختبره معًا."}
+    watch:
+      - {name: "المقاييس المرجعية (BIRD، Spider 2.0)", why: "حتى أفضل الأنظمة تخطئ: نحو 84% مقابل نحو 93% للبشر."}
+    links:
+      - {title: "dbt: الطبقة الدلالية مقابل text-to-SQL (2026)", url: "https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026", kind: article}
+      - {title: لوحة نتائج BIRD, url: "https://bird-bench.github.io/", kind: tool}
+      - {title: Spider 2.0, url: "https://spider2-sql.github.io/", kind: paper}
+  agents:
+    title: الوكلاء
+    weeks: 3 أسابيع
+    short: نموذج في حلقة مع أدوات، تحت قواعد تفرضها الشيفرة لا التعليمات.
+    learn: حلقة الأدوات، ومستويات الخطر، والموافقة، و MCP، وهندسة السياق.
+    prove: أضف أداة READ إلى المحلل في `src/pulse/agents/team.py`، مع حالة تقييم في `5-agents/evals/cases.yaml`.
+    must:
+      - {name: سير العمل مقابل الوكيل, why: "استخدم أبسط نمط يؤدي الغرض: معظم المهام تحتاج وصفة، لا طاهيًا."}
+      - {name: هندسة السياق, why: "أعطِ النموذج ما تحتاجه هذه المهمة فقط، والأجزاء الثابتة أولًا."}
+      - {name: مستويات خطر الأدوات والموافقة, why: "READ و WRITE و EXTERNAL: الأزرار الخطرة تحتاج إنسانًا."}
+    good:
+      - {name: MCP كواجهة للأدوات, why: "قابس قياسي واحد للأدوات، مثل USB-C."}
+      - {name: المهارات (SKILL.md), why: "إجراءات قابلة لإعادة الاستخدام يحمّلها الوكيل عند الحاجة فقط."}
+    watch:
+      - {name: الوكلاء المُدارة, why: "حلقات وبيئات معزولة مستضافة (Claude Managed Agents، Agent Bricks): حقيقية لكنها حديثة."}
+    links:
+      - {title: "Anthropic: بناء وكلاء فعّالين (Building effective agents)", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+      - {title: "Anthropic: هندسة السياق الفعّالة لوكلاء الذكاء الاصطناعي", url: "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", kind: article}
+      - {title: "Anthropic: تبسيط تقييمات وكلاء الذكاء الاصطناعي", url: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", kind: article}
+  operate:
+    title: التشغيل
+    weeks: أسبوعان
+    short: أبقِ النظام يعمل. الوكلاء يكتشفون ويشخّصون، والبشر يوافقون على أي تغيير في النظام.
+    learn: المراقبة (observability)، وأدلة التشغيل (runbooks)، والإصلاح الذاتي مع الإنسان في الحلقة، وميزانيات التكلفة.
+    prove: شغّل سباق الفوضى (أدخل عطلًا، وتوقّع الفحص الذي يلتقطه، ووافق على الإصلاح)، ثم اكتب دليل تشغيل جديدًا في `8-ops/runbooks/`.
+    must:
+      - {name: المراقبة والتتبعات (traces), why: "مسجّل رحلة لكل خطوة، بزمنها وتكلفتها."}
+      - {name: أدلة تشغيل مع الإنسان في الحلقة, why: "اكتشف، شخّص، اقترح؛ ويوافق شخص على الإصلاح."}
+    good:
+      - {name: حواجز أمان عند أربع نقاط تفتيش, why: "المدخلات واستدعاء الأداة ونتيجتها والمخرجات، كلٌّ يُفحص."}
+      - {name: اكتب ثم راجع ثم انشر (write-audit-publish), why: "يكتب الوكلاء في بيئة معزولة، والمراجعة هي التي تنشر."}
+    watch:
+      - {name: الوضع التلقائي بموافقة مصنِّف (auto mode), why: "نموذج يراجع كل خطوة خطرة؛ يقلل الخطر ولا يلغيه."}
+    links:
+      - {title: "OpenAI: هندسة الإطار المشغِّل (Harness engineering)", url: "https://openai.com/index/harness-engineering/", kind: article}
+      - {title: "Ben Lorica: هندسة البيانات في 2026", url: "https://gradientflow.substack.com/p/data-engineering-for-machine-users", kind: article}
+      - {title: قائمة OWASP لأكبر 10 مخاطر لتطبيقات الوكلاء 2026, url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/", kind: docs}
+  specs:
+    title: المواصفات والفرق
+    weeks: مستمر
+    short: قل بدقة ما يجب بناؤه، ودع الوكلاء يبنونه، وراجع ما صنعوه. تبقى أنت المسؤول.
+    learn: التطوير الموجَّه بالمواصفات (Spec Kit، BMAD) ومراجعة مخرجات الوكلاء.
+    prove: اكتب مواصفة في `1-specs/` لميزة جديدة، ودع وكيل برمجة يبنيها، وراجع النتيجة مقابل المواصفة.
+    must:
+      - {name: التطوير الموجَّه بالمواصفات, why: "اكتب المواصفة أولًا، ويبني الوكيل منها."}
+      - {name: مراجعة مخرجات الوكلاء, why: "تبقى مسؤولًا عن صحة البيانات، أيًّا كان من كتب الشيفرة."}
+    good:
+      - {name: AGENTS.md و Spec Kit 1.0, why: "لافتة السلامة التي يقرؤها كل وكيل برمجة، وسير عمل للمواصفات."}
+    watch:
+      - {name: فرق متعددة الوكلاء, why: "الوكلاء الفرعيون يفيدون أساسًا في إبقاء السياق صغيرًا؛ ادعاء أنهم يحلّون محل المهندسين مبالغة."}
+    links:
+      - {title: GitHub Spec Kit, url: "https://github.github.com/spec-kit/", kind: tool}
+      - {title: Agent Skills, url: "https://agentskills.io/", kind: docs}
+      - {title: "MotherDuck: عام مهندس ذكاء البيانات", url: "https://motherduck.com/blog/2026-the-year-of-the-data-intelligence-engineer/", kind: article}
+
+# تقدّمي (الأكاديمية كلها، يحسبه progress.py) وقائمة المختبرات.
+dashboard:
+  title: تقدّمي
+  caption: >-
+    كل مربع تضع عليه علامة في الأكاديمية يُحتسب هنا: الأقسام ومصادر التعمق والمختبرات ومراحل خريطة التعلّم وفصول
+    الكتب. وزن القسم أو المرحلة 3، والمختبر أو الفصل 2، والرابط 1. تبقى علاماتك في هذا المتصفح وفي عنوان الصفحة
+    (?p=)، فلا تضيع عند إعادة التحميل أو عند حفظ الصفحة في المفضلة.
+  gauge_title: نسبة إنجاز خريطة التعلّم
+  counted: "{n} من {total} عنصرًا مكتملًا. تعني 100% أنك غطّيت كل موضوعات الموقع والأكاديمية."
+  rings_title: حسب نوع العنصر
+  ring_tip: "{kind}: {n} / {total} مكتملًا (وزن كل عنصر {w})"
+  kinds:
+    concept: الأقسام
+    link: المصادر
+    lab: المختبرات
+    stage: المراحل
+    chapter: الفصول
+  areas_title: حسب مجال المهارة
+  areas_you: أنت
+  areas:
+    overview: نظرة عامة
+    data_engineering: هندسة البيانات
+    semantics: الدلالات
+    contracts: العقود
+    ai_engineering: هندسة الذكاء الاصطناعي
+    agents: الوكلاء
+    safety: الأمان
+    specs: المواصفات
+    practice: التطبيق العملي
+  heat_title: "صفحات الأكاديمية: إلى أين وصلت في كل منها (انقر على خلية لفتح الصفحة)"
+  heat_tip: "أُنجز {pct}% · {n} / {total} عنصرًا"
+  heat_click: انقر لفتح هذه الصفحة
+  stage_fill: "اكتملت بنسبة {pct}%"
+  next_title: "أفضل الخطوات التالية لمستوى {level}"
+  all_done: أنجزتَ كل شيء. علّم موضوعًا واحدًا لغيرك.
+  share_title: رابط تقدّمي
+  share_caption: انسخ هذا العنوان لتتابع على جهاز آخر أو لتعرض تقدّمك. لا يحمل إلا علاماتك.
+  reset: إعادة ضبط تقدّمي
+  reset_confirm: "سيمسح هذا كل العلامات ({n}) في كل صفحات الأكاديمية، ولا يمكن التراجع عنه إلا إذا حفظت رابط تقدّمك."
+  reset_yes: نعم، امسح كل شيء
+labs:
+  title: المختبرات والتمارين
+  caption: كل المهام العملية في الأكاديمية في قائمة واحدة. ضع علامة على المختبر عندما تنجزه على نسختك من المستودع.
+  open: افتح تمارين هذه الصفحة

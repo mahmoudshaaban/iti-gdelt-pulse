@@ -21,3 +21,10 @@ where:
   country: Land
   articles: Artikel
   caption: Blasenfarbe = Hauptthema des Landes. Klicken Sie auf eine Blase, um nur die Nachrichten dieses Landes zu lesen.
+tags:
+  label: Schlagwörter dieser Meldung
+hover:
+  outlets: "Medien: {n}"
+  person: "Personen: {names}"
+  org: "Organisationen: {names}"
+  theme: "Thema: {names}"

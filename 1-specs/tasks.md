@@ -115,3 +115,18 @@
 - [x] **T71** [FR-23..25, NFR-10] Translation and link checks. -> `tests/test_i18n.py`
 - [x] **T72** [FR-26] Fence escaping, output guardrail, usage card, poisoned-headline fault + check + runbook + evals. -> `src/pulse/agents/guardrails.py`, `harness.py`, `ops/chaos.py`, `8-ops/runbooks/prompt_injection.md`
 - [x] **T73** [FR-26] Academy page "Harness and guardrails" (Rule-of-Two board, guardrail playground, incidents, OWASP map, lab). -> `views/academy_harness.py`
+
+## Phase 12: Visual analytics and Academy content
+
+- [x] **T74** [FR-27] Shared interactive chart helper (ECharts), one palette for light and dark. -> `6-apps/newsroom/charts.py`, `requirements.txt` (`streamlit-echarts`)
+- [x] **T75** [FR-27] Explore page: drill-down treemap, tag bubbles with trends, tag filter shared with the feed, related stories. -> `views/explore.py`, `filters.py`
+- [x] **T76** [FR-27] Knowledge graph page, built in SQL from the gold tables. -> `views/knowledge_graph.py`, `6-apps/newsroom/graph.py`
+- [x] **T77** [FR-27] Interactive charts on Trends, Outlook, World map and Events radar; ontology graph in the Academy. -> `views/trends.py`, `outlook.py`, `world_map.py`, `events_radar.py`, `academy_ontology.py`
+- [x] **T78** [FR-28] Lifecycle page: data lifecycle Sankey, agentic development ring, the bridge matrix. -> `views/lifecycle.py`
+- [x] **T79** [FR-28] Academy roadmap: nine stages, self-check, skills radar, "Two books, one demo", labs. -> `views/academy_roadmap.py`, `locales/<lang>/books.yaml`
+- [x] **T80** [FR-29] Learning progress: checkboxes, weighted percentage, gauge and page bars, `?p=` in the URL, frozen bit order. -> `6-apps/newsroom/progress.py`, `progress_ids.txt`, `learning.py`
+- [x] **T81** [FR-28] Academy page "The two technical demos", with the status of every step. -> `views/academy_demos.py`
+- [x] **T82** [FR-30] Verified queries and execution accuracy; context inspector and accuracy panel on Ask the analyst. -> `5-agents/evals/verified_queries.yaml`, `src/pulse/agents/evals.py`, `views/ask_analyst.py`
+- [x] **T83** [FR-31] Lineage parsed from the SQL; lineage graph, trace a failure and freshness on Data trust; idempotent and incremental loads lesson. -> `src/pulse/pipelines/lineage.py`, `views/data_trust.py`, `views/academy_foundations.py`
+- [x] **T84** [FR-32, FR-17] OWL + R2RML export for OntoBricks, offline auto-ontology candidates with a review gate, ontology lessons (semantic stack, same data four ways, knowledge graph vs semantic layer, tools). -> `3-semantics/export_owl.py`, `auto_ontology.py`, `build.py`, `views/academy_ontology.py`
+- [ ] **T85** [FR-18, FR-32] Run on Databricks: OntoBricks import, Unity Ontology job (fix the page `domain` id and add `request_id` first), 102/102 checks. -> `7-platforms/databricks/ontobricks/README.md`, `notebooks/40_unity_ontology.py`

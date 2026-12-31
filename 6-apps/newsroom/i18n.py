@@ -116,9 +116,10 @@ def t(key: str, **values: Any) -> str:
 # left-to-right run in an invisible "isolate", so it is laid out on its own, left to right, and sits correctly in
 # the Arabic sentence. Done here, once, so no translator has to type invisible characters.
 LRI, FSI, PDI = "\u2066", "\u2068", "\u2069"     # left-to-right isolate, first-strong isolate, pop isolate
-# Parts that must stay byte-for-byte: `code`, link targets ](url), HTML tags, {placeholders}, bare URLs, HTML entities
+# Parts that must stay byte-for-byte: ```fenced blocks```, `code`, link targets ](url), HTML tags, {placeholders},
+# bare URLs, HTML entities
 # (&#9650;) and runs that are already isolated (so bidi() on a text that contains a t() result changes nothing twice).
-_PROTECTED = re.compile(r"`[^`]*`|\]\([^)]*\)|<[^>]+>|\{[^{}]*\}|https?://[^\s)]+|&#?\w+;|[\u2066-\u2068][^\u2066-\u2069]*\u2069")
+_PROTECTED = re.compile(r"```[\s\S]*?```|`[^`]*`|\]\([^)]*\)|<[^>]+>|\{[^{}]*\}|https?://[^\s)]+|&#?\w+;|[\u2066-\u2068][^\u2066-\u2069]*\u2069")
 # A left-to-right run: Latin letters or digits, optionally signed or led by a trend arrow ("▲ 31%" stays one unit),
 # with the punctuation that lives inside such runs.
 _LTR_RUN = re.compile(r"(?:[▲▼] ?)?[+\-−]?[A-Za-z0-9](?:[A-Za-z0-9 .,:;/_\-+%#&'’]*[A-Za-z0-9%/])?")
@@ -162,7 +163,8 @@ def isolate_ltr(text: str) -> str:
     for match in _PROTECTED.finditer(text):
         out.append(_LTR_RUN.sub(lambda m: f"{LRI}{m.group(0)}{PDI}", text[last:match.start()]))
         piece = match.group(0)
-        out.append(f"{LRI}{piece}{PDI}" if piece.startswith("`") else piece)   # code reads left to right too
+        inline_code = piece.startswith("`") and not piece.startswith("```")      # a fenced block stays as it is
+        out.append(f"{LRI}{piece}{PDI}" if inline_code else piece)               # code reads left to right too
         last = match.end()
     out.append(_LTR_RUN.sub(lambda m: f"{LRI}{m.group(0)}{PDI}", text[last:]))
     return "".join(out)

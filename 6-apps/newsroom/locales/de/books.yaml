@@ -1,0 +1,242 @@
+# „Zwei Bücher, eine Demo“ (views/academy_roadmap.py, gelesen über progress.py). Gleiche Schlüssel wie ../en und ../ar.
+# Die Fähigkeiten sind kurze Zusammenfassungen in eigenen Worten (aus lecture/notes/books/), keine Zitate aus den Büchern.
+# `file` ist ein Repository-Pfad: progress.py liest ihn immer aus der englischen Datei, also nicht übersetzen.
+# `see_also` verweist auf Akademie-Abschnitte (page = views/<page>.py, section = ihre Abschnitts-ID); ein Test prüft, dass es sie gibt.
+title: Zwei Bücher, eine Demo
+intro: >-
+  Zwei O'Reilly-Bücher decken die beiden Hälften dieses Kurses ab: Anwendungen mit Foundation Models bauen und
+  Datensysteme bauen. Jedes Kapitel unten nennt die Fähigkeiten, die es lehrt, in unseren eigenen Worten, und wo
+  GDELT Pulse sie einsetzt. Haken Sie ein Kapitel ab, wenn Sie seine Fähigkeiten erklären können; es zählt für Ihre
+  Roadmap.
+note: >-
+  Dies sind Lernzusammenfassungen der Autoren dieser Demo, kein Text aus den Büchern. Kaufen oder leihen Sie die
+  Bücher beim Verlag oder in Ihrer Bibliothek.
+skills: "Was Sie mitnehmen"
+academy: "Wo die Akademie es zeigt"
+in_demo: "In dieser Demo:"
+publisher: "Verlagsseite"
+progress: "{n} von {total} Kapiteln"
+box: "Ich kann die Fähigkeiten dieses Kapitels erklären"
+books:
+  aieng:
+    title: AI Engineering
+    authors: Chip Huyen
+    edition: "O'Reilly, 2025"
+    url: "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+    blurb: Wie Sie zuverlässige Anwendungen auf Foundation Models bauen, von der Evaluation bis zu Agenten und Feedback.
+    chapters:
+      ch01:
+        title: "1. Anwendungen mit Foundation Models bauen"
+        skills:
+          - Eine Foundation-Model-Anwendung von einem klassischen Machine-Learning-Projekt unterscheiden.
+          - Beurteilen, ob sich ein Anwendungsfall mit KI lohnt, und eine vorsichtige Einführung planen.
+          - Die drei Schichten des KI-Stacks nennen - Anwendung, Modell, Infrastruktur - und wo Sie arbeiten.
+          - Das Modell als austauschbar sehen; Ihre Daten und Ihre Evaluationen machen das Produkt aus.
+        see_also:
+          - {page: academy_start, section: what_is_this_demo}
+          - {page: academy_agents, section: what_is_agent}
+        file: 5-agents/README.md
+      ch02:
+        title: "2. Foundation Models verstehen"
+        skills:
+          - Erklären, wie Trainingsdaten begrenzen, was ein Modell weiß, in welchen Sprachen und Domänen.
+          - Modellgröße in Parametern und Token lesen, und was sie kostet.
+          - Post-Training (überwachtes Finetuning, Preference Tuning) in einfachen Worten beschreiben.
+          - Sampling-Einstellungen und strukturierte Ausgabe nutzen, und sagen, warum Modelle halluzinieren.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+        file: src/pulse/agents/llm.py
+      ch03:
+        title: "3. Evaluationsmethodik"
+        skills:
+          - Sagen, warum offene Antworten schwerer zu bewerten sind als ein Klassenlabel.
+          - Zwischen exakten Prüfungen, Ähnlichkeitswerten und einem Modell als Richter wählen.
+          - Die Schwächen von KI-Richtern kennen, und wann Sie besser zwei Antworten vergleichen.
+        see_also:
+          - {page: academy_agents, section: safety_evals}
+        file: 5-agents/evals/cases.yaml
+      ch04:
+        title: "4. KI-Systeme evaluieren"
+        skills:
+          - Ein Produktziel in Evaluationskriterien übersetzen - Fähigkeit, Qualität, Anweisungen, Kosten, Latenz.
+          - Ein Modell mit Bedacht wählen - öffentliche Benchmarks können verunreinigt sein oder am Thema vorbeigehen.
+          - Eine Evaluations-Pipeline mit schriftlichen Richtlinien und Testausschnitten aufbauen.
+        see_also:
+          - {page: academy_agents, section: safety_evals}
+          - {page: academy_specs, section: nfr}
+        file: src/pulse/agents/evals.py
+      ch05:
+        title: "5. Prompt Engineering"
+        skills:
+          - Einen System-Prompt mit klarer Rolle, Regeln und Beispielen schreiben.
+          - Den wichtigen Kontext dort platzieren, wo das Modell ihn am besten nutzt.
+          - Eine schwere Aufgabe in Schritte zerlegen und Prompts wie Code versionieren.
+          - Prompts gegen Prompt Injection und Jailbreak-Versuche verteidigen.
+        see_also:
+          - {page: academy_harness, section: prompt_injection}
+        file: 5-agents/prompts/analyst.md
+      ch06:
+        title: "6. RAG und Agenten"
+        skills:
+          - Den richtigen Kontext abrufen - Stichwort-, Embedding- oder hybride Suche, Chunking und Reranking.
+          - Einen Agenten als Modell mit Werkzeugen beschreiben, das in einer Schleife plant.
+          - Einen Plan prüfen, bevor er läuft, und die Werkzeugliste klein und sicher halten.
+          - Erkennen, wie Agenten scheitern, und sie Schritt für Schritt evaluieren.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+          - {page: academy_agents, section: tools_and_risk}
+        file: src/pulse/agents/team.py
+      ch07:
+        title: "7. Finetuning"
+        skills:
+          - Zwischen Prompting, Retrieval und Finetuning entscheiden - Retrieval ergänzt Fakten, Finetuning ändert die Form.
+          - Erklären, warum Finetuning viel Speicher braucht und wie Adapter wie LoRA helfen.
+          - Model Merging als günstigen Weg kennen, Fähigkeiten zu kombinieren.
+        see_also:
+          - {page: academy_ontology, section: grounding_agents}
+        file: 3-semantics/ontology.yaml
+      ch08:
+        title: "8. Dataset Engineering"
+        skills:
+          - Daten nach Qualität, Abdeckung und Menge kuratieren, in dieser Reihenfolge.
+          - Annotationsrichtlinien schreiben, damit alle gleich labeln.
+          - Synthetische Daten vorsichtig einsetzen und vor dem Training prüfen.
+          - Daten bereinigen, deduplizieren und formatieren - die klassische Data-Engineering-Arbeit.
+        see_also:
+          - {page: academy_foundations, section: quality}
+          - {page: academy_contracts, section: checks}
+        file: 4-pipelines/duckdb/20_silver.sql
+      ch09:
+        title: "9. Inferenzoptimierung"
+        skills:
+          - Latenz (Zeit bis zum ersten Token, Zeit pro Token), Durchsatz und Kosten messen.
+          - Beschleunigungen auf Modellebene kennen - Quantisierung, Destillation, Speculative Decoding.
+          - Beschleunigungen auf Serviceebene kennen - Batching, Prompt Caching, Parallelisierung.
+        see_also:
+          - {page: academy_harness, section: checkpoints}
+        file: src/pulse/agents/harness.py
+      ch10:
+        title: "10. Architektur und Nutzerfeedback"
+        skills:
+          - Ein KI-System Schritt für Schritt ausbauen - Kontext, Guardrails, Routing, Caching, Agentenmuster.
+          - Jeden Aufruf überwachen und protokollieren, damit sich Fehler erklären lassen.
+          - Nutzerfeedback sammeln und in bessere Daten und Evaluationen umwandeln.
+        see_also:
+          - {page: academy_harness, section: what_is_harness}
+          - {page: academy_harness, section: checkpoints}
+        file: src/pulse/agents/guardrails.py
+  fode:
+    title: Fundamentals of Data Engineering
+    authors: Joe Reis & Matt Housley
+    edition: "O'Reilly, 2022"
+    url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/"
+    blurb: Der Data-Engineering-Lebenszyklus und seine Querschnittsthemen, unabhängig von einem bestimmten Werkzeug.
+    chapters:
+      ch01:
+        title: "1. Data Engineering beschrieben"
+        skills:
+          - Erklären, was ein Data Engineer tut und wie die Rolle gewachsen ist.
+          - Ein Unternehmen auf der Leiter der Datenreife einordnen.
+          - Geschäftliche und technische Aufgaben in der Rolle ausbalancieren.
+        see_also:
+          - {page: academy_foundations, section: what_is_de}
+        file: run.py
+      ch02:
+        title: "2. Der Data-Engineering-Lebenszyklus"
+        skills:
+          - Die fünf Phasen durchgehen - Erzeugung, Speicherung, Ingestion, Transformation, Bereitstellung.
+          - Die Querschnittsthemen nennen - Sicherheit, Datenmanagement, DataOps, Architektur, Orchestrierung, Softwareentwicklung.
+          - Jeden Pipeline-Schritt als eine Phase des Lebenszyklus sehen.
+        see_also:
+          - {page: academy_foundations, section: what_is_de}
+          - {page: academy_foundations, section: orchestration}
+        file: src/pulse/pipelines/build.py
+      ch03:
+        title: "3. Gute Datenarchitektur entwerfen"
+        skills:
+          - Die Prinzipien anwenden - für Ausfälle planen, lose Kopplung, umkehrbare Entscheidungen, Sicherheit zuerst.
+          - Data Warehouse, Data Lake und Lakehouse vergleichen, ebenso reine Batch- mit Streaming-Designs.
+          - Eine schwer umkehrbare Entscheidung von einer leichten unterscheiden und den Aufwand danach richten.
+        see_also:
+          - {page: academy_foundations, section: medallion}
+          - {page: academy_foundations, section: platforms}
+        file: 1-specs/plan.md
+      ch04:
+        title: "4. Technologien auswählen"
+        skills:
+          - Werkzeuge für das vorhandene Team und das nötige Tempo wählen.
+          - Gesamtbetriebskosten, Make-or-Buy und Lock-in abwägen.
+          - Interoperable, verwaltete Bausteine bevorzugen, wenn sie passen.
+        see_also:
+          - {page: academy_foundations, section: platforms}
+        file: databricks.yml
+      ch05:
+        title: "5. Datenerzeugung in Quellsystemen"
+        skills:
+          - Die üblichen Quellen kennen - Dateien, APIs, transaktionale Datenbanken, Ereignisprotokolle.
+          - Change Data Capture und Schemaänderungen an der Quelle verstehen.
+          - Mit den Verantwortlichen der Quelle vereinbaren, was ankommt und wann.
+        see_also:
+          - {page: academy_foundations, section: sources_ingestion}
+          - {page: academy_contracts, section: what_is_contract}
+        file: src/pulse/core/gdelt.py
+      ch06:
+        title: "6. Speicherung"
+        skills:
+          - Die Grundbausteine kennen - Festplatte, Arbeitsspeicher, Dateiformate, Kompression.
+          - Object Storage, Data Warehouses, Data Lakes und Lakehouses vergleichen.
+          - Rechenleistung von Speicher trennen und heiße von kalten Daten getrennt halten.
+        see_also:
+          - {page: academy_foundations, section: medallion}
+        file: src/pulse/core/warehouse.py
+      ch07:
+        title: "7. Ingestion"
+        skills:
+          - Begrenzte von unbegrenzten Daten unterscheiden, und Batch von Streaming.
+          - Frequenz wählen, Push oder Pull, synchron oder asynchron.
+          - Ladevorgänge idempotent machen und auf späte oder geänderte Daten vorbereiten.
+        see_also:
+          - {page: academy_foundations, section: sources_ingestion}
+          - {page: academy_foundations, section: incremental}
+          - {page: academy_foundations, section: batch_streaming}
+        file: src/pulse/pipelines/ingest.py
+      ch08:
+        title: "8. Abfragen, Modellierung und Transformation"
+        skills:
+          - Lesen, wie eine Abfrage ausgeführt wird, und sie schneller machen.
+          - Daten konzeptionell, logisch und physisch modellieren - Sternschemata und breite Tabellen.
+          - Im Batch oder Streaming transformieren, mit Views und Materialized Views.
+        see_also:
+          - {page: academy_foundations, section: modelling}
+          - {page: academy_ontology, section: semantic_layer}
+        file: 4-pipelines/duckdb/30_gold.sql
+      ch09:
+        title: "9. Daten bereitstellen"
+        skills:
+          - Daten für Analytik, Machine Learning und operative Werkzeuge bereitstellen.
+          - Vertrauen schaffen mit Service Levels und einer gemeinsamen Definition jeder Kennzahl.
+          - Self-Service ermöglichen, ohne die Kontrolle zu verlieren.
+        see_also:
+          - {page: academy_ontology, section: metrics}
+          - {page: academy_ontology, section: semantic_layer}
+        file: 3-semantics/ontology.yaml
+      ch10:
+        title: "10. Sicherheit und Datenschutz"
+        skills:
+          - Sicherheit als Zusammenspiel von Menschen, Prozessen und Technik verstehen.
+          - Minimale Rechte vergeben, verschlüsseln, protokollieren und sichern.
+          - Nur die Daten erheben, die Sie brauchen, und Datenschutzregeln einhalten.
+        see_also:
+          - {page: academy_agents, section: tools_and_risk}
+          - {page: academy_harness, section: owasp}
+        file: src/pulse/agents/guardrails.py
+      ch11:
+        title: "11. Die Zukunft des Data Engineering"
+        skills:
+          - Einfachere, stärker verwaltete Werkzeuge und mehr Live-Daten erwarten.
+          - Sehen, wie Data, Software und Machine Learning Engineering zusammenwachsen.
+          - Die gewonnene Zeit in Design, Vertrauen und das Geschäft investieren.
+        see_also:
+          - {page: academy_agents, section: coding_agents}
+          - {page: academy_specs, section: spec_driven}
+        file: 7-platforms/databricks/README.md

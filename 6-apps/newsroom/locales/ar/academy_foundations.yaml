@@ -100,6 +100,39 @@ batch:
   try:
     - "في `7-platforms/databricks/resources/pipeline.yml`، ابحث عن `continuous: false`. ما الذي سيتغير لو كانت `true`؟"
 
+incremental:
+  race_heading: "سباق: إعادة البناء الكاملة مقابل التحميل التزايدي"
+  race_text: >-
+    تُنسخ N من المقالات من silver.articles إلى قاعدة DuckDB خاصة في الذاكرة. تأتي دورة جديدة مدتها 15 دقيقة بزيادة 10%،
+    ويعيد مجلد الاستقبال أيضًا تسليم ملف قديم (5% مكررات). (a) يعيد بناء تجميع صغير شبيه بالطبقة الذهبية من كل الصفوف؛
+    و(b) يُدرج فقط الصفوف التي لم يُسجَّل article_id الخاص بها بعد في سجل (ledger). حرّك المنزلق لتكبير المستودع.
+  race_n: المقالات الموجودة في المستودع (N)
+  race_n_help: الدورة الجديدة دائمًا 10% من N. لا يُمَسّ المستودع الحقيقي أبدًا.
+  race_empty: ابنِ المستودع أولًا (python run.py build) لتشغيل السباق.
+  way_full: (a) إعادة بناء كاملة
+  way_incremental: (b) تحميل تزايدي
+  m_way: الطريقة
+  m_time: الزمن (ms)
+  m_rows: الصفوف المقروءة
+  m_cost: "تكلفة افتراضية في السنة (دولار، {price} $/TB، كل 15 دقيقة)"
+  same_yes: المجاميع نفسها
+  same_no: مجاميع مختلفة (خطأ برمجي!)
+  race_result: >-
+    المقالات الجديدة: {new}. تقرأ إعادة البناء الكاملة صفوفًا أكثر بـ {ratio} مرة، والطريقتان تعطيان {same}. تشغيل التحميل
+    التزايدي مرة ثانية أضاف {rerun} صفًا: السجل يجعله متساوي الأثر (idempotent). عند هذا الحجم الصغير يكون الزمنان
+    ميلي ثانية أو اثنتين (التكلفة الثابتة هي الغالبة، والطريقة التزايدية تنفذ أمرين)؛ أما الصفوف المقروءة فهي ما يكبر
+    مع البيانات وما تحاسبك عليه السحابة.
+  excerpt_note: "الفكرة نفسها مع الملفات: فحص السجل في ingest.py الذي يتخطى الملف المحمَّل من قبل"
+  why: >-
+    الصفوف المقروءة تكلفة في محرك يُحاسب على كل استعلام، وزمن في كل محرك. إعادة البناء الكاملة تكبر مع التاريخ كله؛
+    والتحميل التزايدي يكبر فقط مع الجديد.
+  mistake: >-
+    تحميل تزايدي بلا سجل أو مفتاح: يُحسب الملف المعاد تسليمه مرتين. التحميل التزايدي بلا تساوي الأثر مصنع للتكرار.
+  try:
+    - "حرّك المنزلق من 1,000 إلى الحد الأقصى. أي عمود يكبر في (a)، وأيها يبقى شبه ثابت في (b)؟"
+    - "في `race()` احذف `WHERE article_id NOT IN (...)` من أول INSERT. ماذا يحدث لعبارة «المجاميع نفسها»؟"
+    - "اقرأ `ingest_file()` في `src/pulse/pipelines/ingest.py`. ما الذي يؤدي دور السجل هناك، وما مفتاحه؟"
+
 quality:
   axis_checks: الفحوص
   legend_severity: الخطورة
@@ -358,6 +391,49 @@ sections:
       - {page: academy_foundations, section: sources_ingestion}
       - {page: academy_foundations, section: platforms}
       - {page: academy_specs, section: nfr}
+
+  incremental:
+    title: التحميل متساوي الأثر والتزايدي
+    summary: شغّله مرتين تحصل على النتيجة نفسها، واقرأ الجديد فقط. عادتان تُبقيان خطوط المعالجة رخيصة وصحيحة.
+    beginner:
+      body: |
+        في حفلة موسيقية يضعون **ختمًا على يدك** عند الباب. إذا خرجت وعدت، يرى الحارس الختم: لا تُحسب مرتين. هذا هو
+        **تساوي الأثر (idempotency)**: تكرار الفعل نفسه لا يغيّر شيئًا.
+
+        والحارس يفحص **القادمين الجدد** فقط، لا كل من في الداخل. هذا هو **التحميل التزايدي (incremental load)**: عالج
+        الجديد فقط. سجل الاستيعاب `meta.ingest_log` هو الختم، وكل ملف ضيف.
+      links:
+        - {title: "Wikipedia: Idempotence", url: "https://en.wikipedia.org/wiki/Idempotence", kind: article}
+    intermediate:
+      body: |
+        ثلاث أدوات تجعل التحميل آمنًا للتكرار:
+        - **سجل (ledger)** لما عولج (اسم الملف أو المفتاح) مع ربط عكسي (anti-join): `WHERE id NOT IN (SELECT id FROM ledger)`؛
+        - **MERGE / upsert** على مفتاح العمل، فيحل التصحيح المتأخر محل الصف القديم بدل أن يضيف نسخة؛
+        - **استبدال كامل لقسم (partition)** (يوم واحد مثلًا)، فتستبدل إعادة تشغيل ذلك اليوم بياناته تمامًا.
+
+        على DuckDB يعيد هذا العرض بناء الطبقتين الفضية والذهبية بالكامل، لأن العينة صغيرة وإعادة البناء الكاملة أبسط
+        خيار صحيح. على Databricks تتحدث جداول البث (streaming tables) والعروض المادية (materialized views) تزايديًا.
+        يُظهر السباق أدناه متى يبدأ ذلك في أن يهم.
+      links:
+        - {title: "dbt: Incremental models", url: "https://docs.getdbt.com/docs/build/incremental-models", kind: docs}
+        - {title: "Databricks: Upsert into a Delta Lake table using MERGE", url: "https://docs.databricks.com/aws/en/delta/merge", kind: docs}
+    advanced:
+      body: |
+        التحميل التزايدي أصعب مما يبدو: **البيانات المتأخرة** (مقال عن الأمس يصل اليوم)، و**التحديثات والحذف** (CDC)،
+        و**تغيّر المخطط**، و**إعادة الملء (back-fill)** بعد إصلاح خطأ. تجيب هندسة البيانات الوظيفية (functional data
+        engineering) بمدخلات ثابتة مقسَّمة ومهام نقية قابلة لإعادة التشغيل: كل تشغيل دالة في مدخلاته.
+
+        **للمتابعة، الخطوة التالية: صيغ الجداول (table formats).** تضيف Delta Lake وApache Iceberg وDuckLake (الإصدار
+        1.0 في 2026، والبيانات الوصفية في قاعدة SQL) عمليات ACID وMERGE والسفر عبر الزمن (time travel) وتدفقات التغيير
+        على مستوى الصف فوق ملفات Parquet العادية، فيصبح سؤال «ما الذي تغيّر منذ آخر تشغيل» استعلامًا بدل سجل تديره بيدك.
+      links:
+        - {title: "Maxime Beauchemin: Functional data engineering", url: "https://maximebeauchemin.medium.com/functional-data-engineering-a-modern-paradigm-for-batch-data-processing-2327ec32c42a", kind: article}
+        - {title: "DuckLake: an open table format with a SQL catalog", url: "https://ducklake.select/", kind: tool}
+        - {title: "Apache Iceberg", url: "https://iceberg.apache.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_foundations, section: batch_streaming}
+      - {page: academy_foundations, section: orchestration}
 
   quality:
     title: جودة البيانات وعقود البيانات

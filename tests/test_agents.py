@@ -333,3 +333,36 @@ def test_citation_without_outlet_uses_the_site_name() -> None:
     trace = Trace(agent="analyst", llm="offline")
     trace.cite("https://www.example.com/news/1", "A title", "", "2026-12-20")
     assert trace.sources[0]["source"] == "example.com"
+
+
+# ----------------------------------------------------------------------------- execution accuracy (verified queries)
+def test_same_result_ignores_order_and_small_rounding() -> None:
+    """BIRD-style comparison: rows in any order, numbers within the tolerance, extra columns allowed."""
+    from pulse.agents.evals import same_result
+
+    verified = [{"country": "EG", "n": 10}, {"country": "IS", "n": 7}]
+    assert same_result([{"country": "IS", "n": 7.004, "tone": -2.1}, {"country": "EG", "n": 10}], verified) == []
+    assert same_result([{"country": "EG", "n": 11}, {"country": "IS", "n": 7}], verified)        # a wrong number
+    assert same_result([{"country": "EG", "n": 10}], verified)                                   # a missing row
+
+
+def test_verified_queries_pass_and_fail_without_the_ontology_metric(world: dict[str, Path],
+                                                                    monkeypatch: pytest.MonkeyPatch) -> None:
+    """The analyst's SQL returns the verified rows; with article_tone removed from the ontology it runs no SQL."""
+    import copy
+
+    from pulse.agents.evals import grade_execution, load_verified
+    from pulse.semantics import ontology
+
+    cases = {c["id"]: c for c in load_verified()}
+    assert len(cases) >= 8 and all(c["sql"] and c["domain"] in ("articles", "events") for c in cases.values())
+    for case_id in ("ex-events-mena", "ex-negative-tone-world"):
+        case = cases[case_id]
+        assert grade_execution(case, ask(world, "analyst", case["task"]), world["db"]) == [], case_id
+
+    broken = copy.deepcopy(ontology.load())
+    del broken["metrics"]["article_tone"]
+    monkeypatch.setattr(ontology, "load", lambda: broken)
+    case = cases["ex-negative-tone-world"]
+    fails = grade_execution(case, ask(world, "analyst", case["task"]), world["db"])
+    assert fails and "ran no SQL" in fails[0]

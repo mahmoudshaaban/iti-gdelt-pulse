@@ -18,6 +18,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
+from urllib.parse import urlparse
 
 from pulse.config import MAX_ROWS
 
@@ -99,6 +100,7 @@ class Trace:
         if not url or url in self.citations:
             return
         self.citations.append(url)
+        source = source or urlparse(url).netloc.removeprefix("www.")   # no outlet column in the row? the link's site
         self.sources.append({"url": url, "title": title, "source": source, "date": str(date or "")})
 
 

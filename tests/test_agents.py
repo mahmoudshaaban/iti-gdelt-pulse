@@ -234,3 +234,10 @@ def test_inline_fallback_escapes_quotes_and_backslashes() -> None:
 
     agents.query_bound(NoBind(), "SELECT ?", ["a\\'b"])
     assert NoBind.sql == "SELECT 'a\\\\''b'"             # backslash doubled, quote doubled
+
+
+def test_citation_without_outlet_uses_the_site_name() -> None:
+    """A row with a url but no source_name still shows where the news came from, never '(, date)'."""
+    trace = Trace(agent="analyst", llm="offline")
+    trace.cite("https://www.example.com/news/1", "A title", "", "2026-12-20")
+    assert trace.sources[0]["source"] == "example.com"

@@ -1,7 +1,7 @@
 # الأكاديمية 2، "أساسيات هندسة البيانات" (views/academy_foundations.py).
 # تقرؤه i18n.t("academy_foundations.<key>") و learning.py (الأقسام والمخططات والجداول).
 # المفاتيح نفسها في ../en/ و ../de/ (قوائم بالطول نفسه). المصطلحات: ../GLOSSARY.md.
-# شيفرة Mermaid: يُترجَم النص بين علامتي التنصيص فقط؛ المعرّفات والأسهم وأسماء الجداول تبقى كما هي.
+# كود Mermaid: يُترجَم النص بين علامتي التنصيص فقط؛ المعرّفات والأسهم وأسماء الجداول تبقى كما هي.
 title: أساسيات هندسة البيانات
 concept: هندسة البيانات
 lead: "الأفكار الكلاسيكية التي يقوم عليها كل منتج بيانات، نشرحها بالجداول الحقيقية لهذا العرض: أحداث GDELT ومقالات GKG."
@@ -10,19 +10,19 @@ objectives:
   - أن تصف ما يبنيه مهندس البيانات، مستخدمًا هذا العرض مثالًا
   - أن تشرح لماذا يجب ألا يغيّر تحميلُ الملف نفسه مرتين أيَّ شيء (idempotency)
   - أن تحدد وظيفة كل من الطبقات البرونزية والفضية والذهبية، ولماذا تحتفظ الطبقة البرونزية بالنص الخام
-  - أن تحدد حُبَيبية (grain) جدول الحقائق وتتجنب العدّ المزدوج عبر جداول الربط
+  - أن تحدد حُبَيبية (grain) جدول الحقائق وتتجنب العدّ المزدوج (double counting) عبر الجداول الجسرية (bridge tables)
   - أن تختار بين المعالجة الدفعية والتدفقية، وتقرأ ترتيب تشغيل خط المعالجة
   - أن تشرح لماذا تخزّن جداول الاتجاهات حصصًا، وكيف يعمل توقع Holt
 
 takeaways:
   - "خط المعالجة وعدٌ: المدخلات نفسها تعطي المخرجات نفسها، مهما تكرر التشغيل."
   - "البرونزي يحفظ الدليل، والفضي يحفظ القواعد، والذهبي يجيب عن الأسئلة."
-  - "اكتب الحُبَيبية أولًا، واستخدم العدّ DISTINCT عندما تمر عبر جدول ربط."
+  - "اكتب الحُبَيبية أولًا، واستخدم العدّ DISTINCT عندما تمر عبر جدول جسري."
   - "خزّن الأعداد اليومية القابلة للجمع مرة واحدة؛ الاتجاهات والحصص والتوقعات استعلامات صغيرة فوقها."
   - "الأفكار ثابتة والمنصة تتغير: التصميم نفسه يعمل على DuckDB وعلى Databricks."
 
 # ----------------------------------------------------------------------------- تسميات مشتركة في الصفحة
-live: "في هذا العرض: بيانات حية وشيفرة وتمارين"
+live: "في هذا العرض: بيانات حية وكود وتمارين"
 try_it: جرّب بنفسك
 exercises_note: "تستخدم التمارين ملفات هذا المستودع والبناء المحلي المجاني فقط. لا يُستدعى أي API مدفوع."
 quiz_heading: اختبر نفسك (5 أسئلة)
@@ -41,12 +41,12 @@ what:
   why: من دون هذا العمل سيضطر كل مخطط وكل وكيل إلى تنزيل GDELT وتحليله وتنظيفه بنفسه، وسيحصل كل منهم على إجابة مختلفة قليلًا.
   try:
     - "افتح `src/pulse/core/gdelt.py` وعُدّ الأعمدة المعرّفة لكل موجز. هل تطابق الأرقام أعلاه؟"
-    - "اختر صفحة واحدة من مركز الأخبار واكتب أي جدول ذهبي تقرؤه. (تلميح: شيفرة SQL موجودة في `6-apps/newsroom/queries.py`.)"
+    - "اختر صفحة واحدة من مركز الأخبار واكتب أي جدول ذهبي تقرؤه. (تلميح: كود SQL موجود في `6-apps/newsroom/queries.py`.)"
 
 ingest:
   files_total: الملفات في السجل
   files_loaded: محمَّلة
-  files_bad: ملفات تالفة (corrupt، فارغة، انحراف المخطط)
+  files_bad: ملفات سيئة (تالفة، فارغة، انحراف المخطط)
   axis_files: الملفات
   legend_status: الحالة
   skipped_note: "الحالة `skipped` لا تُخزَّن: إنها ما تُرجعه `ingest_file` عندما يقول السجل مسبقًا `loaded`."
@@ -83,12 +83,12 @@ medallion:
 
 model:
   m_articles: المقالات (صفوف الحقائق)
-  m_domains: النطاقات لكل مقال (متوسط)
-  m_domains_help: صفوف الربط / صفوف المقالات
+  m_domains: المجالات لكل مقال (متوسط)
+  m_domains_help: صفوف الجدول الجسري / صفوف المقالات
   m_countries: الدول لكل مقال (متوسط)
   er_heading: كل الجداول الذهبية ومفاتيحها (مرسومة من المخطط الحي)
   excerpt_note: "حقائق قابلة للجمع: مجاميع وأعداد، والمتوسط يُحسب وقت الاستعلام"
-  mistake: "ربط جدول حقائق بجدول ربط ثم الجمع: المقال الذي ينتمي إلى نطاقين يُعدّ مرتين. استخدم `DISTINCT article_id` في العدّ (ولهذا كُتب المقياس `article_count` بهذه الطريقة)."
+  mistake: "ربط جدول حقائق بجدول جسري ثم الجمع: المقال الذي ينتمي إلى مجالين يُعدّ مرتين. استخدم `DISTINCT article_id` في العدّ (ولهذا كُتب المقياس `article_count` بهذه الطريقة)."
   try:
     - "اكتب حُبَيبية `gold.fct_events_daily` بكلماتك، ثم قارنها بعبارة GROUP BY في المقتطف."
     - "مقال يذكر مصر وفرنسا. كم صفًا له في `fct_articles`، وكم صفًا في `bridge_article_country`؟"
@@ -104,9 +104,9 @@ quality:
   axis_checks: الفحوص
   legend_severity: الخطورة
   passing: "{ok} من {total} فحصًا ناجحة الآن (meta.dq_results، كتبها آخر بناء)."
-  excerpt_note: "التوقعات (expectations) على Databricks: FAIL UPDATE يوقف التشغيل، و DROP ROW يحذف الصف السيئ، وعدم تحديد إجراء يكتفي بعدّه"
+  excerpt_note: "اشتراطات الجودة (expectations) على Databricks: FAIL UPDATE يوقف التشغيل، و DROP ROW يحذف الصف السيئ، وعدم تحديد إجراء يكتفي بعدّه"
   try:
-    - "افتح صفحة موثوقية البيانات وابحث عن فحص خطورته `warn`. ماذا ستفعل لو فشل؟"
+    - "افتح صفحة الثقة في البيانات وابحث عن فحص خطورته `warn`. ماذا ستفعل لو فشل؟"
 
 orchestration:
   laptop_note: بناء DuckDB كاملًا، خطوة بخطوة
@@ -137,7 +137,7 @@ trends:
   rising: صاعد
   steady: مستقر
   cooling: متراجع
-  no_outlook: "لا يوجد توقع بعد: يحتاج إلى 8 أسابيع على الأقل من السجل التاريخي، وهذا المستودع لا يحتوي إلا على العينة الحية. يشغّل أحد المشرفين `python run.py history` مرة واحدة، ثم يضيف البناء التوقع."
+  no_outlook: "لا يوجد توقع بعد: يحتاج إلى 8 أسابيع على الأقل من السجل التاريخي، ومستودع البيانات هذا لا يحتوي إلا على العينة الحية. يشغّل أحد المشرفين `python run.py history` مرة واحدة، ثم يضيف البناء التوقع."
   open_outlook: افتح صفحة النظرة المستقبلية
   open_trends: افتح صفحة الاتجاهات
   mistake: "قراءة التوقع على أنه تنبؤ بأحداث العالم الحقيقي. إنه يتوقع اهتمام الأخبار، من بيانات مأخوذة بالعيّنة. تعامل مع \"صاعد\" على أنه \"يستحق المتابعة\"، واقرأ المقالات."
@@ -152,8 +152,8 @@ sections:
     summary: بناء الطريق الموثوق الذي ينقل البيانات الخام إلى الناس والبرامج التي تستخدمها.
     beginner:
       body: |
-        فكّر في شبكة المياه في مدينة. تأتي المياه من نهر (**المصدر**)، وتُضخّ إلى الداخل (**الاستيعاب**)،
-        وتُنقّى على مراحل (**التحويل**)، وتُختبر (**الجودة**)، ثم تصل إلى كل صنبور (**التقديم**).
+        فكّر في شبكة المياه في مدينة. تأتي المياه من نهر (**المصدر**، source)، وتُضخّ إلى الداخل (**الاستيعاب**، ingestion)،
+        وتُنقّى على مراحل (**التحويل**، transformation)، وتُختبر (**الجودة**، quality)، ثم تصل إلى كل صنبور (**التقديم**، serving).
         لا أحد عند الصنبور يفكر في الأنابيب، حتى يصبح لون الماء بنيًّا.
 
         مهندس البيانات يبني هذه الأنابيب للبيانات. في هذا العرض النهر هو **GDELT**، وهو موجز مجاني لأخبار
@@ -163,11 +163,11 @@ sections:
         - {title: "مشروع GDELT (The GDELT Project)", url: "https://www.gdeltproject.org/", kind: docs}
     intermediate:
       body: |
-        يتبع العمل دورة حياة: **التوليد ← الاستيعاب (ingestion) ← التخزين ← التحويل ← التقديم (serving)**، مع
+        يتبع العمل دورة حياة (lifecycle): **التوليد (generation) ← الاستيعاب (ingestion) ← التخزين (storage) ← التحويل (transformation) ← التقديم (serving)**، مع
         الأمان وإدارة البيانات والتنسيق (orchestration) والجودة تعمل تحت كل خطوة.
 
-        في هذا المستودع لكل خطوة مجلد: المواصفات في `1-specs/`، وعقود البيانات في `2-contracts/`،
-        ومصطلحات الأعمال في `3-semantics/`، وشيفرة SQL في `4-pipelines/`، والوكلاء في `5-agents/`، وهذا التطبيق في `6-apps/`
+        في هذا المستودع لكل خطوة مجلد: المواصفات في `1-specs/`، وعقود البيانات (data contracts) في `2-contracts/`،
+        ومصطلحات الأعمال في `3-semantics/`، وكود SQL في `4-pipelines/`، والوكلاء في `5-agents/`، وهذا التطبيق في `6-apps/`
         ونسخة Databricks في `7-platforms/`. أمر واحد، `python run.py build`، يشغّل السلسلة كلها.
       links:
         - {title: "Fundamentals of Data Engineering (Reis & Housley، O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
@@ -180,7 +180,7 @@ sections:
         (إعادة بناء كل شيء من النسخة الخام).
 
         الجزء الصعب على نطاق واسع نادرًا ما يكون SQL. إنه البيانات المتأخرة أو المكررة، والمخططات التي تتغير دون
-        إنذار، وإعادة الملء (backfills)، والتكلفة، وفرق كثيرة تتشارك منصة واحدة. وُجدت أفكار مثل عقود البيانات
+        إنذار، وإعادة الملء (backfills)، والتكلفة، وفرق كثيرة تتشارك منصة واحدة. وُجدت أفكار مثل عقود البيانات (data contracts)
         وشبكة البيانات (data mesh) لإدارة هذه المشكلات البشرية.
       links:
         - {title: "Designing Data-Intensive Applications (Kleppmann)", url: "https://dataintensive.net/", kind: book}
@@ -195,7 +195,7 @@ sections:
     summary: انسخ الملفات الجديدة فقط، واجعل التشغيل الثاني لا يغيّر شيئًا.
     beginner:
       body: |
-        تخيّل أمينة مكتبة تستلم صندوقًا من الكتب الجديدة كل 15 دقيقة. تكتب كل صندوق في **سجل**
+        تخيّل أمينة مكتبة تستلم صندوقًا من الكتب الجديدة كل 15 دقيقة. تكتب كل صندوق في **سجل** (register)
         قبل أن تضع كتبه على الرفوف. وإذا وصل الصندوق نفسه مرتين، تراجع السجل ولا تضع
         الكتب على الرفوف مرة أخرى.
 
@@ -219,12 +219,12 @@ sections:
         - {title: "توثيق DuckDB", url: "https://duckdb.org/docs/", kind: docs}
     advanced:
       body: |
-        على نطاق واسع يصبح السجل **نقطة تحقق (checkpoint)** (Auto Loader، وإزاحات المستهلك في Kafka)، ويواجه الاستيعاب
+        على نطاق واسع يصبح السجل (ledger) **نقطة تحقق (checkpoint)** (في Auto Loader، أو إزاحات المستهلك consumer offsets في Kafka)، ويواجه الاستيعاب
         حالات أصعب: ملفات تصل متأخرة أو بغير ترتيب، وعمليات رفع جزئية، ومصادر تعيد إرسال صفوف
         متغيرة. وفي قواعد البيانات الحل المعتاد هو **التقاط تغييرات البيانات (change data capture)** (CDC): اقرأ سجل التغييرات، لا الجدول.
 
-        التحميل مرة واحدة بالضبط (exactly-once) خاصية للسلسلة كلها، لا لخطوة واحدة: مصدر آمن لإعادة التشغيل، ووجهة
-        لا تتأثر بالتكرار، وسجل لما أُنجز. احتفظ باسم الملف الخام في كل صف (`_source_file`) ليبقى تتبع النَّسب
+        التحميل مرة واحدة بالضبط (exactly-once) خاصية للسلسلة كلها، لا لخطوة واحدة: مصدر آمن لإعادة التشغيل (replay-safe)، ووجهة (sink)
+        لا تتأثر بالتكرار، وسجل لما أُنجز. احتفظ باسم الملف الخام في كل صف (`_source_file`) ليبقى تتبع النَّسب (lineage)
         وإعادة التحميل الموجّهة ممكنين.
       links:
         - {title: "Databricks: Auto Loader", url: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/", kind: docs}
@@ -239,8 +239,8 @@ sections:
     summary: بيانات خام ونظيفة وجاهزة للأعمال في ثلاث طبقات، لكل منها وظيفة واحدة يمكنك اختبارها.
     beginner:
       body: |
-        فكّر في مطبخ مطعم. **البرونزي** هو غرفة الاستلام: الخضروات تمامًا كما أرسلها المزارع.
-        **الفضي** هو منضدة التحضير: مغسولة ومقشّرة ومقطّعة. **الذهبي** هو الطبق الذي يصل إلى الضيف.
+        فكّر في مطبخ مطعم. **البرونزي (Bronze)** هو غرفة الاستلام: الخضروات تمامًا كما أرسلها المزارع.
+        **الفضي (Silver)** هو منضدة التحضير: مغسولة ومقشّرة ومقطّعة. **الذهبي (Gold)** هو الطبق الذي يصل إلى الضيف.
 
         إذا كان مذاق الطبق خاطئًا، يرجع الطاهي محطة محطة. والبيانات تعمل بالطريقة نفسها: عندما يبدو
         رقم في مركز الأخبار غريبًا، تفحص الذهبي، ثم الفضي، ثم النسخة الخام في البرونزي.
@@ -256,18 +256,18 @@ sections:
         لماذا النص الخام في البرونزي؟ **المخطط عند القراءة (schema on read)**: قيمة غريبة مثل `'12a'` لا توقف التحميل أبدًا.
         والفضي يطبّق **المخطط عند الكتابة (schema on write)**: الدالة `TRY_CAST` تحوّل القيمة السيئة إلى NULL، وعقود البيانات تعدّ قيم NULL هذه.
       links:
-        - {title: "توثيق Databricks: ما معمارية الميدالية في بيت البحيرة (lakehouse)؟", url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs}
+        - {title: "توثيق Databricks: ما معمارية الميدالية في منصة lakehouse؟", url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs}
         - {title: "Microsoft Learn: معمارية الميدالية على Azure Databricks", url: "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion", kind: docs}
     advanced:
       body: |
-        الطبقات عُرف متّبع لا قانون. موازنات تستحق النقاش:
+        الطبقات عُرف متّبع لا قانون. موازنات (trade-offs) تستحق النقاش:
 
         - **التخزين مقابل الأمان**: البرونزي يضاعف التخزين، لكنه يحوّل خطأً في الفضي إلى إعادة بناء بدلًا من إعادة تنزيل.
-        - **إعادة البناء الكامل مقابل التزايدي**: هذا العرض يعيد بناء الفضي والذهبي في كل تشغيل (بيانات صغيرة، وهو أبسط
+        - **إعادة البناء الكامل (full rebuild) مقابل التزايدي (incremental)**: هذا العرض يعيد بناء الفضي والذهبي في كل تشغيل (بيانات صغيرة، وهو أبسط
           خيار صحيح). على نطاق واسع تعالج الأقسام (partitions) الجديدة فقط، ويجب أن تتعامل مع البيانات المتأخرة والحذف.
         - **أين تعيش القواعد**: التنظيف في الفضي، والمعنى التجاري في الذهبي. خلطهما يجعل كل تغيير محفوفًا بالمخاطر.
 
-        بعض الفرق تضيف طبقة "بلاتينية"، أو تسمي الطبقات raw / staging / marts (dbt). الفكرة واحدة.
+        بعض الفرق تضيف طبقة "بلاتينية" (platinum)، أو تسمي الطبقات raw / staging / marts (dbt). الفكرة واحدة.
       links:
         - {title: "dbt: كيف نهيكل مشاريع dbt", url: "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview", kind: docs}
         - {title: "Delta Lake", url: "https://delta.io/", kind: docs}
@@ -277,7 +277,7 @@ sections:
       - {page: academy_foundations, section: modelling}
 
   modelling:
-    title: "النمذجة: الحقائق والأبعاد وجداول الربط والحُبَيبية"
+    title: "النمذجة: الحقائق والأبعاد والجداول الجسرية والحُبَيبية"
     summary: شكّل الطبقة الذهبية لتجيب عن الأسئلة، واكتب الحُبَيبية قبل أن تكتب الجدول.
     beginner:
       body: |
@@ -294,9 +294,9 @@ sections:
 
         - `fct_articles`: صف واحد لكل مقال.
         - `fct_events_daily`: صف واحد لكل يوم x دولة x جذر CAMEO x فئة رباعية (quad class).
-        - `bridge_article_domain`: صف واحد لكل مقال x نطاق.
+        - `bridge_article_domain`: صف واحد لكل مقال x مجال.
 
-        قد يغطي المقال السياسة **و** الاقتصاد (علاقة متعدد إلى متعدد). جدول **الربط (bridge)** يحمل صفًا واحدًا لكل زوج، فيحتفظ
+        قد يغطي المقال السياسة **و** الاقتصاد (علاقة متعدد إلى متعدد، many-to-many). **الجدول الجسري (bridge table)** يحمل صفًا واحدًا لكل زوج، فيحتفظ
         جدول الحقائق بحُبَيبيته. ويخزّن `fct_events_daily` حقائق **قابلة للجمع (additive)** (`tone_sum`، `events`)، ومتوسط
         النبرة يُحسب وقت الاستعلام: `SUM(tone_sum) / SUM(events)`.
       links:
@@ -304,13 +304,13 @@ sections:
         - {title: "The Data Warehouse Toolkit (Kimball & Ross)", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/", kind: book}
     advanced:
       body: |
-        - **العدّ المزدوج** هو الخطأ الكلاسيكي: اربط جدول حقائق بجدول ربط واجمع، فيُعدّ المقال الذي ينتمي إلى نطاقين
+        - **العدّ المزدوج (double counting)** هو الخطأ الكلاسيكي: اربط جدول حقائق بجدول جسري واجمع، فيُعدّ المقال الذي ينتمي إلى مجالين
           مرتين. استخدم `DISTINCT article_id` في العدّ؛ والمقياس `article_count` في `3-semantics/ontology.yaml` يفعل ذلك.
-        - **متوسطات المتوسطات** خاطئة؛ النسب تُحسب من أجزاء قابلة للجمع في اللحظة الأخيرة.
-        - **الأعضاء غير المعروفين**: `dim_country` يضيف أي رمز دولة يظهر في البيانات، فلا تشير أي حقيقة إلى لا شيء.
+        - **متوسطات المتوسطات** خاطئة؛ النسب (ratios) تُحسب من أجزاء قابلة للجمع في اللحظة الأخيرة.
+        - **الأعضاء غير المعروفين (unknown members)**: `dim_country` يضيف أي رمز دولة يظهر في البيانات، فلا تشير أي حقيقة إلى لا شيء.
         - **تاريخ الأبعاد** (الأبعاد بطيئة التغير، slowly changing dimensions) يهم عندما يتغير اسم أو منطقة مع الزمن.
-        - الجداول العريضة غير المطبَّعة أسرع لأدوات BI؛ والمخططات النجمية أسهل في الحفاظ على صحتها. كثير من الفرق تبني
-          المخطط النجمي وتنشر طرق عرض عريضة (هنا: metric views، انظر صفحة الأنطولوجيا).
+        - الجداول العريضة غير المطبَّعة (denormalised) أسرع لأدوات ذكاء الأعمال (BI)؛ والمخططات النجمية أسهل في الحفاظ على صحتها. كثير من الفرق تبني
+          المخطط النجمي (star schema) وتنشر طرق عرض عريضة (هنا: طرق عرض المقاييس metric views، انظر صفحة الأنطولوجيا).
       links:
         - {title: "ويكيبيديا: البُعد بطيء التغير (Slowly changing dimension)", url: "https://en.wikipedia.org/wiki/Slowly_changing_dimension", kind: article}
         - {title: "Databricks: طرق عرض المقاييس في Unity Catalog (metric views)", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
@@ -329,24 +329,24 @@ sections:
         وأعلى تكلفة.
 
         ينشر GDELT ملفًا جديدًا كل 15 دقيقة. على الحاسوب المحمول يحمّلها هذا العرض دفعةً واحدة عندما تضغط
-        "Get latest news" أو تشغّل `python run.py build`.
+        "جلب أحدث الأخبار" أو تشغّل `python run.py build`.
       links:
         - {title: "ويكيبيديا: المعالجة التدفقية (Stream processing)", url: "https://en.wikipedia.org/wiki/Stream_processing", kind: article}
     intermediate:
       body: |
         - **دفعي (مسار DuckDB)**: `src/pulse/pipelines/ingest.py` + السجل `meta.ingest_log`. أنت من يبدأ التشغيل.
         - **تدفقي (مسار Databricks)**: `CREATE OR REFRESH STREAMING TABLE ... FROM STREAM read_files(...)`
-          في `7-platforms/databricks/pipeline/01_bronze.sql`. يحتفظ Auto Loader بنقطة تحقق، فيُقرأ كل ملف مرة واحدة.
+          في `7-platforms/databricks/pipeline/01_bronze.sql`. يحتفظ Auto Loader بنقطة تحقق (checkpoint)، فيُقرأ كل ملف مرة واحدة.
 
         لاحظ أن خط معالجة Databricks مضبوط على `continuous: false`: الجدول التدفقي يمكن أن يعمل أيضًا
-        دفعةً تُشغَّل عند الطلب. "التدفقي" يصف طريقة قراءة البيانات (تزايديًا)، لا عدد مرات التشغيل فقط.
+        دفعةً تُشغَّل عند الطلب (triggered batch). "التدفقي" يصف طريقة قراءة البيانات (تزايديًا)، لا عدد مرات التشغيل فقط.
       links:
         - {title: "Tyler Akidau: العالم ما بعد الدفعي، Streaming 101 (O'Reilly)", url: "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/", kind: article}
         - {title: "Apache Spark: دليل Structured Streaming", url: "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html", kind: docs}
     advanced:
       body: |
         التدفقات الحقيقية تجلب **وقت الحدث مقابل وقت المعالجة (event time vs processing time)**، و**العلامات المائية (watermarks)**
-        (كم ننتظر البيانات المتأخرة)، والحالة (state)، ووجهات تكتب مرة واحدة بالضبط. ومعماريات مثل Lambda (دفعي + طبقة سرعة)
+        (كم ننتظر البيانات المتأخرة)، والحالة (state)، ووجهات (sinks) تكتب مرة واحدة بالضبط (exactly-once). ومعماريات مثل Lambda (دفعي + طبقة سرعة speed layer)
         و Kappa (تدفق واحد لكل شيء) تقايض البساطة بحداثة البيانات.
 
         قاعدة عملية: اسأل كم يجب أن تكون الإجابة حديثة، وكم تكلّف الإجابة المتأخرة. مركز أخبار يتحدّث
@@ -368,7 +368,7 @@ sections:
         نفسها: هل المعرّف موجود، هل التاريخ حقيقي، هل توجد صفوف أصلًا؟
 
         في هذا العرض يشغّل كل بناء نحو مئة فحص ويكتب النتائج في `meta.dq_results`.
-        صفحة موثوقية البيانات تعرضها، ووكيل عمليات خط المعالجة يقرؤها ليجد الملفات التالفة.
+        صفحة الثقة في البيانات تعرضها، ووكيل pipeline-ops يقرؤها ليجد الملفات التالفة.
       links:
         - {title: "ويكيبيديا: جودة البيانات (Data quality)", url: "https://en.wikipedia.org/wiki/Data_quality", kind: article}
     intermediate:
@@ -376,21 +376,21 @@ sections:
         **عقد البيانات (data contract)** (`2-contracts/silver.events.yaml`، ...) يَعِد بأعمدة الجدول وقواعده. والفحوص
         **تُولَّد** منه عبر `src/pulse/contracts/quality.py`، فلا يمكن أن يبتعد الوعد عن الاختبار.
 
-        ستة أمور يفحصها الناس عادة: **الاكتمال**، و**التفرّد**، و**الصلاحية**، و**الاتساق**،
-        و**التوقيت** و**الحجم** (انظر الجدول أدناه). لكل فحص درجة خطورة: `error` أو `warn`.
+        ستة أمور يفحصها الناس عادة: **الاكتمال (completeness)**، و**التفرّد (uniqueness)**، و**الصلاحية (validity)**،
+        و**الاتساق (consistency)**، و**التوقيت (timeliness)**، و**الحجم (volume)** (انظر الجدول أدناه). لكل فحص درجة خطورة (severity): `error` أو `warn`.
       links:
         - {title: "Open Data Contract Standard (Bitol)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
         - {title: "Great Expectations", url: "https://greatexpectations.io/", kind: tool}
     advanced:
       body: |
-        مكان الفرض مهم. على Databricks تعمل القواعد نفسها أيضًا **داخل** خط المعالجة على شكل توقعات (expectations)
+        مكان الفرض مهم. على Databricks تعمل القواعد نفسها أيضًا **داخل** خط المعالجة على شكل اشتراطات (expectations)
         (`ON VIOLATION FAIL UPDATE` يوقف، و `DROP ROW` يرشّح، وعدم تحديد إجراء يكتفي بالعدّ). الفحوص اللاحقة
         تلتقط الانحراف عبر الجداول (الذهبي يتطابق مع الفضي)؛ والفحوص داخل خط المعالجة توقف الصفوف السيئة مبكرًا.
 
-        قرّر لكل قاعدة: أوقف التشغيل، أو اعزل الصف، أو حذّر وأطلق تنبيهًا. إيقاف كل شيء يجعل
+        قرّر لكل قاعدة: أوقف التشغيل، أو اعزل الصف (quarantine)، أو حذّر وأطلق تنبيهًا. إيقاف كل شيء يجعل
         خط المعالجة هشًّا؛ والتحذير من كل شيء يجعل الناس يتوقفون عن قراءة التحذيرات.
       links:
-        - {title: "Databricks: إدارة جودة البيانات بتوقعات خط المعالجة", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+        - {title: "Databricks: إدارة جودة البيانات باشتراطات خط المعالجة (expectations)", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
         - {title: "Soda: فحوص جودة البيانات", url: "https://www.soda.io/", kind: tool}
     see_also:
       - {page: academy_contracts, section: what_is_contract}
@@ -422,12 +422,13 @@ sections:
         - {title: "توثيق Apache Airflow", url: "https://airflow.apache.org/docs/", kind: docs}
     advanced:
       body: |
-        تضيف أدوات التنسيق الجداول الزمنية وإعادة المحاولة وإعادة الملء والتنبيهات وتتبع النَّسب. ورسم المهام البياني (DAG) لا تكون
+        تضيف أدوات التنسيق (orchestrators) الجداول الزمنية (schedules) وإعادة المحاولة (retries) وإعادة الملء (backfills) والتنبيهات
+        وتتبع النَّسب (lineage). ورسم المهام البياني (DAG) لا تكون
         إعادة محاولته آمنة إلا عندما تكون كل مهمة **لا يتغير ناتجها بالتكرار (idempotent)**: لهذا يهم السجل و `CREATE OR REPLACE` أكثر من
         الأداة التي تختارها.
 
         خطوط المعالجة التصريحية (declarative) (Lakeflow، dbt) تذهب خطوة أبعد: تصرّح بالجداول واعتمادياتها،
-        والمحرك يستنتج الترتيب. وأدوات التنسيق القائمة على الأصول (Dagster) تفكر بالجداول لا بالمهام.
+        والمحرك يستنتج الترتيب. وأدوات التنسيق القائمة على الأصول (asset-based) مثل Dagster تفكر بالجداول لا بالمهام.
       links:
         - {title: "توثيق Dagster", url: "https://docs.dagster.io/", kind: docs}
         - {title: "توثيق dbt", url: "https://docs.getdbt.com/", kind: docs}
@@ -438,33 +439,33 @@ sections:
 
   platforms:
     title: التصميم نفسه على DuckDB و Databricks
-    summary: مسار على الحاسوب المحمول ومسار على بيت البحيرة؛ الأفكار ثابتة والأدوات تتغير.
+    summary: مسار على الحاسوب المحمول ومسار على منصة lakehouse؛ الأفكار ثابتة والأدوات تتغير.
     beginner:
       body: |
         يمكنك أن تتعلم الطبخ في مطبخ البيت ثم تعمل لاحقًا في مطعم. الوصفات واحدة؛ والموقد
         أكبر.
 
         يعمل هذا العرض على **DuckDB** (قاعدة بيانات في ملف واحد على حاسوبك، مجانية، تُبنى في ثوانٍ) وعلى
-        **Databricks** (بيت بحيرة سحابي، lakehouse). الطبقات نفسها، وعقود البيانات نفسها، وأعداد الصفوف نفسها.
+        **Databricks** (منصة lakehouse سحابية). الطبقات نفسها، وعقود البيانات نفسها، وأعداد الصفوف نفسها.
       links:
         - {title: "DuckDB: لماذا DuckDB", url: "https://duckdb.org/why_duckdb", kind: docs}
         - {title: "Databricks: هندسة البيانات", url: "https://www.databricks.com/product/data-engineering", kind: article}
     intermediate:
       body: |
-        الجدول أدناه يربط كل فكرة بملفها في المسارين. شيفرة SQL تكاد تكون واحدة: يستخدم DuckDB
+        الجدول أدناه يربط كل فكرة بملفها في المسارين. كود SQL يكاد يكون واحدًا: يستخدم DuckDB
         `CREATE OR REPLACE TABLE`، ويستخدم Databricks الجداول التدفقية و**طرق العرض المجسَّدة (materialized views)** في خط معالجة
-        Lakeflow، مع التوقعات (expectations) للجودة. يحفظ Unity Catalog الجداول، ويحفظ الـ volume الملفات.
+        Lakeflow، مع اشتراطات الجودة (expectations). يحفظ Unity Catalog الجداول، وتحفظ وحدة التخزين (volume) الملفات.
       links:
         - {title: "Unity Catalog (مفتوح المصدر)", url: "https://www.unitycatalog.io/", kind: docs}
         - {title: "توثيق DuckDB: مقدمة في SQL", url: "https://duckdb.org/docs/sql/introduction", kind: docs}
     advanced:
       body: |
-        تأتي قابلية النقل من إبقاء المنطق في **SQL و YAML بسيطين**، وإبقاء شيفرة الربط بالمنصة رقيقة
+        تأتي قابلية النقل (portability) من إبقاء المنطق في **SQL و YAML بسيطين**، وإبقاء كود الربط بالمنصة رقيقًا
         (`7-platforms/`)، واختبار المسارين على عقود البيانات نفسها. شُغّلت مهمة Databricks على Free
         Edition (serverless): نجح 101 من 101 فحص، وأعداد الصفوف مساوية لـ DuckDB.
 
-        ما لا ينتقل مجانًا: دلالات المعالجة التدفقية، والصلاحيات (منح Unity Catalog)، وضوابط التكلفة،
-        والتزامن. لدى DuckDB كاتب واحد؛ أما بيت البحيرة فيخدم فرقًا كثيرة في الوقت نفسه.
+        ما لا ينتقل مجانًا: دلالات المعالجة التدفقية (streaming semantics)، والصلاحيات (منح الصلاحيات grants في Unity Catalog)،
+        وضوابط التكلفة، والتزامن (concurrency). لدى DuckDB كاتب واحد؛ أما منصة lakehouse فتخدم فرقًا كثيرة في الوقت نفسه.
       links:
         - {title: "Databricks: Declarative Automation Bundles", url: "https://docs.databricks.com/aws/en/dev-tools/bundles/", kind: docs}
         - {title: "DuckDB على GitHub", url: "https://github.com/duckdb/duckdb", kind: repo}
@@ -487,9 +488,9 @@ sections:
         - {title: "Forecasting: Principles and Practice (Hyndman & Athanasopoulos، مجاني على الإنترنت)", url: "https://otexts.com/fpp3/", kind: book}
     intermediate:
       body: |
-        1. **سجل تاريخي مُصغَّر**: الأمر `python run.py history` (للمشرفين فقط) يمرّر خانة GDELT واحدة لكل يوم عبر
+        1. **سجل تاريخي مُصغَّر**: الأمر `python run.py history` (للمشرفين فقط) يمرّر خانة GDELT واحدة (slot) لكل يوم عبر
            خط المعالجة نفسه ويحتفظ بالأعداد اليومية فقط، نحو 1 MB من CSV بدلًا من 500 MB من الملفات الخام.
-        2. **جداول التجميع اليومي**: `gold.fct_topic_daily` (يوم x نطاق x فئة فرعية) و `gold.fct_country_daily`
+        2. **جداول التجميع اليومي (daily aggregates)**: `gold.fct_topic_daily` (يوم x مجال x فئة فرعية) و `gold.fct_country_daily`
            تجمع السجل التاريخي والبيانات الحية (`4-pipelines/duckdb/40_trends.sql`). البيانات الحية تغلب في الأيام التي فيها الاثنان.
         3. **حصص لا أعداد**: العينة فيها 4 خانات في اليوم، والسجل التاريخي فيه خانة واحدة، فعبارة "12% من الأخبار" تقارن الأيام بعدل.
         4. **التوقع**: `src/pulse/pipelines/forecast.py` يحوّل الحصص اليومية إلى أسبوعية ويكتب
@@ -500,12 +501,12 @@ sections:
     advanced:
       body: |
         طريقة Holt للاتجاه المخمَّد (damped trend) تحتفظ بـ **مستوى (level)** مُمهَّد (ALPHA = 0.5)، و**ميل (slope)** مُمهَّد (BETA = 0.2)
-        يخفت كل أسبوع (PHI = 0.9، فلا ينمو أي موضوع إلى الأبد)، ونطاق ثقة قدره ±1.96 x الخطأ المعتاد لأسبوع واحد
-        يتسع مع الأفق الزمني. نحو اثني عشر سطرًا، بلا مكتبة، فيمكن شرح كل رقم.
+        يخفت كل أسبوع (PHI = 0.9، فلا ينمو أي موضوع إلى الأبد)، ونطاق ثقة (confidence band) قدره ±1.96 x الخطأ المعتاد لأسبوع واحد
+        يتسع مع الأفق الزمني (horizon). نحو اثني عشر سطرًا، بلا مكتبة، فيمكن شرح كل رقم.
 
         حدود يجب ذكرها بصراحة: إنه يتوقع **اهتمام الأخبار** لا الأحداث؛ والبيانات المأخوذة بالعيّنة تضيف ضجيجًا؛ وتغيير قاعدة
-        في `domains.yaml` يتطلب إعادة بناء السجل التاريخي. النماذج الأقوى (ETS مع الموسمية، Prophet،
-        `ai_forecast` على Databricks) تستحق العناء فقط عندما تستطيع أن تقيس أنها تتفوق على هذا الأساس المرجعي.
+        في `domains.yaml` يتطلب إعادة بناء السجل التاريخي. النماذج الأقوى (ETS مع الموسمية seasonality، وProphet،
+        `ai_forecast` على Databricks) تستحق العناء فقط عندما تستطيع أن تقيس أنها تتفوق على هذا الأساس المرجعي (baseline).
       links:
         - {title: "statsmodels: التمهيد الأسي Holt-Winters", url: "https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.ExponentialSmoothing.html", kind: docs}
         - {title: "Prophet (Meta): مكتبة للتوقع", url: "https://github.com/facebook/prophet", kind: repo}
@@ -529,7 +530,7 @@ diagrams:
         QC -.-> SI
         QC -.-> GO
         ORC["المنسّق"] -.-> ING
-    caption: "تتبّع ملف GDELT من اليسار إلى اليمين. الخطوط المنقطة: ما يفحص التدفق أو يبدؤه."
+    caption: "تتبّع ملف GDELT من اليمين إلى اليسار. الخطوط المنقطة: ما يفحص التدفق أو يبدؤه."
     links:
       - {label: الاستيعاب, section: sources_ingestion}
       - {label: "برونزي · فضي · ذهبي", section: medallion}
@@ -574,7 +575,7 @@ diagrams:
           st[silver.article_themes]
           sc[silver.article_countries]
         end
-        subgraph G["الذهبي - حقائق وأبعاد وجداول ربط"]
+        subgraph G["الذهبي - حقائق وأبعاد وجداول جسرية"]
           fe[gold.fct_events_daily]
           fa[gold.fct_articles]
           bd[gold.bridge_article_domain]
@@ -587,7 +588,7 @@ diagrams:
         fa --> ft
     caption: "الأسهم خطوات SQL في 4-pipelines/duckdb/ (20_silver.sql، 30_gold.sql، 40_trends.sql)."
     links:
-      - {label: الحقائق وجداول الربط, section: modelling}
+      - {label: الحقائق والجداول الجسرية, section: modelling}
       - {label: جداول الاتجاهات, section: history_forecast}
       - {label: الأنطولوجيا في هذا العرض, page: academy_ontology, section: ontology_in_demo}
   orchestration:
@@ -618,7 +619,7 @@ diagrams:
         HO --> OL[gold.topic_outlook]
         OL --> PG["صفحة النظرة المستقبلية"]
         TD --> TP["صفحة الاتجاهات"]
-    caption: "الحصص تزيل أثر أخذ العيّنات؛ والتوقع شيفرة Python بسيطة تقرؤها في شاشة واحدة."
+    caption: "الحصص تزيل أثر أخذ العيّنات؛ والتوقع كود Python بسيط تقرؤه في شاشة واحدة."
     links:
       - {label: المقاييس والحصص, page: academy_ontology, section: metrics}
       - {label: الحقائق والحُبَيبية, section: modelling}
@@ -640,11 +641,11 @@ tables:
       - [gold.fct_articles, حقيقة, مقال]
       - [gold.fct_events_daily, حقيقة, يوم x دولة x جذر CAMEO x فئة رباعية]
       - [gold.fct_event_sources, حقيقة, حدث مع رابط مصدره]
-      - [gold.fct_topic_daily, حقيقة (تجميع يومي), يوم x نطاق x فئة فرعية]
+      - [gold.fct_topic_daily, حقيقة (تجميع يومي), يوم x مجال x فئة فرعية]
       - [gold.dim_country, بُعد, دولة (رمز FIPS)]
-      - [gold.dim_domain, بُعد, نطاق]
-      - [gold.bridge_article_domain, جدول ربط, مقال x نطاق]
-      - [gold.bridge_article_country, جدول ربط, مقال x دولة]
+      - [gold.dim_domain, بُعد, مجال]
+      - [gold.bridge_article_domain, جدول جسري, مقال x مجال]
+      - [gold.bridge_article_country, جدول جسري, مقال x دولة]
     caption: "إذا لم تستطع إكمال جملة \"صف واحد لكل ...\"، فالجدول غير جاهز للبناء."
   batch_stream:
     title: دفعي أم تدفقي؟
@@ -653,7 +654,7 @@ tables:
       - [متى يعمل, عندما تبدؤه أنت (python run.py build), عند مُشغِّل أو باستمرار]
       - [قراءة كل ملف مرة واحدة, السجل meta.ingest_log, نقطة تحقق Auto Loader]
       - [أين في هذا المستودع, src/pulse/pipelines/ingest.py, 7-platforms/databricks/pipeline/01_bronze.sql]
-      - [مناسب لـ, "حاسوب محمول، عينة صغيرة، التعليم", بيت بحيرة تصله ملفات جديدة طوال اليوم]
+      - [مناسب لـ, "حاسوب محمول، عينة صغيرة، التعليم", منصة lakehouse تصلها ملفات جديدة طوال اليوم]
   quality_dims:
     title: ستة أبعاد للجودة، مع فحص من هذا العرض
     columns: [البُعد, السؤال, مثال في هذا العرض]
@@ -669,9 +670,9 @@ tables:
     columns: [الفكرة, DuckDB (الحاسوب المحمول), Databricks (Lakeflow)]
     rows:
       - [التخزين, "ملف واحد: data/warehouse/gdelt.duckdb", جداول Delta في Unity Catalog]
-      - [الاستيعاب + السجل, ingest.py + meta.ingest_log, دفتر 10_stage_files + Auto Loader]
+      - [الاستيعاب + السجل, ingest.py + meta.ingest_log, دفتر الملاحظات 10_stage_files + Auto Loader]
       - [برونزي · فضي · ذهبي, 4-pipelines/duckdb/*.sql, "7-platforms/databricks/pipeline/*.sql (جداول تدفقية، طرق عرض مجسَّدة)"]
-      - [الجودة, quality.py -> meta.dq_results, توقعات + دفتر 20_quality]
+      - [الجودة, quality.py -> meta.dq_results, اشتراطات + دفتر الملاحظات 20_quality]
       - [التنسيق, python run.py build, Lakeflow Job (resources/job.yml)]
       - [الاتجاهات + التوقع, 40_trends.sql + forecast.py, لم يُنقل بعد في هذا الإصدار]
 
@@ -684,11 +685,11 @@ quiz:
       - لا يستطيع DuckDB تخزين الأرقام في الجداول البرونزية
     answer: 1
     section: medallion
-    explain: البرونزي هو النسخة الخام المطابقة. إذا كان في قاعدة من قواعد الفضي خطأ، تصلح شيفرة SQL وتعيد البناء من البرونزي دون تنزيل جديد.
+    explain: البرونزي هو النسخة الخام المطابقة. إذا كان في قاعدة من قواعد الفضي خطأ، تصلح كود SQL وتعيد البناء من البرونزي دون تنزيل جديد.
   - question: "شغّلت `python run.py build` مرتين. ماذا يحدث للملفات التي يذكرها السجل meta.ingest_log مسبقًا بالحالة `loaded`؟"
     options:
       - تُحمَّل مرة أخرى وتُلحق صفوفها
-      - يُحذف المستودع ويُبنى من الصفر
+      - يُحذف مستودع البيانات ويُبنى من الصفر
       - تُتخطّى، فيبقى كل عدد صفوف كما هو
     answer: 2
     section: sources_ingestion
@@ -704,11 +705,11 @@ quiz:
   - question: مقال يغطي السياسة والاقتصاد. كيف يُبقي النموذج fct_articles عند صف واحد لكل مقال؟
     options:
       - عمود قائمة في fct_articles
-      - صفان في fct_articles، صف لكل نطاق
-      - جدول ربط، bridge_article_domain، فيه صف واحد لكل مقال x نطاق
+      - صفان في fct_articles، صف لكل مجال
+      - جدول جسري، bridge_article_domain، فيه صف واحد لكل مقال x مجال
     answer: 2
     section: modelling
-    explain: جدول الربط يعالج علاقة متعدد إلى متعدد ويحافظ على حُبَيبية جدول الحقائق. استخدم DISTINCT article_id في العدّ حتى لا يُعدّ المقال مرتين.
+    explain: الجدول الجسري يعالج علاقة متعدد إلى متعدد ويحافظ على حُبَيبية جدول الحقائق. استخدم DISTINCT article_id في العدّ حتى لا يُعدّ المقال مرتين.
   - question: لماذا تقارن جداول الاتجاهات (gold.fct_topic_daily) الحصص من مقالات اليوم بدلًا من أعداد المقالات؟
     options:
       - الحصص أسرع في الحساب

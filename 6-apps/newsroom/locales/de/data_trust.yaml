@@ -1,5 +1,5 @@
-# Seite "Vertrauen in die Daten" (views/data_trust.py). Gleiche Schlüssel in ../en/ und ../ar/.
-title: Vertrauen in die Daten
+# Seite „Datenvertrauen“ (views/data_trust.py). Gleiche Schlüssel in ../en/ und ../ar/.
+title: Datenvertrauen
 lesson_tag: Data Contracts
 lesson: >-
   Jede Tabelle hat einen Data Contract (2-contracts/*.yaml): die Spalten, die sie zusagt, und SQL-Prüfungen, die
@@ -14,17 +14,17 @@ summary:
   how: "Woher wir das wissen: Nach jedem Build zählt jede Prüfung die Zeilen, die eine Regel verletzen. Null fehlerhafte Zeilen = bestanden."
 details: Details
 english_note: "Beschreibungen und Abhilfen der Prüfungen stammen aus den Contract-Dateien und bleiben auf Englisch."
-rebuild: Warehouse neu bauen
+rebuild: Data Warehouse neu aufbauen
 rebuild_help: "Bronze -> Silber -> Gold -> Prüfungen, etwa 10 Sekunden"
-building: Wird gebaut...
-last_rebuild: "Letzter Neubau: {passed}/{total} Prüfungen bestanden."
+building: Wird gebaut ...
+last_rebuild: "Letzter Neuaufbau: {passed}/{total} Prüfungen bestanden."
 kpi:
   passing: Bestandene Prüfungen
-  errors: Fehler
+  errors: Fehlgeschlagen (Fehler)
   errors_help: Fehler = Antworten auf Basis dieser Tabelle nicht vertrauen
-  warnings: Warnungen
+  warnings: Fehlgeschlagen (Warnungen)
   warnings_help: Warnung = ein Mensch sollte nachsehen
-go_fix: Öffnen Sie die Seite Chaos-Labor + Ops, damit der pipeline-ops-Agent eine Korrektur vorschlägt.
+go_fix: Öffnen Sie die Seite „Chaos-Labor + Ops“, damit der pipeline-ops-Agent eine Korrektur vorschlägt.
 severity:
   error: Fehler
   warn: Warnung
@@ -54,9 +54,9 @@ lineage:
   title: "Datenherkunft (Lineage): Bronze -> Silber -> Gold"
   note: >-
     Bronze speichert jede Datei genau so, wie sie ankam. Silber ergänzt Typen, entfernt Duplikate und zerlegt Listen.
-    Gold ist ein Sternschema für Fragen. Die Zahlen kommen live aus dem Data Warehouse.
+    Gold ist ein Sternschema, gebaut für Abfragen. Die Zahlen kommen live aus dem Data Warehouse.
   rows: "{n} Zeilen"
 sql: Das SQL, das Silber und Gold baut
 ledger:
   title: Ingest-Protokoll (meta.ingest_log)
-  note: "Eine Zeile pro Datei. Das Protokoll macht Wiederholungen sicher (eine geladene Datei wird übersprungen) und macht aus einer kaputten Datei eine Zeile statt eines Absturzes."
+  note: "Eine Zeile pro Datei. Das Protokoll macht erneute Läufe sicher (eine geladene Datei wird übersprungen) und macht aus einer kaputten Datei eine Zeile statt eines Absturzes."

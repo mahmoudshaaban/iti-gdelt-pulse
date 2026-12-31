@@ -22,6 +22,7 @@ Rules for writing page code:
 """
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -99,25 +100,89 @@ def t(key: str, **values: Any) -> str:
         text = _lookup(DEFAULT, key)
     if not isinstance(text, str):
         return key
+    rtl = lang() in RTL and _lookup(lang(), key) is not None     # isolate only real Arabic texts, not English fallbacks
+    if rtl:
+        text = isolate_ltr(text)
+        values = {k: f"{FSI}{v}{PDI}" for k, v in values.items()}  # a number or a name keeps its own direction
     try:
         return text.format(**values) if values else text
     except (KeyError, IndexError, ValueError):       # a translator dropped a placeholder: show the text as is
         return text
 
 
+# ----------------------------------------------------------------------------- Arabic: right-to-left done right
+# In a right-to-left sentence, an English word or a number with a sign ("+5%", "UTC 18:00", "GDELT Pulse") is
+# reordered by the browser's bidi algorithm and the sentence reads wrong. The fix is the Unicode way: wrap each
+# left-to-right run in an invisible "isolate", so it is laid out on its own, left to right, and sits correctly in
+# the Arabic sentence. Done here, once, so no translator has to type invisible characters.
+LRI, FSI, PDI = "\u2066", "\u2068", "\u2069"     # left-to-right isolate, first-strong isolate, pop isolate
+# Parts that must stay byte-for-byte: `code`, link targets ](url), HTML tags, {placeholders}, bare URLs, HTML entities
+# (&#9650;) and runs that are already isolated (so bidi() on a text that contains a t() result changes nothing twice).
+_PROTECTED = re.compile(r"`[^`]*`|\]\([^)]*\)|<[^>]+>|\{[^{}]*\}|https?://[^\s)]+|&#?\w+;|[\u2066-\u2068][^\u2066-\u2069]*\u2069")
+# A left-to-right run: Latin letters or digits, optionally signed or led by a trend arrow ("▲ 31%" stays one unit),
+# with the punctuation that lives inside such runs.
+_LTR_RUN = re.compile(r"(?:[▲▼] ?)?[+\-−]?[A-Za-z0-9](?:[A-Za-z0-9 .,:;/_\-+%#&'’]*[A-Za-z0-9%/])?")
+
+
+def whole(text: Any) -> str:
+    """For one short mixed title ("Fundamentals of Data Engineering (O'Reilly)"): on an Arabic page, isolate it as a
+    single unit whose direction follows its first letter, so its words and brackets keep their order."""
+    plain = str(text).translate({ord(c): None for c in (LRI, FSI, PDI)})
+    return f"{FSI}{plain}{PDI}" if lang() in RTL else plain
+
+
+def bidi(text: Any) -> str:
+    """For texts a page puts together itself ("Energy ▲ 31%"): on an Arabic page, isolate the English / number runs.
+
+    t(), tl() and tl_dict() already do this for texts from the locale files; data (headlines) needs dir="auto" instead.
+    """
+    return isolate_ltr(str(text)) if lang() in RTL else str(text)
+
+
+# Fields that are machine values, not reading text: never touch them (Mermaid code, links, ids, levels).
+_MACHINE_KEYS = {"code", "url", "page", "section", "kind", "level", "id", "anchor", "answer", "height"}
+
+
+def _isolate_tree(node: Any, key: str | None = None) -> Any:
+    """isolate_ltr() on every reading text in a list / dictionary from a locale file; machine fields unchanged."""
+    if key in _MACHINE_KEYS:
+        return node
+    if isinstance(node, str):
+        return isolate_ltr(node)
+    if isinstance(node, list):
+        return [_isolate_tree(item, key) for item in node]
+    if isinstance(node, dict):
+        return {k: _isolate_tree(v, k) for k, v in node.items()}
+    return node
+
+
+def isolate_ltr(text: str) -> str:
+    """Wrap every English / number run of an Arabic text in a left-to-right isolate (code spans included)."""
+    out, last = [], 0
+    for match in _PROTECTED.finditer(text):
+        out.append(_LTR_RUN.sub(lambda m: f"{LRI}{m.group(0)}{PDI}", text[last:match.start()]))
+        piece = match.group(0)
+        out.append(f"{LRI}{piece}{PDI}" if piece.startswith("`") else piece)   # code reads left to right too
+        last = match.end()
+    out.append(_LTR_RUN.sub(lambda m: f"{LRI}{m.group(0)}{PDI}", text[last:]))
+    return "".join(out)
+
+
 def tl(key: str) -> list[Any]:
     """A translated LIST (for example quiz options or bullet points), English as fallback."""
     items = _lookup(lang(), key)
-    if not isinstance(items, list):
-        items = _lookup(DEFAULT, key)
+    if isinstance(items, list):
+        return _isolate_tree(items) if lang() in RTL else items
+    items = _lookup(DEFAULT, key)
     return items if isinstance(items, list) else []
 
 
 def tl_dict(key: str) -> dict[str, Any]:
     """A translated MAPPING (for example one Academy section with its three levels), English as fallback."""
     node = _lookup(lang(), key)
-    if not isinstance(node, dict):
-        node = _lookup(DEFAULT, key)
+    if isinstance(node, dict):
+        return _isolate_tree(node) if lang() in RTL else node
+    node = _lookup(DEFAULT, key)
     return node if isinstance(node, dict) else {}
 
 

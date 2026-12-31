@@ -10,4 +10,4 @@ labels:
   correct: Richtig.
   not_quite: Nicht ganz.
 read_live: "Live gelesen aus {link}"
-marker_missing: "(Markierung «{marker}» nicht in {path} gefunden: Die Datei hat sich geändert, öffnen Sie sie auf GitHub)"
+marker_missing: "(Markierung „{marker}“ nicht in {path} gefunden: Die Datei hat sich geändert, öffnen Sie sie auf GitHub)"

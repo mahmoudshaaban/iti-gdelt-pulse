@@ -174,7 +174,7 @@ learning.table(NS, "industry")
 # ----------------------------------------------------------------------------- practise
 st.header(t("exercises.title"), anchor="exercises", divider="red")
 for ex in i18n.tl(f"{NS}.exercises.items"):
-    with st.expander(f"{learning.level_label(ex['level'])} · {ex['title']}"):
+    with st.expander(i18n.bidi(f"{learning.level_label(ex['level'])} · {ex['title']}")):
         st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(ex["steps"], 1)))
 
 st.subheader(t("mistakes_title"))

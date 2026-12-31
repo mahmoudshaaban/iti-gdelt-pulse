@@ -117,7 +117,7 @@ def bar(window: bool = True, search: bool = True, region: bool = True, subtopics
         counts = _counts(from_state(), "domain")
         # Labels are built NOW, during the page run, and format_func only looks them up. A lambda that called t()
         # later could run outside the page (tests do that) and read the wrong language.
-        tab_labels = {d: f"{_domain_label(d)} · {counts.get(d, 0):,}" for d in domains}
+        tab_labels = {d: i18n.bidi(f"{_domain_label(d)} · {counts.get(d, 0):,}") for d in domains}
         picked = st.segmented_control(t("filters.category"), domains, key="f_domain", label_visibility="collapsed",
                                       format_func=tab_labels.get)
     if subtopics and picked and picked != ALL:
@@ -125,7 +125,7 @@ def bar(window: bool = True, search: bool = True, region: bool = True, subtopics
         if s["f_sub"] not in subs:
             s["f_sub"] = ALL
         sub_counts = _counts(from_state(), "subtopic")
-        chip_labels = {x: f"{i18n.name('subtopic', x)} {sub_counts.get(x, 0):,}" for x in subs}
+        chip_labels = {x: i18n.bidi(f"{i18n.name('subtopic', x)} {sub_counts.get(x, 0):,}") for x in subs}
         chip_labels[ALL] = t("filters.all_in", domain=_domain_label(picked))   # "All Economy" / "كل الاقتصاد"
         st.pills(t("filters.subcategory"), subs, key="f_sub", label_visibility="collapsed", format_func=chip_labels.get)
 

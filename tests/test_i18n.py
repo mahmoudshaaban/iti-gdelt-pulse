@@ -375,3 +375,26 @@ def test_language_control_writes_the_url(warehouse, laptop_mode) -> None:
     picker.set_value("de").run()
     assert at.query_params.get("lang") in ("de", ["de"])
     assert not at.exception
+
+
+@pytest.mark.parametrize("code", LANGS)
+def test_level_choice_opens_sections_and_survives_other_pages(warehouse, laptop_mode, widget_language, code: str) -> None:
+    """Picking a level marks that tab in every section, and the choice outlives a visit to a page without the picker."""
+    at = start(code, widget_language)
+    at.switch_page("views/academy_foundations.py").run()
+    picker = next(w for w in at.get("button_group") if w.key == "_level_top")
+    picker.set_value("advanced").run()
+    assert not at.exception
+    assert at.session_state["level"] == "advanced" and at.query_params.get("level") in ("advanced", ["advanced"])
+    side = next(w for w in at.sidebar.get("button_group") if w.key == "_level_side")
+    assert side.value == "advanced"                    # the sidebar picker shows the same choice
+    advanced = load(code, "learning")["levels"]["advanced"]
+    marked = [tab.label for tab in at.tabs if tab.label.endswith("✓")]
+    assert marked and all(advanced in label for label in marked)
+
+    at.query_params.clear()                            # a page change in the browser empties the URL
+    at.switch_page("views/feed.py").run()
+    at.query_params.clear()
+    at.switch_page("views/academy_ontology.py").run()
+    assert not at.exception
+    assert next(w for w in at.get("button_group") if w.key == "_level_top").value == "advanced"

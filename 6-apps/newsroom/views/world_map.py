@@ -73,7 +73,7 @@ def change_rgb(change: float) -> list[int]:
 
 def change_text(change: float) -> str:
     """'+35%' or 'new' (no coverage in the period before, so there is nothing to compare with)."""
-    return t("world_map.new") if pd.isna(change) else f"{change:+.0f}%"
+    return t("world_map.new") if pd.isna(change) else i18n.bidi(f"{change:+.0f}%")
 
 
 geo["color"] = [change_rgb(c) for c in geo.change]

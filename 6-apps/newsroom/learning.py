@@ -81,27 +81,40 @@ def level_badge(level: str) -> str:
 
 
 # ----------------------------------------------------------------------------- the reader's level
+# The level lives under a plain session key, not under a widget key: Streamlit forgets a widget's value on pages
+# where the widget is not drawn, and the level must survive a visit to the News pages. It is also kept in the URL.
+LEVEL_KEY = "level"
+PICKERS = ("_level_top", "_level_side")              # the same choice, shown at the top of the page and in the sidebar
+
+
 def chosen_level() -> str:
     """The level the reader picked (opens first in every section). Beginner until they choose."""
-    level = st.session_state.get("_level") or st.query_params.get("level", "beginner")
+    level = st.session_state.get(LEVEL_KEY) or st.query_params.get("level", "beginner")
     return level if level in LEVELS else "beginner"
 
 
-def _on_level_change() -> None:
-    level = st.session_state.get("_level") or "beginner"
-    st.session_state["_level"] = level
-    st.query_params["level"] = level                 # kept in the URL, like language and theme
-    for key in [k for k in st.session_state if str(k).startswith("_lvl_tab_")]:
-        del st.session_state[key]                    # every section reopens at the new level
+def _on_level_change(widget_key: str) -> None:
+    level = st.session_state.get(widget_key) or chosen_level()   # a segmented control can be clicked off: keep it
+    st.session_state[LEVEL_KEY] = level
+    st.query_params["level"] = level
 
 
 def level_picker() -> None:
-    """'I am a ... Beginner | Intermediate | Advanced' at the top of an Academy page."""
-    st.session_state.setdefault("_level", chosen_level())
-    if st.session_state["_level"] is None:           # a segmented control can be clicked off: keep the last level
-        st.session_state["_level"] = chosen_level()
-    st.segmented_control(t("learning.my_level"), list(LEVELS), key="_level", format_func=level_label,
-                         on_change=_on_level_change, help=t("learning.my_level_help"))
+    """'My level: Beginner | Intermediate | Advanced', at the top of an Academy page and in its sidebar.
+
+    Every section then opens at that level (its tab is marked ✓), and the Academy links carry it to the next page.
+    """
+    level = chosen_level()
+    st.session_state[LEVEL_KEY] = level
+    for key in PICKERS:                              # both pickers show the current choice on every run
+        st.session_state[key] = level
+    with st.container(border=True):
+        st.segmented_control(t("learning.my_level"), list(LEVELS), key=PICKERS[0], format_func=level_label,
+                             on_change=_on_level_change, args=(PICKERS[0],), help=t("learning.my_level_help"))
+        st.caption(t("learning.now_reading", level=level_label(level)))
+    with st.sidebar:                                 # stays in view while the reader scrolls a long lesson
+        st.segmented_control(t("learning.my_level"), list(LEVELS), key=PICKERS[1], format_func=level_label,
+                             on_change=_on_level_change, args=(PICKERS[1],))
 
 
 # ----------------------------------------------------------------------------- links between pages
@@ -128,13 +141,18 @@ def _links(links: list[dict[str, Any]]) -> None:
     if not safe:
         return
     st.markdown(f"**{t('learning.learn_more')}**")
-    st.markdown("\n".join(f"- {KIND_ICONS.get(item.get('kind', ''), '🔗')} [{item.get('title', item['url'])}]"
+    st.markdown("\n".join(f"- {KIND_ICONS.get(item.get('kind', ''), '🔗')} [{i18n.whole(item.get('title', item['url']))}]"
                           f"({item['url']})" for item in safe))
+
+
+def _tab_label(level: str) -> str:
+    """The tab title: the reader's own level is marked with ✓."""
+    return level_label(level) + (" ✓" if level == chosen_level() else "")
 
 
 def _go_deeper(tab_key: str, level: str) -> None:
     """Button callback: open the next level's tab."""
-    st.session_state[tab_key] = level_label(level)   # a keyed st.tabs holds the label of the open tab
+    st.session_state[tab_key] = _tab_label(level)    # a keyed st.tabs holds the label of the open tab
 
 
 def concept(page: str, section: str) -> None:
@@ -150,9 +168,10 @@ def concept(page: str, section: str) -> None:
         st.html(f"<script>document.getElementById({section!r})?.scrollIntoView({{behavior: 'smooth'}});</script>",
                 unsafe_allow_javascript=True)
 
-    tab_key = f"_lvl_tab_{page}_{section}"
+    # The key changes with the language and the reader's level, so a new choice reopens every section at that level.
+    tab_key = f"_lvl_tab_{i18n.lang()}_{chosen_level()}_{page}_{section}"
     start = chosen_level() if chosen_level() in levels else levels[0]
-    tabs = st.tabs([level_label(lv) for lv in levels], key=tab_key, default=level_label(start), on_change="rerun")
+    tabs = st.tabs([_tab_label(lv) for lv in levels], key=tab_key, default=_tab_label(start), on_change="rerun")
     for i, (tab, level) in enumerate(zip(tabs, levels, strict=True)):
         with tab:
             part = data[level]

@@ -41,11 +41,11 @@ diagrams:
         B --> A["Kategorie-Chips im News Hub"]
         B --> G["Analyst-Agent"]
         Y -.-> D["Databricks: Metric Views, Genie"]
-    caption: domains.yaml ändern, neu bauen, und App, Agenten und Databricks folgen. Kein App-Code ändert sich.
+    caption: Ändern Sie domains.yaml, bauen Sie neu, und App, Agenten und Databricks ziehen nach. Am App-Code ändert sich nichts.
     links:
-      - {label: Silver-Themes, page: academy_foundations, section: medallion}
-      - {label: Gold-Bridges, page: academy_foundations, section: modelling}
-      - {label: Contract auf den Bridges, page: academy_contracts, section: checks}
+      - {label: Themes in Silber, page: academy_foundations, section: medallion}
+      - {label: Bridge-Tabellen in Gold, page: academy_foundations, section: modelling}
+      - {label: Data Contract für die Bridges, page: academy_contracts, section: checks}
       - {label: Analyst-Agent, page: academy_agents, section: agents_in_demo}
   grounding:
     title: "Eine Frage, fundiert beantwortet: Der Analyst-Agent fragt zuerst die semantische Schicht"
@@ -77,7 +77,7 @@ tables:
       - ["Semantische Schicht (semantisches Modell)", "vereinbarte Kennzahlen und Dimensionen über den Tabellen", "Wie berechnen wir es, jedes Mal gleich?", "metrics: in ontology.yaml, generierte Metric Views", "dbt Semantic Layer, Databricks Metric Views, Cube"]
       - ["Wissensgraph", "die Ontologie, gefüllt mit realen Dingen", "Welche realen Dinge sind verknüpft, und wie?", "dieser Artikel -> erwähnt -> Ägypten", "RDF Triple Stores, Neo4j, SPARQL"]
       - ["Kontrolliertes Vokabular", "eine geschlossene Liste erlaubter Werte", "Welche Wörter sind erlaubt?", "20 CAMEO-Ereigniscodes, 7 Domänen, Regionen", "Codelisten, Enums"]
-    caption: Die Taxonomie ist am einfachsten; jede Zeile darunter fügt etwas hinzu. Reale Systeme mischen sie.
+    caption: Die Taxonomie ist am einfachsten; jede Zeile darunter fügt etwas hinzu. In der Praxis werden sie kombiniert.
   industry:
     title: Dieselben Ideen in Industrie-Tools (ähnliche Idee, nicht dasselbe Produkt)
     columns: [Tool oder Standard, Was es tut, Der Teil dieser Demo mit ähnlicher Rolle]
@@ -87,7 +87,7 @@ tables:
       - ["Cube, LookML (Looker)", "eine Modellierungsschicht zwischen Data Warehouse und Dashboards", "dieselbe Kennzahlentabelle wie oben"]
       - ["W3C OWL und RDF", "eine Standardsprache für Ontologien und Linked Data", "3-semantics/generated/gdelt.ttl"]
       - ["W3C SKOS", "ein Standard für Taxonomien und Thesauri (broader / narrower)", "der Baum Domäne -> Unterkategorie"]
-      - ["Graphdatenbanken (Neo4j und andere)", "speichern und befragen Wissensgraphen", "die Verknüpfungen Artikel -> Land -> Region in Gold"]
+      - ["Graphdatenbanken (Neo4j und andere)", "speichern Wissensgraphen und fragen sie ab", "die Verknüpfungen Artikel -> Land -> Region in Gold"]
     caption: Diese Demo hält bewusst alles in kleinen YAML-Dateien, damit Studierende das ganze semantische Modell in zehn Minuten lesen können.
 
 sections:
@@ -116,7 +116,7 @@ sections:
       body: |
         Öffnen Sie `3-semantics/ontology.yaml`. Sie finden dort:
         - `classes`: Jede Klasse nennt die **Gold-Tabelle** mit ihren Instanzen und ihren Schlüssel, zum Beispiel
-          *Article -> gold.fct_articles, article_id*. Diese Verbindung macht die Ontologie ausführbar, nicht nur zu einer Zeichnung.
+          *Article -> gold.fct_articles, article_id*. Durch diese Verbindung ist die Ontologie ausführbar und nicht nur eine Zeichnung.
         - `relationships`: *from*, *to*, ein Name und `via`, die Spalte oder Bridge-Tabelle, die sie umsetzt.
         - `cameo_root_codes`: ein **kontrolliertes Vokabular** aus 20 Ereignistypen mit den Synonymen, die Menschen benutzen.
         - `metrics`: eine SQL-Formel pro Fachbegriff (siehe den Abschnitt zu Kennzahlen).
@@ -126,12 +126,12 @@ sections:
         YAML eine OWL-Datei (`generated/gdelt.ttl`) für Tools, die den W3C-Standard sprechen.
       links:
         - {title: "W3C OWL 2 Primer", url: "https://www.w3.org/TR/owl2-primer/", kind: docs}
-        - {title: "Protégé, the free ontology editor (Stanford) - kostenloser Ontologie-Editor", url: "https://protege.stanford.edu/", kind: tool}
+        - {title: "Protégé, der kostenlose Ontologie-Editor (Stanford)", url: "https://protege.stanford.edu/", kind: tool}
     advanced:
       body: |
         Abwägungen, vor denen ein echtes Team steht:
         - **Ausdrucksstark oder einfach?** OWL kann Logik ausdrücken (disjunkte Klassen, Kardinalität), die ein Reasoner prüft.
-          Diese Demo bleibt bei YAML plus SQL-Regeln: weniger Macht, aber jeder Engineer kann sie in einem Pull Request lesen und reviewen.
+          Diese Demo bleibt bei YAML plus SQL-Regeln: weniger Ausdruckskraft, aber jeder Engineer kann sie in einem Pull Request lesen und reviewen.
         - **Wem gehört sie?** Eine Ontologie ist ein Produkt. Sie braucht einen Owner, eine Versionsnummer (`version: 2.0.0`)
           und einen Änderungsprozess; sonst driftet sie wie jedes andere Dokument.
         - **Maschinen entwerfen, Menschen entscheiden.** Tools (und LLMs) entwerfen Klassen aus einem Schema in Minuten,
@@ -162,14 +162,14 @@ sections:
         in einer größeren Ontologie, die auch weiß: *Ein Artikel erwähnt Länder* und *ein Land gehört zu einer Region*.
       links:
         - {title: "Wikipedia: Taxonomy", url: "https://en.wikipedia.org/wiki/Taxonomy", kind: article}
-        - {title: "W3C SKOS Primer (standard for taxonomies) - Standard für Taxonomien", url: "https://www.w3.org/TR/skos-primer/", kind: docs}
+        - {title: "W3C SKOS Primer (Standard für Taxonomien)", url: "https://www.w3.org/TR/skos-primer/", kind: docs}
     intermediate:
       body: |
         Sehen Sie sich `domains.yaml` an: 7 Domänen, jede mit Unterkategorien. Dieser Baum ist die Taxonomie. Die Ontologie ergänzt:
         - **Regeln**: `min_hits` (wie viele passende Themes einen Artikel einer Domäne zuordnen; Technologie braucht nur 1)
-        - **Many-to-many-Zugehörigkeit**: Ein Artikel kann in mehreren Domänen sein, darum nutzt Gold eine **Bridge-Tabelle**
+        - **n:m-Zugehörigkeit**: Ein Artikel kann in mehreren Domänen sein, darum nutzt Gold eine **Bridge-Tabelle**
           (`gold.bridge_article_domain`) statt einer Spalte
-        - **eine Hauptwahl**: `primary_domain` in `gold.fct_articles` ist die Domäne mit den meisten Treffern (bei Gleichstand:
+        - **eine Hauptzuordnung**: `primary_domain` in `gold.fct_articles` ist die Domäne mit den meisten Treffern (bei Gleichstand:
           die Reihenfolge in der Datei), damit Diagramme, die 100 % ergeben müssen, das weiterhin tun
 
         Eine reine Taxonomie würde eine Schublade pro Artikel erzwingen und Information verlieren.
@@ -178,7 +178,7 @@ sections:
     advanced:
       body: |
         Entscheidungen mit Folgen:
-        - **Exklusive oder überlappende Kategorien?** Überlappung ist näher an der Realität, bricht aber naive Summen: Die
+        - **Exklusive oder überlappende Kategorien?** Überlappung ist näher an der Realität, verfälscht aber naive Summen: Die
           Domänenanteile aller Artikel ergeben zusammen mehr als 100 %. Die Metric View nutzt deshalb die Hauptdomäne, und
           die Agenten nutzen die Bridge für „jeder Artikel, der Technologie berührt“ (lesen Sie den Kommentar oben in
           `3-semantics/generated/metric_view.sql`).
@@ -217,7 +217,7 @@ sections:
         In dieser Demo ist die semantische Schicht der Teil `metrics:` und `dimensions:` von `3-semantics/ontology.yaml`.
         Jede Kennzahl hat eine Beschreibung, eine SQL-Formel, ihre Tabelle und **Synonyme** (die Wörter, die Menschen wirklich tippen).
 
-        Drei Konsumenten lesen dieselben Formeln:
+        Drei Abnehmer lesen dieselben Formeln:
         1. **Die App**: `queries.metric("article_count")` fügt die Formel in ihr SQL ein.
         2. **Die Agenten**: Das Werkzeug `lookup_ontology` liefert die Formel, und der Analyst muss sie verwenden.
         3. **Databricks**: `3-semantics/build.py` erzeugt Unity Catalog **Metric Views**
@@ -230,8 +230,8 @@ sections:
         Designregeln, die Ihnen später Arbeit sparen:
         - **Verhältnisse werden aus Summen berechnet, nie gemittelt.** `avg_tone` ist `SUM(tone_sum) / NULLIF(SUM(events), 0)`,
           damit bleibt der Wert auf jeder Gruppierungsebene korrekt. Ein Mittelwert von Tagesmittelwerten ist falsch.
-        - **Eine Faktentabelle pro Metric View.** Eine Metric View joint Dimensionen many-to-one. Ein Join auf eine
-          many-to-many-Bridge würde Fakten wiederholen und Zählungen still aufblähen; deshalb wird die Bridge direkt abgefragt.
+        - **Eine Faktentabelle pro Metric View.** Eine Metric View verknüpft Dimensionen per n:1-Join. Ein Join auf eine
+          n:m-Bridge würde Fakten wiederholen und Zählungen still aufblähen; deshalb wird die Bridge direkt abgefragt.
         - **Generieren, nicht kopieren.** Die Metric View wird aus dem YAML generiert, also können Dashboard und App nicht
           voneinander abweichen. Eine von Hand kopierte Formel driftet bei der ersten Änderung.
         - **Headless BI.** Industrie-Tools (dbt Semantic Layer, Cube, LookML, Metric Views) folgen alle dieser Idee: Das
@@ -279,11 +279,11 @@ sections:
     advanced:
       body: |
         Lehren aus echten Daten, alle in den Kommentaren von `domains.yaml` sichtbar:
-        - **Breite Themes verschmutzen.** GDELT versieht jede Seite, die eine Website erwähnt, mit ICT-Themes, also sahen
+        - **Zu breite Themes verfälschen.** GDELT versieht jede Seite, die eine Website erwähnt, mit ICT-Themes, also sahen
           Rezeptseiten wie Technologie aus. Die Lösung: nur spezifische Themes behalten und `min_hits: 1` für diese Domäne setzen.
         - **LIKE hat zwei Platzhalter.** `%` steht für beliebigen Text und `_` für genau EIN beliebiges Zeichen. `WB_135_TRANSPORT`
           passt auf `%SPORT%`, deshalb darf eine Sport-Domäne dieses Muster nicht verwenden.
-        - **Auch YAML hat Fallen.** Ein ungequotetes `NO` (Norwegen) wird zu `false`. Setzen Sie Codes in Anführungszeichen; eine
+        - **Auch YAML hat Fallen.** Ein `NO` (Norwegen) ohne Anführungszeichen wird zu `false`. Setzen Sie Codes in Anführungszeichen; eine
           Contract-Prüfung hat es entdeckt.
         - **Den Rest beobachten.** Die Prüfung `gold.fct_articles.domain_coverage` warnt, wenn mehr als 40 % der Artikel
           Unclassified sind: das Signal, Muster zu ergänzen. Regeln sind billig zu ändern, also messen Sie sie.
@@ -296,14 +296,14 @@ sections:
 
   metrics:
     title: Kennzahlen, einmal definiert
-    summary: Jede Geschäftszahl hat genau eine Formel, an einer Stelle geschrieben und von jedem Konsumenten wiederverwendet.
+    summary: Jede fachliche Zahl hat genau eine Formel, an einer Stelle geschrieben und von allen Abnehmern wiederverwendet.
     beginner:
       body: |
         Eine **Kennzahl** ist eine Zahl, die dem Fachbereich wichtig ist: *wie viele Artikel*, *durchschnittliche Tonalität*,
         *Anteil der Konfliktereignisse*. Die Regel dieser Demo: **Jede Kennzahl wird einmal geschrieben**, in `3-semantics/ontology.yaml`.
 
         Warum? Berechnet das Dashboard die „Tonalität“ auf eine Art und der KI-Agent auf eine andere, vertraut bald niemand
-        mehr beiden. Eine Definition heißt: App, Agenten und Databricks liefern dieselbe Zahl, bis zur letzten Stelle.
+        mehr einer der beiden Zahlen. Eine Definition heißt: App, Agenten und Databricks liefern dieselbe Zahl, bis zur letzten Stelle.
 
         Die Tabelle unten wird live aus dem YAML gelesen: Sie ist die vollständige Liste.
       links:
@@ -328,7 +328,7 @@ sections:
         - **Granularität (Grain).** `event_count` liegt auf `gold.fct_events_daily` (eine Zeile pro Tag, Land, Ereignistyp);
           `article_count` liegt auf `gold.fct_articles`. Gemischte Granularitäten in einer Abfrage zählen doppelt.
         - **Versionierung.** Eine geänderte Formel ändert die Historie. Behandeln Sie das als Breaking Change: neue Version,
-          Release Note und ein Eval-Case, der die erwartete Antwort festschreibt (`5-agents/evals/cases.yaml`).
+          Release Note und ein Eval-Fall, der die erwartete Antwort festschreibt (`5-agents/evals/cases.yaml`).
         - **Synonyme sind Routing-Signale.** Sie entscheiden, welche Kennzahl ein Agent für „Stimmung“ oder „Sentiment“
           wählt; reviewen Sie sie wie Code.
       links:
@@ -370,7 +370,7 @@ sections:
         Wann lohnt sich ein Graph?
         - **Gut geeignet:** Fragen über viele Hops (Lieferant eines Lieferanten), sich ändernde Schemas, Verknüpfen von Daten
           aus vielen Quellen über gemeinsame Identifikatoren.
-        - **Schlecht geeignet:** Aggregationen über Millionen Zeilen. Ein Data Warehouse mit Star Schema beantwortet „Artikel
+        - **Schlecht geeignet:** Aggregationen über Millionen Zeilen. Ein Data Warehouse mit Sternschema beantwortet „Artikel
           pro Tag und Domäne“ schneller und günstiger. Diese Demo hält Fakten in SQL und exportiert den Graphen nur bei Bedarf.
         - **GraphRAG.** LLM-Systeme können eine Nachbarschaft des Graphen als Kontext abrufen. Das hilft bei vernetzten Fragen,
           aber der Graph muss sauber sein: Falsche Kanten werden zu selbstsicheren falschen Antworten.
@@ -412,12 +412,12 @@ sections:
         - {title: "Anthropic docs: Tool use with Claude", url: "https://docs.anthropic.com/en/docs/build-with-claude/tool-use", kind: docs}
     advanced:
       body: |
-        Warum das besser funktioniert als „gib dem Modell einfach das Schema“:
+        Warum das besser funktioniert als „dem Modell einfach das Schema geben“:
         - **Bedeutung, nicht nur Struktur.** Ein Schema sagt `quad_class INTEGER`; die semantische Schicht sagt, dass 3 und 4
           Konflikt bedeuten. Modelle scheitern viel öfter an Bedeutung als an Syntax.
         - **Kleiner, relevanter Kontext.** Das Werkzeug liefert nur die passenden Definitionen, nicht den ganzen Katalog.
           Das hält Prompts kurz und cachebar.
-        - **Testbar.** Eval-Cases in `5-agents/evals/cases.yaml` legen erwartete Tool-Aufrufe und Antworten fest, sodass eine
+        - **Testbar.** Eval-Fälle in `5-agents/evals/cases.yaml` legen erwartete Werkzeugaufrufe und Antworten fest, sodass eine
           Prompt-Änderung, die das Nachschlagen überspringt, auffällt.
         - **Grenzen.** Grounding verringert Halluzinationen; es beseitigt sie nicht. Das Modell kann ein Ergebnis trotzdem
           falsch lesen, darum zeigen Antworten ihr SQL und ihre Quellen, und Menschen genehmigen alles mit Seiteneffekten.

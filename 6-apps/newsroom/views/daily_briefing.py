@@ -74,4 +74,5 @@ files = sorted(SANDBOX.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=Tr
 if files:
     with st.expander(t("daily_briefing.files", n=len(files))):
         chosen = st.selectbox(t("daily_briefing.file"), files, format_func=lambda p: p.name, key="brief_file")
-        st.markdown(chosen.read_text(encoding="utf-8"))
+        with ui.ltr_box():                             # briefings are written in English: left to right
+            st.markdown(chosen.read_text(encoding="utf-8"))

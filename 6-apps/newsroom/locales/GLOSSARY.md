@@ -58,3 +58,28 @@ Style:
 | quiz | اختبار قصير | Quiz |
 | Academy | الأكاديمية | Akademie |
 | Light / Dark / System | فاتح / داكن / حسب النظام | Hell / Dunkel / System |
+| trace (agent run) | مسار التنفيذ (trace) | Ablaufprotokoll (Trace) |
+| supervisor / sub-agent | وكيل مشرف / وكيل فرعي | Supervisor / Sub-Agent |
+| scripted planner (offline) / live | مخطِّط مبرمج مسبقًا (دون اتصال) / مباشر | geskripteter Planer (offline) / live |
+| runbook | دليل التشغيل (runbook) | Runbook |
+| check passes / fails | الفحص ناجح / فاشل | Prüfung bestanden / fehlgeschlagen |
+| star schema | مخطط النجمة (star schema) | Sternschema |
+| idempotent | لا يتغير ناتجه بالتكرار (idempotent) | idempotent |
+| filter / time window | عامل تصفية / النافذة الزمنية | Filter / Zeitfenster |
+| event / actor (CAMEO) | حدث / طرف | Ereignis / Akteur |
+| quad class (CAMEO) | الفئة الرباعية (quad class) | Quad-Klasse |
+| news attention | الاهتمام الإعلامي | mediale Aufmerksamkeit |
+| code | الكود | Code |
+| prompt / prompt injection | الموجِّه (prompt) / حقن الأوامر | Prompt / Prompt Injection |
+| harness | الإطار المشغِّل (harness) | Ausführungsumgebung (Harness) |
+| dashboard | لوحة المعلومات | Dashboard |
+| pull request | طلب دمج (pull request) | Pull Request |
+| domain | مجال | Domäne |
+| class (ontology) | صنف (class) | Klasse |
+| formula | صيغة | Formel |
+| grain | الحُبَيبية (grain) | Granularität (Grain) |
+| bridge table | جدول جسري (bridge table) | Brückentabelle |
+| expectations (Databricks) | اشتراطات الجودة (expectations) | Expectations |
+| fenced (untrusted) data | البيانات المسيّجة (fenced data) | abgeschirmte Daten |
+| data consumer | مستهلك البيانات | Datenabnehmer |
+| lakehouse | منصة lakehouse | Lakehouse |

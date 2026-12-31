@@ -1,4 +1,4 @@
-# Akademie, "Projektübersicht" (views/learn.py). Gleiche Schlüssel wie ../en/learn.yaml. Mermaid: nur Beschriftungen übersetzen.
+# Akademie, „Projektübersicht“ (views/learn.py). Gleiche Schlüssel wie ../en/learn.yaml. Mermaid: nur Beschriftungen übersetzen.
 
 title: "Projektübersicht"
 concept: Requirements Engineering
@@ -33,14 +33,14 @@ folders:
     teaches: "Agentische KI: Modelle in einer Schleife mit Werkzeugen, getestet wie Code"
   6-apps:
     holds: Dieser News Hub (Streamlit)
-    teaches: "Datenprodukte: die eine Quelle der Wahrheit, die Menschen tatsächlich nutzen"
+    teaches: "Datenprodukte: die zentrale Quelle der Wahrheit, die Menschen tatsächlich nutzen"
   7-platforms:
     holds: "Databricks: Pipelines, Jobs, Dashboards, Genie"
     teaches: Dasselbe Design auf einer Lakehouse-Plattform
   8-ops:
     holds: Runbooks für fehlgeschlagene Prüfungen, das Chaos-Labor
     teaches: "Betrieb: was zu tun ist, wenn ein Contract bricht"
-code_caption: "Der Code liegt in src/pulse/ (die Engine, ein Unterpaket pro Schicht) und run.py (ein Einstiegspunkt). data/ enthält das Sample und das Warehouse. Die Dateizahlen werden live von der Festplatte gelesen."
+code_caption: "Der Code liegt in src/pulse/ (die Engine, ein Unterpaket pro Schicht) und run.py (ein Einstiegspunkt). data/ enthält die Stichprobe und das Data Warehouse. Die Dateizahlen werden live von der Festplatte gelesen."
 
 connections_title: Wie die Teile zusammenhängen
 specs_title: Anforderungen (1-specs)
@@ -49,11 +49,11 @@ no_specs: Noch keine Spezifikationsdateien.
 metrics_title: "Kennzahlen: eine Definition, überall verwendet"
 metrics_caption: >-
   Ändern Sie eine Formel in 3-semantics/ontology.yaml, und jedes Diagramm dieser App, die Agenten und die
-  Databricks-Metric-View folgen.
+  Metric View in Databricks ziehen mit.
 lookup_title: Einen Begriff nachschlagen wie der Agent
 lookup_label: Begriff
 lookup_help: Ruft semantics.lookup() auf, das Werkzeug lookup_ontology des Analysten. Begriffe werden auf Englisch abgeglichen.
-not_found: "'{term}' ist in der semantischen Schicht nicht definiert. Ein Agent sollte das sagen, statt zu raten."
+not_found: "„{term}“ ist in der semantischen Schicht nicht definiert. Ein Agent sollte das sagen, statt zu raten."
 
 diagrams:
   connections:
@@ -70,7 +70,7 @@ diagrams:
         SEM -->|"Formeln"| APP["6-apps<br/>News Hub"]
         PIPE --> APP
         PIPE -->|"liest Gold"| AG
-        CON -.->|"Fehler"| OPS["8-ops<br/>Runbooks"]
+        CON -.->|"Fehlschläge"| OPS["8-ops<br/>Runbooks"]
         OPS -->|"pipeline-ops"| AG
     links:
       - {label: "1-specs", page: academy_specs, section: specs_in_demo}

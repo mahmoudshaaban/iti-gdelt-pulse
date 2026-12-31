@@ -23,6 +23,7 @@ import pandas as pd
 import streamlit as st
 
 import filters
+import i18n
 import queries
 import ui
 from i18n import date, name, t
@@ -126,11 +127,11 @@ background:rgba(128,128,128,.08); border-radius:6px; color:inherit">
 c1, c2, c3 = st.columns(3, border=True)
 c1.metric(t("trends.tiles.biggest"), leader.topic, t("trends.tiles.of_news", share=f"{leader.share:.1%}"), delta_color="off")
 if not riser.empty:
-    c2.metric(t("trends.tiles.riser"), riser.iloc[0].topic, f"{riser.iloc[0].change:+.0f}%")
+    c2.metric(t("trends.tiles.riser"), riser.iloc[0].topic, i18n.bidi(f"{riser.iloc[0].change:+.0f}%"))
 else:
     c2.metric(t("trends.tiles.riser"), "–")
 if not faller.empty:
-    c3.metric(t("trends.tiles.faller"), faller.iloc[0].topic, f"{faller.iloc[0].change:+.0f}%")
+    c3.metric(t("trends.tiles.faller"), faller.iloc[0].topic, i18n.bidi(f"{faller.iloc[0].change:+.0f}%"))
 else:
     c3.metric(t("trends.tiles.faller"), "–")
 

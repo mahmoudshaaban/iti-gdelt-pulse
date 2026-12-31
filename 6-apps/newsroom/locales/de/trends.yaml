@@ -17,7 +17,7 @@ no_data: "Noch keine Trenddaten. Bauen Sie zuerst das Data Warehouse und kommen 
 short_history: "Der Verlauf umfasst {n} Tage. Wir vergleichen daher die letzten {k} Tage mit den {k} Tagen davor."
 range: "{start} bis {end}. Eine Veränderung vergleicht die letzten {k} Tage mit den {k} Tagen davor."
 headline:
-  rising: "{topic} ist {when} das am schnellsten steigende Thema: Anteil an der Berichterstattung {change}."
+  rising: "{topic} ist {when} das am schnellsten steigende Thema: {change} Anteil an den Nachrichten."
   leader: "{topic} führt {when} die Nachrichten an: {share} aller Artikel."
   cooling: "{topic} kühlt am schnellsten ab: {change}."
 tiles:
@@ -33,8 +33,8 @@ axis:
   topic: Thema
   category: Kategorie
   share: Anteil an den Nachrichten
-  share_now: Anteil jetzt
-  share_before: Anteil davor
+  share_now: Aktueller Anteil an den Nachrichten
+  share_before: Früherer Anteil
   change: Veränderung des Anteils (%)
   articles: Artikel
   size: Blasengröße = Artikel
@@ -44,14 +44,14 @@ axis:
 corners:
   small_up: Klein, aber steigend
   big_up: Groß und steigend
-  small_down: Klein und abkühlend
-  big_down: Groß, aber abkühlend
+  small_down: Klein und rückläufig
+  big_down: Groß, aber rückläufig
 heat:
   title: Heatmap
-  how_day: "Eine Zeile pro Thema, eine Zelle pro Tag. Kräftigere Farbe = größerer Anteil an den Nachrichten dieses Tages. Fahren Sie über eine Zelle, um die Zahlen zu sehen."
-  how_week: "Eine Zeile pro Thema, eine Zelle pro Woche. Kräftigere Farbe = größerer Anteil an den Nachrichten dieser Woche. Fahren Sie über eine Zelle, um die Zahlen zu sehen."
+  how_day: "Eine Zeile pro Thema, eine Zelle pro Tag. Kräftigere Farbe = größerer Anteil an den Nachrichten dieses Tages. Bewegen Sie den Mauszeiger über eine Zelle, um die Zahlen zu sehen."
+  how_week: "Eine Zeile pro Thema, eine Zelle pro Woche. Kräftigere Farbe = größerer Anteil an den Nachrichten dieser Woche. Bewegen Sie den Mauszeiger über eine Zelle, um die Zahlen zu sehen."
 movers:
-  title: Größte Bewegungen
+  title: Größte Veränderungen
   how: Klicken Sie auf ein Thema, um die neuesten Meldungen dazu zu öffnen.
   up: Steigend
   down: Abkühlend

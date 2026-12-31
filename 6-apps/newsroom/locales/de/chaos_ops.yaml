@@ -14,7 +14,7 @@ glance:
   cost_live: "Live, Claude: Jeder Agentenlauf kostet Geld."
 english_note: "In dieser Demo antwortet der Agent auf Englisch: Der Offline-Planer versteht nur Englisch."
 step1: 1. Eine Datei beschädigen
-step1_note: Das Labor beschädigt eine Kopie einer Beispieldatei (das Original bleibt sicher) und baut dann das Data Warehouse neu.
+step1_note: Das Labor beschädigt eine Kopie einer Beispieldatei (das Original bleibt unversehrt) und baut dann das Data Warehouse neu auf.
 fault: Einzuschleusender Fehler
 faults:
   corrupt_zip: Die ZIP-Datei halbieren, sodass sie sich nicht öffnen lässt.
@@ -24,11 +24,11 @@ faults:
   null_spike: Actor1CountryCode in jeder Zeile leeren (Ereignisdateien).
 caught_by: "Erkannt durch: `{check}`"
 inject: Fehler einschleusen + neu bauen
-injecting: Beschädigt eine Datei und baut neu...
+injecting: Eine Datei wird beschädigt, dann wird neu gebaut ...
 clear: Alle Fehler entfernen
-clearing: Entfernt beschädigte Kopien und baut neu...
+clearing: Beschädigte Kopien werden entfernt, dann wird neu gebaut ...
 msg:
-  broke: "`{file}` mit `{fault}` beschädigt. Der Build ist nicht abgestürzt; jetzt fehlschlagend: {failing}"
+  broke: "`{file}` mit `{fault}` beschädigt. Der Build ist nicht abgestürzt; jetzt schlagen fehl: {failing}"
   cleared: "Entfernt: {removed}; {passed}/{total} Prüfungen bestanden."
 status:
   all_pass: "Alle {n} Prüfungen der Data Contracts bestanden."
@@ -37,10 +37,10 @@ step2: 2. Den pipeline-ops-Agenten diagnostizieren lassen
 step2_note: >-
   Fordert der Agent eine EXTERNAL-Aktion an, antwortet die Seite nicht für Sie: Sie parkt die Anfrage und zeigt sie unten an.
 run: pipeline-ops-Agent starten
-running: Sammelt Belege...
+running: Belege werden gesammelt ...
 step3: 3. Ihre Entscheidung
 step3_note: "Freigeben führt genau diese Anfrage einmal aus. Ablehnen lässt den Agenten fertig werden, ohne die Daten zu ändern."
 approval_needed: "Freigabe nötig: `{tool}` mit `{input}`"
 approve: Freigeben
-approving: Lädt die saubere Datei neu und prüft erneut...
+approving: Die saubere Datei wird neu geladen und erneut geprüft ...
 decline: Ablehnen

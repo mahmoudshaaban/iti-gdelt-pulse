@@ -16,13 +16,13 @@ glance:
 english_note: "In dieser Demo antwortet der Agent auf Englisch: Der Offline-Planer versteht nur Englisch."
 examples_title: "Probieren Sie eine Beispielfrage:"
 examples:
-  mena_events: Meiste Ereignisse in MENA-Ländern?
-  tech_week: Top-Technologiemeldungen dieser Woche?
+  mena_events: Welche MENA-Länder haben die meisten Ereignisse?
+  tech_week: Die wichtigsten Technologiemeldungen dieser Woche?
   israel_protests: Proteste in Israel pro Tag?
-  negative_tone: Länder mit der negativsten Tonalität?
-input: "Fragen Sie zu den Nachrichtendaten, z. B. 'economy news in Saudi Arabia'"
+  negative_tone: Welche Länder haben die negativste Tonalität?
+input: "Stellen Sie eine Frage zu den Nachrichtendaten, z. B. „economy news in Saudi Arabia“"
 sent_as: "An den Agenten gesendet als: {q}"
-thinking: Denkt mit Tools nach...
+thinking: Denkt nach und nutzt Tools ...
 error: "Der Analyst konnte nicht ausgeführt werden: {err}"
 clear: Unterhaltung löschen
 no_memory: "Jede Frage läuft für sich: Der Analyst erinnert sich nicht an frühere Fragen (ein bewusst einfaches Design)."

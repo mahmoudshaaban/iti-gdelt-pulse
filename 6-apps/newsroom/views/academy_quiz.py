@@ -19,6 +19,7 @@ from typing import Any
 import streamlit as st
 
 import academy
+import i18n
 import learning
 from i18n import lang, t, tl
 
@@ -159,9 +160,10 @@ with talk_tab:
 
 # ----------------------------------------------------------------------------- exercises
 with ex_tab:
-    chosen_levels = st.pills(t("academy_quiz.exercises.level"), LEVELS, selection_mode="multi", default=LEVELS,
-                             format_func=learning.level_label,
-                             key="acad_ex_levels") or LEVELS
+    # Starts with the reader's level only; the key follows the level, so a new choice resets the filter.
+    chosen_levels = st.pills(t("academy_quiz.exercises.level"), LEVELS, selection_mode="multi",
+                             default=[learning.chosen_level()], format_func=learning.level_label,
+                             key=f"acad_ex_levels_{learning.chosen_level()}") or LEVELS
     for n_ex, ex in enumerate(tl("academy_quiz.exercises.items")):
         if ex.get("level") not in chosen_levels:
             continue
@@ -202,6 +204,6 @@ with read_tab:
             continue
         st.markdown(learning.level_badge(level))
         st.markdown("\n".join(
-            f"- {learning.KIND_ICONS.get(item.get('kind', ''), '🔗')} [{item['title']}]({item['url']})"
+            f"- {learning.KIND_ICONS.get(item.get('kind', ''), '🔗')} [{i18n.whole(item['title'])}]({item['url']})"
             f" · {t('academy_quiz.reading.kinds.' + str(item.get('kind', 'docs')))}: {item['why']}" for item in group))
     st.markdown(f"- 💻 [{t('academy_quiz.reading.repo_title')}]({REPO}): {t('academy_quiz.reading.repo_why')}")

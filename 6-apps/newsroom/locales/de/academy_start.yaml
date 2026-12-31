@@ -13,7 +13,7 @@ outcomes:
   - "Wie ein Datenprodukt in Schichten entsteht: Spezifikationen, Data Contracts, Semantik, Pipelines, Agenten, Apps und Betrieb"
   - "Die Medallion-Architektur (Bronze, Silber, Gold) und warum Apps und Agenten nur Gold lesen"
   - "Was eine Ontologie und ein semantisches Modell sind und wie diese Demo damit Nachrichten klassifiziert und Kennzahlen definiert"
-  - "Wie KI-Agenten sicher arbeiten: Werkzeuge mit Risikostufen, Leitplanken (Guardrails) und der Mensch in der Schleife"
+  - "Wie KI-Agenten sicher arbeiten: Werkzeuge mit Risikostufen, Leitplanken (Guardrails) und der Mensch in der Schleife (Human in the Loop)"
   - "Requirements Engineering und spezifikationsgetriebene Entwicklung mit GitHub Spec Kit und der BMAD-Methode"
 
 # ----------------------------------------------------------------------------- der Lernpfad
@@ -55,7 +55,7 @@ roadmap_cards: Zu einem Abschnitt springen
 concept_map_title: Wie die Themen zusammenhängen
 concept_map_intro: >-
   Jeder Pfeil zählt die Querverweise aus den Abschnitten einer Seite auf eine andere Seite. Wo sich Pfeile häufen,
-  bauen Ideen aufeinander auf: Folgen Sie den Links unter "Verwandte Ideen" am Ende jedes Abschnitts.
+  bauen Ideen aufeinander auf: Folgen Sie den Links unter „Verwandte Konzepte“ am Ende jedes Abschnitts.
 concept_map_empty: Noch keine Querverweise.
 
 # ----------------------------------------------------------------------------- Schritt für Schritt
@@ -73,7 +73,7 @@ steps:
   specs:
     name: Spezifikation
     goal: "Vor jedem Code festhalten, WAS wir bauen und WARUM: eine Verfassung, Anforderungen mit IDs und Akzeptanztests."
-    why: Jede Anforderung hat eine ID und einen Test. Schlägt später eine Prüfung fehl, wissen Sie, welches Versprechen gebrochen ist.
+    why: Jede Anforderung hat eine ID und einen Test. Schlägt später eine Prüfung fehl, wissen Sie, welches Versprechen an die Nutzer gebrochen wurde.
     ai: "KI-Coding-Agenten lesen spec.md, plan.md und tasks.md, bevor sie Code schreiben; traceability.md verknüpft jede Anforderung mit dem Code und dem Test, die sie belegen."
   contracts:
     name: Contracts
@@ -82,8 +82,8 @@ steps:
   semantics:
     name: Semantik
     goal: "Jeden Fachbegriff und jede Kennzahl EINMAL definieren: Domänen und Unterkategorien, Regionen, CAMEO-Codes und Formeln."
-    why: "Wenn App, Agent und Dashboard 'Tonalität' jeweils selbst definieren, widersprechen sie sich."
-    ai: "Das ist die Ontologie: domains.yaml legt fest, welche GDELT-Themen einen Artikel zu 'Wirtschaft' oder 'Technologie' machen. Der Auszug zeigt die Regel für Wirtschaft."
+    why: "Wenn App, Agent und Dashboard „Tonalität“ jeweils selbst definieren, widersprechen sie sich."
+    ai: "Das ist die Ontologie: domains.yaml legt fest, welche GDELT-Themen einen Artikel zu „Wirtschaft“ oder „Technologie“ machen. Der Auszug zeigt die Regel für Wirtschaft."
   bronze:
     name: Bronze
     goal: Jede Rohdatei exakt (als Text) mit ihrem Dateinamen kopieren und jede Datei in einem Protokoll vermerken.
@@ -100,11 +100,11 @@ steps:
   quality:
     name: Qualität
     goal: Nach jedem Build alle Contract-Prüfungen ausführen und die Ergebnisse dort ablegen, wo Menschen und Agenten sie lesen.
-    why: Eine Pipeline, die läuft, ist noch keine, der Sie vertrauen. Prüfungen machen Vertrauen messbar.
+    why: Eine Pipeline, die läuft, ist noch keine Pipeline, der Sie vertrauen können. Prüfungen machen Vertrauen messbar.
   agents:
     name: Agenten
     goal: Ein Modell in eine Schleife setzen, mit Werkzeugen, die ihr Risiko angeben, einem SQL-Wächter und einer menschlichen Freigabe.
-    why: Das Modell berührt die Datenbank nie. Es kann nur fragen; der Harness entscheidet.
+    why: Das Modell berührt die Datenbank nie. Es kann nur fragen; die Ausführungsumgebung (Harness) entscheidet.
     ai: "Die Agenten stützen sich auf die semantische Schicht: lookup_ontology liefert die offiziellen Formeln, und search_news akzeptiert nur Domänen und Regionen, die die Ontologie kennt."
   app:
     name: App
@@ -119,8 +119,8 @@ steps:
   ops:
     name: Betrieb
     goal: Absichtlich Fehler auslösen (Chaos-Labor) und jedem Alarm ein Runbook geben, dem Menschen und Agenten folgen.
-    why: Ein Datenprodukt ist fertig, wenn es sicher scheitert und sagt, was zu tun ist, nicht wenn es einmal läuft.
-    ai: "Der pipeline-ops-Agent liest das Runbook, diagnostiziert mit READ-Werkzeugen und schlägt eine Korrektur vor; das Neuladen einer Datei braucht ein Ja eines Menschen."
+    why: Ein Datenprodukt ist fertig, wenn es kontrolliert ausfällt und sagt, was zu tun ist, nicht wenn es einmal läuft.
+    ai: "Der pipeline-ops-Agent liest das Runbook, diagnostiziert mit READ-Werkzeugen und schlägt eine Korrektur vor; für das Neuladen einer Datei braucht er das Ja eines Menschen."
 
 # ----------------------------------------------------------------------------- Prüfen und Abschluss
 check_title: Prüfen Sie Ihr Verständnis
@@ -132,7 +132,7 @@ quiz:
     options: ["4-pipelines", "1-specs", "6-apps", "src/pulse"]
     answer: 1
     explain: "Spezifikationen zuerst: Verfassung, Spezifikation, Plan und Aufgaben. Code kommt zuletzt und lässt sich auf eine Anforderung zurückführen."
-  - question: Wie landet ein Artikel in der Kategorie 'Wirtschaft'?
+  - question: Wie landet ein Artikel in der Kategorie „Wirtschaft“?
     options:
       - Ein Sprachmodell liest die Schlagzeile und rät
       - Eine Journalistin ordnet ihn von Hand zu
@@ -178,7 +178,7 @@ sections:
         | Events | `*.export.CSV.zip` (61 Spalten) | wer tat was mit wem, mit CAMEO-Ereignistypen codiert |
         | GKG | `*.gkg.csv.zip` (27 Spalten) | ein Artikel: Themen, Orte, Tonalität und URL |
 
-        Die Dateien durchlaufen **Bronze → Silber → Gold** in einem DuckDB Data Warehouse unter `data/warehouse/`.
+        Die Dateien durchlaufen **Bronze → Silber → Gold** in einem DuckDB-Data-Warehouse unter `data/warehouse/`.
         Die Data Contracts in `2-contracts/` erzeugen die Qualitätsprüfungen, `3-semantics/` definiert Domänen und
         Kennzahlen, und `src/pulse/agents/` betreibt drei Agenten: Analyst, Briefing und pipeline-ops. Die
         Streamlit-App in `6-apps/newsroom/` liest nur Gold.
@@ -189,15 +189,15 @@ sections:
       body: |
         Designentscheidungen, über die es sich zu diskutieren lohnt:
 
-        - **Standardmäßig reproduzierbar.** Ein eingechecktes GDELT-Sample baut auf jedem Laptop dasselbe Warehouse;
+        - **Standardmäßig reproduzierbar.** Eine eingecheckte GDELT-Stichprobe baut auf jedem Laptop dasselbe Warehouse;
           Live-Downloads sind optional. Unterricht, Tests und Evals hängen davon ab.
         - **Offline-Agenten.** Ein geskripteter Planer spielt das Modell, daher sind die Agenten kostenlos und
           antworten jedes Mal gleich. Im Live-Modus plant Claude die Werkzeugaufrufe, gegen Kosten pro Frage.
         - **Portables Design.** Dieselben Contracts, dieselbe Semantik und dieselben Agenten laufen auf Databricks
           (Lakeflow, Unity Catalog, Metric Views, Genie). Nur `7-platforms/` ändert sich.
         - **Grenzen der Daten kennen.** GDELT ist maschinell codiert: Die Tonalität ist verrauscht, und
-          Berichterstattung ist nicht dasselbe wie Ereignisse. Der Ausblick prognostiziert *Aufmerksamkeit*, nicht
-          was geschehen wird.
+          Berichterstattung ist nicht dasselbe wie Ereignisse. Der Ausblick prognostiziert die *Aufmerksamkeit* der Medien,
+          nicht was geschehen wird.
       links:
         - {title: "Designing Data-Intensive Applications (O'Reilly)", url: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/", kind: book}
         - {title: "Databricks documentation", url: "https://docs.databricks.com/", kind: docs}
@@ -212,7 +212,7 @@ sections:
     beginner:
       body: |
         Denken Sie an einen Hausbau. Zuerst der Plan (welche Räume, für wen), dann die Bauvorschriften (was halten
-        muss), dann das gemeinsame Vokabular (was ein "Raum" oder ein "Stockwerk" ist), dann Leitungen und Wände,
+        muss), dann das gemeinsame Vokabular (was ein „Raum“ oder ein „Stockwerk“ ist), dann Leitungen und Wände,
         dann die Helfer, die darin wohnen, dann die Haustür und zuletzt das Wartungshandbuch.
 
         Diese Demo wurde genau in dieser Reihenfolge gebaut, und jeder Schritt ist ein nummerierter Ordner:
@@ -263,12 +263,12 @@ sections:
     summary: "Drei Ideen, drei Aufgaben: Die Ontologie sortiert die Meldungen, das semantische Modell zählt sie, Agenten nutzen beides."
     beginner:
       body: |
-        - Die **Ontologie** ist das Wörterbuch: Sie sagt, was "Wirtschaft" oder "Naher Osten & Nordafrika" bedeutet.
+        - Die **Ontologie** ist das Wörterbuch: Sie sagt, was „Wirtschaft“ oder „Naher Osten & Nordafrika“ bedeutet.
           In der App stammen die Kategorie-Tabs und Unterkategorie-Chips daraus.
         - Das **semantische Modell** enthält die Rezepte für Zahlen: wie man Artikel zählt, wie man die Tonalität
           mittelt. Jede Zahl auf jeder Seite entsteht nach demselben Rezept.
-        - **Agentische KI** heißt: Assistenten, die Werkzeuge benutzen. *Den Analysten fragen* beantwortet Ihre Frage,
-          indem es im Wörterbuch nachschlägt und die Daten abfragt, und zeigt seine Quellen.
+        - **Agentische KI** heißt: Assistenten, die Werkzeuge benutzen. Auf der Seite *Fragen Sie den Analysten*
+          beantwortet ein Agent Ihre Frage: Er schlägt im Wörterbuch nach, fragt die Daten ab und zeigt seine Quellen.
       links:
         - {title: "Wikipedia: Ontology (information science)", url: "https://en.wikipedia.org/wiki/Ontology_(information_science)", kind: article}
         - {title: "Wikipedia: Semantic layer", url: "https://en.wikipedia.org/wiki/Semantic_layer", kind: article}
@@ -293,7 +293,7 @@ sections:
         - {title: "Model Context Protocol", url: "https://modelcontextprotocol.io/", kind: docs}
     advanced:
       body: |
-        - **Grounding statt Raten.** Ein Agent, der die offizielle Formel nachschlägt, kann keine eigene "Tonalität"
+        - **Grounding statt Raten.** Ein Agent, der die offizielle Formel nachschlägt, kann keine eigene „Tonalität“
           erfinden. Werden Werkzeugargumente gegen die Ontologie geprüft, wird aus einem halluzinierten Filter ein
           klarer Fehler.
         - **Regeln oder Modelle zur Klassifikation.** Themenregeln sind transparent, günstig und deterministisch,
@@ -344,7 +344,7 @@ diagrams:
       - {label: "KI-Coding-Agenten", page: academy_agents, section: coding_agents}
       - {label: "8-ops", page: academy_foundations, section: orchestration}
   article_journey:
-    title: "Wie ein Artikel zu 'Wirtschaft' wird: Ontologie und semantisches Modell bei der Arbeit"
+    title: "Wie ein Artikel zu „Wirtschaft“ wird: Ontologie und semantisches Modell bei der Arbeit"
     height: 420
     caption: "Regeln der Ontologie ordnen den Artikel ein; Formeln des semantischen Modells zählen ihn; der Agent nutzt beides."
     code: |
@@ -369,7 +369,7 @@ tables:
     title: Jeder Ordner, sein Inhalt und wo die Akademie ihn erklärt
     columns: [Ordner, Inhalt, Lektion, Akademie-Seite]
     rows:
-      - ["1-specs", "Verfassung, Spezifikation, Plan, Aufgaben, Nachverfolgbarkeit", "Requirements Engineering", "Anforderungen & spezifikationsgetriebene Entwicklung"]
+      - ["1-specs", "Verfassung, Spezifikation, Plan, Aufgaben, Nachverfolgbarkeit", "Requirements Engineering", "Anforderungen & Spezifikation"]
       - ["2-contracts", "ein YAML-Contract pro Tabelle", "Data Contracts und Qualität", "Data Contracts"]
       - ["3-semantics", "Ontologie, Domänen, Regionen, Kennzahlformeln", "Ontologie und semantisches Modell", "Ontologie & semantisches Modell"]
       - ["4-pipelines", "SQL für Silber, Gold und Trends", "Medallion-Architektur", "Grundlagen des Data Engineering"]

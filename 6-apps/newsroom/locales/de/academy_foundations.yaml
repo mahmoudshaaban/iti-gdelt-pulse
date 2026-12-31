@@ -33,7 +33,7 @@ next: "Weiter: Ontologien & semantisches Modell"
 what:
   feeds_heading: Die zwei GDELT-Feeds dieser Demo
   events_title: Events-Feed
-  events_text: "Wer hat wem was angetan, und wo. Eine Zeile pro Ereignis, 61 Spalten, kodiert mit CAMEO-Ereignistypen (Protest, Hilfe, Drohung ...)."
+  events_text: "Wer tat was mit wem, und wo. Eine Zeile pro Ereignis, 61 Spalten, kodiert mit CAMEO-Ereignistypen (Protest, Hilfe, Drohung ...)."
   gkg_title: GKG-Feed (Global Knowledge Graph)
   gkg_text: "Eine Zeile pro Nachrichtenartikel: seine Themen, die genannten Länder, seine Tonalität. 27 Spalten, viele davon Listen, die in Text verpackt sind."
   rows_bronze: Rohzeilen in Bronze
@@ -44,7 +44,7 @@ what:
     - "Wählen Sie eine Seite des News-Hubs und notieren Sie, welche Gold-Tabelle sie liest. (Tipp: Das SQL steht in `6-apps/newsroom/queries.py`.)"
 
 ingest:
-  files_total: Dateien im Ledger
+  files_total: Dateien im Ledger (Ingest-Protokoll)
   files_loaded: Geladen
   files_bad: Fehlerhafte Dateien (defekt, leer, Drift)
   axis_files: Dateien
@@ -60,7 +60,7 @@ ingest:
   mistake: "Bei jedem Lauf Zeilen anhängen. Der zweite Lauf verdoppelt jede Zahl, und niemand merkt es, bis ein Diagramm zu gut aussieht."
   try:
     - "Führen Sie im Terminal zweimal `python run.py build` aus. Der zweite Lauf meldet jede Datei als skipped und zeigt dieselben Zeilenzahlen."
-    - "Öffnen Sie die Seite Chaos-Labor, beschädigen Sie eine Datei und kommen Sie zurück: Das Ledger oben zeigt sie als `corrupt` oder `schema_drift`."
+    - "Öffnen Sie die Seite „Chaos-Labor + Ops“, beschädigen Sie eine Datei und kommen Sie zurück: Das Ledger oben zeigt sie als `corrupt` oder `schema_drift`."
 
 medallion:
   axis_rows: Zeilen
@@ -69,7 +69,7 @@ medallion:
   feed_gkg: Artikel (GKG)
   col_table: Tabelle
   col_rows: Zeilen
-  shrink: "Warum schrumpfen die Events zwischen Silber und Gold? `gold.fct_event_sources` behält nur Events, die GDELT einem Land zuordnen konnte (`WHERE country_fips IS NOT NULL`)."
+  shrink: "Warum schrumpfen die Ereignisse zwischen Silber und Gold? `gold.fct_event_sources` behält nur Ereignisse, die GDELT einem Land zuordnen konnte (`WHERE country_fips IS NOT NULL`)."
   types_heading: "Schema on Read (Bronze) und Schema on Write (Silber), gemessen"
   types_caption: "Berechnet aus `information_schema`: Bronze ist komplett VARCHAR, Silber hat echte Typen."
   axis_columns: Spalten
@@ -94,7 +94,7 @@ model:
     - "Ein Artikel nennt Ägypten und Frankreich. Wie viele Zeilen hat er in `fct_articles` und wie viele in `bridge_article_country`?"
 
 batch:
-  excerpt_note: Ein Schlüsselwort, STREAM, macht aus einer Tabelle ein inkrementelles Laden
+  excerpt_note: Ein Schlüsselwort, STREAM, macht aus einer Tabelle eine inkrementell geladene Tabelle
   why: "Beide laden genau einmal (Exactly-once). Das Ledger zeigt die Idee in zehn Zeilen; Auto Loader macht dasselbe im großen Maßstab."
   mistake: "Streaming wählen, weil es modern klingt. Betrieb und Fehlersuche kosten mehr; nutzen Sie es nur, wenn Aktualität sich wirklich lohnt."
   try:
@@ -103,10 +103,10 @@ batch:
 quality:
   axis_checks: Prüfungen
   legend_severity: Schweregrad
-  passing: "{ok} von {total} Prüfungen sind gerade bestanden (meta.dq_results, geschrieben vom letzten Build)."
+  passing: "{ok} von {total} Prüfungen bestehen derzeit (meta.dq_results, geschrieben vom letzten Build)."
   excerpt_note: "Expectations auf Databricks: FAIL UPDATE stoppt den Lauf, DROP ROW entfernt die fehlerhafte Zeile, ohne Aktion wird nur gezählt"
   try:
-    - "Öffnen Sie die Seite Datenvertrauen und suchen Sie eine Prüfung mit Schweregrad `warn`. Was würden Sie tun, wenn sie fehlschlägt?"
+    - "Öffnen Sie die Seite „Datenvertrauen“ und suchen Sie eine Prüfung mit Schweregrad `warn`. Was würden Sie tun, wenn sie fehlschlägt?"
 
 orchestration:
   laptop_note: Der gesamte DuckDB-Build, Schritt für Schritt
@@ -125,13 +125,13 @@ platforms:
 
 trends:
   chart_heading: Anzahl oder Anteil? Sehen Sie den Unterschied
-  measure: Maß
+  measure: Messgröße
   measure_share: Anteil an den Artikeln des Tages
   measure_count: Artikel
   axis_day: Tag
   legend_domain: Kategorie
   source_days: "{live} Live-Tage und {history} Verlaufstage in gold.fct_topic_daily ({first} bis {last})."
-  excerpt_trends: Summenzeilen tragen das Wort 'All', so bedient eine Tabelle jedes Diagramm
+  excerpt_trends: Summenzeilen tragen das Wort „All“, so bedient eine Tabelle jedes Diagramm
   excerpt_holt: "Die ganze Prognose: ein Dutzend Zeilen, die Sie mit dem Bleistift nachrechnen können"
   outlook_heading: Die Prognose, aktuell
   rising: Steigend
@@ -239,11 +239,11 @@ sections:
 
   medallion:
     title: Medallion-Architektur (Bronze, Silber, Gold)
-    summary: Rohe, bereinigte und geschäftsfertige Daten in drei Schichten, jede mit einer testbaren Aufgabe.
+    summary: Rohe, bereinigte und fachlich aufbereitete Daten in drei Schichten, jede mit einer testbaren Aufgabe.
     beginner:
       body: |
-        Denken Sie an eine Restaurantküche. **Bronze** ist der Lieferraum: Gemüse genau so, wie der Bauer es
-        geschickt hat. **Silber** ist die Vorbereitung: gewaschen, geschält, geschnitten. **Gold** ist der
+        Denken Sie an eine Restaurantküche. **Bronze** ist die Warenannahme: Gemüse genau so, wie der Bauer es
+        geschickt hat. **Silber** ist die Vorbereitungsstation: gewaschen, geschält, geschnitten. **Gold** ist der
         Teller, den der Gast bekommt.
 
         Schmeckt ein Gericht falsch, geht der Koch Station für Station zurück. Mit Daten ist es genauso: Wirkt
@@ -338,11 +338,11 @@ sections:
     beginner:
       body: |
         Die Post kann den Briefkasten **einmal am Tag** leeren (Batch) oder jemanden danebenstellen, der jeden
-        Brief **sofort beim Einwurf** mitnimmt (Streaming). Beide stellen jeden Brief zu; das Zweite ist schneller
-        und teurer.
+        Brief **sofort beim Einwurf** mitnimmt (Streaming). Beide stellen jeden Brief zu; das zweite Verfahren ist
+        schneller und teurer.
 
         GDELT legt alle 15 Minuten eine neue Datei ab. Auf dem Laptop lädt diese Demo sie als Batch, wenn Sie
-        auf „Neueste Nachrichten holen“ klicken oder `python run.py build` ausführen.
+        auf „Neueste Nachrichten laden“ klicken oder `python run.py build` ausführen.
       links:
         - {title: "Wikipedia: Stream Processing", url: "https://en.wikipedia.org/wiki/Stream_processing", kind: article}
     intermediate:
@@ -383,7 +383,7 @@ sections:
         Daten brauchen dieselben Prüfungen: Ist die ID da, ist das Datum echt, gibt es überhaupt Zeilen?
 
         In dieser Demo führt jeder Build rund hundert Prüfungen aus und schreibt die Ergebnisse nach
-        `meta.dq_results`. Die Seite Datenvertrauen zeigt sie, und der Pipeline-Ops-Agent liest sie, um defekte
+        `meta.dq_results`. Die Seite „Datenvertrauen“ zeigt sie, und der pipeline-ops-Agent liest sie, um defekte
         Dateien zu finden.
       links:
         - {title: "Wikipedia: Datenqualität", url: "https://en.wikipedia.org/wiki/Data_quality", kind: article}
@@ -407,7 +407,7 @@ sections:
         Prüfungen in der Pipeline stoppen fehlerhafte Zeilen früh.
 
         Entscheiden Sie je Regel: Lauf blockieren, Zeile in Quarantäne, oder warnen und alarmieren. Wer alles
-        blockiert, macht die Pipeline fragil; wer vor allem warnt, sorgt dafür, dass niemand die Warnungen mehr liest.
+        blockiert, macht die Pipeline fragil; wer bei allem warnt, sorgt dafür, dass niemand die Warnungen mehr liest.
       links:
         - {title: "Databricks: Datenqualität mit Pipeline-Expectations steuern", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
         - {title: "Soda: Datenqualitätsprüfungen", url: "https://www.soda.io/", kind: tool}
@@ -421,9 +421,9 @@ sections:
     summary: Die Schritte in der richtigen Reihenfolge ausführen, bei Fehlern stoppen und Wiederholungen immer sicher machen.
     beginner:
       body: |
-        Ein Rezept sagt: Wasser kochen, dann die Nudeln, dann die Soße. In falscher Reihenfolge misslingt das
-        Essen. Ein **Orchestrator** ist der Koch, der jedes Mal dem Rezept folgt und aufhört, wenn das Wasser
-        nie kocht.
+        Ein Rezept sagt: Wasser zum Kochen bringen, dann die Nudeln hinein, dann die Soße. In falscher Reihenfolge misslingt das
+        Essen. Ein **Orchestrator** ist der Koch, der jedes Mal dem Rezept folgt und abbricht, wenn das Wasser
+        nicht kocht.
 
         In dieser Demo ist das Rezept eine Funktion, `build()`, gestartet mit `python run.py build`. Auf
         Databricks ist es ein **Lakeflow Job** mit einem Task pro Schritt.
@@ -505,8 +505,8 @@ sections:
         Eine Wetterstation führt ein tägliches Temperaturtagebuch. Daraus erkennen Sie Trends („wärmer als
         letzten Monat“) und können vorsichtig die nächste Woche schätzen.
 
-        Diese Demo führt ein tägliches Tagebuch der Nachrichten: Wie viel der täglichen Berichterstattung ging
-        an Wirtschaft, Gesundheit, Konflikte ... Die Trends-Seite zeichnet das Tagebuch; die Ausblick-Seite
+        Diese Demo führt ein tägliches Tagebuch der Nachrichten: Wie viel der täglichen Berichterstattung entfiel
+        auf Wirtschaft, Gesundheit, Konflikte ... Die Trends-Seite zeichnet das Tagebuch; die Ausblick-Seite
         liefert die vorsichtige Schätzung.
       links:
         - {title: "Forecasting: Principles and Practice (Hyndman & Athanasopoulos, kostenlos online)", url: "https://otexts.com/fpp3/", kind: book}
@@ -514,7 +514,7 @@ sections:
       body: |
         1. **Verlauf, klein gehalten**: `python run.py history` (nur für Maintainer) schickt einen GDELT-Slot pro
            Tag durch dieselbe Pipeline und behält nur Tageszählungen, etwa 1 MB CSV statt 500 MB Rohdateien.
-        2. **Tagesaggregat-Tabellen**: `gold.fct_topic_daily` (Tag x Domäne x Unterthema) und `gold.fct_country_daily`
+        2. **Tagesaggregat-Tabellen**: `gold.fct_topic_daily` (Tag x Domäne x Unterkategorie) und `gold.fct_country_daily`
            verbinden Verlauf und Live-Daten (`4-pipelines/duckdb/40_trends.sql`). An Tagen mit beidem gewinnen die Live-Daten.
         3. **Anteile, nicht Anzahlen**: Die Stichprobe hat 4 Slots pro Tag, der Verlauf 1. Also vergleicht
            „12 % der Nachrichten“ die Tage fair.
@@ -525,12 +525,12 @@ sections:
         - {title: "Wikipedia: Exponentielle Glättung", url: "https://en.wikipedia.org/wiki/Exponential_smoothing", kind: article}
     advanced:
       body: |
-        Holts gedämpfter Trend führt ein geglättetes **Niveau** (ALPHA = 0.5), eine geglättete **Steigung**
-        (BETA = 0.2), die jede Woche abklingt (PHI = 0.9, kein Thema wächst ewig), und ein Band von ±1.96 x dem
+        Das Holt-Verfahren mit gedämpftem Trend führt ein geglättetes **Niveau** (ALPHA = 0.5), eine geglättete **Steigung**
+        (BETA = 0.2), die jede Woche abklingt (PHI = 0.9, kein Thema wächst ewig), und ein Band von ±1,96 x dem
         typischen Ein-Wochen-Fehler, das mit dem Horizont breiter wird. Ein Dutzend Zeilen, keine Bibliothek,
         also lässt sich jede Zahl erklären.
 
-        Grenzen, die offen genannt werden: Sie prognostiziert **Medienaufmerksamkeit**, keine Ereignisse;
+        Grenzen, die offen gesagt werden müssen: Sie prognostiziert **Medienaufmerksamkeit**, keine Ereignisse;
         Stichprobendaten erzeugen Rauschen; eine Regeländerung in `domains.yaml` erfordert einen Neuaufbau des
         Verlaufs. Stärkere Modelle (ETS mit Saisonalität, Prophet, `ai_forecast` auf Databricks) lohnen sich nur,
         wenn Sie messen können, dass sie diese Baseline schlagen.
@@ -557,7 +557,7 @@ diagrams:
         QC -.-> SI
         QC -.-> GO
         ORC["Orchestrator"] -.-> ING
-    caption: "Verfolgen Sie eine GDELT-Datei von links nach rechts. Gestrichelte Linien: Dinge, die den Fluss prüfen oder starten."
+    caption: "Verfolgen Sie eine GDELT-Datei von links nach rechts. Gepunktete Linien: Dinge, die den Fluss prüfen oder starten."
     links:
       - {label: Ingestion, section: sources_ingestion}
       - {label: Bronze · Silber · Gold, section: medallion}
@@ -579,7 +579,7 @@ diagrams:
         read_rows --> empty: keine Zeilen
         read_rows --> schema_drift: falsche Spaltenzahl
         loaded --> skipped: erneuter Build
-        corrupt --> loaded: neu laden, von Mensch freigegeben
+        corrupt --> loaded: neu laden, von einem Menschen freigegeben
         empty --> loaded: neu laden
         schema_drift --> loaded: neu laden
     caption: "`skipped` wird nicht gespeichert: Diesen Wert liefert `ingest_file`, wenn das Ledger bereits `loaded` meldet."
@@ -655,7 +655,7 @@ diagrams:
 tables:
   layers:
     title: Die drei Schichten im Überblick
-    columns: [Schicht, Ihre eine Aufgabe, Beispieltabelle, Wer sie liest]
+    columns: [Schicht, Ihre einzige Aufgabe, Beispieltabelle, Wer sie liest]
     rows:
       - [Bronze, "exakte Rohkopie, alles als Text", bronze.gkg, nur die Pipeline]
       - [Silber, "Typen, keine Duplikate, saubere Werte", silver.articles, Pipeline und Prüfungen]
@@ -667,8 +667,8 @@ tables:
     rows:
       - [gold.fct_articles, Fakt, Artikel]
       - [gold.fct_events_daily, Fakt, Tag x Land x CAMEO-Root x Quad-Klasse]
-      - [gold.fct_event_sources, Fakt, Event mit seiner Quell-URL]
-      - [gold.fct_topic_daily, Fakt (Tagesaggregat), Tag x Domäne x Unterthema]
+      - [gold.fct_event_sources, Fakt, Ereignis mit seiner Quell-URL]
+      - [gold.fct_topic_daily, Fakt (Tagesaggregat), Tag x Domäne x Unterkategorie]
       - [gold.dim_country, Dimension, Land (FIPS-Code)]
       - [gold.dim_domain, Dimension, Domäne]
       - [gold.bridge_article_domain, Bridge, Artikel x Domäne]
@@ -740,7 +740,7 @@ quiz:
   - question: Warum vergleichen die Trendtabellen (gold.fct_topic_daily) ANTEILE an den Artikeln des Tages statt Artikelanzahlen?
     options:
       - Anteile lassen sich schneller berechnen
-      - "GDELT ist eine Stichprobe: die Live-Daten haben 4 Slots pro Tag, der Verlauf 1, also vergleichen nur Anteile die Tage fair"
+      - "GDELT ist eine Stichprobe: Die Live-Stichprobe hat 4 Slots pro Tag, der Verlauf 1, also vergleichen nur Anteile die Tage fair"
       - Die Prognose kann keine ganzen Zahlen verwenden
     answer: 1
     section: history_forecast

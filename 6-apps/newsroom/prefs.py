@@ -95,8 +95,8 @@ def bar() -> None:
     st.query_params["lang"] = st.session_state["_lang"]
     if st.session_state["_theme"] != "System":
         st.query_params["theme"] = st.session_state["_theme"].lower()
-    if st.session_state.get("_level"):
-        st.query_params["level"] = st.session_state["_level"]       # the Academy reading level (learning.py)
+    if st.session_state.get("level"):
+        st.query_params["level"] = st.session_state["level"]        # the Academy reading level (learning.LEVEL_KEY)
 
     lang_col, theme_col = st.columns([5, 3], vertical_alignment="center")
     lang_col.segmented_control(t("common.prefs.language"), list(i18n.LANGS), key="_lang", on_change=_on_lang_change,
@@ -139,6 +139,10 @@ def rtl_css() -> None:
   [data-testid="stTable"], [data-testid="stCode"], pre, code, .stCodeBlock, iframe, [data-testid="stMetricValue"] {{
     direction: ltr; text-align: left;
   }}
+  /* English content inside an Arabic page (agent answers, briefings): containers keyed "ltr_..." (ui.ltr_box) */
+  [class*="st-key-ltr_"] {{ direction: ltr; text-align: left; }}
+  /* inline code inside an Arabic sentence: its own left-to-right island */
+  [data-testid="stMarkdownContainer"] code {{ unicode-bidi: isolate; }}
   /* list bullets on the right-hand side */
   [data-testid="stMarkdownContainer"] ul, [data-testid="stMarkdownContainer"] ol {{ padding-right: 1.4em; padding-left: 0; }}
 </style>""")

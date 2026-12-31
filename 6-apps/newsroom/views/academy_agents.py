@@ -29,6 +29,7 @@ import pandas as pd
 import streamlit as st
 
 import academy
+import i18n
 import learning
 from i18n import t, tl
 from pulse.agents import evals
@@ -82,7 +83,7 @@ def live_team() -> None:
     cols = st.columns(len(pages))
     for col, (name, page) in zip(cols, pages.items(), strict=True):
         with col.container(border=True):
-            st.markdown(f"`{name}` · max_turns = {TEAM[name].max_turns}")   # the budget, read from the real agent
+            st.markdown(i18n.bidi(f"`{name}` · max_turns = {TEAM[name].max_turns}"))   # the budget, read from the real agent
             learning.page_link(page, k(f"ops.links.{name}"), icon=":material/play_circle:")
     left, right = st.columns(2, gap="large")
     with left:

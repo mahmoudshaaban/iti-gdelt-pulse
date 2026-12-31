@@ -4,7 +4,7 @@ app:
   name: GDELT Pulse News Hub
   tagline: Weltnachrichten aus GDELT, bereinigt, geprüft und erklärt. DuckDB auf Ihrem Laptop.
   brand_title: ITI · Information Technology Institute
-  brand_sub: Session agentisches Data Engineering · GDELT Pulse, ein Datenprodukt zum Lernen
+  brand_sub: Session zu agentischem Data Engineering · GDELT Pulse, ein Datenprodukt zum Lernen
   page_title: GDELT Pulse News Hub · ITI
 prefs:
   language: Sprache
@@ -18,7 +18,7 @@ sidebar:
   no_data: Noch keine Daten
   refresh: Neueste Nachrichten laden
   refresh_help: Lädt die neuesten GDELT-Dateien (alle 15 Minuten veröffentlicht, kostenlos) und baut das Data Warehouse neu auf.
-  refreshing: Neueste GDELT-Dateien werden geladen und neu aufgebaut ...
+  refreshing: Die neuesten GDELT-Dateien werden geladen und das Data Warehouse wird neu aufgebaut ...
   loaded: "{n} neue Dateien geladen."
   agent_mode: Agentenmodus
   offline: "Offline: geskripteter Planer, kostenlos und reproduzierbar."
@@ -38,15 +38,15 @@ nav:
   events_radar: Ereignisradar
   ask_analyst: Fragen Sie den Analysten
   daily_briefing: Tagesbriefing
-  chaos_ops: Chaos-Labor + Betrieb
+  chaos_ops: Chaos-Labor + Ops
   data_trust: Datenvertrauen
-  academy_start: "Start: So haben wir es gebaut"
-  academy_foundations: Grundlagen Data Engineering
+  academy_start: "Hier starten: So haben wir es gebaut"
+  academy_foundations: Grundlagen des Data Engineering
   academy_ontology: Ontologien & semantisches Modell
   academy_contracts: Data Contracts
   academy_agents: Agentisches Data Engineering
   academy_specs: Anforderungen & Spezifikation
-  learn: Projektkarte
+  learn: Projektübersicht
   academy_quiz: Quiz & Diskussion
 words:
   all: Alle

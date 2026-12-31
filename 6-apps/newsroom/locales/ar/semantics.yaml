@@ -61,8 +61,8 @@ cameo:
   Consult: تشاور
   Engage in diplomatic cooperation: تعاون دبلوماسي
   Engage in material cooperation: تعاون مادي
-  Provide aid: تقديم المساعدة
-  Yield: تراجع وتنازل
+  Provide aid: تقديم المساعدات
+  Yield: تنازل
   Investigate: تحقيق
   Demand: مطالبة
   Disapprove: استنكار
@@ -74,7 +74,7 @@ cameo:
   Coerce: إكراه
   Assault: اعتداء
   Fight: قتال
-  Use unconventional mass violence: عنف جماعي غير تقليدي
+  Use unconventional mass violence: استخدام العنف الجماعي غير التقليدي
 quad:
   Verbal Cooperation: تعاون لفظي
   Material Cooperation: تعاون مادي

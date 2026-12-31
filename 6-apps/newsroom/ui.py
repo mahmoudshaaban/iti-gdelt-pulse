@@ -144,7 +144,7 @@ def chips(f: Filters, names: dict[str, str] | None = None) -> None:
         parts.append(t("ui.chips.sources", n=len(f.sources)))
     if f.tone != (-30.0, 30.0):
         parts.append(t("ui.chips.tone", lo=f"{f.tone[0]:+.0f}", hi=f"{f.tone[1]:+.0f}"))
-    st.markdown(" ".join(f":gray-badge[{md_escape(p).replace(']', ')')}]" for p in parts))
+    st.markdown(" ".join(f":gray-badge[{md_escape(i18n.bidi(p)).replace(']', ')')}]" for p in parts))
 
 
 def empty(what: str = "articles") -> None:
@@ -201,7 +201,7 @@ def headline_cards(df: pd.DataFrame) -> None:
                                            country_label(getattr(row, "country_fips", ""), row.country_name),
                                            tone_word(row.tone)] if x)
         st.markdown(f"**{link}**  \n<span style='color:{color}'>&#9632;</span> {md_escape(domain_label(row.primary_domain))} · "
-                    f"<span style='opacity:.7'>{md_escape(meta)}</span>", unsafe_allow_html=True)
+                    f"<span style='opacity:.7'>{md_escape(i18n.bidi(meta))}</span>", unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------- the news feed
@@ -251,8 +251,9 @@ def _topic(row: Any, max_subtopics: int = 2) -> str:
 def _link(title: str, url: str) -> str:
     """The headline as a link that opens the original article in a new tab (rel=noopener: the site cannot reach back)."""
     if not url:
-        return html.escape(title)
-    return (f"<a href='{html.escape(url, quote=True)}' target='_blank' rel='noopener noreferrer' "
+        return f"<bdi>{html.escape(title)}</bdi>"
+    # dir='auto': an English headline keeps its own order inside an Arabic page (the link is isolated, still right-aligned)
+    return (f"<a dir='auto' href='{html.escape(url, quote=True)}' target='_blank' rel='noopener noreferrer' "
             f"title='{html.escape(t('ui.card.open'), quote=True)}' style='color:inherit;text-decoration:none'>"
             f"{html.escape(title)}</a>")
 
@@ -268,7 +269,7 @@ def _meta(row: Any) -> str:
     if outlets > 1:
         parts.append(html.escape(t("ui.card.outlets", n=outlets - 1)))
     parts.append(f"<span title='{html.escape(t('ui.card.tone_help'), quote=True)}'>{html.escape(tone_word(row.tone))}</span>")
-    return " · ".join(p for p in parts if p)
+    return " · ".join(f"<bdi>{p}</bdi>" for p in parts if p)   # <bdi>: each part keeps its direction (kgou.org, 20 h)
 
 
 def news_card(row: Any) -> str:
@@ -336,9 +337,19 @@ def headline_table(df: pd.DataFrame) -> None:
 
 
 # ----------------------------------------------------------------------------- agent traces
+def ltr_box() -> Any:
+    """A container that always reads left to right (English data such as agent answers), even on an Arabic page.
+
+    prefs.rtl_css() gives every container whose key starts with "ltr_" `direction: ltr`. Keys must be unique per run.
+    """
+    st.session_state["_ltr_n"] = st.session_state.get("_ltr_n", 0) + 1
+    return st.container(key=f"ltr_{st.session_state['_ltr_n']}")
+
+
 def show_trace(trace: Any) -> None:
     """Show an agent run with nothing hidden: answer, every tool call with its risk level, the SQL and the sources."""
-    st.markdown(trace.answer or f"_{t('ui.trace.no_answer')}_")
+    with ltr_box():                                   # the agents answer in English: read left to right, also on Arabic pages
+        st.markdown(trace.answer or f"_{t('ui.trace.no_answer')}_")
     citations = list(dict.fromkeys(getattr(trace, "citations", []) or []))   # de-duplicate, keep order
     if citations:
         with st.expander(t("common.words.sources", n=len(citations))):
@@ -389,9 +400,15 @@ def mermaid(code: str, height: int = 360, source: bool = True) -> None:
     config = json.dumps({"startOnLoad": False, "theme": "base", "themeVariables": variables, "securityLevel": "strict",
                          "flowchart": natural, "sequence": natural, "er": natural, "state": natural})
     fallback_color = "#cccccc" if dark else "#555555"   # the plain-text fallback, readable on its own background
+    rtl_style = ""
+    if i18n.is_rtl():
+        # Arabic reads right to left, so left-to-right flowcharts are mirrored (LR -> RL), and every label takes the
+        # direction of its own first letter (an Arabic label right to left, an English one left to right).
+        code = re.sub(r"^(\s*(?:flowchart|graph)\s+)LR\b", r"\1RL", code, count=1, flags=re.M)
+        rtl_style = ".nodeLabel, .edgeLabel, .label, text { unicode-bidi: plaintext; }"   # a plain string: single braces
     page = f"""
 <style>body {{ margin: 0; background: {variables['background']}; }}
-#box svg {{ max-width: 100%; max-height: {height - 16}px; height: auto; }}</style>
+#box svg {{ max-width: 100%; max-height: {height - 16}px; height: auto; }} {rtl_style}</style>
 <div id="box" style="display:flex;justify-content:center"><pre class="mermaid">{html.escape(code)}</pre></div>
 <pre id="fallback" style="display:none;font-size:12px;color:{fallback_color};white-space:pre-wrap">{html.escape(code)}</pre>
 <script type="module">

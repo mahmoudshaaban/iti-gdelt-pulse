@@ -3,7 +3,7 @@
 # ../en/academy_specs.yaml. In Mermaid-Code nur die Labels in Anführungszeichen übersetzen.
 title: Anforderungen & spezifikationsgetriebene Entwicklung
 concept: Requirements Engineering
-lesson: "Die Spezifikation ist die Quelle der Wahrheit, nicht der Prompt. Menschen und KI-Coding-Agenten lesen die
+lesson: "Die Spezifikation ist die maßgebliche Quelle, nicht der Prompt. Menschen und KI-Coding-Agenten lesen die
   Spezifikation, planen, zerlegen den Plan in Tasks und bauen."
 goals_title: In dieser Lektion lernen Sie
 goals:
@@ -13,7 +13,7 @@ goals:
   - Warum Nachverfolgbarkeit und Änderungskontrolle ein Projekt ehrlich halten
   - "Warum KI-Coding-Agenten schriftliche Spezifikationen brauchen und wie GitHub Spec Kit und die BMAD Method sie organisieren"
   - "Wie diese Demo den Spec-Kit-Ablauf in 1-specs/ genutzt hat, von FR-01 bis zum neuesten Feature"
-time: "Etwa 40 Minuten. Einsteiger lesen den ersten Tab jedes Abschnitts; die tieferen Tabs später."
+time: "Etwa 40 Minuten. Einsteiger lesen den ersten Tab jedes Abschnitts; die vertiefenden Tabs lesen Sie später."
 
 # ----------------------------------------------------------------------------- diagrams
 diagrams:
@@ -23,16 +23,16 @@ diagrams:
       flowchart LR
         C["Verfassung<br/>constitution.md"] --> S["Spezifizieren<br/>spec.md"]
         S --> P["Planen<br/>plan.md"] --> T["Tasks<br/>tasks.md"] --> I["Umsetzen<br/>Code"]
-        I --> V["Prüfen<br/>Checks und Tests"]
+        I --> V["Prüfen<br/>Prüfungen und Tests"]
         V -.->|"traceability.md"| S
     caption: "Jeder Schritt hinterlässt eine Markdown-Datei, die Menschen und Agenten lesen. Der gestrichelte Pfeil ist die
-      Nachverfolgbarkeit: Jeder Check belegt eine Anforderung."
+      Nachverfolgbarkeit: Jede Prüfung belegt eine Anforderung."
     links:
       - {label: "Verfassung und Spec Kit", section: spec_kit}
       - {label: "Spezifizieren: User Stories", section: user_stories}
       - {label: "Plan und Tasks in dieser Demo", section: specs_in_demo}
       - {label: "Umsetzen: Coding-Agenten", page: academy_agents, section: coding_agents}
-      - {label: "Prüfen: Contract-Checks", page: academy_contracts, section: checks}
+      - {label: "Prüfen: Contract-Prüfungen", page: academy_contracts, section: checks}
       - {label: Nachverfolgbarkeit, section: traceability}
   re_cycle:
     title: Der Zyklus des Requirements Engineering
@@ -53,14 +53,14 @@ diagrams:
     code: |
       flowchart LR
         U["US-1<br/>User Story"] --> F["FR-19<br/>Anforderung"] --> T["T57<br/>Task"]
-        T --> C["domains.yaml<br/>30_gold.sql"] --> K["within_domain<br/>Contract-Check"]
+        T --> C["domains.yaml<br/>30_gold.sql"] --> K["within_domain<br/>Contract-Prüfung"]
         K --> P["Neueste Meldungen<br/>Unterkategorie-Chips"]
-    caption: "Von links nach rechts lesen, um den Code zu finden; von rechts nach links, wenn ein Check fehlschlägt, um zu
+    caption: "Von links nach rechts lesen, um den Code zu finden; von rechts nach links, wenn eine Prüfung fehlschlägt, um zu
       sehen, welches Versprechen gebrochen ist."
     links:
       - {label: "Die Story", section: user_stories}
       - {label: "Unterkategorien in der semantischen Schicht", page: academy_ontology, section: semantic_layer}
-      - {label: "Der Check", page: academy_contracts, section: checks}
+      - {label: "Die Prüfung", page: academy_contracts, section: checks}
       - {label: "Live verfolgen", section: specs_in_demo}
   bmad:
     title: "Die BMAD Method als Team von KI-Agenten"
@@ -73,7 +73,7 @@ diagrams:
         AR --> SM["Scrum Master oder PO<br/>Epics und Stories"]
         SM --> DEV["Entwickler<br/>Code und Tests"] --> QA["QA<br/>Review"]
         QA -.->|"Korrekturen"| DEV
-    caption: "Jede Persona besitzt ein Artefakt und gibt es an die nächste weiter. Kleine Änderungen können direkt zum
+    caption: "Jede Persona verantwortet ein Artefakt und gibt es an die nächste weiter. Kleine Änderungen können direkt zum
       Entwickler springen."
     links:
       - {label: "Die BMAD Method", section: bmad}
@@ -88,7 +88,7 @@ tables:
     rows:
       - [Funktional, "Was tut das System?", "Jeden Artikel in Nachrichten-Domänen einordnen (FR-07)", "gold.dim_domain.matches_semantics besteht"]
       - [Funktional, "Was tut das System?", "Neueste Meldung zuerst zeigen, gefiltert nach Kategorie (FR-10)", "tests/test_app.py klickt auf Economy"]
-      - [Nicht-funktional, "Wie gut, wie schnell, wie sicher?", "Ein kompletter Build dauert unter 30 Sekunden (NFR-02)", "Einen frischen Build stoppen"]
+      - [Nicht-funktional, "Wie gut, wie schnell, wie sicher?", "Ein kompletter Build dauert unter 30 Sekunden (NFR-02)", "Dauer eines frischen Builds messen"]
       - [Nicht-funktional, "Wie gut, wie schnell, wie sicher?", "Agenten lesen nur Gold (NFR-05)", "guard_sql lehnt silver.* und DELETE ab"]
       - [Nicht-funktional, "Wie gut, wie schnell, wie sicher?", "Standardmäßig offline und kostenlos (NFR-03)", "Ohne Netzwerk bauen"]
     caption: "Auch eine nicht-funktionale Anforderung ist testbar. Wenn Sie sie nicht testen können, ist sie ein Wunsch, keine
@@ -112,12 +112,12 @@ tables:
       - [Form, "Ein Chat mit einem Agenten", "Ein Befehlsablauf, wenige Markdown-Dateien pro Feature", "Ein agiles Team aus KI-Personas mit Übergaben"]
       - [Hauptartefakte, "Keine, nur der Chat", "Verfassung, Spezifikation, Plan, Tasks", "Brief, PRD, UX-Spezifikation, Architektur, Epics und Stories"]
       - [Rollen, "Sie und ein Agent", "Sie und ein Coding-Agent, Schritt für Schritt", "Analyst, PM, UX, Architekt, PO oder Scrum Master, Entwickler, QA"]
-      - [Zeremonie, Keine, Leicht, "Mittel bis schwer (es gibt eine Schnellspur für kleine Änderungen)"]
+      - [Prozessaufwand, Kein, Leicht, "Mittel bis schwer (es gibt eine Schnellspur für kleine Änderungen)"]
       - [Ideal für, "Wegwerf-Prototypen", "Ein Produkt, Solo-Entwickler oder kleines Team, das Features ergänzt", "Größere Vorhaben, bei denen sich mehrere Rollen vor dem Code einigen müssen"]
       - [Hauptrisiko, "Der Agent rät; nichts zu reviewen", "Die Spezifikation driftet, wenn niemand sie pflegt", "Overhead bei kleinen Änderungen"]
       - [Installation, "-", "uv tool install specify-cli", "npx bmad-method install"]
       - [In dieser Demo, "-", "Dateinamen und Ablauf von 1-specs/", "Rollen abgebildet in 1-specs/bmad-mapping.md"]
-    caption: "Beide machen die Spezifikation zur Quelle der Wahrheit. Sie unterscheiden sich in der Zeremonie, nicht im Prinzip."
+    caption: "Beide machen die Spezifikation zur maßgeblichen Quelle. Sie unterscheiden sich im Prozessaufwand, nicht im Prinzip."
 
 # ----------------------------------------------------------------------------- concept sections
 sections:
@@ -137,7 +137,7 @@ sections:
         - **Validierung**: den Nutzern vorlesen: „Haben Sie das gemeint?“
         - **Änderungskontrolle**: Wenn sich Bedarfe ändern, ändern Sie das Dokument bewusst, nicht aus Versehen.
 
-        In dieser Demo sind die Nutzer Analysten, Redakteure, Bereitschaftsingenieure und Studierende (Abschnitt 2 von `1-specs/spec.md`).
+        In dieser Demo sind die Nutzer Analysten, Redakteure, Engineers in Rufbereitschaft und Studierende (Abschnitt 2 von `1-specs/spec.md`).
       links:
         - {title: "Wikipedia: Requirements Engineering", url: "https://en.wikipedia.org/wiki/Requirements_engineering", kind: article}
         - {title: "Wikipedia: Anforderungserhebung", url: "https://en.wikipedia.org/wiki/Requirements_elicitation", kind: article}
@@ -147,7 +147,7 @@ sections:
         - **Interviews** mit jeder Nutzergruppe: „Welche Frage beantworten Sie jeden Montag, und woher kommen die Zahlen?“
         - **Beobachtung**: Sehen Sie zu, wie ein Redakteur das heutige Briefing von Hand baut; jedes Copy-Paste ist eine Anforderung.
         - **Data Discovery**: Profilieren Sie die Quelle, bevor Sie etwas versprechen. GDELT Events kann eine Technologie-Meldung
-          nicht von einer Wirtschaftsmeldung unterscheiden; nur der GKG-Feed hat Themen (siehe „Open questions“ in `spec.md`).
+          nicht von einer Wirtschaftsmeldung unterscheiden; nur der GKG-Feed hat Themes (siehe „Open questions“ in `spec.md`).
         - **Prototypen**: Ein grobes Dashboard bringt besseres Feedback als ein langes Dokument.
 
         Schreiben Sie jede Anforderung als einen Satz mit **ID** (FR-07), der **Anforderung** (was, nicht wie) und einem
@@ -159,7 +159,7 @@ sections:
       body: |
         Anforderungen scheitern auf vorhersehbare Weise: **Mehrdeutigkeit** („Echtzeit“ heißt für den einen Sekunden, für
         den anderen einen Tag), **Gold Plating** (Features, die niemand bestellt hat), **versteckte Stakeholder** (Security,
-        Recht, der Bereitschaftsingenieur) und **Scope Creep** (kleine Ergänzungen, die niemand prüft).
+        Recht, der Engineer in Rufbereitschaft) und **Scope Creep** (kleine Ergänzungen, die niemand prüft).
 
         Gegenmaßnahmen aus der Praxis:
         - ein **Glossar** oder eine semantische Schicht, damit ein Wort eine Bedeutung hat (hier `3-semantics/`);
@@ -263,10 +263,10 @@ sections:
         | Aktualität | Daten nicht älter als X | GDELT alle 15 Minuten, FR-22 Aktualisierung |
         | Sicherheit | Least Privilege, Read-only-Rollen | NFR-05, `guard_sql` |
         | Kosten | Free Tier, Zeilenlimits | NFR-03, NFR-04 (200 Zeilen) |
-        | Portabilität | dieselbe Logik auf zwei Engines | NFR-08, portables Check-SQL |
+        | Portabilität | dieselbe Logik auf zwei Engines | NFR-08, portables Prüf-SQL |
         | Wartbarkeit | lesbarer Code | NFR-07 |
 
-        Machen Sie jede NFR **messbar**: eine Zahl, eine Einheit und eine Bedingung („unter 30 s auf dem Sample, auf einem Laptop“).
+        Machen Sie jede NFR **messbar**: eine Zahl, eine Einheit und eine Bedingung („unter 30 s auf der Stichprobe, auf einem Laptop“).
       links:
         - {title: "Google SRE Book: Service Level Objectives", url: "https://sre.google/sre-book/service-level-objectives/", kind: book}
         - {title: "Wikipedia: ISO/IEC 9126 Softwarequalität", url: "https://en.wikipedia.org/wiki/ISO/IEC_9126", kind: article}
@@ -274,13 +274,13 @@ sections:
       body: |
         NFRs prägen die Architektur viel stärker als Features. „Unter 30 Sekunden“ und „kostenlos auf einem Laptop“ führten
         zu DuckDB und einem vollständigen Rebuild (Plan-Entscheidungen D1 und D13); „Agenten lesen nur“ führte zum
-        Tool-Harness mit Risikolabels (D9).
+        Werkzeug-Harness mit Risikostufen (D9).
 
         NFRs **widersprechen sich** oft: Aktualität gegen Kosten, Flexibilität gegen Sicherheit. Halten Sie den Kompromiss
         als Entscheidungsdokument mit den verworfenen Alternativen fest (genau das tut die Decisions-Tabelle in `plan.md`).
 
         In Produktion werden NFRs zu **SLOs** mit Error Budgets und Monitoring, und Daten-NFRs werden zu **Data-Contract-SLAs**
-        (Aktualität, Vollständigkeit). Eine NFR, die niemand misst, ist still kaputt.
+        (Aktualität, Vollständigkeit). Eine NFR, die niemand misst, ist unbemerkt kaputt.
       links:
         - {title: "Architecture Decision Records (ADR)", url: "https://adr.github.io/", kind: docs}
         - {title: "Google SRE Book (kostenlos online)", url: "https://sre.google/sre-book/table-of-contents/", kind: book}
@@ -299,7 +299,7 @@ sections:
 
         Sie beantwortet zwei tägliche Fragen:
         - **Von links nach rechts**: „Wo ist FR-19 umgesetzt?“
-        - **Von rechts nach links**: „Der Check `within_domain` ist fehlgeschlagen; welches Versprechen an den Nutzer ist gebrochen?“
+        - **Von rechts nach links**: „Die Prüfung `within_domain` ist fehlgeschlagen; welches Versprechen an den Nutzer ist gebrochen?“
 
         In dieser Demo stehen die Antworten in einer Tabelle, `1-specs/traceability.md`. Sie können jede Zeile unten live verfolgen.
       links:
@@ -310,10 +310,10 @@ sections:
         Eine Nachverfolgbarkeitsmatrix hat eine Zeile pro Anforderung und Spalten wie **umgesetzt in**, **belegt durch** und
         **wo Sie es sehen**. Halten Sie die Pflege günstig:
         - schreiben Sie die Anforderungs-ID in jeden Task (`T57 [FR-19]`), in Commit-Messages und in Testnamen;
-        - bevorzugen Sie automatische Nachweise (Contract-Check, Unit-Test) gegenüber „manuellem Review“;
+        - bevorzugen Sie automatische Nachweise (Contract-Prüfung, Unit-Test) gegenüber „manuellem Review“;
         - listen Sie die **Lücken** ehrlich auf: Eine komplett grüne Matrix hat oft niemand geprüft.
 
-        **Änderungskontrolle** hält die Matrix wahr: Eine geänderte Anforderung aktualisiert Spezifikation, Plan, Tasks und
+        **Änderungskontrolle** hält die Matrix korrekt: Eine geänderte Anforderung aktualisiert Spezifikation, Plan, Tasks und
         Matrix im selben Pull Request, und die Version der Spezifikation steigt (diese Demo ging von v2.0 auf v3.0).
       links:
         - {title: "Wikipedia: Änderungskontrolle", url: "https://en.wikipedia.org/wiki/Change_control", kind: article}
@@ -324,8 +324,8 @@ sections:
         wie Jira, Azure DevOps oder spezielle Requirements-Tools speichern die Verknüpfungen; die Idee funktioniert auch mit Markdown und IDs.
 
         Nachverfolgbarkeit lässt sich **maschinell prüfen**: Ein CI-Schritt kann fehlschlagen, wenn eine Anforderung keinen
-        Nachweis hat, ein Task eine unbekannte ID nennt oder ein Contract-Check in der Matrix fehlt. Diese Seite macht eine
-        kleine Version davon: Sie liest die Matrix, findet die genannten Checks und zeigt ihr Live-Ergebnis aus `meta.dq_results`.
+        Nachweis hat, ein Task eine unbekannte ID nennt oder eine Contract-Prüfung in der Matrix fehlt. Diese Seite macht eine
+        kleine Version davon: Sie liest die Matrix, findet die genannten Prüfungen und zeigt ihr Live-Ergebnis aus `meta.dq_results`.
 
         **Datenherkunft (Lineage)** ist Nachverfolgbarkeit für Daten: von einer Dashboard-Zahl zurück zur Quelldatei.
         Anforderungs-Nachverfolgbarkeit und Lineage zusammen beantworten „welches Versprechen, welche Tabelle, welche Datei“.
@@ -342,7 +342,7 @@ sections:
     summary: "Erst die Spezifikation schreiben; der Agent plant, zerlegt und baut daraus, und Sie prüfen Spezifikation und Tests."
     beginner:
       body: |
-        Einen KI-Agenten zu bitten „Bau mir eine News-App“ ist, als gäben Sie einem Handwerker einen Satz und die
+        Einen KI-Agenten zu bitten: „Bau mir eine News-App“, ist so, als gäben Sie einem Handwerker einen Satz und die
         Hausschlüssel. Der Agent füllt jede Lücke mit einer **Vermutung**, und Sie sehen die Vermutungen erst am Ende.
 
         **Spezifikationsgetriebene Entwicklung** dreht das um: Sie schreiben zuerst **was** und **warum** auf (die Spezifikation),
@@ -370,7 +370,7 @@ sections:
     advanced:
       body: |
         Offene Fragen, an denen die Branche noch arbeitet:
-        - **Spec Drift**: Der Code ändert sich, die Spezifikation nicht. Abhilfe: Nachverfolgbarkeits-Checks und
+        - **Spec Drift**: Der Code ändert sich, die Spezifikation nicht. Abhilfe: Nachverfolgbarkeitsprüfungen und
           Spezifikations-Updates als Teil der Definition of Done.
         - **Granularität**: Zu detailliert, und die Spezifikation wird Code in Prosa; zu vage, und der Agent rät wieder.
         - **Spezifikation als Quelle**: Manche Werkzeuge erzeugen Code neu aus der Spezifikation; die meisten Teams behandeln
@@ -427,7 +427,7 @@ sections:
 
         Grenzen: Es ist für ein Feature nach dem anderen in einem Repository gedacht. Teamübergreifende Programme brauchen
         mehr Rollen und Reviews; dort passt BMAD. Neuere Versionen bringen Erweiterungen (Bugfixing, Ideenbewertung) und
-        einen Konvergenz-Check zwischen Code und Spezifikation.
+        eine Konvergenzprüfung zwischen Code und Spezifikation.
       links:
         - {title: "GitHub Spec Kit Repository", url: "https://github.com/github/spec-kit", kind: repo}
     see_also:
@@ -472,7 +472,7 @@ sections:
         Product Ownerin, Amelia die Entwicklerin) und einer **Schnellspur**, die kleine, klare Änderungen direkt zum Build
         schickt. Testarchitektur ist ein optionales Modul.
 
-        Abwägungen: BMAD bringt starke Abstimmung und reiche Dokumente für große oder unscharfe Vorhaben, aber die Zeremonie
+        Abwägungen: BMAD bringt starke Abstimmung und umfangreiche Dokumente für große oder unscharfe Vorhaben, aber der Prozessaufwand
         kostet bei kleinen Änderungen Zeit und Tokens. Ein häufiges Muster: Planung im BMAD-Stil für ein neues Produkt, ein
         leichter Ablauf im Spec-Kit-Stil für jedes spätere Feature. Was auch immer Sie wählen: Halten Sie die Artefakte in git
         und reviewen Sie sie wie Code.
@@ -504,7 +504,7 @@ sections:
         1. **Spezifizieren**: Neue Anforderungen wurden an `spec.md` angehängt, jede mit einem Akzeptanztest;
         2. **Planen**: Entscheidungen wurden in `plan.md` ergänzt;
         3. **Tasks**: eine neue Phase in `tasks.md`, jeder Task mit seiner FR markiert;
-        4. **Umsetzen und prüfen**: Pipelines, Seiten und Contract-Checks;
+        4. **Umsetzen und prüfen**: Pipelines, Seiten und Contract-Prüfungen;
         5. **Verfolgen**: eine Zeile pro neuer FR in `traceability.md`.
 
         Beachten Sie: Alte Anforderungen wurden nicht neu nummeriert. IDs gelten für immer, damit Verweise in Code, Tests und Commits gültig bleiben.
@@ -517,7 +517,7 @@ sections:
           Das ist üblich; entscheidend ist, dass sie jetzt synchron gehalten werden.
         - Manche Tasks bleiben **offen** (zum Beispiel Databricks-Parität für die neuesten Features). Ein offener Task in der
           Liste ist nützlicher als eine stille Lücke.
-        - Die Matrix nennt **Contract-Checks per ID**; diese Seite verknüpft diese IDs mit den Ergebnissen des letzten Builds,
+        - Die Matrix nennt **Contract-Prüfungen per ID**; diese Seite verknüpft diese IDs mit den Ergebnissen des letzten Builds,
           eine kleine maschinelle Prüfung der Nachverfolgbarkeit.
 
         Übung für Teams: Fügen Sie einen CI-Schritt hinzu, der fehlschlägt, wenn eine FR in `spec.md` keine Zeile in `traceability.md` hat.
@@ -538,7 +538,7 @@ sorter:
   wrong: "Nicht ganz."
   items:
     - {text: "Der Feed zeigt die neueste Meldung zuerst.", answer: fr, why: "Es beschreibt, was das System für den Nutzer tut."}
-    - {text: "Ein kompletter Build aus dem Sample ist in unter 30 Sekunden fertig.", answer: nfr, why: "Es geht um Geschwindigkeit, eine Qualität (NFR-02)."}
+    - {text: "Ein kompletter Build aus der Stichprobe ist in unter 30 Sekunden fertig.", answer: nfr, why: "Es geht um Geschwindigkeit, eine Qualität (NFR-02)."}
     - {text: "Eine Agenten-Abfrage liefert höchstens 200 Zeilen.", answer: nfr, why: "Es begrenzt Kosten und Risiko, eine Qualität (NFR-04)."}
     - {text: "Ein Nutzer kann Meldungen nach Land filtern.", answer: fr, why: "Es ist ein Feature, das der Nutzer verwendet (FR-10)."}
     - {text: "Die App funktioniert ohne Netzwerk und ohne API-Key.", answer: nfr, why: "Es geht um Kosten und Verfügbarkeit (NFR-03)."}
@@ -570,7 +570,7 @@ demo:
   phases_caption: "Aus 1-specs/tasks.md gelesen: [x] = existiert heute, [ ] = noch offen. Offene Tasks sind ehrliche Lücken."
   bmad_title: "Dasselbe Projekt aus BMAD-Sicht"
   explorer_title: "Nachverfolgbarkeits-Explorer: einer Anforderung folgen"
-  explorer_intro: "Wählen Sie eine Anforderung und folgen Sie ihr zu Tasks, Dateien, Checks und der Stelle in der App, an der Sie sie sehen."
+  explorer_intro: "Wählen Sie eine Anforderung und folgen Sie ihr zu Tasks, Dateien, Prüfungen und der Stelle in der App, an der Sie sie sehen."
   requirement: Anforderung
   req_text: "Anforderung:"
   acceptance: "Akzeptanztest:"
@@ -579,8 +579,8 @@ demo:
   no_task: Kein Task nennt diese Anforderung.
   see_it: Wo Sie es sehen
   proven: Belegt durch
-  status_caption: "Live-Status der in der Matrix genannten Contract-Checks (meta.dq_results, letzter Build)."
-  col_check: Check
+  status_caption: "Live-Status der in der Matrix genannten Contract-Prüfungen (meta.dq_results, letzter Build)."
+  col_check: Prüfung
   col_result: Ergebnis
   col_bad: Fehlerhafte Zeilen
   pass: bestanden
@@ -591,7 +591,7 @@ demo:
 
 exercise:
   title: "Praxis: eine User Story mit Akzeptanzkriterien schreiben"
-  intro: "Wählen Sie ein Feature (oder erfinden Sie eines), füllen Sie die Felder aus und klicken Sie auf Prüfen. Die Seite
+  intro: "Wählen Sie ein Feature (oder erfinden Sie eines), füllen Sie die Felder aus und klicken Sie auf „Story prüfen“. Die Seite
     prüft Ihre Story wie ein sorgfältiger Kollege und gibt eine Zeile aus, die Sie in spec.md einfügen können."
   ideas_label: Feature-Idee
   ideas:
@@ -635,7 +635,7 @@ mistakes:
   - "Einem KI-Agenten einen Einzeiler für ein ganzes Feature geben. Ohne Spezifikation rät er, und Sie prüfen Vermutungen statt Entscheidungen."
   - "Anforderungen neu nummerieren. IDs gelten für immer; Verweise in Tasks, Tests und Commits würden auf das falsche Versprechen zeigen."
   - "Die Spezifikation driften lassen: Der Code ändert sich, die Spezifikation nicht. Aktualisieren Sie Spezifikation, Tasks und Nachverfolgbarkeit in derselben Änderung."
-  - "Einen schweren Prozess auf eine winzige Änderung anwenden. Passen Sie die Zeremonie dem Risiko an: Ein Tippfehler-Fix braucht kein PRD."
+  - "Einen schweren Prozess auf eine winzige Änderung anwenden. Passen Sie den Prozessaufwand dem Risiko an: Ein Tippfehler-Fix braucht kein PRD."
 
 quiz_title: Testen Sie sich
 quiz:
@@ -667,10 +667,10 @@ quiz:
     section: traceability
     options:
       - Personen mit Gehältern
-      - Jede Anforderung mit dem Code, der sie umsetzt, und dem Check oder Test, der sie belegt
+      - Jede Anforderung mit dem Code, der sie umsetzt, und der Prüfung oder dem Test, der sie belegt
       - Tabellen mit Indizes
     answer: 1
-    explain: "Von links nach rechts lesen, um den Code zu finden; von rechts nach links, wenn ein Check fehlschlägt, um das gebrochene Versprechen zu kennen."
+    explain: "Von links nach rechts lesen, um den Code zu finden; von rechts nach links, wenn eine Prüfung fehlschlägt, um das gebrochene Versprechen zu kennen."
   - question: Warum arbeiten KI-Coding-Agenten mit einer schriftlichen Spezifikation besser?
     section: spec_driven
     options:
@@ -694,7 +694,7 @@ quiz:
       - BMAD ist nur für Java
       - Spec Kit verwendet keine Spezifikationen
     answer: 0
-    explain: "Beide machen die Spezifikation zur Quelle der Wahrheit; sie unterscheiden sich in der Zeremonie. Diese Demo nutzt Spec-Kit-Namen mit BMAD-Rollen darüber."
+    explain: "Beide machen die Spezifikation zur maßgeblichen Quelle; sie unterscheiden sich im Prozessaufwand. Diese Demo nutzt Spec-Kit-Namen mit BMAD-Rollen darüber."
   - question: "Warum werden in BMAD das PRD und die Architektur in Story-Dateien geshardet?"
     section: bmad
     options:

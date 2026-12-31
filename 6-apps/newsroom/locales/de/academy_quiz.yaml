@@ -50,7 +50,7 @@ tabs:
   reading: Weiterlesen
 
 exam:
-  intro: "Die Fragen aller Akademie-Seiten an einem Ort. Behalten Sie alle Themen für die **Abschlussprüfung** oder wählen Sie ein Thema direkt nach dem Lesen seiner Seite."
+  intro: "Die Fragen aller Akademie-Seiten an einem Ort. Lassen Sie für die **Abschlussprüfung** alle Themen ausgewählt, oder wählen Sie direkt nach dem Lesen einer Seite nur deren Thema."
   none: Die Themenseiten haben noch keine Quizfragen. Kommen Sie nach dem Lesen der Akademie-Seiten zurück.
   topics: Themen
   summary: Ihr Ergebnis
@@ -58,21 +58,21 @@ exam:
   answered: Beantwortet
   percent: Ergebnis
   topic_score: "{topic}: {right} von {total} richtig"
-  all_correct: Alles richtig. Probieren Sie die Übungen oder erklären Sie eine Antwort einer Kollegin oder einem Kollegen.
+  all_correct: Alles richtig. Probieren Sie die Übungen oder erklären Sie einer Kollegin oder einem Kollegen eine Ihrer Antworten.
   review: Alles beantwortet. Lesen Sie die Erklärungen unter den roten Antworten, öffnen Sie die Seite des Themas erneut und versuchen Sie es noch einmal.
   reset: Neu beginnen
   review_these: "Wiederholen Sie dies vor dem nächsten Versuch:"
   privacy: Ihre Antworten bleiben in Ihrer Browser-Sitzung; nichts wird gespeichert.
 
 discussion:
-  intro: "Wählen Sie eine Frage für eine 5-minütige Diskussion zu zweit. Es gibt nicht die eine richtige Antwort: Begründen Sie Ihre mit einer Datei aus diesem Repository."
+  intro: "Wählen Sie eine Frage für eine 5-minütige Diskussion zu zweit. Es gibt nicht die eine richtige Antwort: Begründen Sie Ihre Antwort mit einer Datei aus diesem Repository."
   questions:
     - Der Analyst-Agent darf nur Gold lesen. Was würde kaputtgehen oder gefährlich werden, wenn er auch Bronze lesen dürfte?
     - GDELT zählt Berichterstattung, nicht die Wirklichkeit vor Ort. Wie sollte ein Dashboard das sagen, ohne Nutzer abzuschrecken?
     - Wann ist ein vollständiger Neuaufbau besser als inkrementelles Laden, und ab wann stimmt das nicht mehr?
     - Welche Entscheidungen in diesem Projekt würden Sie einem KI-Coding-Agenten überlassen, und welche muss ein Mensch prüfen? Warum?
-    - Die Nachverfolgbarkeitsmatrix hat ehrliche Lücken (FR-18 ist live noch nicht belegt). Ist eine komplett grüne Matrix vertrauenswürdiger oder weniger?
-    - 'Wo würden Sie die neue Regel "kein Artikel älter als 30 Tage im News Hub" festhalten: Spezifikation, Data Contract, SQL oder App? Begründen Sie es.'
+    - Die Nachverfolgbarkeitsmatrix hat ehrliche Lücken (FR-18 ist live noch nicht belegt). Ist eine komplett grüne Matrix mehr oder weniger vertrauenswürdig?
+    - 'Wo würden Sie die neue Regel „kein Artikel älter als 30 Tage im News Hub“ festhalten: Spezifikation, Data Contract, SQL oder App? Begründen Sie Ihre Wahl.'
     - Die Domänen in domains.yaml sind eine Taxonomie, die Klassen in ontology.yaml eine Ontologie. Was zeigen Sie einer Fachanwenderin zuerst, und warum?
     - Die Ausblick-Seite zeigt eine Prognose mit Konfidenzband. Wann nützt einer Redaktion ein breites Band mehr als eine scheinbar genaue Linie?
   comment_title: Kommentar oder Frage hinterlassen
@@ -141,13 +141,13 @@ glossary:
     - {term: Schema on Read, en: Schema on read, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "Erst speichern, Typen beim Lesen festlegen (Bronze)."}
     - {term: Schema on Write, en: Schema on write, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "Typen werden beim Schreiben erzwungen (Silber, Gold)."}
     - {term: Auto Loader, en: Auto Loader, page: academy_foundations, section: "batch_streaming", where: 7-platforms/databricks/pipeline/01_bronze.sql, meaning: "Streaming-Dateiaufnahme in Databricks: Jede neue Datei wird genau einmal gelesen, verfolgt über einen Checkpoint."}
-    - {term: Faktentabelle, en: Fact table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Eine Zeile pro Ereignis, das passiert ist, mit additiven Kennzahlen."}
-    - {term: Dimensionstabelle, en: Dimension table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Das Vokabular, nach dem Fakten aufgeschnitten werden: Land, Domäne, Ereignistyp."}
+    - {term: Faktentabelle, en: Fact table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Eine Zeile pro Vorgang, der stattgefunden hat, mit additiven Kennzahlen."}
+    - {term: Dimensionstabelle, en: Dimension table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Das Vokabular, nach dem Fakten aufgeschlüsselt werden: Land, Domäne, Ereignistyp."}
     - {term: Brückentabelle, en: Bridge table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Bildet eine n:m-Beziehung ab, eine Zeile pro Paar, damit Fakten nicht doppelt gezählt werden."}
     - {term: Additive Kennzahl, en: Additive measure, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "Eine Zahl, die sich auf jeder Ebene summieren lässt (Anzahlen, Summen). Durchschnitte werden zur Abfragezeit aus Summen berechnet."}
     - {term: Data Contract, en: Data contract, page: academy_contracts, section: "what_is_contract", where: 2-contracts/README.md, meaning: "Ein Versprechen über eine Tabelle: Spalten und Regeln, als YAML geschrieben und in SQL-Prüfungen übersetzt."}
     - {term: ODCS, en: ODCS, page: academy_contracts, section: "contract_anatomy", where: 2-contracts/README.md, meaning: "Open Data Contract Standard, das YAML-Format, dem unsere Data Contracts (vereinfacht) folgen."}
-    - {term: Datenqualitätsprüfung, en: Data quality check, page: academy_contracts, section: "checks", where: src/pulse/contracts/quality.py, meaning: "Eine SQL-Abfrage, die eine Zahl liefert, bad; 0 heißt bestanden. Aus den Data Contracts generiert."}
+    - {term: Datenqualitätsprüfung, en: Data quality check, page: academy_contracts, section: "checks", where: src/pulse/contracts/quality.py, meaning: "Eine SQL-Abfrage, die genau eine Zahl zurückgibt (bad); 0 bedeutet bestanden. Aus den Data Contracts generiert."}
     - {term: Expectation, en: Expectation, page: academy_contracts, section: "engines", where: 7-platforms/databricks/pipeline/02_silver.sql, meaning: "Eine Lakeflow-Regel, die beim Schreiben der Zeilen greift: warnen, Zeile verwerfen oder Update abbrechen."}
     - {term: Ontologie, en: Ontology, page: academy_ontology, section: "what_is_ontology", where: 3-semantics/ontology.yaml, meaning: "Ein Modell realer Dinge (Klassen) und ihrer Beziehungen zueinander."}
     - {term: Taxonomie, en: Taxonomy, page: academy_ontology, section: "taxonomy_vs_ontology", where: 3-semantics/domains.yaml, meaning: "Eine Hierarchie von Kategorien, vom Ober- zum Unterbegriff. Hier Domäne -> Unterkategorie, die Filter-Chips des Nachrichten-Feeds."}
@@ -157,13 +157,13 @@ glossary:
     - {term: Metric View, en: Metric view, page: academy_ontology, section: "metrics", where: 3-semantics/generated/metric_view.sql, meaning: "Eine Unity-Catalog-View, die Kennzahlformeln speichert; genutzt von AI/BI-Dashboards und Genie."}
     - {term: OWL / Turtle, en: OWL / Turtle, page: academy_ontology, section: "knowledge_graph", where: 3-semantics/generated/gdelt.ttl, meaning: "W3C-Standardsprache für Ontologien und ein lesbares Textformat, um sie zu schreiben."}
     - {term: CAMEO, en: CAMEO, page: academy_ontology, section: "ontology_in_demo", where: 3-semantics/ontology.yaml, meaning: "Codebuch der Ereignistypen in GDELT: 20 Hauptcodes in 4 Quad-Klassen."}
-    - {term: Agent, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "Ein Modell + ein Briefing + Werkzeuge, von einem Harness in einer Schleife ausgeführt, mit einem Budget an Runden."}
+    - {term: Agent, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "Ein Modell + ein Briefing + Werkzeuge, von einem Harness in einer Schleife ausgeführt, mit einem Rundenbudget."}
     - {term: Multi-Agent-System, en: Multi-agent system, page: academy_agents, section: "multi_agent", where: src/pulse/agents/team.py, meaning: "Mehrere Agenten mit getrennten Aufgaben. Ein Supervisor delegiert in sich geschlossene Aufgaben an Worker (Briefing -> Analyst)."}
-    - {term: Harness, en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "Der Code um das Modell, der Werkzeugaufrufe prüft und ausführt. Das Modell fragt; der Harness entscheidet."}
+    - {term: Ausführungsumgebung (Harness), en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "Der Code rund um das Modell, der Werkzeugaufrufe prüft und ausführt. Das Modell fragt; der Harness entscheidet."}
     - {term: Risikostufe eines Werkzeugs, en: Tool risk level, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "READ (ohne Nebenwirkungen), WRITE (nur Sandbox), EXTERNAL (ändert das echte System, braucht Freigabe)."}
     - {term: Mensch in der Schleife (Human in the Loop), en: Human in the loop, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "Ein Mensch genehmigt jede Aktion, die das echte System ändert. Die Standardantwort ist Nein."}
-    - {term: Leitplanke (Guardrail), en: Guardrail, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Eine Prüfung um das Modell, die unsichere Aktionen blockiert. guard_sql erlaubt nur ein lesendes SELECT auf gold."}
-    - {term: Prompt Injection, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Text in Daten, der dem Modell Anweisungen geben will. Hier als nicht vertrauenswürdige Daten eingezäunt."}
+    - {term: Leitplanke (Guardrail), en: Guardrail, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Eine Prüfung rund um das Modell, die unsichere Aktionen blockiert. guard_sql erlaubt nur ein lesendes SELECT auf gold."}
+    - {term: Prompt Injection, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Text in Daten, der dem Modell Anweisungen geben will. Hier als nicht vertrauenswürdige Daten abgeschirmt."}
     - {term: Minimalprinzip (Least Privilege), en: Least privilege, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/team.py, meaning: "Ein Agent bekommt nur die Werkzeuge, die seine Aufgabe braucht. Der Analyst hat kein WRITE- oder EXTERNAL-Werkzeug."}
     - {term: Eval, en: Eval, page: academy_agents, section: "safety_evals", where: 5-agents/evals/cases.yaml, meaning: "Ein Verhaltenstest für einen Agenten: aufgerufene und vermiedene Werkzeuge, Quellenangaben, Freigaben."}
     - {term: Chaos Engineering, en: Chaos engineering, page: academy_agents, section: "agents_in_demo", where: 8-ops/README.md, meaning: "Absichtlich etwas kaputt machen, an einem sicheren Ort, um zu beweisen, dass die Alarme funktionieren."}
@@ -180,7 +180,7 @@ glossary:
     - {term: Konfidenzband, en: Confidence band, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "Der Bereich um eine Prognose, in dem der echte Wert wahrscheinlich liegt (hier etwa 95 %). Er wird für spätere Wochen breiter."}
 
 reading:
-  intro: Primärquellen zu allem, was die Akademie lehrt, nach Niveau geordnet. Alle frei lesbar (meist auf Englisch).
+  intro: Primärquellen zu allem, was die Akademie lehrt. Alle frei lesbar.
   repo_title: Dieses Repository auf GitHub
   repo_why: jede Datei, die die Akademie zitiert
   kinds:

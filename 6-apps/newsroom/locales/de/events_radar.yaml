@@ -1,6 +1,6 @@
-# Seite „Ereignis-Radar“ (views/events_radar.py). Gleiche Schlüssel wie ../en/events_radar.yaml.
+# Seite „Ereignisradar“ (views/events_radar.py). Gleiche Schlüssel wie ../en/events_radar.yaml.
 # CAMEO-Ereignistypen und Quad-Klassen werden in semantics.yaml übersetzt, nicht hier.
-title: Ereignis-Radar
+title: Ereignisradar
 lesson_concept: Ontologie
 lesson: "Die Rohdaten sagen EventRootCode = 14, Menschen sagen „Protest“. Die Ontologie hält diese Bedeutung einmal fest (CAMEO-Wurzelcodes und Quad-Klassen), und jedes Diagramm hier nutzt ihre Formeln."
 scope_note: "Ereignisse (wer tat was mit wem, CAMEO-Codes) haben keine Nachrichtenkategorie, daher gelten hier nur Region, Land und Zeit."
@@ -11,7 +11,7 @@ day: Tag
 kpi:
   events: Ereignisse
   conflict: Konfliktanteil
-  goldstein: Durchschnitt Goldstein
+  goldstein: Durchschnittlicher Goldstein-Wert
   mentions: Erwähnungen in Artikeln
 types:
   title: Ereignistypen
@@ -25,7 +25,7 @@ conflict:
 by_region:
   title: Ereignisse pro Tag nach Region
 protest:
-  title: Protest-Radar
+  title: Protestradar
   axis: Protestereignisse
   none: Keine Proteste (CAMEO-Wurzelcode 14) im aktuellen Ausschnitt und Zeitraum.
   caption: Die 5 Länder mit den meisten Protestereignissen. Protest = CAMEO-Wurzelcode 14, definiert in 3-semantics/ontology.yaml.

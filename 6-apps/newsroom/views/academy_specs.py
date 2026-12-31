@@ -17,6 +17,7 @@ import pandas as pd
 import streamlit as st
 
 import academy
+import i18n
 import learning
 import queries
 from i18n import t, tl
@@ -165,7 +166,7 @@ def explorer(fr: pd.DataFrame, nfr: pd.DataFrame, tasks: pd.DataFrame, matrix: p
         return
     st.subheader(t(f"{NS}.demo.explorer_title"))
     st.markdown(t(f"{NS}.demo.explorer_intro"))
-    labels = {r[0]: f"{r[0]}  {r[1]}" for r in matrix.itertuples(index=False)}        # 'FR-19  Subcategories'
+    labels = {r[0]: i18n.bidi(f"{r[0]}  {r[1]}") for r in matrix.itertuples(index=False)}        # 'FR-19  Subcategories'
     req = st.selectbox(t(f"{NS}.demo.requirement"), list(labels), format_func=labels.get, key="specs_req")
     row = matrix[matrix.iloc[:, 0] == req].iloc[0]
     both = pd.concat([fr, nfr], ignore_index=True)

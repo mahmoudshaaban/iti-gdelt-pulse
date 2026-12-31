@@ -10,6 +10,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+import i18n
 import queries
 import ui
 from i18n import lang, t
@@ -89,7 +90,7 @@ if not failing.empty:
     for row in failing.sort_values(["severity", "id"]).itertuples():
         severity = t(f"data_trust.severity.{row.severity}")
         with st.container(border=True):
-            st.markdown(f":{'red' if row.severity == 'error' else 'orange'}-badge[{severity}] **{row.id}** "
+            st.markdown(f":{'red' if row.severity == 'error' else 'orange'}-badge[{severity}] **{i18n.bidi(row.id)}** "
                         f"· {t('data_trust.bad_rows', n=f'{row.bad:,}')}  \n{ui.md_escape(row.description)}")
             st.caption(t("data_trust.remedy", remedy=row.remedy))
 

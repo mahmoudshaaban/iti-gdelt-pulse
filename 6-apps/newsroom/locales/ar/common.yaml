@@ -2,7 +2,7 @@
 # Same keys as ../en/common.yaml (the English file is the reference and the fallback).
 app:
   name: مركز أخبار GDELT Pulse
-  tagline: أخبار العالم من GDELT، منظّفة ومُتحقَّق منها ومشروحة. DuckDB على جهازك.
+  tagline: أخبار العالم من GDELT، منظّفة ومُتحقَّق منها ومشروحة، وتعمل بـ DuckDB على جهازك.
   brand_title: ITI · معهد تكنولوجيا المعلومات
   brand_sub: جلسة هندسة البيانات الوكيلية (agentic) · GDELT Pulse، منتج بيانات تعليمي
   page_title: مركز أخبار GDELT Pulse · ITI
@@ -19,12 +19,12 @@ sidebar:
   refresh: جلب أحدث الأخبار
   refresh_help: ينزّل أحدث ملفات GDELT (تُنشر كل 15 دقيقة مجانًا) ويعيد بناء مستودع البيانات.
   refreshing: جارٍ تنزيل أحدث ملفات GDELT وإعادة البناء...
-  loaded: "تم تحميل {n} ملفات جديدة."
+  loaded: "عدد الملفات الجديدة المحمَّلة: {n}."
   agent_mode: وضع الوكيل
   offline: "دون اتصال: مخطِّط مبرمج مسبقًا، مجاني وقابل للتكرار."
   live_toggle: استخدام Claude (مباشر)
-  live_help: "إيقاف (الافتراضي): مخطِّط مبرمج مسبقًا يؤدي دور النموذج. مجاني ودون اتصال ونفس النتيجة في كل مرة. تشغيل: Claude يختار الأدوات. كل سؤال له تكلفة ويتطلب `ant auth login` أو ANTHROPIC_API_KEY."
-  live: "مباشر: Claude يقرر، والدفع لكل سؤال."
+  live_help: "إيقاف (الافتراضي): مخطِّط مبرمج مسبقًا يؤدي دور النموذج. مجاني ودون اتصال ويعطي النتيجة نفسها في كل مرة. تشغيل: يختار Claude الأدوات. كل سؤال له تكلفة ويتطلب `ant auth login` أو ANTHROPIC_API_KEY."
+  live: "مباشر: يقرر Claude، ويُدفع مقابل كل سؤال."
   public_note: "رابط العرض المشترك: هذا الجزء معطَّل. شغّل التطبيق على جهازك لتجربته (راجع README)."
 nav:
   news: الأخبار
@@ -40,7 +40,7 @@ nav:
   daily_briefing: الموجز اليومي
   chaos_ops: مختبر الفوضى + العمليات
   data_trust: الثقة في البيانات
-  academy_start: "ابدأ هنا: كيف بنيناه"
+  academy_start: "ابدأ من هنا: كيف بنينا المشروع"
   academy_foundations: أساسيات هندسة البيانات
   academy_ontology: الأنطولوجيا والنموذج الدلالي
   academy_contracts: عقود البيانات

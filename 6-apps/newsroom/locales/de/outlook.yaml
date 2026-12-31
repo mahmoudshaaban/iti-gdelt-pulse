@@ -21,10 +21,10 @@ trend:
 chart:
   y: Anteil an den Nachrichten
   week: Woche ab
-  actual: Tatsächlich
+  actual: Tatsächlicher Verlauf
   forecast: Prognose
-  low: Wahrscheinlich min.
-  high: Wahrscheinlich max.
+  low: Wahrscheinliches Minimum
+  high: Wahrscheinliches Maximum
   now: jetzt
 read:
   title: So lesen Sie dieses Diagramm
@@ -34,12 +34,12 @@ read:
     - "**Schattiertes Band**: der wahrscheinliche Bereich (etwa 95 % sicher). Ein breites Band heißt: weniger sicher."
     - "**Steigend** oder **abkühlend**: Die nächsten vier Wochen liegen voraussichtlich mindestens 10 % über oder unter den letzten vier Wochen. Sonst **stabil**."
 method:
-  title: "So funktioniert es: Holts gedämpfter Trend (erklärbar)"
+  title: "So funktioniert es: Holt-Verfahren mit gedämpftem Trend (erklärbar)"
   text: |
     Die Methode führt jede Woche zwei Zahlen: ein **Niveau** (wo der Anteil jetzt steht) und einen **Trend** (wie schnell er sich bewegt).
     Jede neue Woche verschiebt beide ein wenig: `level = alpha × this week + (1 − alpha) × what we expected`.
     Der Trend ist **gedämpft**: Er lässt Woche für Woche nach, denn kein Thema wächst ewig.
-    Das Band ist ±1,96 × der typische Fehler einer Woche und wird für spätere Wochen breiter.
+    Das Band beträgt ±1,96 × den typischen Fehler einer Woche und wird für spätere Wochen breiter.
 
     Einstellungen: alpha = {alpha} (wie schnell das Niveau neuen Wochen folgt), beta = {beta} (wie schnell sich die Steigung anpasst),
     phi = {phi} (wie schnell die Steigung abklingt). Ein Thema braucht mindestens {weeks} Wochen Verlauf.
@@ -61,16 +61,16 @@ play:
   pattern: Muster
   patterns:
     growing: Stetiges Wachstum
-    spike: Ausreißer-Woche
+    spike: Einwöchiger Ausreißer
     fading: Langsames Abklingen
   notes:
     growing: "Die Prognose steigt weiter, aber immer flacher: Die Dämpfung nimmt an, dass Wachstum nachlässt."
-    spike: "Eine laute Woche bewegt die Prognose kaum: Die Glättung behandelt einen Ausreißer als Rauschen, nicht als neuen Trend."
+    spike: "Eine auffällige Woche bewegt die Prognose kaum: Die Glättung behandelt einen Ausreißer als Rauschen, nicht als neuen Trend."
     fading: "Die Prognose fällt weiter, flacht aber ab: Kein Thema verschwindet ganz."
 empty:
   title: "Die Prognose wartet auf mehr Verlauf. Nichts ist kaputt: Eine Prognose braucht einige Wochen Vergangenheit, um ein Muster zu erkennen."
   progress: "Gesammelter Verlauf: {have} von {need} Wochen"
-  why: "Eine Prognose lernt aus der Vergangenheit. Mit weniger als **{need} Wochen** an Wochenanteilen könnte eine einzige volle Woche wie ein Trend aussehen. Deshalb zeigen wir lieber nichts als eine Vermutung. Der Spielplatz unten zeigt inzwischen, wie die Methode arbeitet."
+  why: "Eine Prognose lernt aus der Vergangenheit. Mit weniger als **{need} Wochen** an Wochenanteilen könnte eine einzige ereignisreiche Woche wie ein Trend aussehen. Deshalb zeigen wir lieber nichts als eine Vermutung. In der Zwischenzeit zeigt der interaktive Bereich unten, wie die Methode arbeitet."
   fix: "Für Maintainer: `python run.py history` lädt sechs Monate tägliche Themenzahlen; der nächste Build schreibt dann die Prognose."
 headline:
   rising: "In den nächsten {weeks} Wochen gewinnt voraussichtlich {topic} am meisten Aufmerksamkeit: von {now} auf {next} der Nachrichten ({change})."
@@ -82,7 +82,7 @@ cards:
   none_rising: Kein Thema steigt voraussichtlich um 10 % oder mehr.
   none_cooling: Kein Thema kühlt voraussichtlich um 10 % oder mehr ab.
   help: "{category}. Letzte 4 Wochen: {now} der Nachrichten. Nächste 4 Wochen (Prognose): {next}."
-  now_next: "jetzt {now} → bald {next}"
+  now_next: "jetzt {now} → demnächst {next}"
 closer:
   title: Ein Thema genauer ansehen
   pick: Thema

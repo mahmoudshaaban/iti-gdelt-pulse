@@ -28,6 +28,7 @@ import pandas as pd
 import streamlit as st
 
 import filters
+import i18n
 import queries
 import ui
 from i18n import date, name, t, tl
@@ -154,7 +155,9 @@ st.title(t("outlook.title"))
 ui.lesson(t("outlook.lesson.concept"), t("outlook.lesson.text"))
 intro()
 f = filters.bar(window=False, search=False, region=False, subtopics=False)
-level = "o.domain = ? AND o.subtopic <> 'All'" if f.domains else "o.subtopic = 'All'"
+# Subcategories always: the 7 big categories move slowly (they are averages), the stories are one level down.
+# "All" = every subcategory of every category; a chosen category = its own subcategories.
+level = "o.domain = ? AND o.subtopic <> 'All'" if f.domains else "o.subtopic <> 'All'"
 params = [f.domains[0]] if f.domains else []
 outlook = safe_run(f"""
     SELECT o.domain, o.subtopic, o.weeks, o.recent_share, o.next_share, o.change_pct, o.trend
@@ -202,7 +205,7 @@ for kind, rows in [("rising", outlook[outlook.trend == "rising"].head(4)),
         continue
     cols = st.columns(4, border=True)
     for col, r in zip(cols, rows.itertuples(), strict=False):
-        col.metric(r.topic, f"{r.next_share:.1%}", f"{r.change_pct:+.0f}%",
+        col.metric(r.topic, f"{r.next_share:.1%}", i18n.bidi(f"{r.change_pct:+.0f}%"),
                    help=t("outlook.cards.help", category=r.category, now=f"{r.recent_share:.1%}", next=f"{r.next_share:.1%}"))
         col.caption(t("outlook.cards.now_next", now=f"{r.recent_share:.1%}", next=f"{r.next_share:.1%}"))
 

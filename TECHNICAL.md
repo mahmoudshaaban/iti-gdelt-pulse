@@ -352,7 +352,7 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 426 passed, about 75 s, offline (344 are translation and link checks)
+.venv/bin/python -m pytest tests -q                  # 430 passed, about 95 s, offline (347 are translation and link checks)
 .venv/bin/python run.py evals                         # 26/26, a few seconds, offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
 .venv/bin/python -m mypy src                          # no issues in 27 source files
@@ -360,9 +360,10 @@ With a virtual environment in `.venv/` (`python -m venv .venv`), the commands be
 
 | Test file | Tests | Covers |
 |---|---|---|
-| `tests/test_pipeline.py` | 11 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
-| `tests/test_agents.py` | 34 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved |
-| `tests/test_app.py` | 23 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
+| `tests/test_pipeline.py` | 16 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
+| `tests/test_agents.py` | 37 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved |
+| `tests/test_app.py` | 30 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
+| `tests/test_i18n.py` | 347 | the same keys, placeholders and quiz answers in en/ar/de; calendar formats; Academy sections, https links, cross-references and diagram links resolve; every page renders in the three languages with no raw key; language, theme and reading level survive a page change |
 
 Run all of these before you commit. Add a test for new code and an eval case for new agent behaviour.
 

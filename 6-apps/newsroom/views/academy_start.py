@@ -24,6 +24,7 @@ import streamlit as st
 import yaml
 
 import academy
+import i18n
 import learning
 import ui
 from i18n import is_rtl, t, tl, tl_dict
@@ -143,7 +144,7 @@ ui.mermaid(roadmap_code(), height=640)
 st.caption(t(f"{NS}.roadmap_cards"))
 for number, (page, key, _, icon) in enumerate(LESSONS, 1):
     sections = sections_of(page)
-    with st.expander(f"{number} · {t(f'{NS}.path.{key}.title')}", icon=icon):
+    with st.expander(i18n.bidi(f"{number} · {t(f'{NS}.path.{key}.title')}"), icon=icon):
         if not sections:
             st.caption(t(f"{NS}.roadmap_empty"))
         cols = st.columns(2)

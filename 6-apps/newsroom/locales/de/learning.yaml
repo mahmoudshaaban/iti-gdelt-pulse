@@ -4,7 +4,8 @@ levels:
   intermediate: Fortgeschritten
   advanced: Experte
 my_level: Mein Niveau
-my_level_help: Jeder Abschnitt öffnet zuerst auf diesem Niveau. Innerhalb eines Abschnitts können Sie jederzeit den Tab wechseln.
+my_level_help: Wählen Sie die gewünschte Tiefe. Jeder Abschnitt auf allen Akademie-Seiten öffnet auf diesem Niveau; Sie können es hier oder in der Seitenleiste jederzeit ändern.
+now_reading: "Die Abschnitte öffnen auf dem Niveau **{level}** (der Tab ist mit ✓ markiert). Die anderen Niveaus sind in jedem Abschnitt nur einen Klick entfernt."
 learn_more: Weiterlernen
 go_deeper: "Tiefer einsteigen: {level}"
 related: "Verwandte Konzepte: Folgen Sie einem Link, um zu sehen, wo dieses Konzept noch verwendet wird"

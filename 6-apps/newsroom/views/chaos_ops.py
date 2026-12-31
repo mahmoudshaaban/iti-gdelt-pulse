@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+import i18n
 import queries
 import ui
 from i18n import lang, t
@@ -50,7 +51,7 @@ def status_line() -> None:
 
 def fault_label(key: str) -> str:
     """'corrupt_zip: Cut the zip file in half...' in the reader's language (chaos.FAULTS keeps the English text)."""
-    return f"{key}: {t(f'chaos_ops.faults.{key}')}"
+    return i18n.bidi(f"{key}: {t(f'chaos_ops.faults.{key}')}")
 
 
 # ----------------------------------------------------------------------------- page header

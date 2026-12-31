@@ -19,7 +19,7 @@ task_help: >-
   Folgt der Region in der Filterleiste der Nachrichtenseiten (standardmäßig Welt). Ändern Sie den Text, um das Briefing
   anzupassen. Er bleibt auf Englisch, weil der Offline-Planer Englisch liest.
 run: Briefing schreiben
-running: Delegiert Fragen an den Analysten...
+running: Fragen werden an den Analysten delegiert ...
 error: "Der Briefing-Agent konnte nicht ausgeführt werden: {err}"
 delegated: "Der Supervisor hat {n} Frage(n) an den Analysten delegiert."
 files: "In sandbox/ gespeicherte Briefings ({n})"

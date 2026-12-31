@@ -99,7 +99,7 @@ iti-gdelt-pulse/
 ├── src/pulse/      the engine: Python package used by both platforms, one subpackage per layer:
 │                     core/ contracts/ semantics/ pipelines/ agents/ apps/ platforms/ ops/
 ├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
-├── tests/          426 offline unit, UI and translation tests
+├── tests/          430 offline unit, UI and translation tests
 ├── sandbox/        the only folder agents may write to (git-ignored)
 ├── run.py          one entry point for every command
 └── databricks.yml  the Databricks bundle (root = this folder)
@@ -322,7 +322,7 @@ Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/
 
 | What | How | Result |
 |---|---|---|
-| Unit and UI tests | `python -m pytest tests -q` | 426 passed (37 agents, 30 app, 344 translations and links, 15 pipeline), about 75 s |
+| Unit and UI tests | `python -m pytest tests -q` | 430 passed (37 agents, 30 app, 347 translations and links, 16 pipeline), about 95 s |
 | Agent behaviour evals | `python run.py evals` | 26/26 pass (18 agent cases, 8 SQL-guard cases) |
 | Data contracts | `python run.py build` | 137/137 checks pass on the sample |
 | Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 137/137 again |

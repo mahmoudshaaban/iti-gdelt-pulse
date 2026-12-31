@@ -141,7 +141,7 @@ else:
 
 # ----------------------------------------------------------------------------- evidence: every event links to its article
 st.subheader(t("events_radar.evidence.title"))
-type_labels = {c: f"{c} {cameo_label(c)}" for c in CAMEO_EN}     # built during the run (see filters.bar)
+type_labels = {c: i18n.bidi(f"{c} {cameo_label(c)}") for c in CAMEO_EN}     # built during the run (see filters.bar)
 pick = st.multiselect(t("events_radar.evidence.types"), list(CAMEO_EN), format_func=type_labels.get,
                       key="er_types", placeholder=t("events_radar.evidence.all_types"))
 type_clause = f"AND e.event_root_code IN ({queries.marks(pick)})" if pick else ""

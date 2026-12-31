@@ -79,14 +79,14 @@ with right:
             change = (r.today / r.before - 1) * 100 if r.before else None      # no day before: no arrow
             if change is None or abs(change) < 3:                              # under 3%: call it steady
                 arrow = "&#9644;"                                              # a flat bar
-            else:
-                arrow = ("&#9650; " if change > 0 else "&#9660; ") + f"{abs(change):.0f}%"   # up or down triangle
+            else:                                                              # up or down triangle, one LTR unit in Arabic
+                arrow = i18n.bidi(("▲ " if change > 0 else "▼ ") + f"{abs(change):.0f}%")
             color = ui.DOMAIN_COLORS.get(r.domain, ui.NEUTRAL)
             # One row per category: coloured dot + name on one side, count and arrow on the other (flex works in RTL too).
             rows.append(f"<div style='display:flex;justify-content:space-between;gap:.5rem;padding:.15rem 0;"
                         f"border-bottom:1px solid {ui.QUIET_LINE}'>"
                         f"<span><span style='color:{color}'>&#9679;</span> {html.escape(ui.domain_label(r.domain))}</span>"
-                        f"<span style='white-space:nowrap'>{int(r.today):,} "
+                        f"<span style='white-space:nowrap'>{i18n.bidi(f'{int(r.today):,}')} "
                         f"<span style='opacity:.65'>{arrow}</span></span></div>")
         st.markdown(f"<div style='font-size:.85rem'>{''.join(rows)}</div>", unsafe_allow_html=True)
         st.caption(t("feed.pulse.caption", day=i18n.date(pulse.day[0], "day")))
@@ -110,7 +110,7 @@ with right:
     for i, r in enumerate(hot.itertuples()):
         lift = (r.now_share / r.before_share - 1) * 100
         # Button text: the subtopic and how much more (or less) of the news it gets. Click = read those stories.
-        label = f"{i18n.name('subtopic', r.subtopic)}  {'▲' if lift >= 0 else '▼'} {abs(lift):.0f}%"
+        label = i18n.bidi(f"{i18n.name('subtopic', r.subtopic)}  {'▲' if lift >= 0 else '▼'} {abs(lift):.0f}%")
         tip = t("feed.trending.help", domain=ui.domain_label(r.domain), now=f"{r.now_share:.1%}", before=f"{r.before_share:.1%}")
         if st.button(label, key=f"hot-{i}-{epoch}", width="stretch", help=tip, icon=":material/trending_up:"):
             filters.set_filter(domain=r.domain, sub=r.subtopic)

@@ -2,7 +2,7 @@
 # أسئلة الاختبار نفسها ليست هنا: كل صفحة موضوع تحتفظ بأسئلتها (academy_foundations.yaml -> quiz ...).
 # لا تترجم: معرّفات المخطط في Mermaid، وpage وsection وwhere وurl وkind وlevel.
 
-title: اختبار ونقاش
+title: اختبار قصير ونقاش
 concept: اختبر نفسك
 lesson: اختبر معلوماتك، وناقش زملاءك، ثم جرّب تمرينًا على نسختك الخاصة من المستودع.
 
@@ -24,7 +24,7 @@ diagrams:
             C1[عقد بصيغة YAML]
             C2[فحوص SQL مولَّدة]
           A[هندسة البيانات الوكيلية]
-            A1[الأدوات ومستويات الخطورة]
+            A1[الأدوات ومستويات المخاطرة]
             A2[الإنسان في الحلقة]
             A3[فريق متعدد الوكلاء]
           S[المتطلبات والمواصفات]
@@ -38,7 +38,7 @@ diagrams:
       - {label: التصنيف الهرمي مقابل الأنطولوجيا, page: academy_ontology, section: taxonomy_vs_ontology}
       - {label: مقاييس تُعرَّف مرة واحدة, page: academy_ontology, section: metrics}
       - {label: فحوص SQL مولَّدة, page: academy_contracts, section: checks}
-      - {label: الأدوات ومستويات الخطورة, page: academy_agents, section: tools_and_risk}
+      - {label: الأدوات ومستويات المخاطرة, page: academy_agents, section: tools_and_risk}
       - {label: فريق متعدد الوكلاء, page: academy_agents, section: multi_agent}
       - {label: Spec Kit وBMAD, page: academy_specs, section: spec_kit}
 
@@ -103,7 +103,7 @@ exercises:
       level: intermediate
       steps:
         - على حاسوبك، شغّل python run.py chaos schema_drift.
-        - جد الفحص الفاشل في صفحة ثقة البيانات، واقرأ طريقة علاجه ودليل التشغيل (runbook) الخاص به.
+        - جد الفحص الفاشل في صفحة الثقة في البيانات، واقرأ طريقة علاجه ودليل التشغيل (runbook) الخاص به.
         - شغّل python run.py triage، وارفض مرة ووافق مرة. قارن مستودع البيانات بعد كل إجابة.
     - title: اكتب حالة تقييم (eval)
       level: intermediate
@@ -115,7 +115,7 @@ exercises:
       steps:
         - "اكتب قصة مستخدم لمحرر في غرفة أخبار: بصفتي <الدور>، أريد <الهدف>، حتى <الفائدة>."
         - حوّلها إلى متطلب له معرّف ومعياران للقبول يستطيع أي شخص التحقق منهما.
-        - قرّر، كما في BMAD Method، أي شخصية تكتبها (المحلل، مدير المنتج) ومن يراجعها.
+        - قرّر، كما في طريقة BMAD، أي شخصية تكتبها (المحلل، مدير المنتج) ومن يراجعها.
     - title: انقل فحصًا واحدًا إلى Databricks
       level: advanced
       steps:
@@ -125,7 +125,7 @@ exercises:
 glossary:
   search: ابحث في المسرد
   placeholder: مثل bridge، أو عدم التأثر بالتكرار، أو حاجز أمان
-  count: "{n} من {total} مصطلحًا"
+  count: "المصطلحات: {n} من {total}"
   # term = المصطلح بالعربية، en = المصطلح الإنجليزي (لا يُترجم)، where = مسار في المستودع (لا يُترجم)
   terms:
     - {term: هندسة البيانات, en: Data engineering, page: academy_foundations, section: "what_is_de", where: 4-pipelines/README.md, meaning: "بناء خطوط المعالجة وتشغيلها لتحويل البيانات الخام إلى جداول موثوقة يعتمد عليها الناس والوكلاء."}
@@ -157,30 +157,30 @@ glossary:
     - {term: عرض المقاييس, en: Metric view, page: academy_ontology, section: "metrics", where: 3-semantics/generated/metric_view.sql, meaning: "عرض في Unity Catalog يخزّن معادلات المقاييس، وتستخدمه لوحات AI/BI وGenie."}
     - {term: OWL / Turtle, en: OWL / Turtle, page: academy_ontology, section: "knowledge_graph", where: 3-semantics/generated/gdelt.ttl, meaning: "لغة W3C القياسية للأنطولوجيات، وصيغة نصية مقروءة لكتابتها."}
     - {term: CAMEO, en: CAMEO, page: academy_ontology, section: "ontology_in_demo", where: 3-semantics/ontology.yaml, meaning: "دليل رموز أنواع الأحداث الذي يستخدمه GDELT: 20 رمزًا جذريًا في 4 فئات رئيسية."}
-    - {term: وكيل, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "نموذج + تعليمات + أدوات، يشغّلها إطار التشغيل في حلقة، بميزانية محددة من الأدوار."}
+    - {term: وكيل, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "نموذج + تعليمات + أدوات، يشغّلها الإطار المشغِّل في حلقة، بميزانية دورات (turn budget)."}
     - {term: نظام متعدد الوكلاء, en: Multi-agent system, page: academy_agents, section: "multi_agent", where: src/pulse/agents/team.py, meaning: "عدة وكلاء لكل منهم مهمة منفصلة. يفوّض وكيل مشرف مهامَّ مستقلة إلى وكلاء منفذين (الموجز -> المحلل)."}
-    - {term: إطار التشغيل, en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "الشيفرة المحيطة بالنموذج التي تفحص استدعاءات الأدوات وتنفذها. النموذج يطلب، وإطار التشغيل يقرر."}
-    - {term: مستوى خطورة الأداة, en: Tool risk level, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "READ (بلا آثار جانبية)، WRITE (في بيئة معزولة فقط)، EXTERNAL (يغيّر النظام الحقيقي ويحتاج إلى موافقة)."}
+    - {term: الإطار المشغِّل, en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "الكود المحيط بالنموذج الذي يفحص استدعاءات الأدوات وينفذها. النموذج يطلب، والإطار المشغِّل يقرر."}
+    - {term: مستوى مخاطرة الأداة, en: Tool risk level, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "READ (بلا آثار جانبية)، WRITE (داخل sandbox فقط)، EXTERNAL (يغيّر النظام الحقيقي ويحتاج إلى موافقة)."}
     - {term: الإنسان في الحلقة, en: Human in the loop, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "يوافق شخص على أي إجراء يغيّر النظام الحقيقي. الإجابة الافتراضية هي الرفض."}
     - {term: حاجز أمان, en: Guardrail, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "فحص حول النموذج يمنع الإجراءات غير الآمنة. يسمح guard_sql باستعلام SELECT واحد للقراءة فقط على gold."}
-    - {term: حقن التعليمات, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "نص داخل البيانات يحاول إعطاء النموذج تعليمات. يُحاط هنا بعلامات تجعله بيانات غير موثوقة."}
-    - {term: الحد الأدنى من الصلاحيات, en: Least privilege, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/team.py, meaning: "امنح الوكيل الأدوات التي تحتاجها مهمته فقط. ليس لدى المحلل أي أداة WRITE أو EXTERNAL."}
+    - {term: حقن الأوامر, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "نص داخل البيانات يحاول إعطاء النموذج تعليمات. يُسيَّج هنا (fenced) كبيانات غير موثوقة."}
+    - {term: أقل الصلاحيات, en: Least privilege, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/team.py, meaning: "امنح الوكيل الأدوات التي تحتاجها مهمته فقط. ليس لدى المحلل أي أداة WRITE أو EXTERNAL."}
     - {term: تقييم (eval), en: Eval, page: academy_agents, section: "safety_evals", where: 5-agents/evals/cases.yaml, meaning: "اختبار لسلوك الوكيل: الأدوات التي استدعاها، والأدوات التي تجنبها، والمصادر، والموافقات."}
     - {term: هندسة الفوضى, en: Chaos engineering, page: academy_agents, section: "agents_in_demo", where: 8-ops/README.md, meaning: "كسر الأشياء عمدًا في مكان آمن لإثبات أن أجهزة الإنذار تعمل."}
     - {term: دليل التشغيل, en: Runbook, page: academy_contracts, section: "contracts_and_agents", where: 8-ops/runbooks/corrupt_file.md, meaning: "إجراء مكتوب قصير لإنذار واحد: العَرَض، السبب، التأكيد، الإصلاح، التحقق."}
     - {term: هندسة المتطلبات, en: Requirements engineering, page: academy_specs, section: "requirements_basics", where: 1-specs/spec.md, meaning: "اكتشاف ما يجب أن يفعله النظام وكتابته والتحقق منه، قبل تقرير طريقة بنائه."}
     - {term: قصة مستخدم, en: User story, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "حاجة تُروى من جهة المستخدم: بصفتي <الدور>، أريد <الهدف>، حتى <الفائدة>."}
     - {term: معايير القبول, en: Acceptance criteria, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "الفحوص التي تحدد متى يتحقق المتطلب. يستطيع أي شخص تشغيلها."}
-    - {term: التطوير الموجَّه بالمواصفات, en: Spec-driven development, page: academy_specs, section: "spec_driven", where: 1-specs/README.md, meaning: "المواصفة هي مصدر الحقيقة: تأتي المواصفة والخطة والمهام أولًا، ثم تتبعها الشيفرة والاختبارات وتُرَدّ إليها."}
+    - {term: التطوير الموجَّه بالمواصفات, en: Spec-driven development, page: academy_specs, section: "spec_driven", where: 1-specs/README.md, meaning: "المواصفة هي مصدر الحقيقة: تأتي المواصفة والخطة والمهام أولًا، ثم يتبعها الكود والاختبارات ويُرَدّان إليها."}
     - {term: الدستور, en: Constitution, page: academy_specs, section: "spec_kit", where: 1-specs/constitution.md, meaning: "القواعد القليلة التي يجب أن تلتزم بها كل ميزة؛ لا تتغير إلا نادرًا وعن قصد."}
     - {term: Spec Kit, en: Spec Kit, page: academy_specs, section: "spec_kit", where: 1-specs/README.md, meaning: "مجموعة أدوات GitHub للتطوير الموجَّه بالمواصفات: constitution وspecify وplan وtasks وimplement."}
-    - {term: BMAD Method, en: BMAD Method, page: academy_specs, section: "bmad", where: 1-specs/bmad-mapping.md, meaning: "التطوير الموجَّه بالمواصفات كفريق رشيق من شخصيات ذكاء اصطناعي (محلل، مدير منتج، معماري...) يسلّم بعضها لبعض."}
-    - {term: قابلية التتبع, en: Traceability, page: academy_specs, section: "traceability", where: 1-specs/traceability.md, meaning: "تتبع كل متطلب إلى الشيفرة التي تنفذه وإلى الفحص أو الاختبار الذي يثبته. تسجّل ذلك مصفوفة التتبع."}
+    - {term: طريقة BMAD, en: BMAD Method, page: academy_specs, section: "bmad", where: 1-specs/bmad-mapping.md, meaning: "التطوير الموجَّه بالمواصفات كفريق رشيق من شخصيات ذكاء اصطناعي (محلل، مدير منتج، معماري...) يسلّم بعضها لبعض."}
+    - {term: قابلية التتبع, en: Traceability, page: academy_specs, section: "traceability", where: 1-specs/traceability.md, meaning: "تتبع كل متطلب إلى الكود الذي ينفذه وإلى الفحص أو الاختبار الذي يثبته. تسجّل ذلك مصفوفة التتبع."}
     - {term: توقع, en: Forecast, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "تقدير للقيم المستقبلية من البيانات السابقة. تتوقع صفحة النظرة المستقبلية الحصة الأسبوعية لكل موضوع لـ 4 أسابيع قادمة (طريقة Holt)."}
     - {term: نطاق الثقة, en: Confidence band, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "المدى حول التوقع الذي يُرجَّح أن تقع فيه القيمة الحقيقية (هنا نحو 95%). يتسع كلما ابتعدت الأسابيع."}
 
 reading:
-  intro: المصادر الأصلية لكل ما تعلّمه الأكاديمية، مرتبة حسب المستوى. كلها مجانية القراءة (أغلبها بالإنجليزية).
+  intro: المصادر الأصلية لكل ما تعلّمه الأكاديمية. كلها مجانية القراءة.
   repo_title: هذا المستودع على GitHub
   repo_why: كل ملف تقتبس منه الأكاديمية
   kinds:
@@ -190,7 +190,7 @@ reading:
     course: دورة تدريبية
     book: كتاب
     paper: ورقة بحثية
-    repo: مستودع شيفرة
+    repo: مستودع كود
     tool: أداة
   items:                   # url بيانات: لا يتغير بين اللغات
     - {title: GitHub Spec Kit, url: "https://github.com/github/spec-kit", kind: repo, level: intermediate, why: "مسار التطوير الموجَّه بالمواصفات الذي يتبعه هذا المستودع"}

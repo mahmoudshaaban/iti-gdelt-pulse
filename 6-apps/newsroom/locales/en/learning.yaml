@@ -4,7 +4,8 @@ levels:
   intermediate: Intermediate
   advanced: Advanced
 my_level: My level
-my_level_help: Every section opens at this level first. You can always switch tabs inside a section.
+my_level_help: Pick the depth you want. Every section on every Academy page opens at this level, and you can change it here or in the sidebar at any time.
+now_reading: "Sections open at **{level}** (its tab is marked ✓). Other levels stay one click away in each section."
 learn_more: Learn more
 go_deeper: "Go deeper: {level}"
 related: "Connected ideas: follow a link to see how this concept is used elsewhere"

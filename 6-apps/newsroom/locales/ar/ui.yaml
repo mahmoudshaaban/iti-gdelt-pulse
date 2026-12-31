@@ -14,7 +14,7 @@ chips:
   tone: "النبرة من {lo} إلى {hi}"
 time:
   utc: "{time} UTC"
-  exact: "نُشر {when} UTC (وقت دفعة GDELT)"
+  exact: "نُشر في {when} بتوقيت UTC (وقت دفعة GDELT)"
 card:
   open: يفتح المقال الأصلي في علامة تبويب جديدة
   outlets: "وسائل إعلام أخرى: {n}"
@@ -31,7 +31,7 @@ table:
   link: الرابط
 trace:
   no_answer: (لا توجد إجابة)
-  title: "مسار الوكيل · استدعاءات الأدوات: {n} · {llm}"
+  title: "مسار تنفيذ الوكيل (trace) · استدعاءات الأدوات: {n} · {llm}"
   risks: READ = بلا آثار جانبية · WRITE = تغيير محلي قابل للتراجع · EXTERNAL = يحتاج موافقة إنسان
   model: النموذج
   tool: الأداة

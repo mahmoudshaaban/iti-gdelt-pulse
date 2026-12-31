@@ -79,7 +79,8 @@ def contract_picker(df: pd.DataFrame) -> None:
         for row in mine.itertuples():
             status = "not_run" if pd.isna(row.passed) else "pass" if bool(row.passed) else "fail"
             color = {"pass": "green", "fail": "red"}.get(status, "gray")
-            with st.expander(f"{row.id} · {t('live.kinds.' + row.kind)} · {row.severity} · {t('live.status.' + status)}"):
+            title = f"{row.id} · {t('live.kinds.' + row.kind)} · {row.severity} · {t('live.status.' + status)}"
+            with st.expander(i18n.bidi(title)):
                 # description and remedy are written by engineers inside the contract: data, shown as written
                 st.markdown(f":{color}-badge[{t('live.status.' + status)}] {ui.md_escape(row.description)}")
                 st.code(row.sql, language="sql", wrap_lines=True)
@@ -144,7 +145,7 @@ learning.table(NS, "tools")
 # ----------------------------------------------------------------------------- practise
 st.header(t("exercises.title"), anchor="exercises", divider="red")
 for ex in i18n.tl(f"{NS}.exercises.items"):
-    with st.expander(f"{learning.level_label(ex['level'])} · {ex['title']}"):
+    with st.expander(i18n.bidi(f"{learning.level_label(ex['level'])} · {ex['title']}")):
         st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(ex["steps"], 1)))
 
 st.subheader(t("mistakes_title"))

@@ -12,7 +12,7 @@ domain:
 subtopic:
   Elections & parties: Wahlen & Parteien
   Government & law: Regierung & Recht
-  Leaders: Spitzenpolitiker
+  Leaders: Führungspersönlichkeiten
   Diplomacy & peace: Diplomatie & Frieden
   Markets & finance: Märkte & Finanzen
   Prices & inflation: Preise & Inflation
@@ -50,28 +50,28 @@ region:
   Latin America & Caribbean: Lateinamerika & Karibik
   Middle East & North Africa: Naher Osten & Nordafrika
   North America: Nordamerika
-  Oceans & International: Ozeane & International
+  Oceans & International: Ozeane & Internationales
   South Asia: Südasien
   Sub-Saharan Africa: Subsahara-Afrika
   Other: Sonstige
 cameo:
   Make public statement: Öffentliche Erklärung
   Appeal: Appell
-  Express intent to cooperate: Kooperationsabsicht bekunden
-  Consult: Beratung
+  Express intent to cooperate: Bekundete Kooperationsabsicht
+  Consult: Konsultation
   Engage in diplomatic cooperation: Diplomatische Zusammenarbeit
   Engage in material cooperation: Materielle Zusammenarbeit
-  Provide aid: Hilfe leisten
+  Provide aid: Hilfeleistung
   Yield: Nachgeben
-  Investigate: Ermitteln
-  Demand: Fordern
-  Disapprove: Missbilligen
-  Reject: Ablehnen
-  Threaten: Drohen
+  Investigate: Ermittlung
+  Demand: Forderung
+  Disapprove: Missbilligung
+  Reject: Ablehnung
+  Threaten: Drohung
   Protest: Protest
   Exhibit force posture: Machtdemonstration
-  Reduce relations: Beziehungen abbauen
-  Coerce: Zwang ausüben
+  Reduce relations: Abbau von Beziehungen
+  Coerce: Zwang
   Assault: Angriff
   Fight: Kampfhandlungen
   Use unconventional mass violence: Unkonventionelle Massengewalt

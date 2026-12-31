@@ -20,6 +20,7 @@ text the reader sees (i18n.name for ontology names, t() for our own words). Swit
 """
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 from typing import Any
 
@@ -157,6 +158,21 @@ def bar(window: bool = True, search: bool = True, region: bool = True, subtopics
     _tag_to_url()
     st.session_state["_filters"] = f
     return f
+
+
+def daily_bar(**kwargs: Any) -> Filters:
+    """bar() for the pages built on the daily tables (Trends, Outlook, World map).
+
+    History is stored as daily counts per topic, not as articles, so these pages cannot apply the edition's article
+    rule. An edition with a `trend_domain` (ai_data: Technology) shows that domain and its subcategories instead,
+    without category tabs, and says so in one line.
+    """
+    locked = queries.trend_domain()
+    if locked is None:
+        return bar(**kwargs)
+    f = bar(**{**kwargs, "categories": False})
+    st.caption(t("common.edition.daily_note", domain=i18n.name("domain", locked)))
+    return dataclasses.replace(f, domains=(locked,), subtopics=())
 
 
 def country_names() -> dict[str, str]:

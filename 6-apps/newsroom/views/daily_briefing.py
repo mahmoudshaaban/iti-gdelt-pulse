@@ -9,6 +9,7 @@ from __future__ import annotations
 import streamlit as st
 
 import filters
+import queries
 import ui
 from i18n import lang, t
 from pulse.apps import local
@@ -55,7 +56,7 @@ task = st.text_area(t("daily_briefing.task_label"), default_task, height=80, key
 if st.button(t("daily_briefing.run"), type="primary"):
     with st.spinner(t("daily_briefing.running")):
         try:
-            st.session_state["brief"] = local.ask("briefing", task, live)
+            st.session_state["brief"] = local.ask("briefing", task, live, edition=queries.edition().name)
         except Exception as err:  # noqa: BLE001 - show it, do not crash the page
             st.error(t("daily_briefing.error", err=err))
 

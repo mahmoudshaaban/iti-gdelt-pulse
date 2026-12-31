@@ -138,7 +138,7 @@ def _calling_page() -> str:
 # ----------------------------------------------------------------------------- links between pages
 def page_link(page: str, label: str, section: str | None = None, icon: str | None = None) -> None:
     """A link to another app page that keeps language, theme and level, and can jump to one of its sections."""
-    params = {k: st.query_params[k] for k in ("lang", "theme", "level") if k in st.query_params}
+    params = {k: st.query_params[k] for k in ("lang", "theme", "level", "edition") if k in st.query_params}
     params.update(progress.url_param())              # the reader's ticks travel too (?p=, see progress.py)
     if section:
         params["section"] = section                  # the target page scrolls to this section (see concept())

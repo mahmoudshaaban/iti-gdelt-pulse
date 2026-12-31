@@ -312,6 +312,7 @@ def warehouse() -> None:
 @pytest.fixture
 def laptop_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PULSE_PUBLIC_DEMO", raising=False)
+    monkeypatch.delenv("PULSE_EDITION", raising=False)  # the default edition from 3-semantics/editions.yaml
     sys.modules.pop("ui", None)                        # ui.py reads the variable on import
 
 
@@ -333,11 +334,13 @@ def widget_language(monkeypatch: pytest.MonkeyPatch):
     return use
 
 
-def start(code: str, widget_language=None) -> AppTest:
+def start(code: str, widget_language=None, edition: str | None = None) -> AppTest:
     if widget_language:
         widget_language(code)
     at = AppTest.from_file(APP, default_timeout=120)
-    at.query_params["lang"] = code
+    at.query_params["lang"] = code                     # every language works by URL, also one the edition does not list
+    if edition:
+        at.query_params["edition"] = edition
     at.run()
     return at
 
@@ -345,7 +348,10 @@ def start(code: str, widget_language=None) -> AppTest:
 @pytest.mark.parametrize("code", LANGS)
 @pytest.mark.parametrize("page", PAGES)
 def test_every_page_renders_translated(warehouse, laptop_mode, widget_language, page: str, code: str) -> None:
-    at = start(code, widget_language)
+    from pulse.core import editions
+
+    hidden = page in editions.get().hide_pages                # e.g. the Events radar: only in the world edition
+    at = start(code, widget_language, edition="world" if hidden else None)
     at.switch_page(f"views/{page}.py").run()
     assert not at.exception, f"{page} [{code}]: {[e.value for e in at.exception]}"
     leftovers = keys_on_screen(at)
@@ -372,8 +378,8 @@ def test_theme_control_writes_the_url(warehouse, laptop_mode) -> None:
 def test_language_control_writes_the_url(warehouse, laptop_mode) -> None:
     at = start("en")
     picker = next(w for w in at.get("button_group") if w.key == "_lang")
-    picker.set_value("de").run()
-    assert at.query_params.get("lang") in ("de", ["de"])
+    picker.set_value("ar").run()                       # the default edition offers en and ar (de works by URL)
+    assert at.query_params.get("lang") in ("ar", ["ar"])
     assert not at.exception
 
 

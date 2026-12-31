@@ -34,7 +34,7 @@ from i18n import t
 
 PAGE = 30                                                   # cards per "Load more"
 
-st.title(t("feed.title"))
+st.title(t(queries.edition().text_key("feed_title")))   # "Latest AI & data news" or "Latest world news"
 ui.lesson(t("feed.lesson_concept"), t("feed.lesson"))
 st.caption(t("feed.how_to"))                                # the 4-step browsing flow, in one short line
 latest = queries.latest_time()
@@ -98,8 +98,9 @@ with right:
 
     # ------------------------------------------------------------------ trending: share in the last 2 days vs the week before
     st.markdown(f"##### {t('feed.trending.title')}")
+    locked = queries.trend_domain()                     # the AI & data edition: only Technology's subcategories
     hot = queries.run("""
-        WITH t AS (SELECT * FROM gold.fct_topic_daily WHERE subtopic <> 'All' AND domain <> 'All'),
+        WITH t AS (SELECT * FROM gold.fct_topic_daily WHERE subtopic <> 'All' AND domain <> 'All' AND (? IS NULL OR domain = ?)),
              hi AS (SELECT MAX(day) AS d FROM t)
         SELECT t.domain, t.subtopic,
                SUM(t.articles) FILTER (WHERE t.day > hi.d - 2) * 1.0
@@ -109,7 +110,7 @@ with right:
                SUM(t.articles) FILTER (WHERE t.day > hi.d - 2) AS articles
         FROM t, hi GROUP BY ALL
         HAVING articles >= 20 AND before_share > 0
-        ORDER BY now_share / before_share DESC LIMIT 6""")
+        ORDER BY now_share / before_share DESC LIMIT 6""", [locked, locked])
     if hot.empty:
         st.caption(t("feed.trending.none"))
     for i, r in enumerate(hot.itertuples()):

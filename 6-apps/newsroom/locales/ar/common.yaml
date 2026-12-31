@@ -6,6 +6,16 @@ app:
   brand_title: ITI · معهد تكنولوجيا المعلومات
   brand_sub: جلسة هندسة البيانات الوكيلية (agentic) · GDELT Pulse، منتج بيانات تعليمي
   page_title: مركز أخبار GDELT Pulse · ITI
+edition:
+  ai_data:
+    title: إصدار الذكاء الاصطناعي والبيانات
+    tagline: "أخبار الذكاء الاصطناعي (AI) والذكاء الاصطناعي الوكيلي (agentic AI) وهندسة البيانات (data engineering) ومنصات البيانات (data platforms) والأنطولوجيا (ontology) من GDELT، منظّفة ومُتحقَّق منها ومشروحة."
+    feed_title: أحدث أخبار الذكاء الاصطناعي والبيانات
+  world:
+    title: إصدار أخبار العالم
+    tagline: أخبار العالم من GDELT، منظّفة ومُتحقَّق منها ومشروحة، وتعمل بـ DuckDB على جهازك.
+    feed_title: آخر أخبار العالم
+  daily_note: "تقرأ هذه الصفحة أعدادًا يومية لكل موضوع على مدى ستة أشهر، لا مقالات مفردة، لذا تعرض كل أخبار {domain} وفئاتها الفرعية."
 prefs:
   language: اللغة
   theme: المظهر

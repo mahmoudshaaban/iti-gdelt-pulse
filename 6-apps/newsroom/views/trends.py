@@ -193,7 +193,7 @@ def day_panel(day: str) -> None:
 # ----------------------------------------------------------------------------- header, filters and period
 st.title(t("trends.title"))
 ui.lesson(t("trends.lesson.concept"), t("trends.lesson.text"))
-f = filters.bar(window=False, search=False, region=False, subtopics=False)
+f = filters.daily_bar(window=False, search=False, region=False, subtopics=False)
 # Labels are looked up now, not inside a lambda: Streamlit may call format_func later, outside this page run.
 period_names = {p: t(f"trends.periods.{p}") for p in PERIODS}
 period = st.segmented_control(t("trends.period_label"), list(PERIODS), default="30d", key="trend_period",

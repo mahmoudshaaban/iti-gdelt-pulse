@@ -15,6 +15,7 @@ SEMANTICS_DIR = ROOT / "3-semantics"                    # ontology, domains, reg
 ONTOLOGY_FILE = SEMANTICS_DIR / "ontology.yaml"
 DOMAINS_FILE = SEMANTICS_DIR / "domains.yaml"           # GKG themes -> news domains (Technology, Economy...)
 REGIONS_FILE = SEMANTICS_DIR / "regions.yaml"           # FIPS country codes -> names and world regions
+EDITIONS_FILE = SEMANTICS_DIR / "editions.yaml"         # versions of the News Hub (ai_data, world) and the focus rules
 SQL_DIR = ROOT / "4-pipelines" / "duckdb"               # silver and gold transformations (DuckDB SQL)
 PROMPTS_DIR = ROOT / "5-agents" / "prompts"             # agent system prompts, one markdown file per agent
 RUNBOOKS_DIR = ROOT / "8-ops" / "runbooks"              # what to do when a check fails

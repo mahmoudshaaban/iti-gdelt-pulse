@@ -1,0 +1,43 @@
+# Data contract: the two edition columns of gold.fct_articles (in_focus, origin), what the editions of the News Hub read.
+apiVersion: v3.0.2
+kind: DataContract
+id: gold.editions
+version: 1.0.0
+status: active
+engines: [duckdb]       # editions exist in the laptop app only; the Databricks job skips this contract
+team: {owner: data-engineering, steward: news-desk}
+description:
+  purpose: >-
+    Mark each article as on topic for the AI & data edition (in_focus, from the focus rules in 3-semantics/editions.yaml)
+    and say which sample it came from (origin), so one warehouse serves the ai_data and the world editions.
+  usage: queries.article_where() in the News Hub (ai_data reads in_focus, world reads origin = 'world').
+  limitations: >-
+    in_focus is a keyword rule on the title and the URL plus a few GKG themes: precise, not complete. An article about
+    AI whose title does not say so is missed.
+
+schema:
+  - name: gold.fct_articles
+    layer: gold
+    quality:
+      - id: gold.fct_articles.in_focus_set
+        severity: error
+        description: in_focus is never NULL.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE in_focus IS NULL
+        remedy: Check the focus_rules table (ref.focus_rules) and the in_focus expression in 4-pipelines/duckdb/30_gold.sql.
+      - id: gold.fct_articles.origin_known
+        severity: error
+        description: origin is 'world' or 'focus'.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE origin IS NULL OR origin NOT IN ('world', 'focus')
+        remedy: Check the origin CASE in 4-pipelines/duckdb/20_silver.sql and the file names in data/sample_focus/gkg/.
+      - id: gold.fct_articles.focus_sample_on_topic
+        severity: error
+        description: Every row of the focus sample is in focus (the download filter and the build use the same rules).
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE origin = 'focus' AND NOT in_focus
+        remedy: >-
+          The focus rules changed after the focus sample was downloaded, or fetch.focus_line and 30_gold.sql disagree.
+          Run python run.py sample-focus again (3-semantics/editions.yaml).
+      - id: gold.fct_articles.has_focus_articles
+        severity: warn
+        description: The AI & data edition has articles to show (at least one article in focus).
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM gold.fct_articles WHERE in_focus
+        remedy: Check data/sample_focus/ and the focus keywords in 3-semantics/editions.yaml.

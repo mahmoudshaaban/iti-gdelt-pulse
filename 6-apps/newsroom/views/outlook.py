@@ -211,7 +211,7 @@ def intro() -> None:
 st.title(t("outlook.title"))
 ui.lesson(t("outlook.lesson.concept"), t("outlook.lesson.text"))
 intro()
-f = filters.bar(window=False, search=False, region=False, subtopics=False)
+f = filters.daily_bar(window=False, search=False, region=False, subtopics=False)
 # Subcategories always: the 7 big categories move slowly (they are averages), the stories are one level down.
 # "All" = every subcategory of every category; a chosen category = its own subcategories.
 level = "o.domain = ? AND o.subtopic <> 'All'" if f.domains else "o.subtopic <> 'All'"

@@ -11,6 +11,7 @@
     python iti-gdelt-pulse/run.py chaos clear     remove all faults
     python iti-gdelt-pulse/run.py semantics       regenerate 3-semantics/generated/ (OWL, Unity pages, metric views)
     python iti-gdelt-pulse/run.py contracts       list every data contract check (id, severity, description)
+    python iti-gdelt-pulse/run.py sample-focus    maintainers: download the ai_data edition's on-topic sample
 
 --live uses Claude (needs `ant auth login` or ANTHROPIC_API_KEY, costs money). Without it, a scripted
 offline planner plays the model, for free.
@@ -54,7 +55,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="GDELT Pulse laptop demo")
     p.add_argument("command", nargs="?", default="app",
                    choices=["app", "build", "ask", "brief", "chaos", "triage", "evals", "semantics", "contracts",
-                            "sample", "history"])
+                            "sample", "sample-focus", "history"])
     p.add_argument("arg", nargs="?", help="question for ask, fault name (or 'clear') for chaos")
     p.add_argument("--live", action="store_true", help="use Claude instead of the offline planner (costs money)")
     p.add_argument("--online", type=int, default=0, metavar="N", help="with build: fetch the latest N GDELT files first")
@@ -122,6 +123,19 @@ def main() -> None:
         from pulse.pipelines.fetch import build_sample
 
         build_sample(dt.datetime(2026, 12, 24), days=7, step_hours=6, out_dir=SAMPLE_DIR, keep_one_in=2)
+
+    elif a.command == "sample-focus":               # maintainers only: the default edition's own sample (gkg, on topic)
+        import datetime as dt
+
+        from pulse.core import editions
+        from pulse.pipelines.fetch import build_focus_sample
+
+        edition = editions.get()
+        folder = editions.sample_dir(edition)
+        if edition.sample is None or folder is None:
+            sys.exit(f"edition {edition.name} has no sample in 3-semantics/editions.yaml")
+        got = build_focus_sample(dt.datetime(2026, 12, 24), days=7, out_dir=folder, step_minutes=edition.sample.step_minutes)
+        print(f"{len(got)} files written to {folder}")
 
     elif a.command == "history":                    # maintainers only: six months of daily topic counts (~2 GB download)
         import datetime as dt

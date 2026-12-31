@@ -36,6 +36,9 @@ class Context:
     reingest: Callable[[str], dict[str, Any]]       # how to re-load one file (engine-specific)
     make_llm: Callable[[str], LLM]                  # builds the model for a (sub-)agent by name
     approve: Callable[[str, dict[str, Any]], bool | None] = field(default=lambda tool, args: False)  # safe default
+    # The app's edition (3-semantics/editions.yaml) as a condition on gold.fct_articles `a`, e.g. "a.in_focus".
+    # search_news and get_data_window apply it; run_sql (free SQL) reads every row. "TRUE" = the whole warehouse.
+    articles_where: str = "TRUE"
 
 
 def load_prompt(agent_name: str) -> str:
@@ -64,7 +67,8 @@ def clean_title(title: Any) -> str:
 # Each filter is "switched off" when its parameter is an empty string, so one query serves every combination.
 SEARCH_FILTERS = """
 FROM gold.fct_articles a
-WHERE (? = '' OR a.title ILIKE '%' || ? || '%')
+WHERE {scope}
+  AND (? = '' OR a.title ILIKE '%' || ? || '%')
   AND (? = '' OR a.article_id IN (SELECT d.article_id FROM gold.bridge_article_domain d WHERE d.domain = ?))
   AND (? = '' OR a.article_id IN (SELECT b.article_id FROM gold.bridge_article_country b
                                   JOIN gold.dim_country c ON c.country_fips = b.country_fips WHERE c.region = ?))
@@ -146,8 +150,10 @@ def analyst_tools(ctx: Context) -> list[Tool]:
         n_days = min(max(int(days), 1), 31) if days.strip() else 31      # the window ends at the LATEST date in data
         # 2. Bind: the same five filters, in the order of the ? marks in SEARCH_FILTERS.
         params: list[Any] = [keyword, keyword, domain, domain, region, region, fips, fips, n_days]
-        headlines = query_bound(ctx.wh, SEARCH_HEADLINES, [fips, region] + params + [10])   # ? marks in text order
-        total = query_bound(ctx.wh, SEARCH_COUNT, params)[0]["article_count"]
+        # {scope} = the edition's condition, from our own editions.yaml (never from the model or the user)
+        headlines = query_bound(ctx.wh, SEARCH_HEADLINES.replace("{scope}", ctx.articles_where),
+                                [fips, region] + params + [10])                       # ? marks in text order
+        total = query_bound(ctx.wh, SEARCH_COUNT.replace("{scope}", ctx.articles_where), params)[0]["article_count"]
         for h in headlines:
             h["title"] = clean_title(h["title"])
             if trace is not None:
@@ -302,7 +308,7 @@ def briefing_tools(ctx: Context) -> list[Tool]:
     def get_data_window(trace: Trace | None = None) -> Any:
         # The briefing is dated by the DATA, not by the calendar: sample data can be days or weeks old.
         row = ctx.wh.query("SELECT MIN(published_date) AS first_date, MAX(published_date) AS latest_date, "
-                           "COUNT(*) AS articles FROM gold.fct_articles")[0]
+                           f"COUNT(*) AS articles FROM gold.fct_articles a WHERE {ctx.articles_where}")[0]
         return {k: str(v) for k, v in row.items()}
 
     def ask_analyst(question: str, trace: Trace) -> Any:

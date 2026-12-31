@@ -11,7 +11,8 @@ from typing import Any
 from pulse.agents.harness import LLM, Trace, run_agent
 from pulse.agents.planner import ScriptedLLM
 from pulse.agents.team import AGENTS, Context
-from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SANDBOX, WAREHOUSE
+from pulse.core import editions
+from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SANDBOX, WAREHOUSE
 from pulse.core.warehouse import DuckDBWarehouse
 from pulse.pipelines import build as pipeline
 
@@ -77,11 +78,13 @@ def refresh_latest(slots: int = 4, db_path: Path | None = None) -> dict[str, Any
 
 def ask(agent_name: str, task: str, live: bool = False,
         approve: Callable[[str, dict[str, Any]], bool | None] = lambda tool, args: False,
-        db_path: Path | None = None, sandbox: Path | None = None) -> Trace:
+        db_path: Path | None = None, sandbox: Path | None = None, edition: str = "world") -> Trace:
     """Run one agent once and return its Trace (answer, steps, sql, citations, sources, pending).
 
     approve(tool, args) answers EXTERNAL tool calls: True = run, False = refuse (the default), None = park
     it in trace.pending so a UI can show an Approve button. db_path and sandbox are for tests and evals.
+    edition keeps search_news and the briefing's data window on that edition's articles (3-semantics/editions.yaml).
+    The app passes its own; the terminal and the evals use "world", the sample their cases were written for.
     The connection agents get is READ-ONLY; only an approved reingest opens a writer.
     """
     db = db_path or WAREHOUSE
@@ -93,8 +96,9 @@ def ask(agent_name: str, task: str, live: bool = False,
         wh.con.close()                                   # DuckDB allows one writer: close our reader first
         return pipeline.reingest(file_name, db_path=db)
 
-    ctx = Context(wh=wh, sandbox=sandbox or SANDBOX, file_dirs=[FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR],
-                  reingest=reingest, make_llm=make_llm, approve=approve)
+    ctx = Context(wh=wh, sandbox=sandbox or SANDBOX, file_dirs=[FAULTS_DIR, *reversed(pipeline.clean_dirs())],
+                  reingest=reingest, make_llm=make_llm, approve=approve,
+                  articles_where=editions.get(edition).article_sql("a"))
     try:
         return run_agent(AGENTS[agent_name](ctx), task, make_llm(agent_name), approve)
     finally:

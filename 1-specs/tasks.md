@@ -130,3 +130,8 @@
 - [x] **T83** [FR-31] Lineage parsed from the SQL; lineage graph, trace a failure and freshness on Data trust; idempotent and incremental loads lesson. -> `src/pulse/pipelines/lineage.py`, `views/data_trust.py`, `views/academy_foundations.py`
 - [x] **T84** [FR-32, FR-17] OWL + R2RML export for OntoBricks, offline auto-ontology candidates with a review gate, ontology lessons (semantic stack, same data four ways, knowledge graph vs semantic layer, tools). -> `3-semantics/export_owl.py`, `auto_ontology.py`, `build.py`, `views/academy_ontology.py`
 - [ ] **T85** [FR-18, FR-32] Run on Databricks: OntoBricks import, Unity Ontology job (fix the page `domain` id and add `request_id` first), 102/102 checks. -> `7-platforms/databricks/ontobricks/README.md`, `notebooks/40_unity_ontology.py`
+
+## Phase 13: Editions
+
+- [x] **T86** [FR-33] Editions config and focus rules, `in_focus` and `origin` on `gold.fct_articles`, the edition clause in `queries.article_where()`, daily-table pages follow the edition's domain, hidden pages, edition texts, visible languages per edition, edition checks. -> `3-semantics/editions.yaml`, `src/pulse/core/editions.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`, `40_trends.sql`, `2-contracts/gold.editions.yaml`, `6-apps/newsroom/queries.py`, `filters.py`, `prefs.py`, `app.py`, `tests/test_editions.py`
+- [x] **T87** [FR-33, NFR-09] The focus edition's own sample: GKG only, one slot an hour for the sample week, only on-topic rows kept at download time. -> `src/pulse/pipelines/fetch.py` (`build_focus_sample`, `focus_line`), `run.py sample-focus`, `data/sample_focus/gkg/`

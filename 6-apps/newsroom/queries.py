@@ -8,6 +8,10 @@ Three ideas students should take away:
    so a search for `'; DROP TABLE ...` is just a search that finds nothing.
 3. One definition per metric. Formulas such as `article_count` are read from the semantic layer
    (3-semantics/ontology.yaml), so this dashboard, the agents and the Databricks metric view agree.
+
+Editions (3-semantics/editions.yaml): the AI & data edition and the world edition read the same warehouse. The only
+difference for article queries is one condition, added in article_where() (and edition_where() for the few queries
+that read gold.fct_articles without the filters).
 """
 from __future__ import annotations
 
@@ -19,6 +23,7 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
+from pulse.core import editions
 from pulse.core.config import WAREHOUSE
 from pulse.semantics import ontology as semantics
 
@@ -69,6 +74,25 @@ def metric_help(name: str) -> str:
     return f"{m['description']}  Formula: {m['sql']}"
 
 
+# ----------------------------------------------------------------------------- the edition
+def edition() -> editions.Edition:
+    """The edition of this page view: ?edition= in the URL, else this session's choice, else PULSE_EDITION / the default.
+
+    prefs.bar() writes it back into the URL after a page change, like the language.
+    """
+    return editions.get(st.query_params.get("edition") or st.session_state.get("_edition"))
+
+
+def edition_where(alias: str = "a") -> str:
+    """The edition's condition on gold.fct_articles (`a.in_focus` in ai_data). SQL from editions.yaml, never user input."""
+    return edition().article_sql(alias)
+
+
+def trend_domain() -> str | None:
+    """Pages on the daily tables (no single articles in history) follow this domain in the edition; None = all domains."""
+    return edition().trend_domain
+
+
 # ----------------------------------------------------------------------------- filters
 @dataclass(frozen=True)
 class Filters:
@@ -90,8 +114,9 @@ def article_where(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[s
     """The WHERE clause (on alias `a` = gold.fct_articles) for the current filters, plus its parameters.
 
     `domains` overrides the chosen category (to count another category with the same window and region).
+    The first clause is the edition's (editions.yaml): every news page of the edition reads only its articles.
     """
-    clauses: list[str] = []
+    clauses: list[str] = [edition_where("a")]
     params: list[Any] = []
     if f.start and f.end:
         clauses.append("a.published_date BETWEEN ? AND ?")
@@ -129,7 +154,7 @@ def article_where(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[s
     if f.tone[1] < TONE_MAX:
         clauses.append("a.tone <= ?")
         params.append(f.tone[1])
-    return (" AND ".join(clauses) or "TRUE"), params
+    return " AND ".join(clauses), params
 
 
 def articles_cte(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[str, list[Any]]:
@@ -172,8 +197,8 @@ def events_where(f: Filters) -> tuple[str, list[Any]]:
 
 # ----------------------------------------------------------------------------- options for the filter bar
 def date_bounds() -> tuple[dt.date, dt.date]:
-    df = run("SELECT MIN(d) AS lo, MAX(d) AS hi FROM (SELECT published_date AS d FROM gold.fct_articles "
-             "UNION ALL SELECT event_date FROM gold.fct_events_daily)")
+    df = run(f"SELECT MIN(d) AS lo, MAX(d) AS hi FROM (SELECT published_date AS d FROM gold.fct_articles a "
+             f"WHERE {edition_where('a')} UNION ALL SELECT event_date FROM gold.fct_events_daily)")
     lo, hi = df.lo[0], df.hi[0]
     if pd.isna(lo):
         today = dt.date.today()
@@ -185,13 +210,15 @@ def countries_in(regions: tuple[str, ...]) -> pd.DataFrame:
     """Countries (with article counts) in the chosen regions, busiest first, for the dependent multiselect."""
     where = f"WHERE c.region IN ({marks(regions)})" if regions else ""
     return run(f"""SELECT c.country_fips, c.country_name, c.region, COUNT(DISTINCT b.article_id) AS articles
-                   FROM gold.dim_country c LEFT JOIN gold.bridge_article_country b USING (country_fips)
+                   FROM gold.dim_country c LEFT JOIN (
+                       SELECT x.country_fips, x.article_id FROM gold.bridge_article_country x
+                       JOIN gold.fct_articles a USING (article_id) WHERE {edition_where('a')}) b USING (country_fips)
                    {where} GROUP BY ALL ORDER BY articles DESC, c.country_name""", regions)
 
 
 def sources() -> pd.DataFrame:
-    return run(f"SELECT source_name, {metric('article_count')} AS articles FROM gold.fct_articles "
-               "WHERE source_name IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1")
+    return run(f"SELECT source_name, {metric('article_count')} AS articles FROM gold.fct_articles a "
+               f"WHERE source_name IS NOT NULL AND {edition_where('a')} GROUP BY 1 ORDER BY 2 DESC, 1")
 
 
 def domain_list() -> list[str]:
@@ -201,7 +228,7 @@ def domain_list() -> list[str]:
 
 def latest_time() -> dt.datetime | None:
     """The newest article's time: the data's 'now' for '5 h ago' and for the time windows."""
-    df = run("SELECT MAX(published_at) AS t FROM gold.fct_articles")
+    df = run(f"SELECT MAX(published_at) AS t FROM gold.fct_articles a WHERE {edition_where('a')}")
     return None if df.empty or pd.isna(df.t[0]) else pd.Timestamp(df.t[0]).to_pydatetime()
 
 
@@ -236,10 +263,13 @@ def feed(f: Filters, limit: int, order: str = "newest") -> pd.DataFrame:
 def category_pulse() -> pd.DataFrame:
     """Articles per category on the newest day and on the day before (worldwide), for the feed's "pulse" panel.
 
-    Reads the small daily trend table (one row per day and domain), so it is instant even with months of history.
+    Counts the edition's articles of the last two days through the domain bridge (the same numbers as the live rows
+    of gold.fct_topic_daily in the world edition, and only on-topic articles in the AI & data edition).
     """
-    return run("""
-        WITH d AS (SELECT day, domain, articles FROM gold.fct_topic_daily WHERE subtopic = 'All' AND domain <> 'All'),
+    return run(f"""
+        WITH d AS (SELECT a.published_date AS day, b.domain, COUNT(DISTINCT a.article_id) AS articles
+                   FROM gold.fct_articles a JOIN gold.bridge_article_domain b USING (article_id)
+                   WHERE {edition_where('a')} AND a.published_date IS NOT NULL GROUP BY ALL),
              hi AS (SELECT MAX(day) AS d FROM d)
         SELECT d.domain, hi.d AS day,
                COALESCE(SUM(d.articles) FILTER (WHERE d.day = hi.d), 0) AS today,

@@ -36,7 +36,7 @@ TREEMAP_COUNTRIES = 12                                      # countries per regi
 
 st.title(t("world_map.title"))
 ui.lesson(t("world_map.lesson_concept"), t("world_map.lesson"))
-f = filters.bar(window=False, search=False, subtopics=False)
+f = filters.daily_bar(window=False, search=False, subtopics=False)
 period_labels = {p: t(f"world_map.periods.{p}") for p in PERIODS}   # built during the run (see filters.bar)
 period = st.segmented_control(t("world_map.period"), list(PERIODS), default="7d", key="map_period",
                               format_func=period_labels.get, label_visibility="collapsed") or "7d"
@@ -81,7 +81,7 @@ def country_details(domain: str, first: dt.date, last: dt.date) -> pd.DataFrame:
         WITH a AS (
             SELECT b.country_fips, f.title, f.tone, f.source_name
             FROM gold.bridge_article_country b JOIN gold.fct_articles f USING (article_id)
-            WHERE f.published_date BETWEEN ? AND ?
+            WHERE f.published_date BETWEEN ? AND ? AND {edition}
               AND (? = 'All' OR f.article_id IN (SELECT article_id FROM gold.bridge_article_domain WHERE domain = ?))),
         heads AS (SELECT country_fips, any_value(title) AS title, COUNT(DISTINCT source_name) AS outlets
                   FROM a WHERE title IS NOT NULL GROUP BY country_fips, lower(trim(title))),
@@ -91,7 +91,7 @@ def country_details(domain: str, first: dt.date, last: dt.date) -> pd.DataFrame:
                (SELECT AVG(tone) FROM a WHERE a.country_fips = c.country_fips) AS tone,
                (SELECT arg_max(title, outlets) FROM heads h WHERE h.country_fips = c.country_fips) AS headline,
                (SELECT arg_max(domain, n) FROM cats k WHERE k.country_fips = c.country_fips) AS top_domain
-        FROM gold.dim_country c""", [first, last, domain, domain, first, last])
+        FROM gold.dim_country c""".format(edition=queries.edition_where("f")), [first, last, domain, domain, first, last])
 
 
 geo = geo.merge(country_details(domain, start, hi), on="country_fips", how="left")
@@ -154,8 +154,8 @@ def sunburst_options(fips: str, first: dt.date, last: dt.date) -> dict | None:
         FROM gold.bridge_article_country b
         JOIN gold.fct_articles f USING (article_id)
         JOIN gold.bridge_article_subtopic s USING (article_id)
-        WHERE b.country_fips = ? AND f.published_date BETWEEN ? AND ? AND s.domain = f.primary_domain
-        GROUP BY ALL ORDER BY articles DESC""", [fips, first, last])
+        WHERE b.country_fips = ? AND f.published_date BETWEEN ? AND ? AND s.domain = f.primary_domain AND {edition}
+        GROUP BY ALL ORDER BY articles DESC""".format(edition=queries.edition_where("f")), [fips, first, last])
     if mix.empty:
         return None
     data = []

@@ -12,6 +12,10 @@ How this app is organised (read in this order):
     academy.py    helpers for the Academy pages: live excerpts from the repo, GitHub links, callouts, quizzes
     views/*.py    one file per page
 
+Editions (3-semantics/editions.yaml): the AI & data edition is the default; the world edition opens with ?edition=world
+or PULSE_EDITION=world. The edition hides pages here, picks the articles in queries.article_where() and the languages
+in prefs.bar().
+
 Pages, grouped the way the lecture runs:
     News         Latest news · World map · Trends · Outlook        (data engineering, semantic layer, forecasting)
     Agents       Ask the analyst · Daily briefing · Chaos lab + Ops  (agentic AI, human in the loop)
@@ -49,6 +53,7 @@ st.set_page_config(page_title=t("common.app.page_title"), page_icon=ITI_ICON,
 st.logo(ITI_ICON, size="large")                          # top of the sidebar; st.logo is max 32 px high, so the mark only
 
 local.ensure_warehouse()                                # first start: build the warehouse from the sample (a few seconds)
+edition = prefs.edition()                               # 3-semantics/editions.yaml: ai_data (default) or ?edition=world
 
 # The page list. Titles come from locales/<lang>/common.yaml (nav.*), so the menu follows the chosen language.
 # url_path is fixed in English, so a link to a page works in every language.
@@ -68,9 +73,9 @@ ACADEMY = [("academy_start", ":material/flag:"), ("academy_roadmap", ":material/
 
 
 def _pages(items: list[tuple[str, str]]) -> list:
-    """One st.Page per (file name, icon); the first page of the app (Latest news) is the default."""
+    """One st.Page per (file name, icon), without the pages the edition hides; Latest news is the default page."""
     return [st.Page(f"views/{key}.py", title=t(f"common.nav.{key}"), icon=icon, url_path=key, default=key == "feed")
-            for key, icon in items]
+            for key, icon in items if key not in edition.hide_pages]
 
 
 pages = {
@@ -83,7 +88,7 @@ page = st.navigation(pages, expanded=True)            # show every page: the Aca
 
 with st.sidebar:
     st.markdown(f"### {t('common.app.name')}")
-    st.caption(t("common.app.tagline"))
+    st.caption(f"**{t(edition.text_key('title'))}** · {t(edition.text_key('tagline'))}")
     st.session_state["_filters"] = filters.from_state()  # pages without the filter bar (agents) read filters.current()
 
     latest = queries.latest_time()
@@ -112,7 +117,7 @@ with st.sidebar:
 prefs.rtl_css()                                         # Arabic: right-to-left text, charts and code stay left-to-right
 mark, title, choose = st.columns([1, 7, 5], vertical_alignment="center")
 mark.image(ITI_ICON, width=64)
-title.markdown(f"**{t('common.app.brand_title')}**  \n:gray[{t('common.app.brand_sub')}]")
+title.markdown(f"**{t('common.app.brand_title')}**  \n:gray[{t('common.app.brand_sub')} · {t(edition.text_key('title'))}]")
 with choose:
     prefs.bar()
 st.divider()

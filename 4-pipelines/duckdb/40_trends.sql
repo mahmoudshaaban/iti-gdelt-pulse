@@ -9,9 +9,12 @@
 -- (domain 'Economy', subtopic 'All') = every Economy article. That keeps one simple table for every chart.
 -- Shares, not counts: GDELT is sampled (4 slots a day), so "12% of the news" compares days fairly, "812 articles" does not.
 -- The forecast on top of this table is computed in Python: src/pulse/pipelines/forecast.py.
+-- Live counts use the WORLD sample only (origin = 'world'): the focus sample keeps only on-topic rows, so adding it
+-- would inflate Technology's share. History is the world too, so live and history stay comparable.
 
 CREATE OR REPLACE TABLE silver.topic_daily_live AS
-WITH a AS (SELECT article_id, published_date AS day FROM gold.fct_articles WHERE published_date IS NOT NULL)
+WITH a AS (SELECT article_id, published_date AS day FROM gold.fct_articles
+           WHERE published_date IS NOT NULL AND origin = 'world')
 SELECT day, 'All' AS domain, 'All' AS subtopic, COUNT(*) AS articles FROM a GROUP BY day
 UNION ALL
 SELECT a.day, b.domain, 'All', COUNT(DISTINCT a.article_id)
@@ -21,7 +24,8 @@ SELECT a.day, s.domain, s.subtopic, COUNT(DISTINCT a.article_id)
 FROM a JOIN gold.bridge_article_subtopic s USING (article_id) GROUP BY ALL;
 
 CREATE OR REPLACE TABLE silver.country_daily_live AS
-WITH a AS (SELECT article_id, published_date AS day FROM gold.fct_articles WHERE published_date IS NOT NULL)
+WITH a AS (SELECT article_id, published_date AS day FROM gold.fct_articles
+           WHERE published_date IS NOT NULL AND origin = 'world')
 SELECT a.day, c.country_fips, 'All' AS domain, COUNT(DISTINCT a.article_id) AS articles
 FROM a JOIN gold.bridge_article_country c USING (article_id) GROUP BY ALL
 UNION ALL

@@ -42,6 +42,7 @@
 | FR-30 | Execution accuracy, context inspector | `src/pulse/agents/evals.py` (`same_result`), `5-agents/evals/verified_queries.yaml`, `views/ask_analyst.py` | `tests/test_agents.py`, `python run.py evals` (10/10, 39/39) | Ask the analyst |
 | FR-31 | Lineage and freshness | `src/pulse/pipelines/lineage.py`, `views/data_trust.py` | `tests/test_pipeline.py` (`test_lineage_*`) | Data trust |
 | FR-32 | OntoBricks export, auto-ontology with review | `3-semantics/export_owl.py`, `auto_ontology.py`, `build.py` | `tests/test_pipeline.py` (`test_ontology_export_*`, `test_auto_ontology_*`) | Academy › Ontologies & semantic model; Databricks: not yet run (T85) |
+| FR-33 | Editions (AI & data by default, world hidden), focus sample | `3-semantics/editions.yaml`, `src/pulse/core/editions.py`, `fetch.py`, `queries.py` | `tests/test_editions.py`; `2-contracts/gold.editions.yaml` | every News page; laptop app only (the Databricks job skips `gold.editions`) |
 
 ## Non-functional requirements
 

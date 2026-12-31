@@ -1,0 +1,112 @@
+# Editions: one warehouse, several versions of the News Hub. The difference between two versions is ONE setting.
+#
+# The edition shown is chosen, in this order:
+#   1. the URL:                  ?edition=world          (the hidden full version; kept while the reader moves between pages)
+#   2. the environment variable:  PULSE_EDITION=world     (Streamlit Cloud: App settings -> Secrets / environment)
+#   3. `default` below
+#
+# What an edition sets:
+#   articles           which articles every news page reads: a SQL condition on gold.fct_articles, written with {a} for
+#                      the table alias. It is added in ONE place, queries.article_where() in 6-apps/newsroom/queries.py.
+#   trend_domain       pages built on the daily tables (Trends, Outlook, World map, the Feed's trending panel) cannot
+#                      filter single articles (history is daily counts), so they follow this domain; null = all domains
+#   hide_pages         page ids (file names in 6-apps/newsroom/views/) left out of the menu
+#   languages          languages offered in the language switcher; every language still works with ?lang=<code>
+#   sample             optional extra download for this edition (python run.py sample-focus), see src/pulse/pipelines/fetch.py
+#
+# Texts: each edition has a block `edition.<name>` (title, tagline, feed_title) in 6-apps/newsroom/locales/<lang>/common.yaml.
+#
+# A new edition = a new block under `editions:` and its texts. Nothing else changes.
+#
+# Why not the Events radar in ai_data? GDELT Events are CAMEO political events (protests, meetings, attacks): they have
+# no topic, so they cannot be narrowed to AI and data.
+default: ai_data
+
+# The focus rules: they set gold.fct_articles.in_focus in the build (4-pipelines/duckdb/30_gold.sql) and filter the
+# focus sample at download time (fetch.py), so both use exactly the same definition.
+focus:
+  # Case-insensitive regular expressions (RE2 and Python share this syntax), matched against
+  # the title and the URL (organisations and persons are extracted from the whole page: too noisy). \b = word boundary. Measured on the sample: see TECHNICAL.md 5.12.
+  # Precise on purpose: "claude" alone is a first name, "gemini" alone a horoscope sign, "ai" inside a URL slug is
+  # often Italian ("ai" = "to the"), so lower-case "ai" needs a second word.
+  keywords:
+    - (?-i:\bAI\b)                      # upper-case AI as a word (titles); (?-i:...) switches case-insensitivity off
+    - \bartificial intelligence\b
+    - \bai\b[- ](model|models|chip|chips|agent|agents|tool|tools|system|systems|startup|startups|company|companies|race|safety|regulation|act|bill|bubble|boom|spending|investment|infrastructure|data center|datacenter|chatbot|chatbots|assistant|assistants|powered|generated|driven|search|video|lab|labs|research|ethics|policy|governance|adoption|workloads?)\b
+    - \b(generative|gen|agentic|responsible|open[- ]source|enterprise|sovereign|physical) ai\b
+    - \bai[- ](powered|generated|driven|enabled|based|native|first)\b
+    - \b(uses|using|with|of|on|in|and|for|about|embrace|embraces|adopt|adopts) ai\b
+    - \bai['’]s\b
+    - \bmachine learning\b
+    - \bdeep learning\b
+    - \bneural network
+    - \blarge language model
+    - \bllms?\b
+    - \bchatgpt\b
+    - \bopenai\b
+    - \banthropic\b
+    - \bclaude (ai|code|opus|sonnet|haiku|model|chatbot)\b
+    - \b(anthropic|anthropics)['’]?s? claude\b
+    - \bgoogle gemini\b
+    - \bgemini (ai|app|model|chatbot|pro|flash|ultra|2|3)\b
+    - \bdeepmind\b
+    - \b(microsoft|github) copilot\b
+    - \bdeepseek\b
+    - \bmistral ai\b
+    - \bhugging ?face\b
+    - \bxai\b
+    - \bgrok\b
+    - \bperplexity ai\b
+    - \bnvidia\b
+    - \bsemiconductors?\b
+    - \bchipmakers?\b
+    - \b(ai|computer|memory) chips?\b
+    - \btsmc\b
+    - \bdata ?cent(er|re)s?\b
+    - \bdatabricks\b
+    - \bsnowflake (inc|computing|ai|data)\b
+    - \bcloud computing\b
+    - \bbig data\b
+    - \bdata (engineering|engineer|engineers|platform|platforms|pipeline|pipelines|warehouse|warehouses|lake|lakes|lakehouse|governance|science|scientists?|analytics|infrastructure|management)\b
+    - \bknowledge graphs?\b
+    - \bontolog(y|ies)\b
+    - \bsemantic (layer|web|search|model)\b
+    - \bagentic\b
+    - \bai agents?\b
+    - \bautonomous agents?\b
+    - \brobots?\b
+    - \brobotics\b
+    - \bhumanoids?\b
+    - \bautomation\b
+    - \bautonomous (vehicle|vehicles|driving|car|cars)\b
+    - \bself-driving\b
+    - \bquantum comput
+    - \bsupercomput
+    - \bcybersecurity\b
+    - \bcyber ?attacks?\b
+    - \bdata breach(es)?\b
+    - \bransomware\b
+    - \bdeepfakes?\b
+  # GKG themes that are on topic by themselves (LIKE patterns, as in domains.yaml). Not WB_133_INFORMATION_AND_
+  # COMMUNICATION_TECHNOLOGIES or WB_678_DIGITAL_GOVERNMENT: GDELT puts them on any page that mentions a website.
+  themes:
+    - WB_2457_ARTIFICIAL_INTELLIGENCE%
+    - TECH_BIGDATA
+    - WB_661_BIG_DATA
+    - WB_2381_SOFTWARE_DEVELOPMENT
+
+editions:
+  ai_data:
+    articles: "{a}.in_focus"
+    trend_domain: Technology
+    hide_pages: [events_radar]
+    languages: [en, ar]                 # German is kept and tested: add `de` here to show it again
+    sample:                             # python run.py sample-focus
+      folder: data/sample_focus         # committed, gkg only (events have no topic)
+      step_minutes: 60                  # one 15-minute slot every hour, over the same week as data/sample;
+                                        # only rows that match the focus rules are kept, at download time
+  world:
+    articles: "{a}.origin = 'world'"    # the original world sample (and Get latest news), never the focus-only rows
+    trend_domain: null
+    hide_pages: []
+    languages: [en, ar, de]

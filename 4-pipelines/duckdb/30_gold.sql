@@ -60,7 +60,15 @@ SELECT article_id, country_fips, mentions FROM silver.article_countries;
 -- ---------------------------------------------------------------------------------------------- facts
 -- One row per article, with its PRIMARY domain and country for simple charts.
 -- (Use the bridges when you need "every article that mentions Egypt", not only "mostly about Egypt".)
+-- in_focus: the article is about AI, data or related tech, by the focus rules in 3-semantics/editions.yaml
+--   (ref.focus_rules: one case-insensitive keyword expression on title + URL, and a few GKG theme patterns).
+-- origin:   'world' (data/sample, Get latest news) or 'focus' (data/sample_focus, on-topic rows only).
+-- The app's edition picks the rows: ai_data reads `in_focus`, world reads `origin = 'world'` (queries.article_where).
 CREATE OR REPLACE TABLE gold.fct_articles AS
+WITH focus_by_theme AS (
+    SELECT DISTINCT t.article_id
+    FROM silver.article_themes t JOIN ref.focus_rules r ON r.kind = 'theme' AND t.theme LIKE r.pattern
+)
 SELECT
     a.article_id,
     a.published_at,
@@ -72,7 +80,11 @@ SELECT
     COALESCE(d.domain, 'Unclassified') AS primary_domain,
     c.country_fips                     AS primary_country_fips,
     a.persons,
-    a.organizations
+    a.organizations,
+    regexp_matches(coalesce(a.title, '') || chr(10) || a.url,
+                   (SELECT pattern FROM ref.focus_rules WHERE kind = 'keywords'), 'i')
+        OR a.article_id IN (SELECT article_id FROM focus_by_theme) AS in_focus,
+    a.origin
 FROM silver.articles a
 LEFT JOIN (   -- the domain with most theme hits; ties broken by the order in domains.yaml
     SELECT b.article_id, b.domain,

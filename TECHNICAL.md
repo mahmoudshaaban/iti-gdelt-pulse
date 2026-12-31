@@ -15,10 +15,11 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 
 | Component | Files | Responsibility |
 |---|---|---|
-| Entry point | `run.py` | one CLI for every command (`app`, `build`, `ask`, `brief`, `chaos`, `triage`, `evals`, `semantics`, `contracts`, `sample`) |
+| Entry point | `run.py` | one CLI for every command (`app`, `build`, `ask`, `brief`, `chaos`, `triage`, `evals`, `semantics`, `contracts`, `sample`, `sample-focus`, `history`) |
 | Settings | `src/pulse/core/config.py` | every path, the row cap (`MAX_ROWS = 200`), the model id, the focus region |
+| Editions | `3-semantics/editions.yaml`, `src/pulse/core/editions.py` | the versions of the News Hub (ai_data by default, world hidden) and the focus rules behind `in_focus` |
 | Source facts | `src/pulse/core/gdelt.py` | the two feeds, their column lists (61 and 27), file names and URLs |
-| Download | `src/pulse/pipelines/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample |
+| Download | `src/pulse/pipelines/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample; the focus sample (on-topic rows only) |
 | Ingest | `src/pulse/pipelines/ingest.py` | zip -> bronze, the ledger `meta.ingest_log`, idempotency |
 | Pipeline | `src/pulse/pipelines/build.py` | `build()` and `reingest()`: ref tables, ingest, SQL, checks, results |
 | Lineage | `src/pulse/pipelines/lineage.py` | table-level lineage parsed from `4-pipelines/duckdb/*.sql`, plus the Python steps, as nodes and edges |
@@ -40,19 +41,20 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 ### 1.2 Data flow and schemas
 
 ```text
-3-semantics/*.yaml ──► ref.countries, ref.domains, ref.domain_rules, ref.subtopic_rules, ref.cameo_root  (load_reference)
+3-semantics/*.yaml ──► ref.countries, ref.domains, ref.domain_rules, ref.subtopic_rules, ref.cameo_root,
+                       ref.focus_rules (editions.yaml)                                       (load_reference)
 data/history/*.csv ──► silver.topic_daily_history, silver.country_daily_history          (build.load_history)
-data/{sample,online,faults}/{events,gkg}/*.zip ──► bronze.events, bronze.gkg + meta.ingest_log   (ingest.py)
+data/{sample,sample_focus,online,faults}/{events,gkg}/*.zip ──► bronze.events, bronze.gkg + meta.ingest_log   (ingest.py)
 bronze ──► silver.events, silver.articles, silver.article_themes,
            silver.article_countries, silver.country_centroids                           (20_silver.sql)
 silver + ref ──► gold.dim_*, gold.bridge_*, gold.fct_*                                   (30_gold.sql)
 gold + history ──► gold.fct_topic_daily, gold.fct_country_daily                          (40_trends.sql)
 gold.fct_topic_daily ──► gold.fct_topic_forecast, gold.topic_outlook                     (forecast.py)
-every table ──► 138 checks ──► meta.dq_results                                          (quality.py)
+every table ──► 142 checks ──► meta.dq_results                                          (quality.py)
 ```
 
-One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 32 tables:
-`meta` 2, `ref` 5, `bronze` 2, `silver` 9 (including the live and history daily counts), `gold` 14.
+One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 33 tables:
+`meta` 2, `ref` 6, `bronze` 2, `silver` 9 (including the live and history daily counts), `gold` 14.
 
 ### 1.3 Gold data model (star schema with bridges)
 
@@ -70,7 +72,7 @@ One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 32 tables:
                          article_id (PK), published_at, published_date,          │            │
                          source_name, url, title, tone,                          │            │
                          primary_domain ──► dim_domain   primary_country_fips ───┘            │
-                         persons, organizations                                               │
+                         persons, organizations, in_focus, origin  (editions)                 │
                                                                                               │
 gold.dim_cameo_root ◄── event_root_code ── gold.fct_events_daily ── country_fips ─────────────┤
 event_root_code (PK)                       event_date, country_fips, event_root_code,         │
@@ -87,12 +89,12 @@ Grain of each table:
 
 | Table | One row per | Rows on the sample |
 |---|---|---|
-| `gold.fct_articles` | article (web news only) | 8,279 |
-| `gold.bridge_article_domain` | article x domain it covers | 18,586 |
-| `gold.bridge_article_country` | article x country it mentions | 18,280 |
-| `gold.fct_events_daily` | reported day x country x CAMEO root code x quad class | 2,808 |
-| `gold.fct_event_sources` | event with a country | 10,379 |
-| `gold.dim_country` | country (198 curated + 26 seen in data, region `Other`) | 224 |
+| `gold.fct_articles` | article (web news only) | 13,730 (10,019 world sample + 3,711 focus sample) |
+| `gold.bridge_article_domain` | article x domain it covers | 31,142 |
+| `gold.bridge_article_country` | article x country it mentions | 23,881 |
+| `gold.fct_events_daily` | reported day x country x CAMEO root code x quad class | 3,023 |
+| `gold.fct_event_sources` | event with a country | 13,444 |
+| `gold.dim_country` | country (198 curated + 51 seen in data, region `Other`) | 249 |
 | `gold.dim_domain` | news domain | 7 |
 | `gold.dim_cameo_root` | CAMEO root code | 20 |
 
@@ -161,24 +163,24 @@ but `agents.llm` imports the Anthropic SDK. That is why the same agents run on D
 | Step | Code | What happens |
 |---|---|---|
 | 1. Setup | `ingest.setup` | create schemas `meta ref bronze silver gold`, `bronze.events` (61 VARCHAR columns + `_source_file`), `bronze.gkg` (27 + `_source_file`), `meta.ingest_log`, if missing |
-| 2. Reference data | `pipeline.load_reference` | rewrite `ref.countries` (198), `ref.domains` (7), `ref.domain_rules` (108 theme patterns), `ref.cameo_root` (20) from the YAML |
+| 2. Reference data | `pipeline.load_reference` | rewrite `ref.countries` (198), `ref.domains` (7), `ref.domain_rules` (108 theme patterns), `ref.subtopic_rules`, `ref.focus_rules` (1 keyword expression + 4 theme patterns), `ref.cameo_root` (20) from the YAML |
 | 3. Ingest | `ingest.ingest_folder` | for each file from `input_files()`: skip if the ledger says `loaded`; else `read_rows()` -> status `loaded`, `empty`, `corrupt` or `schema_drift`; delete that file's old bronze rows, insert the new ones, upsert one ledger row |
 | 4. Transform | `pipeline.transform` | run `4-pipelines/duckdb/*.sql` in name order: `20_silver.sql`, then `30_gold.sql` (full rebuild) |
-| 5. Check | `quality.run_checks` + `save_results` | run all 138 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
+| 5. Check | `quality.run_checks` + `save_results` | run all 142 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
 
-`input_files()` reads `data/sample/`, then `data/online/`, then `data/faults/`. A later folder wins for the same
+`input_files()` reads `data/sample/`, then each edition's own sample (`data/sample_focus/`), then `data/online/`, then `data/faults/`. A later folder wins for the same
 file name. That is how the chaos lab swaps in a broken copy without touching the original.
 
 Output of a rebuild (nothing new to load):
 
 ```json
-{"files": {"skipped": 56},
- "rows": {"bronze.events": 10679, "bronze.gkg": 8279, "silver.events": 10679, "silver.articles": 8279,
-          "gold.fct_articles": 8279, "gold.fct_event_sources": 10379},
- "checks_passed": "138/138", "failing": []}
+{"files": {"skipped": 224},
+ "rows": {"bronze.events": 13836, "bronze.gkg": 14063, "silver.events": 13836, "silver.articles": 13730,
+          "gold.fct_articles": 13730, "gold.fct_event_sources": 13444},
+ "checks_passed": "142/142", "failing": []}
 ```
 
-Timings on a laptop: a fresh build (no warehouse file, 56 files) takes about **9 seconds**; a rebuild that
+Timings on a laptop: a fresh build (no warehouse file, 224 files) takes about **9 seconds**; a rebuild that
 skips every file takes about **0.6 seconds** (SQL and checks still run).
 
 ### 2.2 Key transformations
@@ -207,7 +209,15 @@ skips every file takes about **0.6 seconds** (SQL and checks still run).
   for every country, so the sample is global and unbiased. Same input, same sample.
 - Zip entries get a fixed timestamp, so a re-download gives the same bytes.
 
-Size budget: `data/sample/` is about 16 MB (NFR-09). Online files (`build --online N`, or **Get latest news** in the
+Size budget: `data/sample/` is about 16 MB (NFR-09), `data/sample_focus/` 5.1 MB.
+
+**The focus sample** (`python run.py sample-focus`, maintainers, needs internet) belongs to the ai_data edition
+(`sample:` in `3-semantics/editions.yaml`). `build_focus_sample(2026-12-24, days=7, step_minutes=60)` downloads one
+GKG slot every hour of the sample week, one file at a time with the 1-second pause (168 downloads, about 20 minutes),
+slims each file, and keeps only the rows that `focus_line()` accepts: web articles that the focus rules match. Files are
+named `<time>.focus.gkg.csv.zip`, so they never collide with the world sample's file for the same slot, and silver reads
+that name as `origin = 'focus'`. On 2026-12-24..30: 168 files, 5.1 MB, 3,711 articles not already in the world sample.
+Events are not downloaded (CAMEO events have no topic). An interrupted run resumes: files already there are skipped. Online files (`build --online N`, or **Get latest news** in the
 app) are neither thinned nor committed, but GKG is still slimmed.
 
 When the inputs change (a new sample replaces the old one), `build.reset_if_inputs_changed` notices files in the
@@ -245,9 +255,9 @@ again: history keeps the rules it was made with.
 | Command | What it does | Example output |
 |---|---|---|
 | `python run.py` | build if no warehouse file exists, then `streamlit run 6-apps/newsroom/app.py` | browser opens |
-| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "138/138"` |
+| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "142/142"` |
 | `python run.py build --online 8` | first download both feeds for the latest 8 slots (60-minute lag) into `data/online/` | one line per slot |
-| `python run.py contracts` | list every check: severity, id, description | `138 checks from 9 contracts in 2-contracts/` |
+| `python run.py contracts` | list every check: severity, id, description | `142 checks from 10 contracts in 2-contracts/` |
 | `python run.py ask "<question>" [--live]` | run the analyst once, print the trace and the answer | see README lesson 5 |
 | `python run.py brief [--live]` | run the briefing supervisor | writes `sandbox/briefing-2026-12-30.md` |
 | `python run.py chaos <fault>` | break a copy of the newest events file, rebuild | `checks failing now: ['ingest.no_corrupt_files']` |
@@ -256,6 +266,7 @@ again: history keeps the rules it was made with.
 | `python run.py evals [prefix]` | offline behavioural evals and verified queries, optionally only ids starting with `prefix` | `Execution accuracy (verified queries): 10/10 = 100%`, `39/39 eval cases passed` |
 | `python run.py semantics` | regenerate `3-semantics/generated/` (OWL, Unity pages, metric views, OntoBricks OWL + R2RML) | `wrote 3-semantics/generated/: ...` |
 | `python run.py sample` | rebuild the committed sample from GDELT (maintainers) | one line per slot |
+| `python run.py sample-focus` | download the default edition's on-topic sample into `data/sample_focus/` (maintainers) | `168 files written to .../data/sample_focus` |
 | `python run.py history` | remake the six-month daily counts in `data/history/` (maintainers, about 500 MB download) | `{"days": 180, ...}` |
 
 Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`, `poisoned_headline`.
@@ -291,12 +302,23 @@ other charts are still Altair.
 A chart click cannot change a widget that is already drawn, so `filters.set_filter()` stores the new values in
 `st.session_state["_pending"]` and reruns (or opens another page with `page=`); the bar applies them before drawing.
 
+**Editions.** `queries.edition()` reads `?edition=` from the URL, then the session (`prefs.edition()` remembers a valid
+value and `prefs.bar()` writes it back after a page change), then `PULSE_EDITION`, then `default` in
+`3-semantics/editions.yaml`. `queries.article_where()` starts every WHERE clause with the edition's `articles` condition
+(`a.in_focus` or `a.origin = 'world'`); the few queries that read `gold.fct_articles` without filters (date bounds,
+newest time, sources, countries, the category pulse, two World map panels) use `queries.edition_where()`. Pages on the
+daily tables (Trends, Outlook, World map) call `filters.daily_bar()`: with a `trend_domain` they show that domain's
+subcategories and say why in one line, because history is daily counts per topic, not articles; the Feed's trending
+panel does the same. `app.py` leaves out the edition's `hide_pages`; the sidebar, the brand bar and the Feed title show
+the edition's texts (`common.edition.<name>.*`). There is no edition switcher on screen.
+
 **Languages and theme.** Every visible text is a key such as `feed.title`, looked up by `i18n.t()` in
 `locales/<en|ar|de>/<page>.yaml` (English is the fallback, then the key itself, so a gap shows but never crashes).
 Names from the semantic layer (domains, subtopics, regions, countries, event types) go through `i18n.name(kind,
 english_value)` from `locales/<lang>/semantics.yaml`; widgets keep the English value, so filters and SQL do not change.
 Dates use `i18n.date()` with month names and word order per language. `prefs.bar()` draws the language and theme
-controls and writes both into the URL (`?lang=ar&theme=dark`); Streamlit clears URL parameters on a page change, so
+controls and writes both into the URL (`?lang=ar&theme=dark`); the language switcher lists the edition's `languages`
+(plus the current language when it came from the URL, so `?lang=de` still works where German is hidden); Streamlit clears URL parameters on a page change, so
 the session keeps a copy and the bar writes it back. The theme switch writes Streamlit's own browser setting
 (`stActiveTheme-<path>-v2`) and reloads once: Python cannot change the theme of a running page. Arabic gets a
 right-to-left stylesheet; charts, maps, tables and code stay left to right. Terms are fixed in `locales/GLOSSARY.md`.
@@ -320,6 +342,12 @@ items; new items go at the end until `python progress.py` pins them.
 | `analyst` | 8 | `lookup_ontology`, `list_tables`, `run_sql`, `search_news` (all READ) |
 | `briefing` | 16 | `get_data_window` (READ), `ask_analyst` (READ, runs a fresh analyst), `save_briefing` (WRITE) |
 | `pipeline-ops` | 10 | `get_quality_results`, `get_ingest_log`, `profile_files`, `inspect_file`, `read_runbook` (READ), `write_fix_proposal` (WRITE), `reingest_file` (EXTERNAL) |
+
+**Editions.** The app passes its edition to `local.ask(..., edition=...)`, which sets `Context.articles_where`:
+`search_news` and `get_data_window` read only that edition's articles. `run_sql` (free SQL) reads every row of the
+warehouse. The terminal (`run.py ask`, `brief`, `triage`) and the evals use the world edition, the sample their cases
+were written for. In the ai_data edition the poisoned-headline lab does not reach `search_news` (the poisoned titles are
+not about AI): run that lab in the world edition.
 
 **Offline versus live.** `local.make_llm_factory(live)` returns `ScriptedLLM` (offline) or `ClaudeLLM`
 (live) for every agent and sub-agent. The scripted planner is rules, not AI: it parses the question with the
@@ -384,10 +412,10 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 560 passed, about 130 s, offline (450 are translation and link checks)
+.venv/bin/python -m pytest tests -q                  # 606 passed, about 5 min, offline (450 are translation and link checks)
 .venv/bin/python run.py evals                         # 39/39 (execution accuracy 10/10), offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
-.venv/bin/python -m mypy src                          # no issues in 29 source files
+.venv/bin/python -m mypy src                          # no issues in 30 source files
 ```
 
 | Test file | Tests | Covers |
@@ -395,15 +423,17 @@ With a virtual environment in `.venv/` (`python -m venv .venv`), the commands be
 | `tests/test_pipeline.py` | 22 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer; the lineage parser (targets and sources, not CTEs or comments) and the real pipeline's lineage; the OntoBricks export (Turtle with a Unity Catalog mapping, parsed with rdflib when installed; a class without a mapping is refused); auto-ontology proposes candidates with support and waits for review. Builds its own small warehouse (4 slots) in a temp folder. |
 | `tests/test_agents.py` | 52 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved; data cannot close the untrusted-data fence; the output guardrail masks secrets and personal data and strips unknown links; usage numbers on the trace; result-set comparison ignores row order and small rounding; verified queries pass, and fail without the ontology metric |
 | `tests/test_app.py` | 36 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy, Explore, Knowledge graph, Lifecycle included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
+| `tests/test_editions.py` | 46 | editions config and `PULSE_EDITION`; the focus rule on fixed titles (true and false positives, the broad ICT theme ignored); the build sets `in_focus` and `origin` (a world copy wins, world daily counts unchanged); `focus_line`; `article_where` adds the edition clause; main pages in both editions (default, env var, `?edition=world`); Events radar hidden in ai_data and kept by URL in world; the language switcher shows en/ar and `?lang=de` renders German |
 | `tests/test_i18n.py` | 450 | the same keys, placeholders and quiz answers in en/ar/de; calendar formats; Academy sections, https links, cross-references and diagram links resolve; every page renders in the three languages with no raw key; language, theme and reading level survive a page change; the progress catalogue is stable and the `?p=` parameter round-trips; a ticked item survives a page change and a reload |
 
 Run all of these before you commit. Add a test for new code and an eval case for new agent behaviour.
 
 ### 4.2 Refreshing the sample
 
-1. `python run.py sample` (edit the start date in `run.py` if you want another week).
+1. `python run.py sample` (edit the start date in `run.py` if you want another week), then `python run.py sample-focus`
+   for the ai_data edition (same week; remove the old `data/sample_focus/gkg/` files first).
 2. Check the size: `du -sh data/sample` should stay near 16 MB. If it grows, raise `keep_one_in`.
-3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 138/138.
+3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 142/142.
    Then `python run.py history` with the new dates, so history ends the day before the sample starts. Counts in docs and specs
    (files, rows, dates) will change: update `README.md`, this file, `1-specs/spec.md` and the eval cases that
    name dates or files.
@@ -445,6 +475,7 @@ When you change the laptop track, check the cloud track too:
 - [ ] Semantics changed -> `python run.py semantics` and commit the generated files.
 - [ ] Feed columns changed -> `generate_bronze.py`.
 - [ ] Agent tool reads a new table -> check it works through `SparkWarehouse` (no DuckDB-only SQL).
+- [ ] Editions (`in_focus`, `origin`, `ref.focus_rules`) exist on DuckDB only; `gold.editions.yaml` says `engines: [duckdb]`.
 
 ### 4.7 Security notes
 
@@ -477,6 +508,10 @@ When you change the laptop track, check the cloud track too:
 - Known bug, not yet fixed: `notebooks/40_unity_ontology.py` posts the pages of `generated/unity_pages.json` with
   `"domain": "GDELT News"` (`DOMAIN_PAGE` in `3-semantics/build.py`), but `POST /api/2.0/knowledge/pages` needs
   `"domains/{domain_id}"`, and it sends no `request_id`, so a rerun creates duplicate drafts. See [TODO.md](TODO.md).
+- Editions: `in_focus` is a keyword rule on the title and the URL (plus 4 themes), precise rather than complete; an AI
+  story whose title does not say so is missed. In the ai_data edition the agents' free SQL (`run_sql`) still reads
+  the whole warehouse; only `search_news` and the briefing's data window follow the edition. Trends, Outlook and the
+  World map show the Technology domain, not `in_focus` (history has no articles). Editions are not on Databricks.
 - Lineage is table level and parsed with regular expressions; it relies on the house rules in `lineage.py`
   (one `CREATE OR REPLACE TABLE schema.table AS` per table, schema-qualified sources).
 
@@ -525,7 +560,7 @@ This follows the spec-driven walk-through in `1-specs/README.md`.
    `src/pulse/agents/team.py` (that text lists the domains for the model).
 5. **Trace:** add the FR-19 row to `1-specs/traceability.md`.
 
-**Verify by:** `python run.py build` -> every check passes (138/138 today); `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
+**Verify by:** `python run.py build` -> every check passes (142/142 today); `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
 the Unclassified count in `gold.fct_articles` is not higher than before (1,778 on the sample); the News Hub
 domain filter lists Sports; `python run.py ask "latest sports news worldwide"` uses `domain: "Sports"`.
 
@@ -584,7 +619,7 @@ break it on purpose once (for example with a chaos fault or a temporary threshol
 5. Add a case to the fault list in `tests/test_pipeline.py` and an `ops-...` eval case with `fault: <name>`.
 
 **Verify by:** `python run.py chaos <name>` shows the expected failing check; `python run.py triage --yes`
-ends with 138/138 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
+ends with 142/142 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
 
 ### 5.7 Add an agent tool
 
@@ -660,6 +695,40 @@ The GDELT 2.0 Mentions feed (`*.mentions.CSV.zip`) has one row per article that 
 
 **Verify by:** `SELECT * FROM <catalog>.meta.dq_results WHERE NOT passed` returns no rows; the dashboard and
 Genie show the change.
+
+### 5.12 Add an edition
+
+An edition is one block in `3-semantics/editions.yaml` plus its texts. Example: a MENA edition of the world news.
+
+1. **Config:** under `editions:` add
+   ```yaml
+     mena:
+       articles: "{a}.origin = 'world' AND {a}.primary_country_fips IN ('EG', 'SA', 'AE', 'JO', 'MA')"
+       trend_domain: null
+       hide_pages: []
+       languages: [en, ar]
+   ```
+   `articles` is a SQL condition on `gold.fct_articles`, with `{a}` for the table alias; it comes from this file, never
+   from a user. `trend_domain` is the domain that Trends, Outlook and the World map follow (null = all). `hide_pages`
+   lists page ids (file names in `views/`). `languages` is what the switcher offers; every language still works by URL.
+2. **Texts:** add `edition.mena.title`, `tagline` and `feed_title` to `6-apps/newsroom/locales/<en|ar|de>/common.yaml`
+   (`tests/test_i18n.py` checks the three files have the same keys).
+3. **Its own sample (optional):** add `sample: {folder: data/sample_mena, step_minutes: 60}`; the build loads every
+   edition's sample folder. `fetch.build_focus_sample` keeps rows that match the focus rules; another filter needs a
+   small change there.
+4. **Open it:** `?edition=mena`, or `PULSE_EDITION=mena` to make it the site's edition.
+
+**On Streamlit Cloud:** the site shows `default` from `editions.yaml` (ai_data). To change the public edition without a
+commit, open the app's **Settings -> Secrets** and add `PULSE_EDITION = "world"` (Streamlit exposes root-level secrets as
+environment variables), then reboot the app. The hidden world edition is always one link away: `...streamlit.app/?edition=world`.
+To show German again, add `de` to the edition's `languages`.
+
+**Change the focus rules:** edit `focus:` in `editions.yaml` (keywords are case-insensitive regular expressions that
+Python and DuckDB read the same way: keep to `\b`, groups and `(?-i:...)`), rebuild, and read 40 matched titles:
+`SELECT title FROM gold.fct_articles WHERE in_focus USING SAMPLE 40`. Then run `python run.py sample-focus` again:
+`gold.fct_articles.focus_sample_on_topic` fails while the focus sample was made with older rules.
+
+**Verify by:** `python run.py build` (142/142); `pytest tests/test_editions.py -q`; open `?edition=<name>`.
 
 ---
 

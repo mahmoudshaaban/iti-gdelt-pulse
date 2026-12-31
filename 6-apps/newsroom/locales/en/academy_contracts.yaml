@@ -8,7 +8,7 @@ objectives:
   - Explain what a data contract is and who it protects, in one sentence.
   - Read a contract of this repo and name its parts (owners, schema, quality rules, engines).
   - Predict which SQL checks the generator makes from a contract, and what "bad = 0" means.
-  - Explain why the same contract gives 138 checks on DuckDB and 102 on Databricks.
+  - Explain why the same contract gives 142 checks on DuckDB and 102 on Databricks.
   - Describe what happens, step by step, when a check fails, and where the agent and the human come in.
 
 diagrams:
@@ -248,7 +248,7 @@ sections:
 
   engines:
     title: Same contract, two engines
-    summary: The same YAML runs on DuckDB (138 checks) and on Databricks (102), because the SQL is portable and the engines field says what to skip.
+    summary: The same YAML runs on DuckDB (142 checks) and on Databricks (102), because the SQL is portable and the engines field says what to skip.
     beginner:
       body: |
         This demo runs on a laptop with **DuckDB** and in the cloud on **Databricks**. Both read the same contract

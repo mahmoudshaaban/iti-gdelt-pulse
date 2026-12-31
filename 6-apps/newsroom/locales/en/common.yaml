@@ -6,6 +6,16 @@ app:
   brand_title: ITI · Information Technology Institute
   brand_sub: Agentic Data Engineering session · GDELT Pulse, a tutorial data product
   page_title: GDELT Pulse News Hub · ITI
+edition:                   # 3-semantics/editions.yaml: the versions of the News Hub (title and tagline per edition)
+  ai_data:
+    title: AI & data edition
+    tagline: "News about AI, agentic AI, data engineering, data platforms and ontologies, from GDELT: cleaned, checked and explained."
+    feed_title: Latest AI & data news
+  world:
+    title: World edition
+    tagline: World news from GDELT, cleaned, checked and explained. DuckDB on your laptop.
+    feed_title: Latest world news
+  daily_note: "This page reads six months of daily counts per topic, not single articles, so it shows all {domain} news and its subcategories."
 prefs:
   language: Language
   theme: Theme

@@ -55,13 +55,17 @@ WITH typed AS (
         NULLIF(V1Locations, '')                                  AS locations,     -- 'type#name#FIPS#adm1#lat#lon#id;...'
         NULLIF(V1Persons, '')                                    AS persons,
         NULLIF(V1Organizations, '')                              AS organizations,
+        -- Which sample a row came from: files of an edition's own sample are named <time>.focus.gkg.csv.zip
+        -- (data/sample_focus/, on-topic rows only). Everything else (data/sample, Get latest news) is 'world'.
+        CASE WHEN _source_file LIKE '%.focus.gkg.csv.zip' THEN 'focus' ELSE 'world' END AS origin,
         _source_file
     FROM bronze.gkg
     WHERE V2SourceCollectionIdentifier = '1'                     -- 1 = web news (others: broadcast, archives...)
 ),
 ranked AS (
     -- The same URL can be re-crawled in a later file: keep the latest version of each article.
-    SELECT *, ROW_NUMBER() OVER (PARTITION BY url ORDER BY published_at DESC, article_id DESC) AS rn
+    -- A world copy always wins over a focus copy, so the world edition keeps exactly its own rows.
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY url ORDER BY origin = 'focus', published_at DESC, article_id DESC) AS rn
     FROM typed
     WHERE url IS NOT NULL
 )

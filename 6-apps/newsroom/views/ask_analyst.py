@@ -13,6 +13,7 @@ from typing import Any
 import streamlit as st
 
 import charts
+import queries
 import ui
 from i18n import lang, t
 from pulse.agents import evals, team
@@ -214,7 +215,7 @@ if question:
     with st.chat_message("assistant"):
         with st.spinner(t("ask_analyst.thinking")):
             try:
-                trace = local.ask("analyst", question, live)
+                trace = local.ask("analyst", question, live, edition=queries.edition().name)
             except Exception as err:  # noqa: BLE001 - show the problem instead of a stack trace in class
                 st.error(t("ask_analyst.error", err=err))
                 st.stop()

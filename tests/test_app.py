@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))                 # so `import pulse` works 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from pulse.apps import local  # noqa: E402
+from pulse.core import editions  # noqa: E402
 from pulse.core.config import WAREHOUSE  # noqa: E402
 from pulse.ops import chaos  # noqa: E402
 from pulse.pipelines import build as pipeline  # noqa: E402
@@ -38,11 +39,16 @@ def warehouse() -> None:
 def laptop_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every test runs the laptop version unless it says otherwise (see test_public_demo_mode)."""
     monkeypatch.delenv("PULSE_PUBLIC_DEMO", raising=False)
+    monkeypatch.delenv("PULSE_EDITION", raising=False)  # the default edition from 3-semantics/editions.yaml
     sys.modules.pop("ui", None)                       # ui.py reads the variable on import: import it fresh
 
 
-def start() -> AppTest:
-    at = AppTest.from_file(APP, default_timeout=120).run()
+def start(edition: str | None = None) -> AppTest:
+    """Open the app in the default edition (ai_data), or in another one through the URL (?edition=world)."""
+    at = AppTest.from_file(APP, default_timeout=120)
+    if edition:
+        at.query_params["edition"] = edition
+    at.run()
     assert not at.exception, [e.value for e in at.exception]
     return at
 
@@ -59,7 +65,7 @@ def button(at: AppTest, label: str):  # type: ignore[no-untyped-def]
 
 def test_app_opens_on_the_global_feed_with_live_mode_off() -> None:
     at = start()
-    assert at.title[0].value == "Latest world news"
+    assert at.title[0].value == "Latest AI & data news"      # the default edition (3-semantics/editions.yaml)
     assert at.toggle(key="live").value is False          # never call the paid API by default
     assert at.selectbox(key="f_region").value == "World"  # global by default, not one region
     assert stories(at) > 0
@@ -67,7 +73,7 @@ def test_app_opens_on_the_global_feed_with_live_mode_off() -> None:
 
 @pytest.mark.parametrize("page", PAGES)
 def test_every_page_renders(page: str) -> None:
-    at = start()
+    at = start("world" if page in editions.get().hide_pages else None)     # hidden pages live in the world edition
     at.switch_page(f"views/{page}.py").run()
     assert not at.exception, [e.value for e in at.exception]
 

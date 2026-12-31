@@ -6,6 +6,16 @@ app:
   brand_title: ITI · Information Technology Institute
   brand_sub: Session zu agentischem Data Engineering · GDELT Pulse, ein Datenprodukt zum Lernen
   page_title: GDELT Pulse News Hub · ITI
+edition:
+  ai_data:
+    title: Ausgabe KI & Daten
+    tagline: "Nachrichten über KI, agentische KI, Data Engineering, Datenplattformen und Ontologien aus GDELT: bereinigt, geprüft und erklärt."
+    feed_title: Neueste Nachrichten zu KI & Daten
+  world:
+    title: Weltausgabe
+    tagline: Weltnachrichten aus GDELT, bereinigt, geprüft und erklärt. DuckDB auf Ihrem Laptop.
+    feed_title: Aktuelle Weltnachrichten
+  daily_note: "Diese Seite liest tägliche Zählungen pro Thema über sechs Monate, keine einzelnen Artikel. Sie zeigt daher alle Nachrichten zu {domain} und deren Unterkategorien."
 prefs:
   language: Sprache
   theme: Design

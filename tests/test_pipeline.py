@@ -41,6 +41,7 @@ def lab(tmp_path, monkeypatch):
         monkeypatch.setattr(module, "SAMPLE_DIR", sample)
         monkeypatch.setattr(module, "FAULTS_DIR", tmp_path / "faults")
     monkeypatch.setattr(pipeline, "ONLINE_DIR", tmp_path / "online")
+    monkeypatch.setattr(pipeline.editions, "sample_dirs", lambda: [tmp_path / "sample_focus"])   # empty unless a test fills it
     return tmp_path / "warehouse.duckdb"
 
 

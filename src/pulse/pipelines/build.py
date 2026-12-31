@@ -19,6 +19,7 @@ from typing import Any
 import duckdb
 
 from pulse.contracts.quality import run_checks, summary
+from pulse.core import editions
 from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SQL_DIR, WAREHOUSE
 from pulse.core.gdelt import FEEDS, feed_of
 from pulse.core.warehouse import DuckDBWarehouse
@@ -32,13 +33,18 @@ HISTORY_TYPES = {
 }
 
 
+def clean_dirs() -> list[Path]:
+    """Folders with clean raw files, in load order: the world sample, each edition's own sample, online downloads."""
+    return [SAMPLE_DIR, *editions.sample_dirs(), ONLINE_DIR]
+
+
 def input_files() -> list[Path]:
-    """All files to load: the committed sample plus anything fetched online, for both feeds.
+    """All files to load: the committed samples (world, then each edition's own) plus anything fetched online.
 
     Chaos lab: if data/faults/<feed>/ holds a file with the same name, that broken copy is used instead.
     """
     files: dict[str, Path] = {}
-    for folder in (SAMPLE_DIR, ONLINE_DIR, FAULTS_DIR):          # later folders override earlier ones
+    for folder in (*clean_dirs(), FAULTS_DIR):                    # later folders override earlier ones
         for feed in FEEDS:
             files.update({p.name: p for p in sorted((folder / feed).glob("*.zip"))})
     return list(files.values())
@@ -52,6 +58,8 @@ def load_reference(con: duckdb.DuckDBPyConnection) -> None:
         "domain_rules": ("domain VARCHAR, theme_pattern VARCHAR", semantics.domain_rule_rows()),
         "subtopic_rules": ("domain VARCHAR, subtopic VARCHAR, theme_pattern VARCHAR, sort_order INTEGER",
                            semantics.subtopic_rule_rows()),
+        "focus_rules": ("kind VARCHAR, pattern VARCHAR",                   # editions.yaml: what in_focus means
+                        [("keywords", editions.focus_pattern()), *(("theme", t) for t in editions.focus_themes())]),
         "cameo_root": ("event_root_code VARCHAR, event_root_name VARCHAR, quad_class INTEGER, quad_class_name VARCHAR",
                        semantics.cameo_rows()),
     }
@@ -148,7 +156,7 @@ def reingest(file_name: str, db_path: Path = WAREHOUSE) -> dict[str, Any]:
     except ValueError as err:
         return {"ok": False, "reason": str(err)}
     (FAULTS_DIR / feed / file_name).unlink(missing_ok=True)          # drop the broken copy
-    clean = next((d / feed / file_name for d in (ONLINE_DIR, SAMPLE_DIR) if (d / feed / file_name).exists()), None)
+    clean = next((d / feed / file_name for d in reversed(clean_dirs()) if (d / feed / file_name).exists()), None)
     if clean is None:
         return {"ok": False, "reason": f"no clean copy of {file_name}"}
     con = duckdb.connect(str(db_path))

@@ -11,6 +11,11 @@ Theme, step by step:
 
 Language: see i18n.py. Arabic is written right-to-left, so rtl_css() flips the page direction, while charts,
 maps, tables and code stay left-to-right (numbers and SQL read left-to-right in every language).
+The switcher offers the edition's `languages` (3-semantics/editions.yaml); any other language still works by URL
+(?lang=de), and then it is shown in the switcher too, so the reader can see and leave it.
+
+Edition: ?edition=world opens the hidden world version; edition() remembers it for the session and bar() writes it
+back into the URL after a page change, like the language. There is no edition switcher on screen.
 """
 from __future__ import annotations
 
@@ -19,13 +24,29 @@ import json
 import streamlit as st
 
 import i18n
+import queries
 from i18n import t
+from pulse.core import editions
 
 THEMES = ["System", "Light", "Dark"]              # the values Streamlit itself stores; "System" = follow the computer
 THEME_ICONS = {"System": ":material/contrast:", "Light": ":material/light_mode:", "Dark": ":material/dark_mode:"}
 
 
 # ----------------------------------------------------------------------------- what is active now
+def edition() -> editions.Edition:
+    """The edition of this session. A valid ?edition= in the URL is remembered, so it survives page changes."""
+    asked = st.query_params.get("edition")
+    if asked in editions.names():
+        st.session_state["_edition"] = asked
+    return queries.edition()
+
+
+def languages() -> list[str]:
+    """Languages in the switcher: the edition's, plus the current one if it was opened by URL (e.g. ?lang=de)."""
+    shown = edition().languages
+    return [code for code in i18n.LANGS if code in shown or code == i18n.lang()]
+
+
 def theme_choice() -> str:
     """The reader's choice from the URL (or this session, after a page change): System (default), Light or Dark."""
     value = str(st.query_params.get("theme") or st.session_state.get("_theme") or "system").capitalize()
@@ -97,11 +118,13 @@ def bar() -> None:
         st.query_params["theme"] = st.session_state["_theme"].lower()
     if st.session_state.get("level"):
         st.query_params["level"] = st.session_state["level"]        # the Academy reading level (learning.LEVEL_KEY)
+    if st.session_state.get("_edition"):
+        st.query_params["edition"] = st.session_state["_edition"]   # the hidden world version stays hidden but kept
     import progress  # lazy: progress imports prefs
     progress.sync_url()                                              # the Academy ticks (?p=) survive News pages too
 
     lang_col, theme_col = st.columns([5, 3], vertical_alignment="center")
-    lang_col.segmented_control(t("common.prefs.language"), list(i18n.LANGS), key="_lang", on_change=_on_lang_change,
+    lang_col.segmented_control(t("common.prefs.language"), languages(), key="_lang", on_change=_on_lang_change,
                                format_func=lambda code: i18n.LANGS[code], label_visibility="collapsed")
     # Icons only (◐ ☀ ☾): short in every language, so the bar never wraps; the tooltip names the three choices.
     names = " · ".join(t(f"common.prefs.{v.lower()}") for v in THEMES)

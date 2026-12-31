@@ -14,13 +14,14 @@
 
 Together they let a person, a dashboard **and** an AI agent ask "conflict share in MENA" and get the same number.
 
-## The three files and what each owns
+## The four files and what each owns
 
 | File | Owns | Loaded into | Used by |
 |---|---|---|---|
 | [ontology.yaml](ontology.yaml) | Classes, relationships, the 20 CAMEO root codes with synonyms, the 4 quad classes, **metrics** (one SQL formula each), dimensions, the caveat | `ref.cameo_root` -> `gold.dim_cameo_root` | the agents' `lookup_ontology` tool, the generated outputs |
 | [domains.yaml](domains.yaml) | The seven news domains: description, synonyms, GKG **theme patterns** and `min_hits` | `ref.domains`, `ref.domain_rules` -> `gold.dim_domain`, `gold.bridge_article_domain` | the News Hub domain filter, agents, Genie |
 | [regions.yaml](regions.yaml) | Every FIPS country code, its name and its world region | `ref.countries` -> `gold.dim_country` | region and country filters, map, agents |
+| [editions.yaml](editions.yaml) | The versions of the News Hub (ai_data by default, world hidden) and the **focus rules** (keywords and themes) that say what is AI & data news | `ref.focus_rules` -> `gold.fct_articles.in_focus` | every News page (`queries.article_where`), the focus sample download |
 
 The pipeline (`src/pulse/pipelines/build.py`, `load_reference`) reads the YAML through `src/pulse/semantics/ontology.py`
 and writes the `ref.*` tables before the SQL runs. Edit the YAML, rebuild, and every consumer sees the change.

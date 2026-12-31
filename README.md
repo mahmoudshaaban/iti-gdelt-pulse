@@ -59,7 +59,7 @@ In the app, switch on **Use Claude (live)** in the sidebar. The model is `claude
    └─────────────────────────────────────────────────────────────────────────────┘
         ▲ ref.* tables                     │                        │
         │                                  ▼                        ▼
-   3-semantics/  (meaning)        2-contracts/ (138 checks)   5-agents/ + src/pulse/
+   3-semantics/  (meaning)        2-contracts/ (142 checks)   5-agents/ + src/pulse/
    ontology, domains, regions     -> meta.dq_results          analyst · briefing · pipeline-ops
                                                                     │
                                                                     ▼
@@ -89,8 +89,8 @@ the declarative files it runs.
 ```text
 iti-gdelt-pulse/
 ├── 1-specs/        WHY and WHAT: constitution, spec, plan, tasks, traceability (Spec Kit, BMAD)
-├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 138 quality checks
-├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, OWL + R2RML for OntoBricks, Unity pages, metric views
+├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 142 quality checks
+├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml, editions.yaml + generated OWL, OWL + R2RML for OntoBricks, Unity pages, metric views
 ├── 4-pipelines/    duckdb/20_silver.sql, duckdb/30_gold.sql (the medallion SQL)
 ├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests), evals/verified_queries.yaml (SQL accuracy)
 ├── 6-apps/         newsroom/ (the Streamlit News Hub: 12 product pages + an 11-page Academy)
@@ -98,8 +98,8 @@ iti-gdelt-pulse/
 ├── 8-ops/          runbooks/ (one per alarm) and the chaos-lab lesson
 ├── src/pulse/      the engine: Python package used by both platforms, one subpackage per layer:
 │                     core/ contracts/ semantics/ pipelines/ agents/ apps/ platforms/ ops/
-├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
-├── tests/          560 offline unit, UI and translation tests
+├── data/           sample/ and sample_focus/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
+├── tests/          606 offline unit, UI and translation tests
 ├── sandbox/        the only folder agents may write to (git-ignored)
 ├── run.py          one entry point for every command
 └── databricks.yml  the Databricks bundle (root = this folder)
@@ -134,7 +134,7 @@ links every requirement to code and to a test. This follows [Spec Kit](https://g
 
 - **Open:** `1-specs/README.md`, then `constitution.md` (10 principles), `spec.md` (FR-01..FR-32, NFR-01..NFR-10), `traceability.md`.
 - **Try:** `python run.py contracts` and find the check IDs named in `traceability.md`.
-- **Notice:** every acceptance test is something you can run. FR-06 says "138 checks, from 9 contracts", and the command prints exactly that.
+- **Notice:** every acceptance test is something you can run. FR-06 says "142 checks, from 10 contracts", and the command prints exactly that.
 - **Exercise:** pick FR-05 in `traceability.md`. Follow it to `20_silver.sql` and to the check `silver.events.global_event_id.unique`.
 
 ### Lesson 2. Data engineering fundamentals (`4-pipelines/`, `src/pulse/pipelines/ingest.py`)
@@ -144,11 +144,11 @@ silver cleans it, gold shapes it for questions. A ledger (`meta.ingest_log`) rem
 re-run never loads a file twice (**idempotent**), and a bad file becomes a row, not a crash.
 
 - **Open:** `4-pipelines/README.md`, `src/pulse/pipelines/ingest.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`.
-- **Try:** `python run.py build` twice. The second run prints `"skipped": 56` and the same row counts:
+- **Try:** `python run.py build` twice. The second run prints `"skipped": 224` and the same row counts:
 
   ```text
-  "bronze.events": 13836, "bronze.gkg": 10019, "silver.events": 13836, "silver.articles": 10019,
-  "gold.fct_articles": 10019, "gold.fct_event_sources": 13444, "checks_passed": "138/138"
+  "bronze.events": 13836, "bronze.gkg": 14063, "silver.events": 13836, "silver.articles": 13730,
+  "gold.fct_articles": 13730, "gold.fct_event_sources": 13444, "checks_passed": "142/142"
   ```
 - **Notice:** GDELT files are split on TAB, not parsed as CSV (titles contain quotes). Silver de-duplicates
   with `ROW_NUMBER()`. Gold stores additive sums (`tone_sum`), never averages.
@@ -158,8 +158,8 @@ re-run never loads a file twice (**idempotent**), and a bad file becomes a row, 
 
 **Concept.** A data contract is a promise from the producer of a table to everyone who uses it: these
 columns exist and these rules hold. Here each contract is a YAML file in the style of
-[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/contracts/quality.py` turns **9 contracts
-into 138 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
+[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/contracts/quality.py` turns **10 contracts
+into 142 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
 
 - **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/contracts/quality.py`.
 - **Try:** `python run.py contracts` (129 `error` checks, 9 `warn` checks). Then open the app page **Data trust**.
@@ -235,7 +235,7 @@ a fix proposal and asks before re-loading.
   broke 20261220180000.export.CSV.zip with corrupt_zip ...  -> ingest.no_corrupt_files
   checks failing now: ['ingest.no_corrupt_files']
   $ python run.py triage            # answer n: reingest_file (EXTERNAL, declined), nothing changes
-  $ python run.py triage --yes      # reingest_file (EXTERNAL, ok) ... Quality checks passing now: 138/138.
+  $ python run.py triage --yes      # reingest_file (EXTERNAL, ok) ... Quality checks passing now: 142/142.
   $ python run.py chaos clear
   ```
   Or use the app page **Chaos lab + Ops** with its Approve and Decline buttons.
@@ -321,6 +321,33 @@ old links stay valid when new sections are added.
 | Theme (top bar) | ◐ system, ☀ light, ☾ dark |
 | My level (Academy) | beginner, intermediate or advanced: the tab each concept opens at |
 
+
+### Editions: the AI & data hub and the hidden world hub
+
+The public site shows the **AI & data edition**: only news about AI, agentic AI, data engineering, data platforms,
+ontologies and related tech (chips, data centres, robotics, cyber security). The full **world edition**, everything
+above, is still there, one setting away. Both read the same warehouse; the difference is one block in
+[`3-semantics/editions.yaml`](3-semantics/editions.yaml).
+
+| | AI & data edition (default) | World edition (hidden) |
+|---|---|---|
+| Open it | the normal link | add `?edition=world` to the link (kept while you move between pages), or set `PULSE_EDITION=world` |
+| Articles | `gold.fct_articles.in_focus`: 4,044 articles on the sample week | `origin = 'world'`: the 10,019 articles of the world sample, unchanged |
+| Trends, Outlook, World map | the Technology domain and its subcategories (history is daily counts per topic, not articles) | every domain |
+| Events radar | hidden (CAMEO events have no topic) | shown |
+| Language switcher | English, العربية | English, العربية, Deutsch |
+
+- **`in_focus`** is set in the build from the focus rules in `editions.yaml`: keywords on the title and the URL (whole
+  word upper-case "AI", "machine learning", "OpenAI", "Nvidia", "data center", "data platform", "knowledge graph",
+  "ontology", "agentic"...) and a few specific GKG themes. 40 random matches read by hand: 39 clearly on topic.
+- **More data for the focus edition.** The world sample keeps 1 row in 2 of 4 slots a day, so only 333 of its articles
+  are on topic. `python run.py sample-focus` downloads one slot every hour of the same week (GKG only) and keeps only
+  the rows that match the focus rules, at download time: 168 files, 5.1 MB in `data/sample_focus/`, 3,711 more articles.
+- **German** is hidden from the switcher, not removed: every German text stays and is tested, `?lang=de` opens any page
+  in German, and adding `de` to `languages:` shows it again.
+- **Agents**: `search_news` and the briefing's data window follow the app's edition (the terminal and the evals use
+  the world edition); free SQL (`run_sql`) reads the whole warehouse. Details and how to add an edition: [TECHNICAL.md](TECHNICAL.md#512-add-an-edition).
+
 ---
 
 ## 6. From the slide to the files
@@ -330,7 +357,7 @@ old links stay valid when new sections are added.
 | GDELT 2.0 feed | Events + GKG, worldwide, every 15 minutes | `src/pulse/core/gdelt.py`, `fetch.py` | 61 + 27 columns; 56 sample files |
 | Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 32 tables |
 | Semantic layer + CAMEO ontology | metrics, domains, subcategories, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 34 subcategories, 20 CAMEO codes, 198 countries |
-| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 9 contracts, 138 checks |
+| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 10 contracts, 142 checks |
 | Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents/team.py`, `5-agents/` | 14 tools, 39 eval cases |
 | Chaos lab | six faults, each caught by a named check | `src/pulse/ops/chaos.py`, `8-ops/runbooks/` | 6 faults, 8 runbooks |
 | 1 command | build if needed, open the app | `run.py` | `python run.py`, fresh build about 9 s |
@@ -344,11 +371,11 @@ old links stay valid when new sections are added.
 
 | What | How | Result |
 |---|---|---|
-| Unit and UI tests | `python -m pytest tests -q` | 560 passed (52 agents, 36 app, 450 translations and links, 22 pipeline), about 130 s |
+| Unit and UI tests | `python -m pytest tests -q` | 606 passed (52 agents, 36 app, 46 editions, 450 translations and links, 22 pipeline), about 5 min |
 | Agent behaviour evals | `python run.py evals` | 39/39 pass (21 agent cases, 8 SQL-guard cases, 10 verified queries: execution accuracy 10/10) |
-| Data contracts | `python run.py build` | 138/138 checks pass on the sample |
-| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 138/138 again |
-| Lint and types | `ruff check`, `mypy src` | clean (mypy: 29 source files) |
+| Data contracts | `python run.py build` | 142/142 checks pass on the sample |
+| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 142/142 again |
+| Lint and types | `ruff check`, `mypy src` | clean (mypy: 30 source files) |
 
 **Not tested**
 

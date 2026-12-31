@@ -1,0 +1,26 @@
+# Page "Daily briefing" (views/daily_briefing.py). Same keys in ../ar/ and ../de/.
+title: Daily briefing
+lesson_tag: Multi-agent
+lesson: >-
+  A supervisor agent splits the job into questions and delegates each one to the analyst, a sub-agent that sees only
+  that one question. Then it writes the briefing.
+glance:
+  what_title: What the agents do
+  what: The supervisor plans the briefing, asks the analyst one question per topic and saves the result as a markdown file.
+  tools_title: Tools it may call
+  tools_note: "READ: no side effects. WRITE: saves a local file in sandbox/, easy to delete."
+  cost_title: What it costs
+  cost_offline: "**Offline, scripted planner:** free and the same every time."
+  cost_live: "**Live, Claude:** one briefing makes several paid calls (supervisor plus each analyst question)."
+  approval: No EXTERNAL tool, so nothing waits for your approval.
+english_note: "In this demo the task and the briefing are in English: the offline planner only speaks English."
+task_label: Task for the supervisor (in English)
+task_help: >-
+  Follows the Region in the filter bar of the news pages (World by default). Edit it to change the briefing.
+  It stays in English because the offline planner reads English.
+run: Write the briefing
+running: Delegating questions to the analyst...
+error: "The briefing agent could not run: {err}"
+delegated: "The supervisor delegated {n} question(s) to the analyst."
+files: "Briefings written to sandbox/ ({n})"
+file: File

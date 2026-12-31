@@ -1,0 +1,26 @@
+# Seite "Tagesbriefing" (views/daily_briefing.py). Gleiche Schlüssel in ../en/ und ../ar/.
+title: Tagesbriefing
+lesson_tag: Multi-Agent
+lesson: >-
+  Ein Supervisor-Agent zerlegt die Aufgabe in Fragen und delegiert jede an den Analysten, einen Sub-Agenten, der nur
+  diese eine Frage sieht. Danach schreibt er das Briefing.
+glance:
+  what_title: Was die Agenten tun
+  what: Der Supervisor plant das Briefing, stellt dem Analysten eine Frage pro Thema und speichert das Ergebnis als Markdown-Datei.
+  tools_title: Erlaubte Tools
+  tools_note: "READ: ohne Nebenwirkungen. WRITE: speichert eine lokale Datei in sandbox/, leicht zu löschen."
+  cost_title: Was es kostet
+  cost_offline: "**Offline, geskripteter Planer:** kostenlos und jedes Mal gleich."
+  cost_live: "**Live, Claude:** Ein Briefing löst mehrere bezahlte Aufrufe aus (Supervisor plus jede Frage an den Analysten)."
+  approval: Kein EXTERNAL-Tool, daher wartet nichts auf Ihre Freigabe.
+english_note: "In dieser Demo sind Aufgabe und Briefing auf Englisch: Der Offline-Planer versteht nur Englisch."
+task_label: Aufgabe für den Supervisor (auf Englisch)
+task_help: >-
+  Folgt der Region in der Filterleiste der Nachrichtenseiten (standardmäßig Welt). Ändern Sie den Text, um das Briefing
+  anzupassen. Er bleibt auf Englisch, weil der Offline-Planer Englisch liest.
+run: Briefing schreiben
+running: Delegiert Fragen an den Analysten...
+error: "Der Briefing-Agent konnte nicht ausgeführt werden: {err}"
+delegated: "Der Supervisor hat {n} Frage(n) an den Analysten delegiert."
+files: "In sandbox/ gespeicherte Briefings ({n})"
+file: Datei

@@ -17,7 +17,7 @@
 ## Phase 1: Sources and bronze (ingest)
 
 - [x] **T06** [FR-01] Describe both feeds: file suffix and all columns (61 events, 27 GKG). -> `src/pulse/core/gdelt.py`
-- [x] **T07** [FR-01, NFR-09] Build the committed sample: 28 slots per feed, all MENA rows, 1 in 4 of the rest of the world. -> `src/pulse/pipelines/fetch.py` (`build_sample`), `data/sample/`
+- [x] **T07** [FR-01, NFR-09] Build the committed sample: 28 slots per feed, 1 row in 2 for every country (2026-12-24 to 2026-12-30). -> `src/pulse/pipelines/fetch.py` (`build_sample`), `data/sample/`
 - [x] **T08** [FR-01] Pull the latest N 15-minute files on request, both feeds, whole world. -> `src/pulse/pipelines/fetch.py`, `run.py build --online N`
 - [x] **T09** [FR-02] Create bronze tables: every raw column as text plus `_source_file`. -> `src/pulse/pipelines/ingest.py` (`setup`)
 - [x] **T10** [FR-03, FR-04] Keep a ledger, skip loaded files, record bad files with a reason. -> `src/pulse/pipelines/ingest.py`, `meta.ingest_log`
@@ -92,3 +92,24 @@
 - [x] **T54** [NFR-01, NFR-03] Pinned minimum dependencies. -> `requirements.txt`
 - [x] **T55** Keep build outputs, downloads, faults, agent output and secrets out of git. -> `.gitignore`, `sandbox/.gitkeep`
 - [x] **T56** Project README and technical guide. -> `README.md`, `TECHNICAL.md`
+
+## Phase 10: Global reader, trends and outlook (spec v3.0)
+
+- [x] **T57** [FR-19] Subcategories per domain in the semantic layer, bridged to articles. -> `3-semantics/domains.yaml`, `4-pipelines/duckdb/30_gold.sql`
+- [x] **T58** [FR-10] Reader-first feed: category tabs, subcategory chips, one card per story, Load more. -> `6-apps/newsroom/views/feed.py`, `filters.py`
+- [x] **T59** [FR-01, NFR-09] Global, unbiased sample of the latest week. -> `src/pulse/pipelines/fetch.py`, `data/sample/`
+- [x] **T60** [FR-20] Six months of daily topic and country counts, made once by the pipeline itself. -> `src/pulse/pipelines/history.py`, `data/history/`, `40_trends.sql`
+- [x] **T61** [FR-20] Trends and World map pages (7 days, 30 days, 6 months). -> `views/trends.py`, `views/world_map.py`
+- [x] **T62** [FR-21] Explainable forecast and Outlook page. -> `src/pulse/pipelines/forecast.py`, `views/outlook.py`
+- [x] **T63** [FR-22] "Get latest news" in the app. -> `src/pulse/apps/local.py` (`refresh_latest`)
+- [x] **T64** [FR-06] Contract for the new tables, DuckDB only until Databricks builds them. -> `2-contracts/gold.trends.yaml` (`engines`)
+- [ ] **T65** [FR-18, FR-19..21] Databricks parity: subtopics, trends and forecast in the Lakeflow pipeline and the AI/BI dashboard.
+
+## Phase 11: Three languages, themes and a levelled Academy (spec v3.1)
+
+- [x] **T66** [FR-23, NFR-10] Translation layer: one YAML file per page and language, English fallback, glossary. -> `6-apps/newsroom/i18n.py`, `locales/`
+- [x] **T67** [FR-23, FR-24] Language and theme bar on every page, kept in the URL; right-to-left layout for Arabic. -> `6-apps/newsroom/prefs.py`, `.streamlit/config.toml`
+- [x] **T68** [FR-23] Every page and every ontology name (domains, subtopics, regions, countries, event types) translated. -> `views/*.py`, `locales/<lang>/semantics.yaml`
+- [x] **T69** [FR-25] Levelled lessons: three tabs per concept, level flags, cross-references, diagrams with linked blocks, tables. -> `6-apps/newsroom/learning.py`, `views/academy_*.py`
+- [x] **T70** [FR-25] Learning roadmap and concept map generated from the lesson files. -> `views/academy_start.py`
+- [x] **T71** [FR-23..25, NFR-10] Translation and link checks. -> `tests/test_i18n.py`

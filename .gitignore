@@ -2,6 +2,7 @@
 data/warehouse/
 data/online/
 data/faults/
+data/history/raw/
 
 # Agent output: the only folder agents may write to. Keep the folder, not its files.
 sandbox/*

@@ -67,6 +67,20 @@ def domain_rule_rows() -> list[tuple[str, str]]:
     return [(name, pattern) for name, v in domains()["domains"].items() for pattern in v["themes"]]
 
 
+def subtopic_rule_rows() -> list[tuple[str, str, str, int]]:
+    """ref.subtopic_rules: (domain, subtopic, theme LIKE pattern, sort_order). sort_order = order in domains.yaml."""
+    rows = []
+    for name, v in domains()["domains"].items():
+        for i, (sub, patterns) in enumerate(v.get("subtopics", {}).items()):
+            rows += [(name, sub, pattern, i) for pattern in patterns]
+    return rows
+
+
+def subtopic_names(domain: str) -> list[str]:
+    """The subtopics of one domain, in the order of domains.yaml (empty for an unknown domain)."""
+    return list(domains()["domains"].get(domain, {}).get("subtopics", {}))
+
+
 def region_names() -> list[str]:
     return list(regions()["regions"])
 
@@ -88,7 +102,7 @@ def lookup(term: str) -> dict[str, Any]:
     classes and dimensions, plus the caveat. Empty sections mean "not defined here".
     """
     onto, t = load(), term.lower().strip()
-    hits: dict[str, Any] = {"term": term, "metrics": {}, "domains": {}, "regions": {}, "event_types": {},
+    hits: dict[str, Any] = {"term": term, "metrics": {}, "domains": {}, "subtopics": {}, "regions": {}, "event_types": {},
                             "classes": {}, "dimensions": {}}
 
     for name, m in onto["metrics"].items():
@@ -100,6 +114,13 @@ def lookup(term: str) -> dict[str, Any]:
             hits["domains"][name] = {"description": d["description"],
                                      "how_to_filter": "JOIN gold.bridge_article_domain USING (article_id) "
                                                       f"WHERE domain = '{name}'"}
+
+    for name, d in domains()["domains"].items():
+        for sub in d.get("subtopics", {}):
+            if t and (t in sub.lower() or sub.lower() in t):
+                hits["subtopics"][sub] = {"domain": name,
+                                          "how_to_filter": "JOIN gold.bridge_article_subtopic USING (article_id) "
+                                                           f"WHERE subtopic = '{sub}'"}
 
     for region, countries in regions()["regions"].items():
         if t in region.lower() or t in {"mena", "middle east"} and region.startswith("Middle East"):

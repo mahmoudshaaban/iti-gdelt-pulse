@@ -1,143 +1,189 @@
-"""Academy 3, ontologies and knowledge graphs: classes and relationships drawn FROM 3-semantics/ontology.yaml.
+"""Academy 3, ontologies and the semantic model: what the words mean, and how THIS demo uses them.
 
-Lessons: what an ontology is, how the OWL file is generated, how a knowledge graph is the ontology filled with real
-instances (shown with real gold rows), the semantic layer (one formula per metric), and how agents use it.
+The page reads top to bottom like a lesson:
+  overview diagram -> seven concept sections (each at three levels: Beginner, Intermediate, Advanced) ->
+  comparison tables -> exercises -> common mistakes -> quiz.
+All the teaching text lives in locales/<lang>/academy_ontology.yaml (sections, diagrams, tables), drawn by the shared
+helpers in learning.py. This file adds the LIVE parts that make the ideas concrete:
+  - explore a domain: its subtopics and theme patterns, read from pulse.semantics.ontology, with article counts
+  - classify themes yourself, with the same rule the SQL uses to fill gold.bridge_article_domain / _subtopic
+  - the metric table (one formula per metric) and the agent's `lookup_ontology` tool
+Numbers, patterns and formulas are read from the YAML files and the warehouse, so the page cannot drift from the code.
 """
 from __future__ import annotations
 
+import html
 import re
 
 import pandas as pd
 import streamlit as st
 
 import academy
+import i18n
+import learning
 import queries
 import ui
 from pulse.semantics import ontology as semantics
 
-academy.header("Ontologies & knowledge graphs", "Semantic layer",
-               "Tables say how many. An ontology says what things mean and how they connect. Everything on this page is "
-               "generated from 3-semantics/ontology.yaml.")
+NS = "academy_ontology"                       # the locale namespace of this page: locales/<lang>/academy_ontology.yaml
 
-onto = semantics.load()                                    # the parsed ontology.yaml (classes, relationships, metrics...)
-classes: dict[str, dict] = onto["classes"]
-relationships: list[dict] = onto["relationships"]
 
-c1, c2, c3, c4 = st.columns(4, border=True)
-c1.metric("Classes", len(classes))
-c2.metric("Relationships", len(relationships))
-c3.metric("Metrics (one formula each)", len(onto["metrics"]))
-c4.metric("CAMEO event types", len(onto["cameo_root_codes"]))
+def t(key: str, **values: object) -> str:
+    """Shortcut: t("live.explore.pick") reads academy_ontology.live.explore.pick in the chosen language."""
+    return i18n.t(f"{NS}.{key}", **values)
 
-st.markdown("""
-| Word | Plain meaning | Here |
-|---|---|---|
-| **Class** | a kind of real-world thing | `Article`, `Event`, `Country`, `Domain`... |
-| **Relationship** (object property) | how two classes connect | `Article mentions Country` |
-| **Controlled vocabulary** | a closed list of allowed values | 20 CAMEO codes, 7 domains, regions |
-| **Knowledge graph** | the ontology filled with real instances (triples) | *this article* `mentions` *Egypt* |
-| **Semantic layer** | agreed metrics and dimensions on top of tables | `metrics:` in ontology.yaml, metric views |
-""")
 
-# ----------------------------------------------------------------------------- explore a class
-st.subheader("Explore the ontology")
-pick = st.selectbox("Class", list(classes), index=list(classes).index("Article"), key="acad_class")
-# Build the Graphviz picture from the YAML. The chosen class and its neighbours are highlighted in ITI red.
-neighbours = {r["to"] for r in relationships if r["from"] == pick} | {r["from"] for r in relationships if r["to"] == pick}
-nodes = []
-for name in classes:
-    fill = "#C3272E" if name == pick else "#fdf0f0" if name in neighbours else "#f5f7fa"
-    font = "white" if name == pick else "black"
-    nodes.append(f'"{name}" [fillcolor="{fill}" fontcolor="{font}"];')
-edges = [f'"{r["from"]}" -> "{r["to"]}" [label="{r["name"]}" color="{"#C3272E" if pick in (r["from"], r["to"]) else "#999999"}"];'
-         for r in relationships]
-left, right = st.columns([3, 2], gap="large")
-with left:
-    st.graphviz_chart("digraph { rankdir=LR; bgcolor=white; node [shape=box style=\"rounded,filled\" fontname=Helvetica "
-                      "fontsize=12]; edge [fontname=Helvetica fontsize=10];\n" + "\n".join(nodes + edges) + "}")
-    st.caption("Drawn from `classes` and `relationships` in ontology.yaml, so the picture changes when the YAML does.")
-with right:
-    info = classes[pick]
-    with st.container(border=True):
-        st.markdown(f"### {pick}\n{info['description']}")
-        st.markdown(f"Gold table: `{info['table']}`, key: `{info['key']}`")
-        # How many instances of this class exist? Count distinct keys in its gold table (names come from the YAML).
-        n = queries.run(f"SELECT COUNT(DISTINCT {info['key']}) AS n FROM {info['table']}").n[0]
-        st.metric(f"Instances of {pick} in the data", f"{int(n):,}")
-        out_rel = [f"{pick} **{r['name']}** {r['to']} (via `{r['via']}`)" for r in relationships if r["from"] == pick]
-        in_rel = [f"{r['from']} **{r['name']}** {pick} (via `{r['via']}`)" for r in relationships if r["to"] == pick]
-        st.markdown("**Relationships**  \n" + ("  \n".join(out_rel + in_rel) or "none"))
+# ----------------------------------------------------------------------------- the rule of the pipeline, in Python
+def like(pattern: str, theme: str) -> bool:
+    """SQL LIKE in Python, exactly as DuckDB applies it in 30_gold.sql: % = any text, _ = any ONE character."""
+    regex = "".join(".*" if ch == "%" else "." if ch == "_" else re.escape(ch) for ch in pattern)
+    return re.fullmatch(regex, theme) is not None
 
-# The same class in OWL (Turtle), cut from the generated file.
-ttl = academy.read("3-semantics/generated/gdelt.ttl")
-found = re.search(rf"^:{pick} a owl:Class.*?(?=\n\n|\Z)", ttl, re.M | re.S)   # from the class line to the next blank line
-block = found.group(0) if found else ""
-st.markdown("**The same class in OWL** (Turtle, generated by `3-semantics/build.py`, imported by OntoBricks)")
-st.code(block or f"(class {pick} not found in gdelt.ttl: run python run.py semantics)", language="turtle")
 
-# ----------------------------------------------------------------------------- knowledge graph from real rows
-st.subheader("From ontology to knowledge graph: one real article as triples")
-st.markdown("A **triple** is *subject - predicate - object*. Fill the classes with real rows and you get a graph you "
-            "can query with SPARQL (OntoBricks on Databricks does this at scale).")
-latest = queries.run("""SELECT a.article_id, a.title, a.url, a.source_name FROM gold.fct_articles a
-                        WHERE a.title IS NOT NULL AND a.article_id IN (SELECT article_id FROM gold.bridge_article_domain)
-                        ORDER BY a.published_at DESC, a.article_id LIMIT 12""")
-if latest.empty:
-    st.caption("No articles in the warehouse yet.")
-else:
-    titles = {r.article_id: ui.clean_title(r.title)[:90] for r in latest.itertuples()}
-    art = st.selectbox("Article", list(titles), format_func=titles.get, key="acad_kg_article")
-    doms = queries.run("SELECT domain FROM gold.bridge_article_domain WHERE article_id = ? ORDER BY theme_hits DESC", [art])
-    ctry = queries.run("""SELECT c.country_name, c.region FROM gold.bridge_article_country b JOIN gold.dim_country c
-                          USING (country_fips) WHERE b.article_id = ? ORDER BY b.mentions DESC LIMIT 4""", [art])
-    source = latest.loc[latest.article_id == art, "source_name"].iloc[0]
-    triples = [("this article", "publishedBy", str(source))]
-    triples += [("this article", "coversDomain", d) for d in doms.domain]
-    triples += [("this article", "mentions", c) for c in ctry.country_name]
-    triples += [(c, "inRegion", r) for c, r in zip(ctry.country_name, ctry.region, strict=True)]
-    left, right = st.columns([3, 2])
-    with left:
-        def q(x: str) -> str:
-            return '"' + x.replace('"', "'") + '"'                 # Graphviz node ids are quoted strings
-        dot = ["digraph { rankdir=LR; node [shape=box style=\"rounded,filled\" fillcolor=\"#fdf0f0\" fontname=Helvetica "
-               "fontsize=11]; edge [fontname=Helvetica fontsize=10 color=\"#C3272E\"];",
-               '"this article" [fillcolor="#C3272E" fontcolor=white];']
-        dot += [f"{q(s)} -> {q(o)} [label={q(p)}];" for s, p, o in triples]
-        st.graphviz_chart("\n".join(dot) + "}")
-    with right:
-        st.dataframe(pd.DataFrame(triples, columns=["subject", "predicate", "object"]), hide_index=True, width="stretch")
-    academy.why("Questions like 'which outlets publish technology news that mentions Egypt?' are paths in this graph.")
+def classify(themes: list[str]) -> pd.DataFrame:
+    """Which domains and subtopics a list of GKG themes gets, with the same rule as gold.bridge_article_domain.
 
-# ----------------------------------------------------------------------------- semantic layer + agents
-st.subheader("The semantic layer: one formula per metric")
-st.dataframe(pd.DataFrame([{"metric": k, "formula": v["sql"], "table": v["table"], "synonyms": ", ".join(v["synonyms"])}
-                           for k, v in onto["metrics"].items()]), hide_index=True, width="stretch")
-academy.show_excerpt("3-semantics/generated/metric_view.sql", "CREATE OR REPLACE VIEW", None, 14,
-                     note="Generated Unity Catalog metric view: the same formulas for the AI/BI dashboard and Genie")
-term = st.text_input("Look up a word the way the analyst agent does (`lookup_ontology`)", "protest", key="acad_lookup")
-if term.strip():
+    A domain needs at least `min_hits` matching themes; a subtopic of that domain needs ONE matching theme.
+    Only domains with at least one matching theme are returned (the others are not worth a row).
+    """
+    spec = semantics.domains()
+    rows = []
+    for domain, info in spec["domains"].items():
+        hits = sorted({th for th in themes for p in info["themes"] if like(p, th)})
+        if not hits:
+            continue
+        need = int(info.get("min_hits", spec["min_hits"]))           # a domain may override the global min_hits
+        member = len(hits) >= need
+        subs = [sub for sub, patterns in info.get("subtopics", {}).items()
+                if member and any(like(p, th) for th in themes for p in patterns)]
+        rows.append({"domain": domain, "hits": len(hits), "need": need, "member": member,
+                     "matched": ", ".join(hits), "subtopics": subs})
+    return pd.DataFrame(rows)
+
+
+# ----------------------------------------------------------------------------- live part 1: explore a domain
+def explore_domain() -> None:
+    """Pick a domain -> see its subtopics, their theme patterns and how many articles each holds right now."""
+    spec = semantics.domains()
+    st.markdown(f"#### {t('live.explore.title')}")
+    st.caption(t("live.explore.intro"))
+    pick = st.selectbox(t("live.explore.pick"), semantics.domain_names(), format_func=lambda v: i18n.name("domain", v),
+                        key="acad_onto_domain")
+    info = spec["domains"][pick]
+    color = ui.DOMAIN_COLORS.get(pick, ui.NEUTRAL)
+    # A coloured bar on the inline-start side (the right in Arabic); text colour is inherited, so light and dark both work.
+    st.markdown(f"<div style='border-inline-start:6px solid {color};padding-inline-start:12px;margin-bottom:8px'>"
+                f"<b>{html.escape(i18n.name('domain', pick))}</b> · <code>{html.escape(pick)}</code><br>"
+                f"<span style='opacity:.75'>{html.escape(t('live.explore.min_hits', n=info.get('min_hits', spec['min_hits'])))}"
+                "</span></div>", unsafe_allow_html=True)
+    # Articles per subtopic in the gold bridge that these very patterns produced at the last build.
+    counts = queries.run("SELECT subtopic, COUNT(DISTINCT article_id) AS n FROM gold.bridge_article_subtopic "
+                         "WHERE domain = ? GROUP BY subtopic", [pick])
+    per_sub = dict(zip(counts.subtopic, counts.n, strict=True))
+    rows = [{t("live.explore.col_subtopic"): i18n.name("subtopic", sub),
+             t("live.explore.col_patterns"): ", ".join(patterns),          # data: GKG theme patterns stay as written
+             t("live.explore.col_articles"): int(per_sub.get(sub, 0))}
+            for sub, patterns in info.get("subtopics", {}).items()]
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    with st.expander(t("live.explore.domain_patterns", n=len(info["themes"]))):
+        st.code(", ".join(info["themes"]), language="text", wrap_lines=True)
+        st.caption(t("live.explore.synonyms", words=", ".join(info.get("synonyms", []))))
+    st.caption(t("live.explore.like_hint"))
+
+
+# ----------------------------------------------------------------------------- live part 2: classify it yourself
+def classify_playground() -> None:
+    """Type GKG themes and see the domains and subtopics an article with these themes would get."""
+    st.markdown(f"#### {t('live.try.title')}")
+    st.caption(t("live.try.intro"))
+    # Start from the themes of a real article, so the first result is never empty.
+    sample = queries.run("""SELECT theme FROM silver.article_themes
+                            WHERE article_id = (SELECT MAX(article_id) FROM gold.bridge_article_subtopic)
+                            ORDER BY theme LIMIT 12""")
+    default = "\n".join(sample.theme) if not sample.empty else "ECON_INFLATION\nTAX_ECON_PRICE\nPROTEST"
+    typed = st.text_area(t("live.try.input"), default, height=150, key="acad_onto_themes", help=t("live.try.input_help"))
+    themes = sorted({part.strip().upper() for part in re.split(r"[\n,]", typed) if part.strip()})
+    result = classify(themes)
+    if result.empty:
+        st.info(t("live.try.none"), icon=":material/help:")
+        return
+    for row in result.itertuples():
+        verdict, badge = (t("live.try.member"), "green") if row.member else (t("live.try.not_member"), "gray")
+        subs = ", ".join(i18n.name("subtopic", s) for s in row.subtopics) or t("live.try.no_subtopic")
+        st.markdown(f":{badge}-badge[{verdict}] **{i18n.name('domain', row.domain)}** · "
+                    f"{t('live.try.hits', hits=row.hits, need=row.need)} · {t('live.try.subtopics', names=subs)}")
+        st.caption(f"`{row.matched}`")
+
+
+# ----------------------------------------------------------------------------- live part 3: metrics and lookup
+def metric_table() -> None:
+    """Every metric of the semantic layer with its one formula (3-semantics/ontology.yaml, `metrics:`)."""
+    metrics = semantics.load()["metrics"]
+    st.markdown(f"#### {t('live.metrics.title', n=len(metrics))}")
+    st.dataframe(pd.DataFrame([{t("live.metrics.col_metric"): k, t("live.metrics.col_formula"): v["sql"],
+                                t("live.metrics.col_table"): v["table"]} for k, v in metrics.items()]),
+                 hide_index=True, width="stretch")
+    academy.show_excerpt("6-apps/newsroom/queries.py", "def metric(name: str)", "return str(", 3,
+                         note=t("live.metrics.note_app"))
+    academy.show_excerpt("3-semantics/generated/metric_view.sql", "CREATE OR REPLACE VIEW", None, 10,
+                         note=t("live.metrics.note_dbx"))
+
+
+def lookup_playground() -> None:
+    """The exact function behind the analyst agent's `lookup_ontology` tool (src/pulse/agents/team.py)."""
+    st.markdown(f"#### {t('live.lookup.title')}")
+    term = st.text_input(t("live.lookup.input"), "protest", key="acad_onto_lookup")
+    if not term.strip():
+        return
     hits = {k: v for k, v in semantics.lookup(term).items() if isinstance(v, dict) and v}
     if hits:
         st.json(hits, expanded=1)
     else:
-        st.caption("Not defined: a good agent says so instead of guessing.")
-academy.mistake("Letting the model invent a formula. The analyst looks the word up and pastes the formula, so its "
-                "answer matches the dashboard to the last digit.")
+        st.caption(t("live.lookup.not_found"))
 
-# ----------------------------------------------------------------------------- who writes the ontology?
-st.subheader("Who writes the ontology? Machine drafts, human reviews")
-st.dataframe(pd.DataFrame([
-    ("NVIDIA auto-ontology", "Drafts terms, relationships and metrics from a database's schema and sample rows",
-     "Minutes; a starting point, misses meaning like 'code 14 = Protest'", "3-semantics/auto-ontology/"),
-    ("Our ontology.yaml", "Expert-reviewed classes, CAMEO codes, metrics, caveat", "The source of truth; everything is "
-     "generated from it", "3-semantics/"),
-    ("OntoBricks (Databricks Labs)", "Maps gold tables to OWL classes and writes triples you query with SPARQL",
-     "Imports our gdelt.ttl, does not invent a new one", "7-platforms/databricks/ontobricks/"),
-    ("Unity Ontology pages", "Business definitions published inside Unity Catalog", "Generated unity_pages.json",
-     "7-platforms/databricks/notebooks/"),
-], columns=["Tool", "What it does", "Role here", "Folder"]), hide_index=True, width="stretch")
-st.markdown(f"Read more: {academy.file_link('3-semantics/README.md')} · "
-            f"{academy.file_link('7-platforms/databricks/ontobricks/README.md')} · "
-            f"{academy.file_link('3-semantics/auto-ontology/README.md')}")
-academy.note("The Norway problem: unquoted `NO` in YAML became `false`, and Norway landed in region Other. A contract "
-             "caught it. Ask students why quoting codes in YAML is a data-quality rule.")
+
+# ============================================================================= the lesson, top to bottom
+academy.header(t("title"), t("concept"), t("lesson"))
+learning.level_picker()
+academy.objectives(i18n.tl(f"{NS}.objectives"))
+learning.diagram(NS, "overview")
+
+learning.concept(NS, "what_is_ontology")
+learning.concept(NS, "taxonomy_vs_ontology")
+learning.table(NS, "four_words")
+
+learning.concept(NS, "semantic_layer")
+
+learning.concept(NS, "ontology_in_demo")
+learning.diagram(NS, "flow")
+academy.show_excerpt("3-semantics/domains.yaml", "  Economy:", "    subtopics:", 12, note=t("live.excerpt_note"))
+explore_domain()
+classify_playground()
+academy.note(t("live.try.note"))
+
+learning.concept(NS, "metrics")
+metric_table()
+
+learning.concept(NS, "knowledge_graph")
+
+learning.concept(NS, "grounding_agents")
+learning.diagram(NS, "grounding")
+lookup_playground()
+learning.table(NS, "industry")
+
+# ----------------------------------------------------------------------------- practise
+st.header(t("exercises.title"), anchor="exercises", divider="red")
+for ex in i18n.tl(f"{NS}.exercises.items"):
+    with st.expander(f"{learning.level_label(ex['level'])} · {ex['title']}"):
+        st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(ex["steps"], 1)))
+
+st.subheader(t("mistakes_title"))
+for text in i18n.tl(f"{NS}.mistakes"):
+    academy.mistake(text)
+
+academy.takeaways(i18n.tl(f"{NS}.takeaways"))
+
+st.header(t("quiz_title"), anchor="quiz", divider="red")
+academy.quiz("ontology", i18n.tl(f"{NS}.quiz"))
+st.caption(" · ".join(academy.file_link(p) for p in ("3-semantics/domains.yaml", "3-semantics/ontology.yaml",
+                                                     "src/pulse/semantics/ontology.py", "4-pipelines/duckdb/30_gold.sql")))

@@ -1,0 +1,211 @@
+# Academy 7, "Quiz & discussion" (views/academy_quiz.py): page texts, discussion questions, exercises,
+# glossary and reading list. Read by i18n.t("academy_quiz.<key>") and i18n.tl(...).
+# Translations: ../ar/academy_quiz.yaml and ../de/academy_quiz.yaml (same keys, same list lengths).
+#
+# The quiz questions themselves are NOT here: each topic page keeps its own (academy_foundations.yaml -> quiz ...),
+# and this page gathers them into the final exam.
+# Content lives in YAML, apart from the code, for the same reason specs and contracts do: an instructor can
+# review and change a question in a pull request without touching Python.
+
+title: Quiz & discussion
+concept: Self-check
+lesson: Test yourself, discuss with your colleagues, then try an exercise on your own copy of the repository.
+
+diagrams:
+  topics:
+    title: What the exam covers
+    code: |
+      mindmap
+        root((Academy))
+          F[Data engineering]
+            F1[Medallion layers]
+            F2[Ingestion and idempotency]
+            F3[Facts, dimensions, bridges]
+          O[Ontology and semantic model]
+            O1[Taxonomy vs ontology]
+            O2[Metrics defined once]
+            O3[Knowledge graph]
+          C[Data contracts]
+            C1[Contract YAML]
+            C2[Generated SQL checks]
+          A[Agentic data engineering]
+            A1[Tools and risk levels]
+            A2[Human in the loop]
+            A3[Multi-agent team]
+          S[Requirements and specs]
+            S1[User stories]
+            S2[Spec Kit and BMAD]
+            S3[Traceability]
+    caption: Five topics, one exam. Each branch is a page of the Academy; open it to read the lesson again.
+    links:
+      - {label: Medallion layers, page: academy_foundations, section: medallion}
+      - {label: Ingestion and idempotency, page: academy_foundations, section: sources_ingestion}
+      - {label: Taxonomy vs ontology, page: academy_ontology, section: taxonomy_vs_ontology}
+      - {label: Metrics defined once, page: academy_ontology, section: metrics}
+      - {label: Generated SQL checks, page: academy_contracts, section: checks}
+      - {label: Tools and risk levels, page: academy_agents, section: tools_and_risk}
+      - {label: Multi-agent team, page: academy_agents, section: multi_agent}
+      - {label: Spec Kit and BMAD, page: academy_specs, section: spec_kit}
+
+tabs:
+  exam: Final exam
+  discussion: Discussion & comments
+  exercises: Exercises
+  glossary: Glossary
+  reading: Further reading
+
+exam:
+  intro: "The questions of every Academy page in one place. Keep all topics for the **final exam**, or pick one topic right after reading its page."
+  none: The topic pages have no quiz questions yet. Come back after reading the Academy pages.
+  topics: Topics
+  summary: Your score
+  correct: Correct
+  answered: Answered
+  percent: Score
+  topic_score: "{topic}: {right} of {total} correct"
+  all_correct: All correct. Try the exercises tab, or explain one answer to a colleague.
+  review: All answered. Read the explanations under the red answers, reopen that topic's page, then try again.
+  reset: Start again
+  review_these: "Review this before trying again:"
+  privacy: Answers stay in your browser session; nothing is recorded.
+
+discussion:
+  intro: "Pick one question for a 5-minute discussion in pairs. There is no single right answer: defend yours with a file from this repository."
+  questions:
+    - The analyst can only read gold. What would break, or become dangerous, if it could also read bronze?
+    - GDELT counts news coverage, not ground truth. How should a dashboard say that, without scaring users away?
+    - When is a full rebuild better than incremental loading, and when does that stop being true?
+    - Which decisions in this project would you hand to an AI coding agent, and which must a human review? Why?
+    - The traceability matrix has honest gaps (FR-18 not yet proven live). Is an all-green matrix more or less trustworthy?
+    - 'Where would you put a new rule "no article older than 30 days in the News Hub": spec, contract, SQL or app? Defend it.'
+    - The domains in domains.yaml are a taxonomy, the classes in ontology.yaml an ontology. Which one would you show a business user first, and why?
+    - The Outlook page shows a forecast with a confidence band. When would a wide band be more useful to a newsroom than a precise-looking line?
+  comment_title: Leave a comment or a question
+  no_storage: "This app has **no comment storage**: Streamlit Community Cloud's disk is wiped whenever the app restarts, and a shared demo should not collect personal data. Comments live on GitHub instead, where everyone can read and answer them (a free GitHub account is needed)."
+  open_issue: Open a question or comment (GitHub Issues)
+  browse: Browse existing questions
+  discussions_note: "If the repository owner turns on GitHub Discussions, those work too: {url}"
+
+exercises:
+  level: Level
+  laptop: Exercises change files, so do them on your laptop (python run.py), not on the shared link.
+  items:                   # level is a code (beginner | intermediate | advanced): do not translate it
+    - title: Add a Sports domain, spec first
+      level: beginner
+      steps:
+        - Add FR-19 to 1-specs/spec.md with an acceptance test (follow 1-specs/README.md).
+        - Add the Sports block to 3-semantics/domains.yaml (the example is in 3-semantics/README.md). Avoid %SPORT%, it matches WB_135_TRANSPORT.
+        - Add a quality check to 2-contracts/gold.articles.yaml that fails when no article is bridged to Sports.
+        - Run python run.py build and check the News Hub shows a Sports filter without any app change.
+        - Add the FR-19 row to 1-specs/traceability.md.
+    - title: Add a metric
+      level: beginner
+      steps:
+        - Add `article_share` (share of articles in a domain) under metrics in 3-semantics/ontology.yaml.
+        - Look it up on the Ontologies page with lookup_ontology.
+        - Explain why it must be computed from counts, not stored as a percentage per row.
+    - title: Break it, then fix it
+      level: intermediate
+      steps:
+        - On your laptop, run python run.py chaos schema_drift.
+        - Find the failing check on Data trust and read its remedy and runbook.
+        - Run python run.py triage, decline once, approve once. Compare the warehouse after each answer.
+    - title: Write an eval case
+      level: intermediate
+      steps:
+        - Add a sql_guard case to 5-agents/evals/cases.yaml that must be refused (for example a query on silver.*).
+        - Run python run.py evals and make sure it passes.
+    - title: Write a user story, spec first
+      level: intermediate
+      steps:
+        - "Write a user story for a newsroom editor: As a <role>, I want <goal>, so that <benefit>."
+        - Turn it into a requirement with an ID and two acceptance criteria anyone can check.
+        - Decide, as in the BMAD Method, which persona writes it (analyst, product manager) and who reviews it.
+    - title: Port one check to Databricks
+      level: advanced
+      steps:
+        - Pick a quality rule from a contract and write it as a Lakeflow expectation in 7-platforms/databricks/pipeline/02_silver.sql.
+        - Decide WARN, DROP ROW or FAIL UPDATE, and justify the choice in plan.md as a new decision.
+
+glossary:
+  search: Search the glossary
+  placeholder: e.g. bridge, idempotency, guardrail
+  count: "{n} of {total} terms"
+  # term = the word in this language, en = the English term (same in every language), where = a repository path
+  terms:
+    - {term: Data engineering, en: Data engineering, page: academy_foundations, section: "what_is_de", where: 4-pipelines/README.md, meaning: "Building and running the pipelines that turn raw data into reliable tables people and agents can trust."}
+    - {term: Agentic data engineering, en: Agentic data engineering, page: academy_agents, section: "agents_in_demo", where: 5-agents/README.md, meaning: "Data engineering where AI agents help run the platform (triage, fixes, briefings) inside guardrails, with a human approving risky actions."}
+    - {term: Medallion architecture, en: Medallion architecture, page: academy_foundations, section: "medallion", where: 4-pipelines/README.md, meaning: "Bronze (raw copy), silver (clean), gold (shaped for questions). Each layer does one testable job."}
+    - {term: Bronze, en: Bronze, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "Exact raw copy of the source, every column as text, plus _source_file for lineage."}
+    - {term: Silver, en: Silver, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "Typed, cleaned, de-duplicated data: one row per event and per article."}
+    - {term: Gold, en: Gold, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Star schema for questions. The only layer agents, the app and dashboards read."}
+    - {term: Ingestion, en: Ingestion, page: academy_foundations, section: "sources_ingestion", where: src/pulse/pipelines/ingest.py, meaning: "Bringing source files into the platform. Here each GDELT file is loaded once into bronze and recorded in the ingest ledger."}
+    - {term: Idempotency, en: Idempotency, page: academy_foundations, section: "sources_ingestion", where: src/pulse/pipelines/ingest.py, meaning: "Running a step twice gives the same result as running it once, so re-runs are always safe."}
+    - {term: Ingest ledger, en: Ingest ledger, page: academy_foundations, section: "sources_ingestion", where: 2-contracts/meta.ingest_log.yaml, meaning: "meta.ingest_log, one row per file with status and reason. Makes re-runs safe and failures visible."}
+    - {term: Lineage, en: Lineage, page: academy_foundations, section: "quality", where: src/pulse/pipelines/ingest.py, meaning: "Knowing where a row came from. Every bronze and silver row keeps its _source_file."}
+    - {term: Schema on read, en: Schema on read, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "Store first, decide types when reading (bronze)."}
+    - {term: Schema on write, en: Schema on write, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "Types are enforced when data is written (silver, gold)."}
+    - {term: Auto Loader, en: Auto Loader, page: academy_foundations, section: "batch_streaming", where: 7-platforms/databricks/pipeline/01_bronze.sql, meaning: "Databricks streaming file ingestion: each new file is read exactly once, tracked by a checkpoint."}
+    - {term: Fact table, en: Fact table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "One row per thing that happened, with additive measures."}
+    - {term: Dimension table, en: Dimension table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "The vocabulary you slice facts by: country, domain, event type."}
+    - {term: Bridge table, en: Bridge table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Holds a many-to-many relationship, one row per pair, so facts are not double counted."}
+    - {term: Additive measure, en: Additive measure, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "A number you can sum at any level (counts, sums). Averages are computed from sums at query time."}
+    - {term: Data contract, en: Data contract, page: academy_contracts, section: "what_is_contract", where: 2-contracts/README.md, meaning: "A promise about a table: its columns and rules, written as YAML, turned into SQL checks."}
+    - {term: ODCS, en: ODCS, page: academy_contracts, section: "contract_anatomy", where: 2-contracts/README.md, meaning: "Open Data Contract Standard, the YAML layout our contracts follow (simplified)."}
+    - {term: Data quality check, en: Data quality check, page: academy_contracts, section: "checks", where: src/pulse/contracts/quality.py, meaning: "One SQL query that returns one number, bad; 0 means pass. Generated from the contracts."}
+    - {term: Expectation, en: Expectation, page: academy_contracts, section: "engines", where: 7-platforms/databricks/pipeline/02_silver.sql, meaning: "A Lakeflow rule applied while rows are written: warn, drop the row or fail the update."}
+    - {term: Ontology, en: Ontology, page: academy_ontology, section: "what_is_ontology", where: 3-semantics/ontology.yaml, meaning: "A model of real-world things (classes) and how they relate (relationships)."}
+    - {term: Taxonomy, en: Taxonomy, page: academy_ontology, section: "taxonomy_vs_ontology", where: 3-semantics/domains.yaml, meaning: "A hierarchy of categories, from parent to child. Here domain -> subtopic, the chips of the news feed."}
+    - {term: Semantic layer / semantic model, en: Semantic layer / semantic model, page: academy_ontology, section: "semantic_layer", where: 3-semantics/ontology.yaml, meaning: "Agreed metrics (one formula each) and dimensions on top of the tables, so every app and agent means the same thing."}
+    - {term: Knowledge graph, en: Knowledge graph, page: academy_ontology, section: "knowledge_graph", where: 7-platforms/databricks/ontobricks/README.md, meaning: "The ontology filled with real instances, stored as subject-predicate-object triples."}
+    - {term: Metric, en: Metric, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "A business number with one agreed formula, such as conflict_share, computed from additive facts at query time."}
+    - {term: Metric view, en: Metric view, page: academy_ontology, section: "metrics", where: 3-semantics/generated/metric_view.sql, meaning: "A Unity Catalog view that stores metric formulas, used by AI/BI dashboards and Genie."}
+    - {term: OWL / Turtle, en: OWL / Turtle, page: academy_ontology, section: "knowledge_graph", where: 3-semantics/generated/gdelt.ttl, meaning: "W3C standard language for ontologies, and a readable text format to write it."}
+    - {term: CAMEO, en: CAMEO, page: academy_ontology, section: "ontology_in_demo", where: 3-semantics/ontology.yaml, meaning: "Codebook of event types used by GDELT: 20 root codes in 4 quad classes."}
+    - {term: Agent, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "A model + a briefing + tools, run in a loop by a harness, with a turn budget."}
+    - {term: Multi-agent system, en: Multi-agent system, page: academy_agents, section: "multi_agent", where: src/pulse/agents/team.py, meaning: "Several agents with separate jobs. A supervisor delegates self-contained tasks to workers (briefing -> analyst)."}
+    - {term: Harness, en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "The code around the model that checks and runs tool calls. The model asks; the harness decides."}
+    - {term: Tool risk level, en: Tool risk level, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "READ (no side effects), WRITE (sandbox only), EXTERNAL (changes the real system, needs approval)."}
+    - {term: Human in the loop, en: Human in the loop, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "A person approves any action that changes the real system. The default answer is no."}
+    - {term: Guardrail, en: Guardrail, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "A check around the model that blocks unsafe actions. guard_sql allows only one read-only SELECT on gold."}
+    - {term: Prompt injection, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Text in data that tries to give the model instructions. Fenced as untrusted data here."}
+    - {term: Least privilege, en: Least privilege, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/team.py, meaning: "Give an agent only the tools its job needs. The analyst has no WRITE or EXTERNAL tool."}
+    - {term: Eval, en: Eval, page: academy_agents, section: "safety_evals", where: 5-agents/evals/cases.yaml, meaning: "A behavioural test of an agent: tools called, tools avoided, citations, approvals."}
+    - {term: Chaos engineering, en: Chaos engineering, page: academy_agents, section: "agents_in_demo", where: 8-ops/README.md, meaning: "Breaking things on purpose, in a safe place, to prove the alarms work."}
+    - {term: Runbook, en: Runbook, page: academy_contracts, section: "contracts_and_agents", where: 8-ops/runbooks/corrupt_file.md, meaning: "A short written procedure for one alarm: symptom, cause, confirm, fix, verify."}
+    - {term: Requirements engineering, en: Requirements engineering, page: academy_specs, section: "requirements_basics", where: 1-specs/spec.md, meaning: "Finding, writing and checking what a system must do, before deciding how to build it."}
+    - {term: User story, en: User story, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "A need told from the user's side: As a <role>, I want <goal>, so that <benefit>."}
+    - {term: Acceptance criteria, en: Acceptance criteria, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "The checks that decide when a requirement is met. Anyone can run them."}
+    - {term: Spec-driven development, en: Spec-driven development, page: academy_specs, section: "spec_driven", where: 1-specs/README.md, meaning: "The specification is the source of truth: spec, plan and tasks come first; code and tests follow and trace back to it."}
+    - {term: Constitution, en: Constitution, page: academy_specs, section: "spec_kit", where: 1-specs/constitution.md, meaning: "The few rules every feature must obey; changed rarely and on purpose."}
+    - {term: Spec Kit, en: Spec Kit, page: academy_specs, section: "spec_kit", where: 1-specs/README.md, meaning: "GitHub's toolkit for spec-driven development: constitution, specify, plan, tasks, implement."}
+    - {term: BMAD Method, en: BMAD Method, page: academy_specs, section: "bmad", where: 1-specs/bmad-mapping.md, meaning: "Spec-driven development as an agile team of AI personas (analyst, product manager, architect...) with hand-offs."}
+    - {term: Traceability, en: Traceability, page: academy_specs, section: "traceability", where: 1-specs/traceability.md, meaning: "Following every requirement to its code and to the check or test that proves it. The traceability matrix records it."}
+    - {term: Forecast, en: Forecast, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "An estimate of future values from past data. The Outlook page projects each topic's weekly share 4 weeks ahead (Holt's method)."}
+    - {term: Confidence band, en: Confidence band, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "The range around a forecast where the real value will probably fall (here about 95%). It widens for later weeks."}
+
+reading:
+  intro: Primary sources for everything the Academy teaches. All free to read.
+  repo_title: This repository on GitHub
+  repo_why: every file the Academy quotes
+  kinds:
+    docs: documentation
+    article: article
+    video: video
+    course: course
+    book: book
+    paper: paper
+    repo: code repository
+    tool: tool
+  items:                   # url is data: the same in every language
+    - {title: GitHub Spec Kit, url: "https://github.com/github/spec-kit", kind: repo, level: intermediate, why: "The spec-driven flow this repo follows"}
+    - {title: BMAD Method, url: "https://github.com/bmad-code-org/BMAD-METHOD", kind: repo, level: advanced, why: "Spec-driven development with a team of AI personas"}
+    - {title: Open Data Contract Standard (ODCS), url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs, level: intermediate, why: "The standard behind 2-contracts/"}
+    - {title: GDELT Project, url: "https://www.gdeltproject.org/", kind: docs, level: beginner, why: "The open news data used here"}
+    - {title: GDELT data and documentation, url: "https://www.gdeltproject.org/data.html", kind: docs, level: intermediate, why: "Codebooks for the event and GKG files"}
+    - {title: Databricks medallion architecture, url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs, level: beginner, why: "Bronze, silver, gold on a lakehouse"}
+    - {title: OntoBricks (Databricks Labs), url: "https://github.com/databrickslabs/ontobricks", kind: repo, level: advanced, why: "Gold tables to a knowledge graph"}
+    - {title: NVIDIA auto-ontology, url: "https://github.com/NVIDIA/auto-ontology", kind: repo, level: advanced, why: "Machine-drafted ontologies"}
+    - {title: W3C OWL 2 primer, url: "https://www.w3.org/TR/owl2-primer/", kind: docs, level: intermediate, why: "The ontology language of gdelt.ttl"}
+    - {title: Mermaid documentation, url: "https://mermaid.js.org/", kind: docs, level: beginner, why: "Write the diagrams on these pages yourself"}
+    - {title: Anthropic - Building effective agents, url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article, level: beginner, why: "Agent loops, tools and workflows"}

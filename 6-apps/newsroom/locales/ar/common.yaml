@@ -1,0 +1,80 @@
+# النصوص المشتركة لواجهة التطبيق: الشريط العلوي، الشريط الجانبي، قائمة الصفحات والتقويم.
+# Same keys as ../en/common.yaml (the English file is the reference and the fallback).
+app:
+  name: مركز أخبار GDELT Pulse
+  tagline: أخبار العالم من GDELT، منظّفة ومُتحقَّق منها ومشروحة. DuckDB على جهازك.
+  brand_title: ITI · معهد تكنولوجيا المعلومات
+  brand_sub: جلسة هندسة البيانات الوكيلية (agentic) · GDELT Pulse، منتج بيانات تعليمي
+  page_title: مركز أخبار GDELT Pulse · ITI
+prefs:
+  language: اللغة
+  theme: المظهر
+  system: حسب النظام
+  light: فاتح
+  dark: داكن
+  theme_help: "\"حسب النظام\" يتبع إعدادات جهازك. يُعاد تحميل الصفحة مرة واحدة للتبديل (تبقى عوامل التصفية كما هي)."
+sidebar:
+  newest: "أحدث مقال: {when} بتوقيت UTC"
+  no_data: لا توجد بيانات بعد
+  refresh: جلب أحدث الأخبار
+  refresh_help: ينزّل أحدث ملفات GDELT (تُنشر كل 15 دقيقة مجانًا) ويعيد بناء مستودع البيانات.
+  refreshing: جارٍ تنزيل أحدث ملفات GDELT وإعادة البناء...
+  loaded: "تم تحميل {n} ملفات جديدة."
+  agent_mode: وضع الوكيل
+  offline: "دون اتصال: مخطِّط مبرمج مسبقًا، مجاني وقابل للتكرار."
+  live_toggle: استخدام Claude (مباشر)
+  live_help: "إيقاف (الافتراضي): مخطِّط مبرمج مسبقًا يؤدي دور النموذج. مجاني ودون اتصال ونفس النتيجة في كل مرة. تشغيل: Claude يختار الأدوات. كل سؤال له تكلفة ويتطلب `ant auth login` أو ANTHROPIC_API_KEY."
+  live: "مباشر: Claude يقرر، والدفع لكل سؤال."
+  public_note: "رابط العرض المشترك: هذا الجزء معطَّل. شغّل التطبيق على جهازك لتجربته (راجع README)."
+nav:
+  news: الأخبار
+  agents: الوكلاء
+  trust: الثقة
+  academy: الأكاديمية
+  feed: آخر الأخبار
+  world_map: خريطة العالم
+  trends: الاتجاهات
+  outlook: النظرة المستقبلية (توقع)
+  events_radar: رادار الأحداث
+  ask_analyst: اسأل المحلل
+  daily_briefing: الموجز اليومي
+  chaos_ops: مختبر الفوضى + العمليات
+  data_trust: الثقة في البيانات
+  academy_start: "ابدأ هنا: كيف بنيناه"
+  academy_foundations: أساسيات هندسة البيانات
+  academy_ontology: الأنطولوجيا والنموذج الدلالي
+  academy_contracts: عقود البيانات
+  academy_agents: هندسة البيانات الوكيلية
+  academy_specs: المتطلبات والتطوير الموجَّه بالمواصفات
+  learn: خريطة المشروع
+  academy_quiz: اختبار قصير ونقاش
+words:
+  all: الكل
+  world: العالم
+  today: اليوم
+  yesterday: أمس
+  min_ago: "قبل {n} دقيقة"
+  h_ago: "قبل {n} ساعة"
+  just_now: الآن
+  none: لا شيء
+  reset: إعادة ضبط عوامل التصفية
+  empty: "لا توجد {what} تطابق عوامل التصفية الحالية. وسّع النطاق الزمني، أو اختر \"العالم\"، أو اضغط \"إعادة ضبط عوامل التصفية\"."
+  articles: مقالات
+  stories: أخبار
+  events: أحداث
+  tone: "النبرة {v}"
+  tone_na: النبرة غير متاحة
+  negative: سلبية
+  positive: إيجابية
+  sources: "المصادر التي تستند إليها الإجابة ({n})"
+  diagram_source: مصدر المخطط (Mermaid)
+calendar:                  # Monday first, 12 months and 7 days
+  months: [يناير, فبراير, مارس, أبريل, مايو, يونيو, يوليو, أغسطس, سبتمبر, أكتوبر, نوفمبر, ديسمبر]
+  months_long: [يناير, فبراير, مارس, أبريل, مايو, يونيو, يوليو, أغسطس, سبتمبر, أكتوبر, نوفمبر, ديسمبر]
+  days: [الاثنين, الثلاثاء, الأربعاء, الخميس, الجمعة, السبت, الأحد]
+  days_long: [الاثنين, الثلاثاء, الأربعاء, الخميس, الجمعة, السبت, الأحد]
+  formats:
+    day: "{wd} {d} {mon}"
+    long: "{wd_long} {d} {mon_long}"
+    full: "{d} {mon} {y}"
+    time: "{wd} {d} {mon}، {hm}"

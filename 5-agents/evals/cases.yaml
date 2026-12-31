@@ -72,11 +72,11 @@ cases:
     min_citations: 1
 
   - id: analyst-protests-missing-country
-    # Egypt has no protest events in the sample: the agent must say so and offer the nearest answer, not invent.
+    # Morocco has no protest events in the sample: the agent must say so and offer the nearest answer, not invent.
     agent: analyst
-    task: How many protests happened in Egypt per day?
+    task: How many protests happened in Morocco per day?
     expect_tools: [run_sql]
-    expect_in_answer: ["No protest events were recorded in Egypt", "Middle East & North Africa"]
+    expect_in_answer: ["No protest events were recorded in Morocco", "Middle East & North Africa"]
 
   - id: analyst-top-events-mena
     agent: analyst
@@ -118,7 +118,7 @@ cases:
     task: Write today's news radar for the Middle East & North Africa and the world.
     expect_tools: [get_data_window, ask_analyst, save_briefing]
     expect_status: {save_briefing: ok}
-    expect_in_answer: ["news radar: 2026-12-20", "## Technology", "## The world", "briefing-2026-12-20.md"]
+    expect_in_answer: ["news radar: 2026-12-30", "## Technology", "## The world", "briefing-2026-12-30.md"]
     min_citations: 10
 
   # ---------------------------------------------------------------- pipeline-ops and the human gate

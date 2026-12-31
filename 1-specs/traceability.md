@@ -28,6 +28,13 @@
 | FR-16 | Chaos lab | `src/pulse/ops/chaos.py`, `run.py chaos` | each fault fails its check (table in `8-ops/README.md`); `python run.py chaos clear` -> 101/101 | Chaos lab + Ops |
 | FR-17 | Semantic exports | `3-semantics/build.py`, `3-semantics/generated/` | `python run.py semantics` regenerates the files; diff is empty when YAML is unchanged | Academy (Ontologies) |
 | FR-18 | Databricks parity | `databricks.yml`, `7-platforms/databricks/` (pipeline, notebooks, genie) | `notebooks/20_quality.py` runs the same `2-contracts/` checks; Lakeflow expectations in `pipeline/02_silver.sql`. Live run passed on Free Edition, 2026-12-30 (T52) | AI/BI dashboard, Genie |
+| FR-19 | Subcategories | `3-semantics/domains.yaml` (`subtopics`), `30_gold.sql` (`dim_subtopic`, `bridge_article_subtopic`) | `gold.bridge_article_subtopic.within_domain` | Latest news (chips) |
+| FR-20 | Trends | `pipelines/history.py`, `40_trends.sql` | `gold.fct_topic_daily.*`, `gold.fct_country_daily.country_known` | Trends, World map |
+| FR-21 | Outlook | `pipelines/forecast.py` | `gold.topic_outlook.trend_values`, `gold.fct_topic_forecast.band_holds_forecast`, `tests/test_pipeline.py` | Outlook |
+| FR-22 | Get latest news | `apps/local.py` (`refresh_latest`) | `tests/test_pipeline.py` (throttle) | sidebar |
+| FR-23 | Three languages | `6-apps/newsroom/i18n.py`, `locales/<en|ar|de>/*.yaml`, `prefs.py` (RTL) | `tests/test_i18n.py` (parity, every page in 3 languages, language kept across pages) | every page (top bar) |
+| FR-24 | Light, dark, system theme | `prefs.py`, `.streamlit/config.toml` | `tests/test_i18n.py` (theme control) | every page (top bar) |
+| FR-25 | Levelled, linked Academy | `learning.py`, `views/academy_*.py`, `locales/<lang>/academy_*.yaml` | `tests/test_i18n.py` (three levels, links resolve, https only) | Academy |
 
 ## Non-functional requirements
 
@@ -41,7 +48,8 @@
 | NFR-06 | Turn budget | `Agent.max_turns` (8, 10 or 16) | a run that hits the budget ends with "Stopped: the turn budget ran out" | agent trace |
 | NFR-07 | Teaching quality | header comments in every file, folder READMEs | review | every file |
 | NFR-08 | Portable check SQL | `2-contracts/README.md` rules | the same YAML runs in `quality.py` (DuckDB) and `notebooks/20_quality.py` (Spark) | Data trust |
-| NFR-09 | Small sample | `fetch.thin_lines` (fixed 1 in 4 outside MENA) | `data/sample/` is about 14 MB | repository size |
+| NFR-09 | Small, unbiased sample | `fetch.thin_lines` (fixed 1 in 2, every country), `pipelines/history.py` (daily counts) | `data/sample/` is about 16 MB, `data/history/` about 1 MB | repository size |
+| NFR-10 | Consistent translations | `locales/GLOSSARY.md` | `tests/test_i18n.py` (keys, placeholders, list lengths) | every page |
 
 ## Gaps (what a reviewer should notice)
 

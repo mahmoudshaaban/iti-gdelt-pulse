@@ -1,0 +1,294 @@
+# Names from the semantic layer, read by i18n.name(kind, value): name("domain", "Economy").
+# The KEYS are the exact English values the warehouse stores and the app shows; in English the value repeats the key
+# (written out on purpose, so translators see every name). A name missing here is shown unchanged.
+#   domain    gold.dim_domain.domain (3-semantics/domains.yaml) + "Unclassified" (articles no domain matched)
+#   subtopic  gold.dim_subtopic.subtopic (domains.yaml, subtopics)
+#   region    gold.dim_country.region (3-semantics/regions.yaml) + "Other" (codes not in regions.yaml)
+#   cameo     gold.dim_cameo_root.event_root_name (the 20 CAMEO root event types, 3-semantics/ontology.yaml)
+#   quad      gold.dim_cameo_root.quad_class_name (the four CAMEO quad classes)
+#   trend     gold.topic_outlook.trend (src/pulse/pipelines/forecast.py: rising, steady, cooling)
+#   country   gold.dim_country.country_name (regions.yaml)
+# Translations: ../ar/semantics.yaml and ../de/semantics.yaml (same keys; tests/test_i18n.py checks it).
+domain:
+  Politics: Politics
+  Economy: Economy
+  Technology: Technology
+  Security & Conflict: Security & Conflict
+  Health: Health
+  Environment: Environment
+  Society: Society
+  Unclassified: Unclassified
+subtopic:
+  Elections & parties: Elections & parties
+  Government & law: Government & law
+  Leaders: Leaders
+  Diplomacy & peace: Diplomacy & peace
+  Markets & finance: Markets & finance
+  Prices & inflation: Prices & inflation
+  Jobs & business: Jobs & business
+  Trade & transport: Trade & transport
+  Energy: Energy
+  Debt & taxes: Debt & taxes
+  AI & automation: AI & automation
+  Cyber & surveillance: Cyber & surveillance
+  Science & space: Science & space
+  Innovation & startups: Innovation & startups
+  Internet & telecom: Internet & telecom
+  War & military: War & military
+  Terrorism: Terrorism
+  Crime & policing: Crime & policing
+  Protests: Protests
+  Deaths & injuries: Deaths & injuries
+  Diseases & outbreaks: Diseases & outbreaks
+  Hospitals & care: Hospitals & care
+  Public health & vaccines: Public health & vaccines
+  Climate & clean energy: Climate & clean energy
+  Disasters & weather: Disasters & weather
+  Water, oceans & food: Water, oceans & food
+  Oil, gas & mining: Oil, gas & mining
+  Wildlife: Wildlife
+  Education: Education
+  Media: Media
+  Migration & refugees: Migration & refugees
+  Religion: Religion
+  Rights, women & children: Rights, women & children
+  Holidays & culture: Holidays & culture
+region:
+  East Asia & Pacific: East Asia & Pacific
+  Europe & Central Asia: Europe & Central Asia
+  Latin America & Caribbean: Latin America & Caribbean
+  Middle East & North Africa: Middle East & North Africa
+  North America: North America
+  Oceans & International: Oceans & International
+  South Asia: South Asia
+  Sub-Saharan Africa: Sub-Saharan Africa
+  Other: Other
+cameo:
+  Make public statement: Make public statement
+  Appeal: Appeal
+  Express intent to cooperate: Express intent to cooperate
+  Consult: Consult
+  Engage in diplomatic cooperation: Engage in diplomatic cooperation
+  Engage in material cooperation: Engage in material cooperation
+  Provide aid: Provide aid
+  Yield: Yield
+  Investigate: Investigate
+  Demand: Demand
+  Disapprove: Disapprove
+  Reject: Reject
+  Threaten: Threaten
+  Protest: Protest
+  Exhibit force posture: Exhibit force posture
+  Reduce relations: Reduce relations
+  Coerce: Coerce
+  Assault: Assault
+  Fight: Fight
+  Use unconventional mass violence: Use unconventional mass violence
+quad:
+  Verbal Cooperation: Verbal Cooperation
+  Material Cooperation: Material Cooperation
+  Verbal Conflict: Verbal Conflict
+  Material Conflict: Material Conflict
+trend:
+  rising: rising
+  steady: steady
+  cooling: cooling
+country:
+  Oceans: Oceans
+  Egypt: Egypt
+  Libya: Libya
+  Tunisia: Tunisia
+  Algeria: Algeria
+  Morocco: Morocco
+  Sudan: Sudan
+  Saudi Arabia: Saudi Arabia
+  United Arab Emirates: United Arab Emirates
+  Qatar: Qatar
+  Kuwait: Kuwait
+  Bahrain: Bahrain
+  Oman: Oman
+  Yemen: Yemen
+  Iraq: Iraq
+  Syria: Syria
+  Lebanon: Lebanon
+  Jordan: Jordan
+  Israel: Israel
+  West Bank: West Bank
+  Gaza Strip: Gaza Strip
+  Iran: Iran
+  Western Sahara: Western Sahara
+  United Kingdom: United Kingdom
+  Ireland: Ireland
+  France: France
+  Germany: Germany
+  Italy: Italy
+  Spain: Spain
+  Portugal: Portugal
+  Netherlands: Netherlands
+  Belgium: Belgium
+  Luxembourg: Luxembourg
+  Switzerland: Switzerland
+  Austria: Austria
+  Denmark: Denmark
+  Sweden: Sweden
+  Norway: Norway
+  Finland: Finland
+  Iceland: Iceland
+  Poland: Poland
+  Czech Republic: Czech Republic
+  Slovakia: Slovakia
+  Hungary: Hungary
+  Romania: Romania
+  Bulgaria: Bulgaria
+  Greece: Greece
+  Cyprus: Cyprus
+  Malta: Malta
+  Slovenia: Slovenia
+  Croatia: Croatia
+  Bosnia and Herzegovina: Bosnia and Herzegovina
+  Serbia: Serbia
+  Serbia (old code): Serbia (old code)
+  Montenegro: Montenegro
+  Kosovo: Kosovo
+  North Macedonia: North Macedonia
+  Albania: Albania
+  Estonia: Estonia
+  Latvia: Latvia
+  Lithuania: Lithuania
+  Belarus: Belarus
+  Ukraine: Ukraine
+  Moldova: Moldova
+  Russia: Russia
+  Turkey: Turkey
+  Azerbaijan: Azerbaijan
+  Armenia: Armenia
+  Georgia: Georgia
+  Kazakhstan: Kazakhstan
+  Uzbekistan: Uzbekistan
+  Tajikistan: Tajikistan
+  Kyrgyzstan: Kyrgyzstan
+  Turkmenistan: Turkmenistan
+  Vatican City: Vatican City
+  Monaco: Monaco
+  Jersey: Jersey
+  Guernsey: Guernsey
+  Isle of Man: Isle of Man
+  Greenland: Greenland
+  Andorra: Andorra
+  Liechtenstein: Liechtenstein
+  San Marino: San Marino
+  Nigeria: Nigeria
+  Ghana: Ghana
+  Kenya: Kenya
+  Ethiopia: Ethiopia
+  South Africa: South Africa
+  Uganda: Uganda
+  Tanzania: Tanzania
+  Rwanda: Rwanda
+  DR Congo: DR Congo
+  Republic of the Congo: Republic of the Congo
+  Angola: Angola
+  Zambia: Zambia
+  Zimbabwe: Zimbabwe
+  Mozambique: Mozambique
+  Malawi: Malawi
+  Botswana: Botswana
+  Namibia: Namibia
+  Somalia: Somalia
+  Djibouti: Djibouti
+  Eritrea: Eritrea
+  South Sudan: South Sudan
+  Chad: Chad
+  Niger: Niger
+  Mali: Mali
+  Burkina Faso: Burkina Faso
+  Senegal: Senegal
+  Gambia: Gambia
+  Guinea: Guinea
+  Guinea-Bissau: Guinea-Bissau
+  Sierra Leone: Sierra Leone
+  Liberia: Liberia
+  Cote d'Ivoire: Cote d'Ivoire
+  Togo: Togo
+  Benin: Benin
+  Cameroon: Cameroon
+  Central African Republic: Central African Republic
+  Gabon: Gabon
+  Equatorial Guinea: Equatorial Guinea
+  Madagascar: Madagascar
+  Mauritius: Mauritius
+  Seychelles: Seychelles
+  Cape Verde: Cape Verde
+  Mauritania: Mauritania
+  Burundi: Burundi
+  Lesotho: Lesotho
+  Eswatini: Eswatini
+  India: India
+  Pakistan: Pakistan
+  Bangladesh: Bangladesh
+  Sri Lanka: Sri Lanka
+  Nepal: Nepal
+  Bhutan: Bhutan
+  Maldives: Maldives
+  Afghanistan: Afghanistan
+  China: China
+  Japan: Japan
+  South Korea: South Korea
+  North Korea: North Korea
+  Taiwan: Taiwan
+  Hong Kong: Hong Kong
+  Macau: Macau
+  Mongolia: Mongolia
+  Vietnam: Vietnam
+  Thailand: Thailand
+  Malaysia: Malaysia
+  Singapore: Singapore
+  Indonesia: Indonesia
+  Philippines: Philippines
+  Myanmar: Myanmar
+  Cambodia: Cambodia
+  Laos: Laos
+  Brunei: Brunei
+  Timor-Leste: Timor-Leste
+  Australia: Australia
+  New Zealand: New Zealand
+  Papua New Guinea: Papua New Guinea
+  Fiji: Fiji
+  Vanuatu: Vanuatu
+  Marshall Islands: Marshall Islands
+  Cook Islands: Cook Islands
+  Solomon Islands: Solomon Islands
+  Samoa: Samoa
+  Tonga: Tonga
+  Guam: Guam
+  United States: United States
+  Canada: Canada
+  Mexico: Mexico
+  Brazil: Brazil
+  Argentina: Argentina
+  Chile: Chile
+  Colombia: Colombia
+  Peru: Peru
+  Venezuela: Venezuela
+  Ecuador: Ecuador
+  Bolivia: Bolivia
+  Paraguay: Paraguay
+  Uruguay: Uruguay
+  Guyana: Guyana
+  Suriname: Suriname
+  Cuba: Cuba
+  Haiti: Haiti
+  Dominican Republic: Dominican Republic
+  Jamaica: Jamaica
+  Trinidad and Tobago: Trinidad and Tobago
+  Bahamas: Bahamas
+  Barbados: Barbados
+  Guatemala: Guatemala
+  Honduras: Honduras
+  El Salvador: El Salvador
+  Nicaragua: Nicaragua
+  Costa Rica: Costa Rica
+  Panama: Panama
+  Belize: Belize
+  Puerto Rico: Puerto Rico
+  Bermuda: Bermuda

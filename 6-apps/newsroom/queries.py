@@ -72,28 +72,37 @@ def metric_help(name: str) -> str:
 # ----------------------------------------------------------------------------- filters
 @dataclass(frozen=True)
 class Filters:
-    """What the sidebar selected. Frozen (hashable) so it can be part of a cache key."""
+    """What the filter bar selected. Frozen (hashable) so it can be part of a cache key."""
 
     regions: tuple[str, ...] = ()          # empty = the whole world
     countries: tuple[str, ...] = ()        # FIPS codes; empty = every country in the regions
     domains: tuple[str, ...] = ()          # empty = every domain
+    subtopics: tuple[str, ...] = ()        # empty = every subtopic of the chosen domains
     start: dt.date | None = None
     end: dt.date | None = None
     keyword: str = ""
     sources: tuple[str, ...] = ()
     tone: tuple[float, float] = (TONE_MIN, TONE_MAX)
+    since: dt.datetime | None = None       # only articles published at or after this time (the Feed's time window)
 
 
 def article_where(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[str, list[Any]]:
     """The WHERE clause (on alias `a` = gold.fct_articles) for the current filters, plus its parameters.
 
-    `domains` overrides the sidebar domains (the Domain explorer looks at one domain at a time).
+    `domains` overrides the chosen category (to count another category with the same window and region).
     """
     clauses: list[str] = []
     params: list[Any] = []
     if f.start and f.end:
         clauses.append("a.published_date BETWEEN ? AND ?")
         params += [f.start, f.end]
+    if f.since:
+        clauses.append("a.published_at >= ?")
+        params.append(f.since)
+    if f.subtopics:
+        clauses.append("a.article_id IN (SELECT article_id FROM gold.bridge_article_subtopic "
+                       f"WHERE subtopic IN ({marks(f.subtopics)}))")
+        params += list(f.subtopics)
     doms = f.domains if domains is None else domains
     if doms:  # many-to-many: an article can be Politics AND Economy, so filter through the bridge table
         clauses.append(f"a.article_id IN (SELECT article_id FROM gold.bridge_article_domain WHERE domain IN ({marks(doms)}))")
@@ -153,12 +162,15 @@ def events_where(f: Filters) -> tuple[str, list[Any]]:
     if f.start and f.end:
         clauses.append("e.event_date BETWEEN ? AND ?")
         params += [f.start, f.end]
+    if f.since:
+        clauses.append("e.event_date >= ?")
+        params.append(f.since.date())
     geo, geo_params = scope_country_clause(f)
     clauses.append(geo)
     return " AND ".join(clauses), params + geo_params
 
 
-# ----------------------------------------------------------------------------- options for the sidebar
+# ----------------------------------------------------------------------------- options for the filter bar
 def date_bounds() -> tuple[dt.date, dt.date]:
     df = run("SELECT MIN(d) AS lo, MAX(d) AS hi FROM (SELECT published_date AS d FROM gold.fct_articles "
              "UNION ALL SELECT event_date FROM gold.fct_events_daily)")
@@ -185,3 +197,71 @@ def sources() -> pd.DataFrame:
 def domain_list() -> list[str]:
     """Domains in teaching order (sort_order from the semantic layer)."""
     return run("SELECT domain FROM gold.dim_domain ORDER BY sort_order").domain.tolist()
+
+
+def latest_time() -> dt.datetime | None:
+    """The newest article's time: the data's 'now' for '5 h ago' and for the time windows."""
+    df = run("SELECT MAX(published_at) AS t FROM gold.fct_articles")
+    return None if df.empty or pd.isna(df.t[0]) else pd.Timestamp(df.t[0]).to_pydatetime()
+
+
+# ----------------------------------------------------------------------------- the feed
+def feed(f: Filters, limit: int, order: str = "newest") -> pd.DataFrame:
+    """One row per story: the same title from several outlets is shown once, with a count (`outlets`).
+
+    order="newest"  -> newest first (the feed)
+    order="outlets" -> the stories most outlets are running first (the "top story" above the feed)
+    """
+    # Only two fixed ORDER BY texts can be chosen, never text from the user, so this f-string is safe.
+    order_by = "s.outlets DESC, s.published_at DESC, s.article_id" if order == "outlets" else "s.published_at DESC, s.article_id"
+    return articles(f, f"""
+        , stories AS (                                      -- continues the `WITH fa AS (...)` of articles_cte
+            SELECT fa.*, lower(trim(coalesce(fa.title, fa.url))) AS story,
+                   -- DISTINCT outlets: one site repeating its own title (a press-release service) is still one outlet
+                   COUNT(DISTINCT fa.source_name) OVER (PARTITION BY lower(trim(coalesce(fa.title, fa.url)))) AS outlets,
+                   ROW_NUMBER() OVER (PARTITION BY lower(trim(coalesce(fa.title, fa.url)))
+                                      ORDER BY fa.published_at DESC, fa.article_id) AS rn
+            FROM fa)
+        SELECT s.article_id, s.published_at, s.title, s.url, s.source_name, s.primary_domain, s.tone, s.outlets,
+               c.country_name, c.country_fips,
+               (SELECT string_agg(b.subtopic, ' · ' ORDER BY b.theme_hits DESC, b.subtopic)
+                FROM gold.bridge_article_subtopic b
+                WHERE b.article_id = s.article_id AND b.domain = s.primary_domain) AS subtopics
+        FROM stories s LEFT JOIN gold.dim_country c ON c.country_fips = s.primary_country_fips
+        WHERE s.rn = 1
+        ORDER BY {order_by}
+        LIMIT ?""", extra=(limit,))
+
+
+def category_pulse() -> pd.DataFrame:
+    """Articles per category on the newest day and on the day before (worldwide), for the feed's "pulse" panel.
+
+    Reads the small daily trend table (one row per day and domain), so it is instant even with months of history.
+    """
+    return run("""
+        WITH d AS (SELECT day, domain, articles FROM gold.fct_topic_daily WHERE subtopic = 'All' AND domain <> 'All'),
+             hi AS (SELECT MAX(day) AS d FROM d)
+        SELECT d.domain, hi.d AS day,
+               COALESCE(SUM(d.articles) FILTER (WHERE d.day = hi.d), 0) AS today,
+               COALESCE(SUM(d.articles) FILTER (WHERE d.day = hi.d - 1), 0) AS before
+        FROM d, hi GROUP BY ALL ORDER BY today DESC""")
+
+
+def story_count(f: Filters) -> int:
+    return int(articles(f, "SELECT COUNT(DISTINCT lower(trim(coalesce(title, url)))) AS n FROM fa").n[0])
+
+
+# ----------------------------------------------------------------------------- trends (gold.fct_topic_daily)
+def topic_level(f: Filters) -> tuple[str, list[Any]]:
+    """Which rows of the trend table to read: one per domain (All), or one per subtopic of the chosen domain."""
+    if f.domains:
+        return "t.domain = ? AND t.subtopic <> 'All'", [f.domains[0]]
+    return "t.domain <> 'All' AND t.subtopic = 'All'", []
+
+
+def trend_bounds() -> tuple[dt.date, dt.date]:
+    df = run("SELECT MIN(day) AS lo, MAX(day) AS hi FROM gold.fct_topic_daily")
+    if df.empty or pd.isna(df.lo[0]):
+        today = dt.date.today()
+        return today, today
+    return pd.Timestamp(df.lo[0]).date(), pd.Timestamp(df.hi[0]).date()

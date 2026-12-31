@@ -34,6 +34,9 @@ The same files run on both engines:
 - **DuckDB** runs them in `python run.py build`.
 - **Databricks** runs them in `7-platforms/databricks/notebooks/20_quality.py`.
 
+A contract for tables that exist on one engine only says so with `engines: [duckdb]` (as `gold.trends.yaml` does
+until the Databricks pipeline builds the trend tables). The other engine skips it instead of failing it.
+
 The results go to `meta.dq_results`. The app shows them, and the pipeline-ops agent reads them.
 
 **Severity.** `error` means stop trusting this table. `warn` means a human should look; answers are still allowed.

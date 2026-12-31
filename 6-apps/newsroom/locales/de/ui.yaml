@@ -1,0 +1,39 @@
+# Gemeinsames Erscheinungsbild (ui.py): Nachrichtenkarten, Filter-Chips, leere Zustände, Agenten-Traces.
+# Gleiche Schlüssel wie ../en/ui.yaml.
+domain: Kategorie
+no_title: (ohne Titel)
+what:
+  articles: Artikel
+  stories: Meldungen
+  countries: Länder
+  events: Ereignisse
+  trend_data: Trenddaten
+chips:
+  period: "{start} bis {end}"
+  sources: "{n} Quelle(n)"
+  tone: "Tonalität {lo} bis {hi}"
+time:
+  utc: "{time} UTC"
+  exact: "Veröffentlicht {when} UTC (GDELT-Batchzeit)"
+card:
+  open: Öffnet den Originalartikel in einem neuen Tab
+  outlets: "+{n} Medien"
+  tone_help: "GDELT-Tonalität des Textes: unter 0 negativ, über 0 positiv"
+hero:
+  badge: TOPMELDUNG
+  outlets: "von {n} Medien gebracht"
+table:
+  published: Veröffentlicht
+  headline: Schlagzeile
+  country: Land
+  source: Quelle
+  tone: Tonalität
+  link: Link
+trace:
+  no_answer: (keine Antwort)
+  title: "Agenten-Trace: {n} Tool-Aufrufe · {llm}"
+  risks: READ = ohne Nebenwirkungen · WRITE = lokal und umkehrbar · EXTERNAL = braucht die Freigabe eines Menschen
+  model: Modell
+  tool: Tool
+  decides: "entscheidet: {calls}"
+  final_answer: endgültige Antwort

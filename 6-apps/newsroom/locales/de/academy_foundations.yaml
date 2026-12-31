@@ -1,0 +1,747 @@
+# Akademie 2, „Grundlagen des Data Engineering“ (views/academy_foundations.py).
+# Gelesen von i18n.t("academy_foundations.<key>") und von learning.py (Abschnitte, Diagramme, Tabellen).
+# Gleiche Schlüssel in ../en/ und ../ar/ (Listen gleicher Länge). Begriffe: ../GLOSSARY.md.
+# Mermaid-Code: nur den Text in Anführungszeichen übersetzen; IDs, Pfeile und Tabellennamen bleiben.
+title: Grundlagen des Data Engineering
+concept: Data Engineering
+lead: "Die klassischen Ideen, auf denen jedes Datenprodukt steht. Erklärt mit den echten Tabellen dieser Demo: GDELT-Events und GKG-Artikel."
+
+objectives:
+  - Erklären, was ein Data Engineer baut, am Beispiel dieser Demo
+  - Begründen, warum zweimaliges Laden derselben Datei nichts ändern darf (Idempotenz)
+  - Die Aufgabe der Bronze-, Silber- und Gold-Schicht nennen und erklären, warum Bronze Rohtext behält
+  - Die Granularität einer Faktentabelle bestimmen und Doppelzählungen bei Bridges vermeiden
+  - Zwischen Batch und Streaming wählen und die Ausführungsreihenfolge einer Pipeline lesen
+  - Erklären, warum Trendtabellen Anteile speichern und wie die Holt-Prognose funktioniert
+
+takeaways:
+  - "Eine Pipeline ist ein Versprechen: gleiche Eingabe, gleiche Ausgabe, egal wie oft sie läuft."
+  - "Bronze bewahrt die Belege, Silber die Regeln, Gold beantwortet die Fragen."
+  - "Erst die Granularität festlegen; über eine Bridge immer DISTINCT zählen."
+  - "Additive Tageswerte einmal speichern; Trends, Anteile und Prognosen sind kleine Abfragen darauf."
+  - "Die Ideen bleiben, die Plattform wechselt: dasselbe Design läuft auf DuckDB und auf Databricks."
+
+# ----------------------------------------------------------------------------- gemeinsame Beschriftungen der Seite
+live: "In dieser Demo: Live-Daten, Code und Übungen"
+try_it: Selbst ausprobieren
+exercises_note: "Die Übungen nutzen nur Dateien dieses Repositorys und den kostenlosen lokalen Build. Es wird keine kostenpflichtige API aufgerufen."
+quiz_heading: Testen Sie sich (5 Fragen)
+quiz_score: "{score} von {total} richtig"
+next: "Weiter: Ontologien & semantisches Modell"
+
+# ----------------------------------------------------------------------------- Live-Teile, je Abschnitt
+what:
+  feeds_heading: Die zwei GDELT-Feeds dieser Demo
+  events_title: Events-Feed
+  events_text: "Wer hat wem was angetan, und wo. Eine Zeile pro Ereignis, 61 Spalten, kodiert mit CAMEO-Ereignistypen (Protest, Hilfe, Drohung ...)."
+  gkg_title: GKG-Feed (Global Knowledge Graph)
+  gkg_text: "Eine Zeile pro Nachrichtenartikel: seine Themen, die genannten Länder, seine Tonalität. 27 Spalten, viele davon Listen, die in Text verpackt sind."
+  rows_bronze: Rohzeilen in Bronze
+  files: "{n} Dateien"
+  why: Ohne diese Arbeit müsste jedes Diagramm und jeder Agent GDELT selbst herunterladen, parsen und bereinigen. Und jeder bekäme eine leicht andere Antwort.
+  try:
+    - "Öffnen Sie `src/pulse/core/gdelt.py` und zählen Sie die deklarierten Spalten je Feed. Stimmen sie mit den Zahlen oben überein?"
+    - "Wählen Sie eine Seite des News-Hubs und notieren Sie, welche Gold-Tabelle sie liest. (Tipp: Das SQL steht in `6-apps/newsroom/queries.py`.)"
+
+ingest:
+  files_total: Dateien im Ledger
+  files_loaded: Geladen
+  files_bad: Fehlerhafte Dateien (defekt, leer, Drift)
+  axis_files: Dateien
+  legend_status: Status
+  skipped_note: "`skipped` wird nicht gespeichert: Diesen Wert liefert `ingest_file`, wenn das Ledger bereits `loaded` meldet."
+  excerpt_note: Die ersten Zeilen machen Wiederholungen sicher; das DELETE sorgt dafür, dass ein erzwungenes Neuladen Zeilen ersetzt statt sie doppelt hinzuzufügen.
+  lineage_heading: Lineage-Explorer
+  lineage_text: "Wählen Sie eine Datei und verfolgen Sie ihre Zeilen durch die Schichten. Jede Bronze- und Silber-Zeile behält die Spalte `_source_file`."
+  lineage_pick: Datei
+  lineage_status: Ledger-Status
+  lineage_rows: "Zeilen in {table}"
+  lineage_help: "Silber kann kleiner sein: Eine doppelte Zeile, die auch in einer neueren Datei kam, wird bei dieser neueren Datei geführt."
+  mistake: "Bei jedem Lauf Zeilen anhängen. Der zweite Lauf verdoppelt jede Zahl, und niemand merkt es, bis ein Diagramm zu gut aussieht."
+  try:
+    - "Führen Sie im Terminal zweimal `python run.py build` aus. Der zweite Lauf meldet jede Datei als skipped und zeigt dieselben Zeilenzahlen."
+    - "Öffnen Sie die Seite Chaos-Labor, beschädigen Sie eine Datei und kommen Sie zurück: Das Ledger oben zeigt sie als `corrupt` oder `schema_drift`."
+
+medallion:
+  axis_rows: Zeilen
+  legend_feed: Feed
+  feed_events: Events
+  feed_gkg: Artikel (GKG)
+  col_table: Tabelle
+  col_rows: Zeilen
+  shrink: "Warum schrumpfen die Events zwischen Silber und Gold? `gold.fct_event_sources` behält nur Events, die GDELT einem Land zuordnen konnte (`WHERE country_fips IS NOT NULL`)."
+  types_heading: "Schema on Read (Bronze) und Schema on Write (Silber), gemessen"
+  types_caption: "Berechnet aus `information_schema`: Bronze ist komplett VARCHAR, Silber hat echte Typen."
+  axis_columns: Spalten
+  legend_type: Typ
+  excerpt_note: Text in Bronze wird in Silber zu typisierten Spalten
+  why: Wirkt eine Zahl falsch, gehen Sie Schicht für Schicht zurück. Und mit Bronze bauen Sie alles neu, ohne GDELT erneut abzufragen.
+  mistake: "Das Dashboard direkt aus Rohdateien bauen. Dann wiederholt jedes Diagramm seine eigene Bereinigung, jedes etwas anders."
+  try:
+    - "Suchen Sie `NULLIF(Actor1Name, '')` in `4-pipelines/duckdb/20_silver.sql`. Warum wird leerer Text zu NULL?"
+    - "Wählen Sie eine Datei im Lineage-Explorer (Abschnitt 2) und vergleichen Sie ihre Zeilenzahlen in Bronze und Silber."
+
+model:
+  m_articles: Artikel (Faktenzeilen)
+  m_domains: Domänen pro Artikel (Mittel)
+  m_domains_help: Bridge-Zeilen / Artikelzeilen
+  m_countries: Länder pro Artikel (Mittel)
+  er_heading: Alle Gold-Tabellen und ihre Schlüssel (aus dem Live-Schema gezeichnet)
+  excerpt_note: "Additive Fakten: Summen und Zählungen; der Durchschnitt entsteht erst bei der Abfrage"
+  mistake: "Einen Fakt mit einer Bridge joinen und dann summieren: Ein Artikel in zwei Domänen zählt doppelt. Zählen Sie `DISTINCT article_id` (deshalb ist die Kennzahl `article_count` so geschrieben)."
+  try:
+    - "Beschreiben Sie die Granularität von `gold.fct_events_daily` in eigenen Worten und prüfen Sie sie am GROUP BY im Auszug."
+    - "Ein Artikel nennt Ägypten und Frankreich. Wie viele Zeilen hat er in `fct_articles` und wie viele in `bridge_article_country`?"
+
+batch:
+  excerpt_note: Ein Schlüsselwort, STREAM, macht aus einer Tabelle ein inkrementelles Laden
+  why: "Beide laden genau einmal (Exactly-once). Das Ledger zeigt die Idee in zehn Zeilen; Auto Loader macht dasselbe im großen Maßstab."
+  mistake: "Streaming wählen, weil es modern klingt. Betrieb und Fehlersuche kosten mehr; nutzen Sie es nur, wenn Aktualität sich wirklich lohnt."
+  try:
+    - "Suchen Sie in `7-platforms/databricks/resources/pipeline.yml` nach `continuous: false`. Was würde sich bei `true` ändern?"
+
+quality:
+  axis_checks: Prüfungen
+  legend_severity: Schweregrad
+  passing: "{ok} von {total} Prüfungen sind gerade bestanden (meta.dq_results, geschrieben vom letzten Build)."
+  excerpt_note: "Expectations auf Databricks: FAIL UPDATE stoppt den Lauf, DROP ROW entfernt die fehlerhafte Zeile, ohne Aktion wird nur gezählt"
+  try:
+    - "Öffnen Sie die Seite Datenvertrauen und suchen Sie eine Prüfung mit Schweregrad `warn`. Was würden Sie tun, wenn sie fehlschlägt?"
+
+orchestration:
+  laptop_note: Der gesamte DuckDB-Build, Schritt für Schritt
+  cloud_note: Jeder Task hängt vom vorherigen ab
+  why: "Weil jeder Schritt idempotent ist, lautet die Antwort auf „es ist mittendrin abgebrochen“ immer gleich: beheben und erneut starten."
+  mistake: "Schritte von Hand und aus dem Gedächtnis in der richtigen Reihenfolge starten. Das klappt, bis eines Tages jemand einen vergisst."
+  try:
+    - "Was passiert in `src/pulse/pipelines/build.py`, wenn `transform` vor `ingest_folder` läuft? Welche Tabellen wären leer?"
+
+platforms:
+  duckdb_label: DuckDB
+  databricks_label: Databricks
+  tested: "Der Databricks-Job lief auf der Free Edition (serverless): Alle 101 Prüfungen bestanden, und die Zeilenzahlen entsprechen dem DuckDB-Build."
+  try:
+    - "Vergleichen Sie `4-pipelines/duckdb/30_gold.sql` mit `7-platforms/databricks/pipeline/03_gold.sql`. Nennen Sie drei Unterschiede in der Syntax."
+
+trends:
+  chart_heading: Anzahl oder Anteil? Sehen Sie den Unterschied
+  measure: Maß
+  measure_share: Anteil an den Artikeln des Tages
+  measure_count: Artikel
+  axis_day: Tag
+  legend_domain: Kategorie
+  source_days: "{live} Live-Tage und {history} Verlaufstage in gold.fct_topic_daily ({first} bis {last})."
+  excerpt_trends: Summenzeilen tragen das Wort 'All', so bedient eine Tabelle jedes Diagramm
+  excerpt_holt: "Die ganze Prognose: ein Dutzend Zeilen, die Sie mit dem Bleistift nachrechnen können"
+  outlook_heading: Die Prognose, aktuell
+  rising: Steigend
+  steady: Stabil
+  cooling: Abkühlend
+  no_outlook: "Noch keine Prognose: Sie braucht mindestens 8 Wochen Verlauf, und dieses Warehouse hat nur die Live-Stichprobe. Ein Maintainer führt einmal `python run.py history` aus, danach ergänzt der Build die Prognose."
+  open_outlook: Ausblick-Seite öffnen
+  open_trends: Trends-Seite öffnen
+  mistake: "Die Prognose als Vorhersage realer Ereignisse lesen. Sie prognostiziert Medienaufmerksamkeit, aus Stichprobendaten. Verstehen Sie „steigend“ als „beobachtenswert“ und lesen Sie die Artikel."
+  try:
+    - Schalten Sie das Diagramm oben zwischen Anzahl und Anteil um. An welchen Tagen springt die Anzahl, während der Anteil flach bleibt? Warum?
+    - "Stellen Sie sich in `forecast.py` PHI = 1.0 statt 0.9 vor. Was passiert mit einem Thema, das drei Wochen lang gestiegen ist?"
+
+# ----------------------------------------------------------------------------- Konzeptabschnitte (learning.concept)
+sections:
+  what_is_de:
+    title: Was ist Data Engineering?
+    summary: Den verlässlichen Weg bauen, der Rohdaten zu den Menschen und Programmen bringt, die sie nutzen.
+    beginner:
+      body: |
+        Denken Sie an die Wasserversorgung einer Stadt. Das Wasser kommt aus einem Fluss (die **Quelle**), wird
+        hineingepumpt (**Ingestion**), in Stufen gereinigt (**Transformation**), geprüft (**Qualität**) und an
+        jeden Wasserhahn geliefert (**Bereitstellung**). Am Hahn denkt niemand an die Rohre, bis das Wasser braun ist.
+
+        Ein Data Engineer baut diese Rohre für Daten. In dieser Demo ist der Fluss **GDELT**, ein kostenloser
+        Feed mit Weltnachrichten, der alle 15 Minuten eine neue Datei veröffentlicht. Die Wasserhähne sind die
+        Seiten dieses News-Hubs und die KI-Agenten.
+      links:
+        - {title: "Wikipedia: Data Engineering", url: "https://en.wikipedia.org/wiki/Data_engineering", kind: article}
+        - {title: "The GDELT Project", url: "https://www.gdeltproject.org/", kind: docs}
+    intermediate:
+      body: |
+        Die Arbeit folgt einem Lebenszyklus: **Erzeugung → Ingestion → Speicherung → Transformation → Bereitstellung**.
+        Sicherheit, Datenmanagement, Orchestrierung und Qualität laufen unter jedem Schritt mit.
+
+        In diesem Repository hat jeder Schritt einen Ordner: Spezifikationen in `1-specs/`, Contracts in
+        `2-contracts/`, Fachbegriffe in `3-semantics/`, SQL in `4-pipelines/`, Agenten in `5-agents/`, diese App
+        in `6-apps/` und die Databricks-Version in `7-platforms/`. Ein Befehl, `python run.py build`, führt die
+        ganze Kette aus.
+      links:
+        - {title: "Fundamentals of Data Engineering (Reis & Housley, O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+        - {title: "DataTalksClub: Data Engineering Zoomcamp (kostenloser Kurs)", url: "https://github.com/DataTalksClub/data-engineering-zoomcamp", kind: course}
+    advanced:
+      body: |
+        Gute Pipelines teilen einige Eigenschaften: **deterministisch** (kein Modell und kein Zufall verändert
+        Daten; die Verfassung dieser Demo macht das zu Regel 1), **idempotent** (sicher wiederholbar),
+        **beobachtbar** (jeder Lauf hinterlässt ein Ledger und Prüfergebnisse) und **reproduzierbar** (alles
+        lässt sich aus der Rohkopie neu bauen).
+
+        Im großen Maßstab ist selten das SQL schwierig. Schwierig sind verspätete oder doppelte Daten, Schemas,
+        die sich ohne Vorwarnung ändern, Backfills, Kosten und viele Teams auf einer Plattform. Ideen wie Data
+        Contracts und Data Mesh gibt es, um genau diese menschlichen Probleme zu lösen.
+      links:
+        - {title: "Designing Data-Intensive Applications (Kleppmann)", url: "https://dataintensive.net/", kind: book}
+        - {title: "Martin Fowler: Data Mesh Principles and Logical Architecture", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+    see_also:
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_specs, section: specs_in_demo}
+      - {page: academy_ontology, section: semantic_layer}
+
+  sources_ingestion:
+    title: Quellen und Ingestion
+    summary: Nur neue Dateien kopieren, und ein zweiter Lauf ändert nichts.
+    beginner:
+      body: |
+        Stellen Sie sich eine Bibliothekarin vor, die alle 15 Minuten eine Kiste neuer Bücher bekommt. Jede
+        Kiste trägt sie in ein **Register** ein, bevor sie die Bücher einräumt. Kommt dieselbe Kiste zweimal,
+        prüft sie das Register und räumt die Bücher nicht noch einmal ein.
+
+        Genau das macht diese Demo. Jede GDELT-Zip-Datei wird in der Tabelle `meta.ingest_log` mit einem Status
+        erfasst (`loaded`, `corrupt`, `empty`, `schema_drift`). Eine Datei, die schon `loaded` ist, wird übersprungen.
+      links:
+        - {title: "GDELT: Daten-Feeds und Formate", url: "https://www.gdeltproject.org/data.html", kind: docs}
+        - {title: "Wikipedia: Idempotenz", url: "https://en.wikipedia.org/wiki/Idempotence", kind: article}
+    intermediate:
+      body: |
+        Zwei Regeln machen Ingestion sicher:
+
+        - **Inkrementell**: Nur bisher ungesehene Dateien werden gelesen (das Ledger führt auf, was erledigt ist).
+        - **Idempotent**: Zwei Läufe ergeben dasselbe wie einer. `ingest_file` in
+          `src/pulse/pipelines/ingest.py` liest zuerst das Ledger und gibt `skipped` zurück; ein erzwungenes
+          Neuladen löscht zuerst die Zeilen dieser Datei (`WHERE _source_file = ?`), ersetzt also statt anzuhängen.
+
+        Eine fehlerhafte Datei stoppt nie den Build: Sie bekommt eine Ledger-Zeile mit Grund, der Rest wird geladen.
+      links:
+        - {title: "Stripe API: idempotente Requests (dieselbe Idee im Zahlungsverkehr)", url: "https://docs.stripe.com/api/idempotent_requests", kind: docs}
+        - {title: "DuckDB-Dokumentation", url: "https://duckdb.org/docs/", kind: docs}
+    advanced:
+      body: |
+        Im großen Maßstab wird das Ledger zum **Checkpoint** (Auto Loader, Kafka-Consumer-Offsets), und
+        Ingestion trifft auf schwierigere Fälle: Dateien, die spät oder ungeordnet ankommen, unvollständige
+        Uploads und Quellen, die geänderte Zeilen erneut senden. Für Datenbanken ist die übliche Antwort
+        **Change Data Capture** (CDC): das Änderungsprotokoll lesen, nicht die Tabelle.
+
+        Exactly-once ist eine Eigenschaft der ganzen Kette, nicht eines Schritts: eine wiederholbare Quelle, ein
+        idempotentes Ziel und ein Protokoll des Erledigten. Behalten Sie den Rohdateinamen in jeder Zeile
+        (`_source_file`), damit Lineage und gezieltes Neuladen möglich bleiben.
+      links:
+        - {title: "Databricks: Auto Loader", url: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/", kind: docs}
+        - {title: "Wikipedia: Change Data Capture", url: "https://en.wikipedia.org/wiki/Change_data_capture", kind: article}
+    see_also:
+      - {page: academy_contracts, section: checks}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_foundations, section: batch_streaming}
+
+  medallion:
+    title: Medallion-Architektur (Bronze, Silber, Gold)
+    summary: Rohe, bereinigte und geschäftsfertige Daten in drei Schichten, jede mit einer testbaren Aufgabe.
+    beginner:
+      body: |
+        Denken Sie an eine Restaurantküche. **Bronze** ist der Lieferraum: Gemüse genau so, wie der Bauer es
+        geschickt hat. **Silber** ist die Vorbereitung: gewaschen, geschält, geschnitten. **Gold** ist der
+        Teller, den der Gast bekommt.
+
+        Schmeckt ein Gericht falsch, geht der Koch Station für Station zurück. Mit Daten ist es genauso: Wirkt
+        eine Zahl im News-Hub seltsam, prüfen Sie Gold, dann Silber, dann die Rohkopie in Bronze.
+      links:
+        - {title: "Databricks-Glossar: Medallion-Architektur", url: "https://www.databricks.com/glossary/medallion-architecture", kind: article}
+    intermediate:
+      body: |
+        - **Bronze** (`bronze.events`, `bronze.gkg`): eine exakte Kopie, jede Spalte als Text (`VARCHAR`), plus `_source_file`.
+        - **Silber** (`silver.events`, `silver.articles`, `silver.article_themes`): Typen per `TRY_CAST`, leerer
+          Text wird NULL, Duplikate entfernt, Listenspalten entschachtelt. Eine Tabelle pro fachlichem Objekt.
+        - **Gold** (`gold.fct_*`, `gold.dim_*`, `gold.bridge_*`): das Sternschema. App und Agenten lesen nur Gold.
+
+        Warum Rohtext in Bronze? **Schema on Read**: Ein seltsamer Wert wie `'12a'` stoppt nie einen Ladevorgang.
+        Silber wendet **Schema on Write** an: `TRY_CAST` macht aus einem fehlerhaften Wert NULL, und die
+        Contracts zählen diese NULLs.
+      links:
+        - {title: "Databricks-Doku: Was ist die Medallion-Lakehouse-Architektur?", url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs}
+        - {title: "Microsoft Learn: Medallion-Architektur auf Azure Databricks", url: "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion", kind: docs}
+    advanced:
+      body: |
+        Die Schichten sind eine Konvention, kein Gesetz. Abwägungen zur Diskussion:
+
+        - **Speicher vs. Sicherheit**: Bronze verdoppelt den Speicher, macht aber aus einem Silber-Bug einen
+          Neuaufbau statt eines erneuten Downloads.
+        - **Vollständiger Neuaufbau vs. inkrementell**: Diese Demo baut Silber und Gold bei jedem Lauf neu (kleine
+          Daten, einfachste korrekte Wahl). Im großen Maßstab verarbeiten Sie nur neue Partitionen und müssen
+          verspätete Daten und Löschungen behandeln.
+        - **Wo die Regeln leben**: Bereinigung in Silber, fachliche Bedeutung in Gold. Wer beides mischt, macht
+          jede Änderung riskant.
+
+        Manche Teams ergänzen eine „Platinum“-Schicht oder nennen die Schichten raw / staging / marts (dbt).
+        Die Idee ist dieselbe.
+      links:
+        - {title: "dbt: How we structure our dbt projects", url: "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview", kind: docs}
+        - {title: "Delta Lake", url: "https://delta.io/", kind: docs}
+    see_also:
+      - {page: academy_contracts, section: contract_anatomy}
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_foundations, section: modelling}
+
+  modelling:
+    title: "Modellierung: Fakten, Dimensionen, Bridges und Granularität"
+    summary: Gold für Fragen formen, und die Granularität festlegen, bevor die Tabelle entsteht.
+    beginner:
+      body: |
+        Ein Kassenbon ist ein **Fakt**: etwas, das passiert ist, mit Zahlen (Preis, Menge). Die Produktliste und
+        die Filialliste sind **Dimensionen**: die Begriffe, nach denen Sie die Fakten aufteilen („Umsatz pro Filiale“).
+
+        In dieser Demo hat `gold.fct_articles` eine Zeile pro Nachrichtenartikel (ein Fakt). `gold.dim_country`
+        und `gold.dim_domain` sind Dimensionen: Sie zählen Artikel pro Land oder pro Kategorie.
+      links:
+        - {title: "Wikipedia: Sternschema", url: "https://en.wikipedia.org/wiki/Star_schema", kind: article}
+    intermediate:
+      body: |
+        Die **Granularität** ist der Satz „eine Zeile pro ...“. Beispiele aus Gold:
+
+        - `fct_articles`: eine Zeile pro Artikel.
+        - `fct_events_daily`: eine Zeile pro Tag x Land x CAMEO-Root x Quad-Klasse.
+        - `bridge_article_domain`: eine Zeile pro Artikel x Domäne.
+
+        Ein Artikel kann Politik **und** Wirtschaft abdecken (many-to-many). Eine **Bridge**-Tabelle hält eine
+        Zeile pro Paar, so behält der Fakt seine Granularität. `fct_events_daily` speichert **additive** Fakten
+        (`tone_sum`, `events`), und die durchschnittliche Tonalität entsteht erst bei der Abfrage:
+        `SUM(tone_sum) / SUM(events)`.
+      links:
+        - {title: "Kimball Group: Techniken der dimensionalen Modellierung", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: docs}
+        - {title: "The Data Warehouse Toolkit (Kimball & Ross)", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/", kind: book}
+    advanced:
+      body: |
+        - **Doppelzählung** ist der klassische Bug: Fakt mit Bridge joinen und summieren, und ein Artikel in zwei
+          Domänen zählt doppelt. Zählen Sie `DISTINCT article_id`; die Kennzahl `article_count` in
+          `3-semantics/ontology.yaml` tut das.
+        - **Durchschnitte von Durchschnitten** sind falsch; Verhältnisse werden erst zuletzt aus additiven Teilen berechnet.
+        - **Unbekannte Elemente**: `dim_country` ergänzt jeden Ländercode aus den Daten, damit kein Fakt ins Leere zeigt.
+        - **Historie von Dimensionen** (Slowly Changing Dimensions) zählt, wenn sich ein Name oder eine Region
+          im Lauf der Zeit ändert.
+        - Breite denormalisierte Tabellen sind für BI-Tools schneller; Sternschemas sind leichter korrekt zu
+          halten. Viele Teams bauen den Stern und veröffentlichen breite Views (hier: Metric Views, siehe die
+          Ontologie-Seite).
+      links:
+        - {title: "Wikipedia: Slowly Changing Dimension", url: "https://en.wikipedia.org/wiki/Slowly_changing_dimension", kind: article}
+        - {title: "Databricks: Unity Catalog Metric Views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_contracts, section: checks}
+
+  batch_streaming:
+    title: Batch vs. Streaming
+    summary: Dateien ab und zu laden oder jede Datei sofort bei Ankunft. Die Aktualität entscheidet.
+    beginner:
+      body: |
+        Die Post kann den Briefkasten **einmal am Tag** leeren (Batch) oder jemanden danebenstellen, der jeden
+        Brief **sofort beim Einwurf** mitnimmt (Streaming). Beide stellen jeden Brief zu; das Zweite ist schneller
+        und teurer.
+
+        GDELT legt alle 15 Minuten eine neue Datei ab. Auf dem Laptop lädt diese Demo sie als Batch, wenn Sie
+        auf „Neueste Nachrichten holen“ klicken oder `python run.py build` ausführen.
+      links:
+        - {title: "Wikipedia: Stream Processing", url: "https://en.wikipedia.org/wiki/Stream_processing", kind: article}
+    intermediate:
+      body: |
+        - **Batch (DuckDB-Track)**: `src/pulse/pipelines/ingest.py` + das Ledger `meta.ingest_log`. Sie starten es.
+        - **Streaming (Databricks-Track)**: `CREATE OR REFRESH STREAMING TABLE ... FROM STREAM read_files(...)`
+          in `7-platforms/databricks/pipeline/01_bronze.sql`. Auto Loader führt einen Checkpoint, so wird jede
+          Datei genau einmal gelesen.
+
+        Beachten Sie: Die Databricks-Pipeline steht auf `continuous: false`. Eine Streaming-Tabelle kann also
+        auch als ausgelöster Batch laufen. „Streaming“ beschreibt, wie Daten gelesen werden (inkrementell), nicht
+        nur wie oft.
+      links:
+        - {title: "Tyler Akidau: The world beyond batch, Streaming 101 (O'Reilly)", url: "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/", kind: article}
+        - {title: "Apache Spark: Structured Streaming Guide", url: "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html", kind: docs}
+    advanced:
+      body: |
+        Echte Streams bringen **Event Time vs. Processing Time**, **Watermarks** (wie lange auf verspätete Daten
+        gewartet wird), Zustand und Exactly-once-Ziele mit. Architekturen wie Lambda (Batch + Speed Layer) und
+        Kappa (ein Stream für alles) tauschen Einfachheit gegen Aktualität.
+
+        Faustregel: Fragen Sie, wie aktuell die Antwort sein muss und was eine verspätete Antwort kostet. Einem
+        News-Hub, der alle 15 Minuten aktualisiert, reichen Micro-Batches; der Betrugserkennung nicht.
+      links:
+        - {title: "Apache Kafka: Einführung", url: "https://kafka.apache.org/intro", kind: docs}
+        - {title: "Wikipedia: Lambda-Architektur", url: "https://en.wikipedia.org/wiki/Lambda_architecture", kind: article}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_specs, section: nfr}
+
+  quality:
+    title: Datenqualität und Contracts
+    summary: Jede Schicht wird nach jedem Build geprüft, mit Prüfungen aus einer YAML-Datei pro Tabelle.
+    beginner:
+      body: |
+        Eine Fabrik prüft Produkte, bevor sie das Werk verlassen: richtige Größe, keine Risse, Etikett vorhanden.
+        Daten brauchen dieselben Prüfungen: Ist die ID da, ist das Datum echt, gibt es überhaupt Zeilen?
+
+        In dieser Demo führt jeder Build rund hundert Prüfungen aus und schreibt die Ergebnisse nach
+        `meta.dq_results`. Die Seite Datenvertrauen zeigt sie, und der Pipeline-Ops-Agent liest sie, um defekte
+        Dateien zu finden.
+      links:
+        - {title: "Wikipedia: Datenqualität", url: "https://en.wikipedia.org/wiki/Data_quality", kind: article}
+    intermediate:
+      body: |
+        Ein **Data Contract** (`2-contracts/silver.events.yaml`, ...) sichert die Spalten und Regeln einer
+        Tabelle zu. Die Prüfungen werden von `src/pulse/contracts/quality.py` daraus **generiert**, so können
+        Zusage und Test nicht auseinanderlaufen.
+
+        Sechs Dinge werden üblicherweise geprüft: **Vollständigkeit**, **Eindeutigkeit**, **Gültigkeit**,
+        **Konsistenz**, **Aktualität** und **Volumen** (siehe Tabelle unten). Jede Prüfung hat einen
+        Schweregrad: `error` oder `warn`.
+      links:
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
+        - {title: "Great Expectations", url: "https://greatexpectations.io/", kind: tool}
+    advanced:
+      body: |
+        Wo geprüft wird, ist entscheidend. Auf Databricks laufen dieselben Regeln auch **innerhalb** der
+        Pipeline als Expectations (`ON VIOLATION FAIL UPDATE` stoppt, `DROP ROW` filtert, ohne Aktion wird nur
+        gezählt). Nachgelagerte Prüfungen erkennen Drift über Tabellen hinweg (Gold stimmt mit Silber überein);
+        Prüfungen in der Pipeline stoppen fehlerhafte Zeilen früh.
+
+        Entscheiden Sie je Regel: Lauf blockieren, Zeile in Quarantäne, oder warnen und alarmieren. Wer alles
+        blockiert, macht die Pipeline fragil; wer vor allem warnt, sorgt dafür, dass niemand die Warnungen mehr liest.
+      links:
+        - {title: "Databricks: Datenqualität mit Pipeline-Expectations steuern", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+        - {title: "Soda: Datenqualitätsprüfungen", url: "https://www.soda.io/", kind: tool}
+    see_also:
+      - {page: academy_contracts, section: what_is_contract}
+      - {page: academy_contracts, section: engines}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+  orchestration:
+    title: Orchestrierung
+    summary: Die Schritte in der richtigen Reihenfolge ausführen, bei Fehlern stoppen und Wiederholungen immer sicher machen.
+    beginner:
+      body: |
+        Ein Rezept sagt: Wasser kochen, dann die Nudeln, dann die Soße. In falscher Reihenfolge misslingt das
+        Essen. Ein **Orchestrator** ist der Koch, der jedes Mal dem Rezept folgt und aufhört, wenn das Wasser
+        nie kocht.
+
+        In dieser Demo ist das Rezept eine Funktion, `build()`, gestartet mit `python run.py build`. Auf
+        Databricks ist es ein **Lakeflow Job** mit einem Task pro Schritt.
+      links:
+        - {title: "Wikipedia: Gerichteter azyklischer Graph", url: "https://en.wikipedia.org/wiki/Directed_acyclic_graph", kind: article}
+    intermediate:
+      body: |
+        `src/pulse/pipelines/build.py` führt aus: `ingest.setup` → `load_reference` (aus `3-semantics/`) →
+        `load_history` → `ingest_folder` → `transform` (die SQL-Dateien in Namensreihenfolge, dann die Prognose) →
+        `run_checks` → `save_results`.
+
+        `7-platforms/databricks/resources/job.yml` hat dieselbe Reihenfolge als Tasks: `setup` → `stage_files` →
+        `pipeline` → `quality` → `semantic_layer` → `agents`, jeweils mit `depends_on`.
+      links:
+        - {title: "Databricks: Lakeflow Jobs", url: "https://docs.databricks.com/aws/en/jobs/", kind: docs}
+        - {title: "Apache-Airflow-Dokumentation", url: "https://airflow.apache.org/docs/", kind: docs}
+    advanced:
+      body: |
+        Orchestratoren ergänzen Zeitpläne, Wiederholungen, Backfills, Alarme und Lineage. Ein Task-Graph (DAG)
+        lässt sich nur dann sicher wiederholen, wenn jeder Task **idempotent** ist. Deshalb zählen das Ledger und
+        `CREATE OR REPLACE` mehr als das gewählte Werkzeug.
+
+        Deklarative Pipelines (Lakeflow, dbt) gehen einen Schritt weiter: Sie deklarieren Tabellen und ihre
+        Abhängigkeiten, die Engine ermittelt die Reihenfolge. Asset-basierte Orchestratoren (Dagster) denken in
+        Tabellen, nicht in Tasks.
+      links:
+        - {title: "Dagster-Dokumentation", url: "https://docs.dagster.io/", kind: docs}
+        - {title: "dbt-Dokumentation", url: "https://docs.getdbt.com/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: workflow_vs_agent}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_foundations, section: platforms}
+
+  platforms:
+    title: Dasselbe Design auf DuckDB und Databricks
+    summary: Ein Laptop-Track und ein Lakehouse-Track; die Ideen bleiben, die Werkzeuge wechseln.
+    beginner:
+      body: |
+        Kochen lernen Sie in der heimischen Küche und arbeiten später vielleicht im Restaurant. Die Rezepte sind
+        dieselben; der Herd ist größer.
+
+        Diese Demo läuft auf **DuckDB** (eine Datenbank in einer Datei auf Ihrem Laptop, kostenlos, Build in
+        Sekunden) und auf **Databricks** (ein Cloud-Lakehouse). Gleiche Schichten, gleiche Contracts, gleiche
+        Zeilenzahlen.
+      links:
+        - {title: "DuckDB: Why DuckDB", url: "https://duckdb.org/why_duckdb", kind: docs}
+        - {title: "Databricks: Data Engineering", url: "https://www.databricks.com/product/data-engineering", kind: article}
+    intermediate:
+      body: |
+        Die Tabelle unten ordnet jede Idee ihrer Datei auf beiden Tracks zu. Das SQL ist fast gleich: DuckDB
+        nutzt `CREATE OR REPLACE TABLE`, Databricks nutzt Streaming-Tabellen und **Materialized Views** in einer
+        Lakeflow-Pipeline, mit Expectations für die Qualität. Unity Catalog verwaltet die Tabellen, das Volume
+        die Dateien.
+      links:
+        - {title: "Unity Catalog (Open Source)", url: "https://www.unitycatalog.io/", kind: docs}
+        - {title: "DuckDB-Dokumentation: Einführung in SQL", url: "https://duckdb.org/docs/sql/introduction", kind: docs}
+    advanced:
+      body: |
+        Portabilität entsteht, wenn die Logik in **reinem SQL und YAML** bleibt, der Plattform-Klebecode dünn
+        ist (`7-platforms/`) und beide Tracks gegen dieselben Contracts getestet werden. Der Databricks-Job lief
+        auf der Free Edition (serverless): 101 von 101 Prüfungen bestanden, mit denselben Zeilenzahlen wie DuckDB.
+
+        Nicht kostenlos übertragbar sind: Streaming-Semantik, Berechtigungen (Unity-Catalog-Grants),
+        Kostenkontrolle und Nebenläufigkeit. DuckDB hat einen Schreiber; ein Lakehouse bedient viele Teams
+        gleichzeitig.
+      links:
+        - {title: "Databricks: Declarative Automation Bundles", url: "https://docs.databricks.com/aws/en/dev-tools/bundles/", kind: docs}
+        - {title: "DuckDB auf GitHub", url: "https://github.com/duckdb/duckdb", kind: repo}
+    see_also:
+      - {page: academy_contracts, section: engines}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_agents, section: agents_in_demo}
+
+  history_forecast:
+    title: Verlauf, Trends und Prognose
+    summary: "Neu in dieser Version: sechs Monate Tagesaggregate, Anteile statt Anzahlen und eine nachvollziehbare Holt-Prognose."
+    beginner:
+      body: |
+        Eine Wetterstation führt ein tägliches Temperaturtagebuch. Daraus erkennen Sie Trends („wärmer als
+        letzten Monat“) und können vorsichtig die nächste Woche schätzen.
+
+        Diese Demo führt ein tägliches Tagebuch der Nachrichten: Wie viel der täglichen Berichterstattung ging
+        an Wirtschaft, Gesundheit, Konflikte ... Die Trends-Seite zeichnet das Tagebuch; die Ausblick-Seite
+        liefert die vorsichtige Schätzung.
+      links:
+        - {title: "Forecasting: Principles and Practice (Hyndman & Athanasopoulos, kostenlos online)", url: "https://otexts.com/fpp3/", kind: book}
+    intermediate:
+      body: |
+        1. **Verlauf, klein gehalten**: `python run.py history` (nur für Maintainer) schickt einen GDELT-Slot pro
+           Tag durch dieselbe Pipeline und behält nur Tageszählungen, etwa 1 MB CSV statt 500 MB Rohdateien.
+        2. **Tagesaggregat-Tabellen**: `gold.fct_topic_daily` (Tag x Domäne x Unterthema) und `gold.fct_country_daily`
+           verbinden Verlauf und Live-Daten (`4-pipelines/duckdb/40_trends.sql`). An Tagen mit beidem gewinnen die Live-Daten.
+        3. **Anteile, nicht Anzahlen**: Die Stichprobe hat 4 Slots pro Tag, der Verlauf 1. Also vergleicht
+           „12 % der Nachrichten“ die Tage fair.
+        4. **Prognose**: `src/pulse/pipelines/forecast.py` macht aus täglichen Anteilen wöchentliche und schreibt
+           `gold.fct_topic_forecast` und `gold.topic_outlook`.
+      links:
+        - {title: "FPP3: Holts linearer Trend und gedämpfter Trend", url: "https://otexts.com/fpp3/holt.html", kind: book}
+        - {title: "Wikipedia: Exponentielle Glättung", url: "https://en.wikipedia.org/wiki/Exponential_smoothing", kind: article}
+    advanced:
+      body: |
+        Holts gedämpfter Trend führt ein geglättetes **Niveau** (ALPHA = 0.5), eine geglättete **Steigung**
+        (BETA = 0.2), die jede Woche abklingt (PHI = 0.9, kein Thema wächst ewig), und ein Band von ±1.96 x dem
+        typischen Ein-Wochen-Fehler, das mit dem Horizont breiter wird. Ein Dutzend Zeilen, keine Bibliothek,
+        also lässt sich jede Zahl erklären.
+
+        Grenzen, die offen genannt werden: Sie prognostiziert **Medienaufmerksamkeit**, keine Ereignisse;
+        Stichprobendaten erzeugen Rauschen; eine Regeländerung in `domains.yaml` erfordert einen Neuaufbau des
+        Verlaufs. Stärkere Modelle (ETS mit Saisonalität, Prophet, `ai_forecast` auf Databricks) lohnen sich nur,
+        wenn Sie messen können, dass sie diese Baseline schlagen.
+      links:
+        - {title: "statsmodels: Holt-Winters exponential smoothing", url: "https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.ExponentialSmoothing.html", kind: docs}
+        - {title: "Prophet (Meta): Prognose-Bibliothek", url: "https://github.com/facebook/prophet", kind: repo}
+    see_also:
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_foundations, section: modelling}
+
+# ----------------------------------------------------------------------------- Diagramme (learning.diagram)
+diagrams:
+  pipeline:
+    title: Die ganze Pipeline auf einem Bild
+    height: 300
+    code: |
+      flowchart LR
+        SRC["GDELT-Dateien, alle 15 Min."] --> ING["Ingestion + Ledger"]
+        ING --> BR["Bronze: Rohtext"] --> SI["Silber: typisiert, sauber"] --> GO["Gold: Sternschema"]
+        GO --> TR["Tagestrends + Prognose"] --> APP["News-Hub + Agenten"]
+        GO --> APP
+        QC{{"Data Contracts"}} -.-> BR
+        QC -.-> SI
+        QC -.-> GO
+        ORC["Orchestrator"] -.-> ING
+    caption: "Verfolgen Sie eine GDELT-Datei von links nach rechts. Gestrichelte Linien: Dinge, die den Fluss prüfen oder starten."
+    links:
+      - {label: Ingestion, section: sources_ingestion}
+      - {label: Bronze · Silber · Gold, section: medallion}
+      - {label: Sternschema, section: modelling}
+      - {label: Trends + Prognose, section: history_forecast}
+      - {label: Data Contracts, section: quality}
+      - {label: Orchestrator, section: orchestration}
+      - {label: News-Hub-Agenten, page: academy_agents, section: agents_in_demo}
+      - {label: Fachbegriffe, page: academy_ontology, section: semantic_layer}
+  ingest_states:
+    title: Das Leben einer Datei im Ledger
+    height: 340
+    code: |
+      stateDiagram-v2
+        direction LR
+        [*] --> read_rows: neue Zip-Datei
+        read_rows --> loaded: Zeilen OK
+        read_rows --> corrupt: Zip nicht lesbar
+        read_rows --> empty: keine Zeilen
+        read_rows --> schema_drift: falsche Spaltenzahl
+        loaded --> skipped: erneuter Build
+        corrupt --> loaded: neu laden, von Mensch freigegeben
+        empty --> loaded: neu laden
+        schema_drift --> loaded: neu laden
+    caption: "`skipped` wird nicht gespeichert: Diesen Wert liefert `ingest_file`, wenn das Ledger bereits `loaded` meldet."
+    links:
+      - {label: Ledger-Contract, page: academy_contracts, section: contract_anatomy}
+      - {label: Menschliche Freigabe, page: academy_agents, section: tools_and_risk}
+      - {label: Qualitätsprüfungen, section: quality}
+  layers:
+    title: Welche Tabelle in welcher Schicht liegt
+    height: 360
+    code: |
+      flowchart LR
+        subgraph B["Bronze: exakte Rohkopie"]
+          be[bronze.events]
+          bg[bronze.gkg]
+        end
+        subgraph S["Silber: typisiert, eine Tabelle pro Objekt"]
+          se[silver.events]
+          sa[silver.articles]
+          st[silver.article_themes]
+          sc[silver.article_countries]
+        end
+        subgraph G["Gold: Fakten, Dimensionen, Bridges"]
+          fe[gold.fct_events_daily]
+          fa[gold.fct_articles]
+          bd[gold.bridge_article_domain]
+          ft[gold.fct_topic_daily]
+        end
+        be --> se --> fe
+        bg --> sa --> fa
+        bg --> st --> bd
+        bg --> sc
+        fa --> ft
+    caption: "Pfeile sind SQL-Schritte in 4-pipelines/duckdb/ (20_silver.sql, 30_gold.sql, 40_trends.sql)."
+    links:
+      - {label: Fakten und Bridges, section: modelling}
+      - {label: Trendtabellen, section: history_forecast}
+      - {label: Ontologie in dieser Demo, page: academy_ontology, section: ontology_in_demo}
+  orchestration:
+    title: Eine Reihenfolge, zwei Orchestratoren
+    height: 380
+    code: |
+      flowchart TB
+        subgraph L["Laptop: build() in run.py"]
+          l1[ingest.setup] --> l2[load_reference] --> l3[load_history] --> l4[ingest_folder] --> l5[transform] --> l6[run_checks]
+        end
+        subgraph D["Databricks: Lakeflow Job"]
+          d1[setup] --> d2[stage_files] --> d3[pipeline] --> d4[quality] --> d5[semantic_layer] --> d6[agents]
+        end
+    caption: "Auf beiden Seiten dieselbe Idee: erst Referenzdaten, dann Dateien, dann SQL, dann Prüfungen."
+    links:
+      - {label: DuckDB vs. Databricks, section: platforms}
+      - {label: "Workflow oder Agent?", page: academy_agents, section: workflow_vs_agent}
+      - {label: Prüfungen, page: academy_contracts, section: checks}
+  forecast:
+    title: Von Tageszählungen zur Prognose
+    height: 300
+    code: |
+      flowchart LR
+        H["Verlaufs-CSV, 1 Slot pro Tag"] --> TD[gold.fct_topic_daily]
+        LV["Live-Stichprobe, 4 Slots pro Tag"] --> TD
+        TD --> WK["Wochenanteile"] --> HO["Holt, gedämpfter Trend"]
+        HO --> FC[gold.fct_topic_forecast]
+        HO --> OL[gold.topic_outlook]
+        OL --> PG["Ausblick-Seite"]
+        TD --> TP["Trends-Seite"]
+    caption: "Anteile beseitigen den Stichprobeneffekt; die Prognose ist schlichtes Python, lesbar auf einem Bildschirm."
+    links:
+      - {label: Kennzahlen und Anteile, page: academy_ontology, section: metrics}
+      - {label: Fakten und Granularität, section: modelling}
+
+# ----------------------------------------------------------------------------- Übersichtstabellen (learning.table)
+tables:
+  layers:
+    title: Die drei Schichten im Überblick
+    columns: [Schicht, Ihre eine Aufgabe, Beispieltabelle, Wer sie liest]
+    rows:
+      - [Bronze, "exakte Rohkopie, alles als Text", bronze.gkg, nur die Pipeline]
+      - [Silber, "Typen, keine Duplikate, saubere Werte", silver.articles, Pipeline und Prüfungen]
+      - [Gold, "Fakten, Dimensionen, Tagestrends", gold.fct_articles, "App, Agenten, Dashboards"]
+    caption: Jede Schicht hat eine Aufgabe, also lässt sich jede Schicht einzeln testen.
+  grain:
+    title: Die Granularität jeder Gold-Tabelle
+    columns: [Tabelle, Art, Eine Zeile pro]
+    rows:
+      - [gold.fct_articles, Fakt, Artikel]
+      - [gold.fct_events_daily, Fakt, Tag x Land x CAMEO-Root x Quad-Klasse]
+      - [gold.fct_event_sources, Fakt, Event mit seiner Quell-URL]
+      - [gold.fct_topic_daily, Fakt (Tagesaggregat), Tag x Domäne x Unterthema]
+      - [gold.dim_country, Dimension, Land (FIPS-Code)]
+      - [gold.dim_domain, Dimension, Domäne]
+      - [gold.bridge_article_domain, Bridge, Artikel x Domäne]
+      - [gold.bridge_article_country, Bridge, Artikel x Land]
+    caption: "Können Sie den Satz „eine Zeile pro ...“ nicht beenden, ist die Tabelle nicht baureif."
+  batch_stream:
+    title: Batch oder Streaming?
+    columns: ["", Batch (DuckDB-Track), Streaming (Databricks Auto Loader)]
+    rows:
+      - [Wann es läuft, wenn Sie es starten (python run.py build), per Trigger oder kontinuierlich]
+      - [Jede Datei einmal lesen, das Ledger meta.ingest_log, der Auto-Loader-Checkpoint]
+      - [Wo im Repo, src/pulse/pipelines/ingest.py, 7-platforms/databricks/pipeline/01_bronze.sql]
+      - [Gut für, "Laptop, kleine Stichprobe, Lehre", ein Lakehouse mit neuen Dateien den ganzen Tag]
+  quality_dims:
+    title: Sechs Qualitätsdimensionen, mit einer Prüfung aus dieser Demo
+    columns: [Dimension, Die Frage, Beispiel in dieser Demo]
+    rows:
+      - [Vollständigkeit, "Ist der Pflichtwert da?", global_event_id ist nie NULL]
+      - [Eindeutigkeit, "Gibt es jeden Schlüssel nur einmal?", eine Zeile pro article_id in silver.articles]
+      - [Gültigkeit, "Ist der Wert erlaubt?", quad_class zwischen 1 und 4]
+      - [Konsistenz, "Stimmen die Schichten überein?", Artikelzahlen in Gold stimmen mit Silber überein]
+      - [Aktualität, "Ist das Datum plausibel?", kein Veröffentlichungsdatum in der Zukunft]
+      - [Volumen, "Sind die Daten angekommen?", jede Tabelle hat Zeilen; keine Duplikatflut]
+  platforms:
+    title: Ein Design, zwei Plattformen
+    columns: [Idee, DuckDB (Laptop), Databricks (Lakeflow)]
+    rows:
+      - [Speicherung, "eine Datei: data/warehouse/gdelt.duckdb", Delta-Tabellen in Unity Catalog]
+      - [Ingestion + Ledger, ingest.py + meta.ingest_log, Notebook 10_stage_files + Auto Loader]
+      - [Bronze · Silber · Gold, 4-pipelines/duckdb/*.sql, "7-platforms/databricks/pipeline/*.sql (Streaming-Tabellen, Materialized Views)"]
+      - [Qualität, quality.py -> meta.dq_results, Expectations + Notebook 20_quality]
+      - [Orchestrierung, python run.py build, Lakeflow Job (resources/job.yml)]
+      - [Trends + Prognose, 40_trends.sql + forecast.py, in dieser Version noch nicht portiert]
+
+# ----------------------------------------------------------------------------- Quiz (academy.quiz)
+quiz:
+  - question: Warum speichert Bronze jede GDELT-Spalte als Text (VARCHAR)?
+    options:
+      - Text braucht weniger Speicherplatz als Zahlen
+      - Damit ein seltsamer Wert nie einen Ladevorgang stoppt; Silber typisiert per TRY_CAST, und die Contracts zählen die NULLs
+      - DuckDB kann in Bronze-Tabellen keine Zahlen speichern
+    answer: 1
+    section: medallion
+    explain: Bronze ist die exakte Rohkopie. Hat eine Silber-Regel einen Bug, korrigieren Sie das SQL und bauen aus Bronze neu, ohne erneuten Download.
+  - question: Sie führen zweimal `python run.py build` aus. Was passiert mit Dateien, die das Ledger meta.ingest_log bereits als `loaded` führt?
+    options:
+      - Sie werden erneut geladen und ihre Zeilen angehängt
+      - Das Warehouse wird gelöscht und von Grund auf neu gebaut
+      - Sie werden übersprungen, also bleibt jede Zeilenzahl gleich
+    answer: 2
+    section: sources_ingestion
+    explain: ingest_file liest zuerst das Ledger und gibt „skipped“ zurück. Das ist Idempotenz, und sie macht Wiederholungen immer sicher.
+  - question: Warum speichert gold.fct_events_daily tone_sum und events statt einer durchschnittlichen Tonalität?
+    options:
+      - Summen lassen sich korrekt auf jede Ebene aggregieren (Woche, Region); ein Durchschnitt von Durchschnitten ist falsch
+      - DuckDB hat keine AVG-Funktion
+      - Um Speicher zu sparen
+    answer: 0
+    section: modelling
+    explain: Das sind additive Fakten. Der Durchschnitt entsteht erst bei der Abfrage als SUM(tone_sum) / NULLIF(SUM(events), 0).
+  - question: Ein Artikel behandelt Politik und Wirtschaft. Wie hält das Modell fct_articles bei einer Zeile pro Artikel?
+    options:
+      - Eine Listenspalte in fct_articles
+      - Zwei Zeilen in fct_articles, eine pro Domäne
+      - Eine Bridge-Tabelle, bridge_article_domain, mit einer Zeile pro Artikel x Domäne
+    answer: 2
+    section: modelling
+    explain: Eine Bridge löst many-to-many und erhält die Granularität des Fakts. Zählen Sie DISTINCT article_id, damit der Artikel nicht doppelt zählt.
+  - question: Warum vergleichen die Trendtabellen (gold.fct_topic_daily) ANTEILE an den Artikeln des Tages statt Artikelanzahlen?
+    options:
+      - Anteile lassen sich schneller berechnen
+      - "GDELT ist eine Stichprobe: die Live-Daten haben 4 Slots pro Tag, der Verlauf 1, also vergleichen nur Anteile die Tage fair"
+      - Die Prognose kann keine ganzen Zahlen verwenden
+    answer: 1
+    section: history_forecast
+    explain: Ein Tag mit mehr Dateien ist kein nachrichtenreicherer Tag. Die Division durch die Tagessumme beseitigt den Stichprobeneffekt, so vergleichen Trends und Holt-Prognose Gleiches mit Gleichem.

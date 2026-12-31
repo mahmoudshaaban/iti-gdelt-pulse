@@ -4,6 +4,9 @@ The Academy explains HOW this demo was built. Its golden rule: never copy code o
 Excerpts are read from the repository files on disk, numbers come from the warehouse or the YAML files, so the
 Academy can never drift away from the code it describes. If a marker is not found (someone changed the file),
 the page says so instead of crashing.
+
+Every label these helpers draw ("Instructor note", "Correct", "Q1"...) comes from locales/<lang>/academy.yaml,
+so a page that calls academy.note(t("...")) is fully translated: the page translates its text, the helper its label.
 """
 from __future__ import annotations
 
@@ -13,13 +16,12 @@ from typing import Any
 
 import pandas as pd
 import streamlit as st
-import yaml
 
 import ui
+from i18n import lang, t
 from pulse.core.config import ROOT
 
 GITHUB = "https://github.com/mahmoudshaaban/iti-gdelt-pulse/blob/main/"   # the public copy of this folder
-CONTENT_FILE = Path(__file__).resolve().parent / "academy_content.yaml"   # quizzes, glossary, exercises, reading
 LANG = {".py": "python", ".sql": "sql", ".yaml": "yaml", ".yml": "yaml", ".md": "markdown", ".ttl": "turtle",
         ".json": "json"}
 
@@ -50,7 +52,7 @@ def excerpt(path: str, start: str, end: str | None = None, max_lines: int = 30) 
     lines = read(path).splitlines()
     first = next((i for i, line in enumerate(lines) if start in line), None)
     if first is None:
-        return f"# (marker {start!r} not found in {path}: the file changed, open it on GitHub)"
+        return "# " + t("academy.marker_missing", marker=start, path=path)   # a comment, so the code box still reads well
     last = first + max_lines
     if end is not None:
         last = next((i + 1 for i in range(first + 1, len(lines)) if end in lines[i]), last)
@@ -61,20 +63,38 @@ def show_excerpt(path: str, start: str, end: str | None = None, max_lines: int =
     """A live excerpt in a code box, with a caption that links the full file on GitHub."""
     language = LANG.get(Path(path).suffix, "text")
     st.code(excerpt(path, start, end, max_lines), language=language, wrap_lines=language == "markdown")  # md rows are long
-    st.caption(f"Read live from {file_link(path)}" + (f". {note}" if note else ""))
+    st.caption(t("academy.read_live", link=file_link(path)) + (f". {note}" if note else ""))
 
 
 # ----------------------------------------------------------------------------- comments for students
+# The page passes text that is already translated; the helper adds the translated label in bold.
 def note(text: str) -> None:
-    st.info(f"**Instructor note.** {text}", icon=":material/school:")
+    """A tip for the person teaching (or self-studying) this page."""
+    st.info(f"**{t('academy.labels.note')}** {text}", icon=":material/school:")
 
 
 def why(text: str) -> None:
-    st.success(f"**Why it matters.** {text}", icon=":material/lightbulb:")
+    """The reason behind a design choice: the part students should remember."""
+    st.success(f"**{t('academy.labels.why')}** {text}", icon=":material/lightbulb:")
 
 
 def mistake(text: str) -> None:
-    st.warning(f"**Common mistake.** {text}", icon=":material/warning:")
+    """A trap that real teams fall into, so students recognise it."""
+    st.warning(f"**{t('academy.labels.mistake')}** {text}", icon=":material/warning:")
+
+
+def objectives(items: list[str]) -> None:
+    """'In this lesson you will learn' box at the top of a lesson: tells the reader what to look for."""
+    with st.container(border=True):
+        st.markdown(f":material/target: **{t('academy.labels.objectives')}**")
+        st.markdown("\n".join(f"- {item}" for item in items))
+
+
+def takeaways(items: list[str]) -> None:
+    """'Key takeaways' box at the end of a lesson: the few sentences to remember."""
+    with st.container(border=True):
+        st.markdown(f":material/flag: **{t('academy.labels.takeaways')}**")
+        st.markdown("\n".join(f"- {item}" for item in items))
 
 
 def header(title: str, concept: str, text: str) -> None:
@@ -127,28 +147,31 @@ def paths_in(text: str) -> list[str]:
     return found
 
 
-# ----------------------------------------------------------------------------- content and quizzes
-@st.cache_data(show_spinner=False)
-def content() -> dict[str, Any]:
-    """Quizzes, glossary, discussion questions, exercises and reading list (academy_content.yaml)."""
-    with open(CONTENT_FILE, encoding="utf-8") as f:
-        return dict(yaml.safe_load(f))
-
-
+# ----------------------------------------------------------------------------- quizzes
+# Quiz questions live in each page's locale file (locales/<lang>/<page>.yaml, key `quiz`); the glossary, discussion
+# questions, exercises and reading list in locales/<lang>/academy_quiz.yaml. All three languages, same structure.
 def quiz(topic: str, questions: list[dict[str, Any]]) -> int:
     """Self-check questions: pick an answer and get feedback at once. Returns how many are answered correctly.
 
+    `questions` is a list of dicts with keys question, options (list), answer (index into options) and explain,
+    usually read with i18n.tl("<namespace>.quiz") so they arrive in the reader's language.
+    `topic` should be a stable id (not a translated title): it is part of each widget key.
     Nothing is stored or sent anywhere: the answers live in this browser session only.
     """
     score = 0
     for i, q in enumerate(questions, 1):
+        options = list(q["options"])
         with st.container(border=True):
-            pick = st.radio(f"**Q{i}.** {q['question']}", q["options"], index=None, key=f"quiz_{topic}_{i}")
+            # The language is part of the key: switching language draws fresh radios with the new option texts,
+            # instead of a stale selection that no longer matches any option.
+            pick = st.radio(f"**{t('academy.labels.question', n=i)}** {q['question']}", options, index=None,
+                            key=f"quiz_{topic}_{lang()}_{i}")
             if pick is None:
                 continue
-            if pick == q["options"][q["answer"]]:
+            # Compare by position, not by text: two languages may share an option text such as "SQL".
+            if options.index(pick) == q["answer"]:
                 score += 1
-                st.success(f"Correct. {q['explain']}", icon=":material/check_circle:")
+                st.success(f"{t('academy.labels.correct')} {q['explain']}", icon=":material/check_circle:")
             else:
-                st.error(f"Not quite. {q['explain']}", icon=":material/cancel:")
+                st.error(f"{t('academy.labels.not_quite')} {q['explain']}", icon=":material/cancel:")
     return score

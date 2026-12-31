@@ -1,0 +1,60 @@
+# Seite „Trends“ (views/trends.py). Gleiche Schlüssel und {Platzhalter} wie ../en/trends.yaml.
+title: Trends
+lesson:
+  concept: Analytics Engineering
+  text: "Sechs Monate Tageszahlen werden kompakt gespeichert (eine Zeile pro Tag und Thema), und der Anteil wird einmal in Gold berechnet. Jedes Diagramm hier ist deshalb ein einfacher Lesezugriff."
+period_label: Zeitraum
+periods:
+  7d: Letzte Woche
+  30d: Letzter Monat
+  6m: Letzte 6 Monate
+when:
+  7d: diese Woche
+  30d: diesen Monat
+  6m: in den letzten sechs Monaten
+  recent: "in den letzten {k} Tagen"
+no_data: "Noch keine Trenddaten. Bauen Sie zuerst das Data Warehouse und kommen Sie dann zurück."
+short_history: "Der Verlauf umfasst {n} Tage. Wir vergleichen daher die letzten {k} Tage mit den {k} Tagen davor."
+range: "{start} bis {end}. Eine Veränderung vergleicht die letzten {k} Tage mit den {k} Tagen davor."
+headline:
+  rising: "{topic} ist {when} das am schnellsten steigende Thema: Anteil an der Berichterstattung {change}."
+  leader: "{topic} führt {when} die Nachrichten an: {share} aller Artikel."
+  cooling: "{topic} kühlt am schnellsten ab: {change}."
+tiles:
+  biggest: Größtes Thema
+  of_news: "{share} der Nachrichten"
+  riser: Stärkster Anstieg
+  faller: Stärkster Rückgang
+bubbles:
+  title: Wo jedes Thema steht
+  how: "Jede Blase ist ein Thema. Weiter rechts = ein größerer Teil der Nachrichten. Weiter oben = wächst gegenüber dem Zeitraum davor (unter der gestrichelten Linie = schrumpft). Größere Blase = mehr Artikel. Farbe = Kategorie."
+  no_compare: Es gibt noch nicht genug Verlauf, um zwei Zeiträume zu vergleichen.
+axis:
+  topic: Thema
+  category: Kategorie
+  share: Anteil an den Nachrichten
+  share_now: Anteil jetzt
+  share_before: Anteil davor
+  change: Veränderung des Anteils (%)
+  articles: Artikel
+  size: Blasengröße = Artikel
+  colour: Farbe = Kategorie
+  day: Tag
+  week: Woche ab
+corners:
+  small_up: Klein, aber steigend
+  big_up: Groß und steigend
+  small_down: Klein und abkühlend
+  big_down: Groß, aber abkühlend
+heat:
+  title: Heatmap
+  how_day: "Eine Zeile pro Thema, eine Zelle pro Tag. Kräftigere Farbe = größerer Anteil an den Nachrichten dieses Tages. Fahren Sie über eine Zelle, um die Zahlen zu sehen."
+  how_week: "Eine Zeile pro Thema, eine Zelle pro Woche. Kräftigere Farbe = größerer Anteil an den Nachrichten dieser Woche. Fahren Sie über eine Zelle, um die Zahlen zu sehen."
+movers:
+  title: Größte Bewegungen
+  how: Klicken Sie auf ein Thema, um die neuesten Meldungen dazu zu öffnen.
+  up: Steigend
+  down: Abkühlend
+  none: Kein Thema in dieser Gruppe.
+  button: "{topic}  {change}  ·  {share} der Nachrichten"
+  help: Den Nachrichten-Feed auf dieses Thema gefiltert öffnen

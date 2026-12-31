@@ -1,0 +1,61 @@
+# Trends page (views/trends.py). Read by i18n.t("trends.<key>").
+# Translations: ../ar/trends.yaml and ../de/trends.yaml (same keys, same {placeholders}).
+title: Trends
+lesson:
+  concept: Analytics engineering
+  text: "Six months of daily counts are stored small (one row per day and topic) and the share is computed once in gold, so every chart here is a simple read."
+period_label: Period
+periods:
+  7d: Last week
+  30d: Last month
+  6m: Last 6 months
+when:                      # fills {when} in the headline
+  7d: this week
+  30d: this month
+  6m: over the last six months
+  recent: "in the last {k} days"
+no_data: "No trend data yet. Build the warehouse first, then come back."
+short_history: "The history covers {n} days, so we compare the last {k} days with the {k} days before."
+range: "{start} to {end}. A change compares the last {k} days with the {k} days before."
+headline:
+  rising: "{topic} is the fastest-rising topic {when}: {change} share of the news."
+  leader: "{topic} leads the news {when}: {share} of all articles."
+  cooling: "{topic} is cooling fastest: {change}."
+tiles:
+  biggest: Biggest topic
+  of_news: "{share} of the news"
+  riser: Fastest riser
+  faller: Fastest faller
+bubbles:
+  title: Where every topic stands
+  how: "Each bubble is a topic. Further right = a bigger part of the news. Higher = growing compared with the period before (below the dashed line = shrinking). Bigger bubble = more articles. Colour = category."
+  no_compare: There is not enough history yet to compare two periods.
+axis:
+  topic: Topic
+  category: Category
+  share: Share of the news
+  share_now: Share of the news now
+  share_before: Share before
+  change: Change of share (%)
+  articles: Articles
+  size: Bubble size = articles
+  colour: Colour = category
+  day: Day
+  week: Week of
+corners:
+  small_up: Small but rising
+  big_up: Big and rising
+  small_down: Small and fading
+  big_down: Big but fading
+heat:
+  title: Heat map
+  how_day: "One row per topic, one cell per day. A stronger colour = a bigger share of that day's news. Hover a cell for the numbers."
+  how_week: "One row per topic, one cell per week. A stronger colour = a bigger share of that week's news. Hover a cell for the numbers."
+movers:
+  title: Biggest movers
+  how: Click a topic to open the latest stories about it.
+  up: Rising
+  down: Cooling
+  none: No topic in this group.
+  button: "{topic}  {change}  ·  {share} of the news"
+  help: Open the news feed filtered on this topic

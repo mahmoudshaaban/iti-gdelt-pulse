@@ -1,0 +1,452 @@
+# Academy page "Data contracts" (views/academy_contracts.py). Same keys in ../ar and ../de.
+# sections / diagrams / tables are drawn by learning.py (see its docstring); live.* are the labels of the live parts.
+title: Data contracts
+concept: Data contracts
+lesson: "A promise from the team that produces a table to everyone who uses it: these columns exist, these rules hold, or you will know."
+
+objectives:
+  - Explain what a data contract is and who it protects, in one sentence.
+  - Read a contract of this repo and name its parts (owners, schema, quality rules, engines).
+  - Predict which SQL checks the generator makes from a contract, and what "bad = 0" means.
+  - Explain why the same contract gives 137 checks on DuckDB and 101 on Databricks.
+  - Describe what happens, step by step, when a check fails, and where the agent and the human come in.
+
+diagrams:
+  overview:
+    title: The life of a contract
+    code: |
+      flowchart LR
+        P["Producer team writes the contract"] --> R["Review in a pull request"]
+        R --> G["quality.py generates SQL checks"]
+        G --> X["Checks run after every build"]
+        X --> D[("meta.dq_results")]
+        D --> T["Data trust page"]
+        D --> O["Pipeline-ops agent"]
+        O --> H["A human approves the fix"]
+        H --> P
+    caption: A contract is a loop, not a document you write once. Every failure teaches the producer something.
+    links:
+      - {label: What a contract is, section: what_is_contract}
+      - {label: Inside a contract, section: contract_anatomy}
+      - {label: Generated checks, section: checks}
+      - {label: Two engines, section: engines}
+      - {label: Agent and human, section: contracts_and_agents}
+      - {label: Data quality, page: academy_foundations, section: quality}
+  generation:
+    title: From YAML to SQL, one rule at a time
+    code: |
+      flowchart TB
+        Y["2-contracts/*.yaml"] --> Q["quality.py"]
+        Q -->|"properties"| S["Schema check: every column exists"]
+        Q -->|"required: true"| R["NULL check"]
+        Q -->|"unique: true"| U["Duplicate check"]
+        Q -->|"quality: SQL"| H["Hand-written rule"]
+        S & R & U & H --> B["One number: bad"]
+        B --> E1["DuckDB: python run.py build"]
+        B --> E2["Databricks: 20_quality.py"]
+    caption: Four kinds of rule, one shape of result. bad = 0 means the check passes.
+    links:
+      - {label: The generator, section: checks}
+      - {label: Two engines, section: engines}
+      - {label: Medallion layers, page: academy_foundations, section: medallion}
+      - {label: Orchestration, page: academy_foundations, section: orchestration}
+  incident:
+    title: "When a check fails: the incident, step by step"
+    code: |
+      sequenceDiagram
+        participant F as GDELT file
+        participant P as Pipeline
+        participant C as Contract checks
+        participant A as Pipeline-ops agent
+        actor H as Engineer
+        F->>P: A broken file arrives
+        P->>C: Build, then run every check
+        C-->>A: Failing check and its remedy
+        A->>A: Read the ingest log, profile the files, read the runbook
+        A->>H: Propose a fix: re-load the file from its clean source
+        H-->>A: Approve or decline
+        A->>P: Re-load and rebuild, only after approval
+        P->>C: Checks pass again
+    caption: The agent investigates with READ tools and proposes. Only a human can approve the step that changes the system.
+    links:
+      - {label: Agents in this demo, page: academy_agents, section: agents_in_demo}
+      - {label: Tools and risk, page: academy_agents, section: tools_and_risk}
+      - {label: Safety and evals, page: academy_agents, section: safety_evals}
+
+tables:
+  anatomy:
+    title: The parts of one contract (2-contracts/gold.articles.yaml)
+    columns: [Field, What it says, Example, Who relies on it]
+    rows:
+      - ["id, version, status", which table and which version of the promise, "gold.articles, 1.0.0, active", "everyone; a version bump signals a breaking change"]
+      - [team, who owns it and who to call, "owner: data-engineering, steward: news-desk", the engineer on call]
+      - [description, "purpose, usage, limitations in plain words", "Domains come from machine themes", analysts and new team members]
+      - [schema / properties, the columns consumers rely on and their types, "article_id: string, required, unique", "the app, the agents, the generator"]
+      - [schema / quality, extra rules as SQL that counts bad rows, gold.fct_articles.reconciles_with_silver, "the generator; the remedy is read by people and the ops agent"]
+      - [engines (optional), the engines that build this table, "gold.trends: [duckdb]", "the Databricks job, which skips it"]
+    caption: The layout follows the Open Data Contract Standard (ODCS) v3, simplified for teaching.
+  prevent_detect:
+    title: Prevent or detect? Two kinds of protection
+    columns: [Question, Pipeline expectation (prevent), Contract check (detect)]
+    rows:
+      - ["When does it run?", while rows are written, after the build]
+      - ["What does it look at?", one row at a time, "whole tables: counts, duplicates, reconciliation between layers"]
+      - ["What can it do?", "warn, drop the row, or fail the update", store pass or fail with the number of bad rows]
+      - [Example here, "CONSTRAINT event_id_present in 02_silver.sql (Databricks)", silver.events.quad_class_valid]
+      - [Good for, stopping obviously broken rows early, "catching what no single row shows (a missing day, a duplicate flood)"]
+    caption: Use both. Expectations keep the worst rows out; checks prove the table as a whole keeps its promise.
+  tools:
+    title: Data contracts and checks in industry tools
+    columns: [Tool or standard, What it does, The part of this demo that plays a similar role]
+    rows:
+      - [Open Data Contract Standard (ODCS), "an open YAML standard for contracts: schema, quality, owners, SLAs", the layout of 2-contracts/*.yaml]
+      - [Data Contract CLI, "lints contracts and tests data against them, on many engines", src/pulse/contracts/quality.py]
+      - ["dbt tests and model contracts", "column tests (not_null, unique) and enforced model schemas", the generated required and unique checks]
+      - ["Great Expectations, Soda", "libraries and services that run data quality rules and keep results", "meta.dq_results and the Data trust page"]
+      - [Lakeflow pipeline expectations (Databricks), row-level rules applied while a pipeline writes, CONSTRAINT lines in 7-platforms/databricks/pipeline/]
+    caption: Similar ideas, not the same products. This demo keeps the generator to about 30 lines so students can read all of it.
+
+sections:
+  what_is_contract:
+    title: What is a data contract?
+    summary: A written, versioned promise about a table, readable by people and executable by machines.
+    beginner:
+      body: |
+        When you order a parcel, the delivery note says what is inside, who sent it and who to call if something
+        is missing. A **data contract** is the delivery note of a table.
+
+        The team that **produces** a table promises everyone who **uses** it:
+        - *these columns exist and have these types*
+        - *these rules always hold* (no empty ids, no duplicates, every country is known)
+        - *if a promise breaks, you will know*, because a check fails and says so
+
+        **In this demo** there is one contract per table family in `2-contracts/`, nine YAML files, from raw files
+        (`meta.ingest_log`) to the gold tables the app reads.
+      links:
+        - {title: "Martin Fowler: Consumer-Driven Contracts", url: "https://martinfowler.com/articles/consumerDrivenContracts.html", kind: article}
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    intermediate:
+      body: |
+        A contract is useful only when it is **both**:
+        - **readable**: plain YAML, reviewed in a pull request like code, with owners and a description of purpose and limits
+        - **executable**: `src/pulse/contracts/quality.py` turns every promise into a SQL check that runs after every build
+
+        That is the difference from a wiki page: a wiki page can be wrong for months; a contract that is wrong fails
+        the next build. Here the results go to `meta.dq_results`, which the app and the agents read.
+      links:
+        - {title: "Data Contract CLI (GitHub)", url: "https://github.com/datacontract/datacontract-cli", kind: repo}
+        - {title: "datacontract.com: what is a data contract", url: "https://datacontract.com/", kind: article}
+    advanced:
+      body: |
+        Contracts are an organisational tool as much as a technical one:
+        - **Ownership moves upstream.** The producer owns quality, not the analyst who finds the problem. This is a
+          core idea of data mesh ("data as a product").
+        - **Change management.** Renaming a column is a breaking change: new contract version, notice to
+          consumers, a period where both exist. Semantic versioning gives the vocabulary.
+        - **Contracts vs SLAs.** Freshness and availability (an SLA) can live in the same file; this demo keeps
+          only schema and quality, plus a freshness check on the ingest log.
+        - **Too many rules is a failure mode too.** Every check costs compute and attention. A check that always
+          warns gets ignored; write fewer, sharper rules, each with a remedy.
+      links:
+        - {title: "Martin Fowler: Data Mesh Principles", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+        - {title: "Semantic Versioning", url: "https://semver.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: quality}
+      - {page: academy_specs, section: requirements_basics}
+      - {page: academy_ontology, section: what_is_ontology}
+
+  contract_anatomy:
+    title: What is inside our contracts
+    summary: Owners, a description, the promised columns, extra rules as SQL, and the engines that run them.
+    beginner:
+      body: |
+        Open any file in `2-contracts/`. Read it top to bottom like a form:
+        1. **Who and what**: `id`, `version`, `status`, and `team` (owner and steward).
+        2. **Why**: `description` with `purpose`, `usage` and `limitations`, in plain words.
+        3. **The promise**: `schema`, a list of tables. For each: `properties` (the columns) and `quality` (extra rules).
+        4. **Where it runs**: optional `engines`.
+
+        The table and the excerpt below show the real `gold.articles` contract.
+      links:
+        - {title: "ODCS v3 on GitHub (examples and schema)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
+    intermediate:
+      body: |
+        Details that matter:
+        - A **property** is `{name, logicalType, required, unique}`. `required: true` and `unique: true` become checks
+          automatically; you do not write SQL for them.
+        - A **quality** item has `id`, `severity` (`error` or `warn`), `description`, a `query` that returns one column
+          named `bad`, and a `remedy` written for the engineer on call.
+        - **Severity** has a meaning: `error` = stop trusting this table; `warn` = a human should look, answers are
+          still allowed.
+        - The `id` of a check is stable (`gold.fct_articles.domain_coverage`), so history, dashboards and eval cases
+          can refer to it.
+      links:
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    advanced:
+      body: |
+        Writing good contracts:
+        - **Reconciliation beats row rules.** `gold.fct_articles.reconciles_with_silver` compares counts across layers
+          and catches joins that drop or duplicate rows, which no single-row rule can see.
+        - **Thresholds encode judgement.** `domain_coverage` warns above 40% Unclassified. Write the reason in the
+          description, and revisit the number with data, not by feel.
+        - **The remedy is a prompt.** The pipeline-ops agent reads it. "Check silver.articles" is weak; "find the
+          rows with X IS NULL and the _source_file they came from" leads to evidence.
+        - **Limitations are part of the promise.** "An article can be Unclassified" prevents a wrong conclusion
+          downstream better than any check.
+      links:
+        - {title: "Google SRE book: Being on-call", url: "https://sre.google/sre-book/being-on-call/", kind: book}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_specs, section: nfr}
+
+  checks:
+    title: How contracts become checks
+    summary: Every rule becomes one SQL query that returns one number, bad. Zero means pass.
+    beginner:
+      body: |
+        A check answers one yes/no question by counting problems: *how many rows break this rule?*
+        If the answer is **0**, the check passes. If it is 12, twelve rows break the promise.
+
+        Four kinds of check come from a contract:
+        - **schema**: every promised column exists
+        - **required**: no empty (NULL) values in a required column
+        - **unique**: no duplicates in a unique column
+        - **quality**: a hand-written rule, run as written
+
+        Pick a contract below and open its checks: you will see the SQL and the result of the last build.
+      links:
+        - {title: "dbt docs: Add data tests to your DAG", url: "https://docs.getdbt.com/docs/build/data-tests", kind: docs}
+    intermediate:
+      body: |
+        The whole generator is `checks_for_table()` in `src/pulse/contracts/quality.py` (excerpt below):
+        - schema: `SELECT COUNT(*) AS bad FROM (VALUES ...) AS expected(col) WHERE col NOT IN (information_schema.columns ...)`
+        - required: `SELECT COUNT(*) AS bad FROM t WHERE col IS NULL`
+        - unique: `SELECT COUNT(*) - COUNT(DISTINCT col) AS bad FROM t`
+
+        `run_checks()` executes them all. A query that fails (a dropped table) is recorded as a failed check with
+        `bad = -1`, never a crash. `python run.py contracts` lists every check; `python run.py build` runs them.
+      links:
+        - {title: "Wikipedia: Information schema", url: "https://en.wikipedia.org/wiki/Information_schema", kind: article}
+        - {title: "Great Expectations documentation", url: "https://docs.greatexpectations.io/", kind: docs}
+    advanced:
+      body: |
+        Why "one number" is a strong design:
+        - **Uniform storage.** Every result fits one table (`meta.dq_results`): id, severity, passed, bad. Trends over
+          time become a simple query.
+        - **Cheap to evaluate.** Aggregations push down to the engine; no rows travel to Python.
+        - **Easy to review.** A reviewer reads one SELECT, not a framework.
+        - **What it cannot do.** It does not tell you *which* rows are bad. The remedy says how to find them; tools
+          like Great Expectations or Soda keep samples of failing rows when you need that.
+        - **Failure of the check itself** counts as failure: a silent skip would be the most dangerous result.
+      links:
+        - {title: "Soda: data quality checks", url: "https://www.soda.io/", kind: tool}
+    see_also:
+      - {page: academy_foundations, section: quality}
+      - {page: academy_ontology, section: taxonomy_vs_ontology}
+      - {page: academy_specs, section: traceability}
+
+  engines:
+    title: Same contract, two engines
+    summary: The same YAML runs on DuckDB (137 checks) and on Databricks (101), because the SQL is portable and the engines field says what to skip.
+    beginner:
+      body: |
+        This demo runs on a laptop with **DuckDB** and in the cloud on **Databricks**. Both read the same contract
+        files, so both agree on what "good data" means.
+
+        Why do the numbers differ? Some tables exist only on the laptop for now (the trend tables). Their contract
+        says `engines: [duckdb]`, so Databricks skips them instead of failing on tables it was never asked to build.
+        The difference is exactly the checks of those contracts; the counters below are computed live.
+      links:
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+        - {title: "Databricks documentation", url: "https://docs.databricks.com/", kind: docs}
+    intermediate:
+      body: |
+        - `quality.load_checks()` returns every check (DuckDB). `quality.load_checks("databricks")` skips contracts
+          whose `engines` list does not name Databricks.
+        - DuckDB runs them inside `python run.py build`; Databricks runs `7-platforms/databricks/notebooks/20_quality.py`,
+          which imports the **same** module.
+        - Portable SQL only: `TRY_CAST`, `CASE`, `COUNT`, `LIKE`, sub-queries, `information_schema`. No regex, no
+          engine-only functions, plain column names (quoting differs: `"x"` in DuckDB, backticks in Spark).
+      links:
+        - {title: "Apache Spark SQL reference", url: "https://spark.apache.org/docs/latest/sql-ref.html", kind: docs}
+    advanced:
+      body: |
+        Running one contract on several engines is a real-world problem:
+        - **Dialect drift.** Every engine has small differences (integer division, NULL ordering, case of names in
+          `information_schema`). The generator lower-cases column names for that reason.
+        - **Skip, never fake-pass.** `engines` makes a skip explicit and reviewable. A silently empty table that
+          "passes" would hide a missing pipeline.
+        - **Prevent and detect.** On Databricks, Lakeflow expectations also act while rows are written (table below);
+          the contract checks still run afterwards on whole tables.
+        - **Scale.** On big tables, schedule heavy reconciliation checks less often than cheap ones, or sample.
+      links:
+        - {title: "Databricks: manage data quality with pipeline expectations", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_specs, section: specs_in_demo}
+
+  contracts_and_agents:
+    title: How people and agents use failing checks
+    summary: A failing check is an alarm with a remedy. People see it on Data trust; the pipeline-ops agent investigates and proposes a fix a human approves.
+    beginner:
+      body: |
+        An alarm is only useful if someone acts on it. When a check fails:
+        1. The **Data trust** page shows it in red, with its remedy.
+        2. The **pipeline-ops agent** reads the failing checks, investigates and writes a fix proposal.
+        3. A **human** approves or declines. Nothing that changes the system happens without that click.
+
+        You can practise safely: the **chaos lab** breaks a copy of a file on purpose, and a named check must catch it.
+      links:
+        - {title: "Principles of Chaos Engineering", url: "https://principlesofchaos.org/", kind: article}
+    intermediate:
+      body: |
+        The agent's tools (`src/pulse/agents/team.py`):
+        - `get_quality_results` (READ): totals and failing checks from `meta.dq_results`, with remedies (excerpt below).
+        - `get_ingest_log`, `profile_files`, `inspect_file`, `read_runbook` (READ): evidence.
+        - `write_fix_proposal` (WRITE, local): a markdown proposal in the sandbox.
+        - `reingest_file` (EXTERNAL): changes the real system, so it **needs human approval**. The default answer
+          to an approval request is "no".
+
+        Run it on your laptop: `python run.py chaos corrupt_zip`, then `python run.py triage`.
+      links:
+        - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+    advanced:
+      body: |
+        Design choices worth copying:
+        - **Counts come from data.** The tool reads totals from the results table, never a number typed in code,
+          because contracts grow.
+        - **Least privilege.** Investigation tools are read-only; the one tool with side effects is gated and idempotent.
+        - **Runbooks as context.** `8-ops/runbooks/` gives the agent the team's procedure, so its proposal follows it.
+        - **Prove the alarms.** Each chaos fault is mapped to the check that must catch it; an eval case per fault
+          (`5-agents/evals/cases.yaml`) keeps the agent honest when prompts change.
+        - **Blameless follow-up.** After a real incident, improve the contract or the remedy, not just the data.
+      links:
+        - {title: "Google SRE book: Postmortem culture", url: "https://sre.google/sre-book/postmortem-culture/", kind: book}
+    see_also:
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_ontology, section: grounding_agents}
+
+live:
+  excerpt_note: The top of the gold.articles contract, up to its first quality rules.
+  generator_note: The whole generator, about 30 lines.
+  counts:
+    contracts: Contracts
+    duckdb: Checks on DuckDB
+    duckdb_help: quality.load_checks(), run by python run.py build.
+    databricks: Checks on Databricks
+    databricks_help: quality.load_checks("databricks"), run by notebooks/20_quality.py.
+    passing: Passing now
+    passing_help: From meta.dq_results, the result of the last build.
+    engines: "Contracts limited by the engines field: {only}. They account for the difference of {diff} checks."
+  pick:
+    title: "From YAML to SQL: pick a contract"
+    label: Contract
+    tab_yaml: The contract (YAML)
+    tab_sql: The checks generated from it (SQL)
+    count: "{n} checks. Open one to see its SQL, its last result and the remedy written for the engineer on call."
+    remedy: Remedy
+  kinds:
+    schema: schema
+    required: required
+    unique: unique
+    quality: quality rule
+  status:
+    pass: pass
+    fail: fail
+    not_run: not run
+  fail:
+    all_pass: Every check passed in the last build. Use the chaos lab on your laptop to see a failure.
+    some_fail: "{n} check(s) failed in the last build. This is the list the pipeline-ops agent starts from."
+    tool_note: The agent's tool that reads these results.
+  chaos:
+    title: The chaos lab, each fault and the check that catches it
+    col_fault: Fault
+    col_what: What it breaks (on a copy)
+    col_check: Check that catches it
+    faults:
+      corrupt_zip: Cuts the zip file in half, so it cannot be opened.
+      schema_drift: Removes the last column from every row.
+      empty_file: Replaces the file with an empty one.
+      duplicate_flood: Repeats every row three times.
+      null_spike: Blanks out Actor1CountryCode in every row (events files).
+
+exercises:
+  title: Exercises
+  items:
+    - level: beginner
+      title: Read a contract
+      steps:
+        - Open 2-contracts/silver.events.yaml.
+        - List the columns marked required and the ones marked unique.
+        - Predict how many checks the generator makes from them, then check your answer with the picker on this page.
+    - level: intermediate
+      title: Break it, then fix it
+      steps:
+        - On your laptop, run python run.py chaos schema_drift.
+        - Find the failing check on the Data trust page and read its remedy.
+        - Run python run.py triage, decline once, approve once. Compare the warehouse after each answer.
+        - Clean up with python run.py chaos clear.
+    - level: advanced
+      title: Port one check to Databricks
+      steps:
+        - Pick a quality rule from a contract and write it as a Lakeflow expectation in 7-platforms/databricks/pipeline/02_silver.sql.
+        - Decide warn, drop row or fail update, and justify the choice as a new decision in 1-specs/plan.md.
+        - Explain why the contract check should stay even after the expectation exists.
+
+mistakes_title: Common mistakes
+mistakes:
+  - "Writing engine-specific SQL in a check (a regex, a DuckDB-only function). The Databricks run then breaks. Keep checks portable: TRY_CAST, CASE, COUNT, LIKE, sub-queries."
+  - A remedy like "investigate". Write it for a tired engineer at 3 a.m., and for the agent that reads it too.
+  - Making every check an error. If everything stops the line, people learn to ignore the alarms; use warn where a human should only look.
+  - Changing a column without changing the contract version. Consumers learn about it from a broken dashboard instead of a release note.
+
+takeaways:
+  - A data contract is a promise about a table that people can review and machines can execute.
+  - Every rule becomes one SQL query returning bad; 0 means pass, and the same YAML runs on DuckDB and Databricks.
+  - Failing checks are alarms with remedies; the agent investigates and proposes, a human approves the change.
+
+quiz_title: Check yourself
+quiz:
+  - section: checks
+    question: What does a contract check return?
+    options:
+      - One number, bad; 0 means pass
+      - True or False
+      - A list of failing rows
+    answer: 0
+    explain: Every check is one SQL query returning one number. The same SQL runs on DuckDB and Databricks.
+  - section: checks
+    question: "A column is marked required: true in a contract. Which check is generated?"
+    options:
+      - A uniqueness check
+      - A NULL check (no NULLs allowed in that column)
+      - A range check
+    answer: 1
+    explain: required -> NULL check, unique -> duplicate check, properties -> schema check, quality -> run as written.
+  - section: engines
+    question: Why does Databricks run fewer checks than DuckDB?
+    options:
+      - Databricks is less strict
+      - "Contracts marked engines: [duckdb] describe tables Databricks does not build yet, so it skips them"
+      - Some checks failed on Databricks and were removed
+    answer: 1
+    explain: The engines field makes the skip explicit and reviewable, instead of failing on tables that were never built there.
+  - section: engines
+    question: What is the difference between a pipeline expectation and a contract check?
+    options:
+      - There is none
+      - Expectations prevent (act on rows while writing); checks detect (look at whole tables after the build)
+      - Checks run only on Databricks
+    answer: 1
+    explain: Use both. Expectations drop or fail bad rows early; checks catch reconciliation, duplicate and volume problems.
+  - section: contracts_and_agents
+    question: A check fails and the pipeline-ops agent wants to re-load a file. What happens?
+    options:
+      - The agent re-loads it at once
+      - It proposes the fix; a human must approve the re-load, because it changes the real system
+      - Nothing, agents cannot see check results
+    answer: 1
+    explain: reingest_file is an EXTERNAL tool. Approval defaults to no, so a person stays in the loop for every change.

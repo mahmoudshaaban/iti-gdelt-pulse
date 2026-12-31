@@ -1,0 +1,80 @@
+# Gemeinsame Texte der App-Oberfläche: obere Leiste, Seitenleiste, Seitenliste und Kalender.
+# Same keys as ../en/common.yaml (the English file is the reference and the fallback).
+app:
+  name: GDELT Pulse News Hub
+  tagline: Weltnachrichten aus GDELT, bereinigt, geprüft und erklärt. DuckDB auf Ihrem Laptop.
+  brand_title: ITI · Information Technology Institute
+  brand_sub: Session agentisches Data Engineering · GDELT Pulse, ein Datenprodukt zum Lernen
+  page_title: GDELT Pulse News Hub · ITI
+prefs:
+  language: Sprache
+  theme: Design
+  system: System
+  light: Hell
+  dark: Dunkel
+  theme_help: System folgt Ihrem Computer. Zum Umschalten wird die Seite einmal neu geladen (Ihre Filter bleiben erhalten).
+sidebar:
+  newest: "Neuester Artikel: {when} UTC"
+  no_data: Noch keine Daten
+  refresh: Neueste Nachrichten laden
+  refresh_help: Lädt die neuesten GDELT-Dateien (alle 15 Minuten veröffentlicht, kostenlos) und baut das Data Warehouse neu auf.
+  refreshing: Neueste GDELT-Dateien werden geladen und neu aufgebaut ...
+  loaded: "{n} neue Dateien geladen."
+  agent_mode: Agentenmodus
+  offline: "Offline: geskripteter Planer, kostenlos und reproduzierbar."
+  live_toggle: Claude verwenden (live)
+  live_help: "Aus (Standard): Ein geskripteter Planer spielt das Modell. Kostenlos, offline und jedes Mal gleich. An: Claude wählt die Werkzeuge. Jede Frage kostet Geld und erfordert `ant auth login` oder ANTHROPIC_API_KEY."
+  live: "Live: Claude entscheidet, Bezahlung pro Frage."
+  public_note: "Geteilter Demo-Link: Dieser Teil ist abgeschaltet. Starten Sie die App auf Ihrem Laptop, um ihn auszuprobieren (siehe README)."
+nav:
+  news: Nachrichten
+  agents: Agenten
+  trust: Vertrauen
+  academy: Akademie
+  feed: Neueste Meldungen
+  world_map: Weltkarte
+  trends: Trends
+  outlook: Ausblick (Prognose)
+  events_radar: Ereignisradar
+  ask_analyst: Fragen Sie den Analysten
+  daily_briefing: Tagesbriefing
+  chaos_ops: Chaos-Labor + Betrieb
+  data_trust: Datenvertrauen
+  academy_start: "Start: So haben wir es gebaut"
+  academy_foundations: Grundlagen Data Engineering
+  academy_ontology: Ontologien & semantisches Modell
+  academy_contracts: Data Contracts
+  academy_agents: Agentisches Data Engineering
+  academy_specs: Anforderungen & Spezifikation
+  learn: Projektkarte
+  academy_quiz: Quiz & Diskussion
+words:
+  all: Alle
+  world: Welt
+  today: Heute
+  yesterday: Gestern
+  min_ago: "vor {n} Min."
+  h_ago: "vor {n} Std."
+  just_now: gerade eben
+  none: keine
+  reset: Filter zurücksetzen
+  empty: "Keine {what} passen zu den aktuellen Filtern. Vergrößern Sie das Zeitfenster, wählen Sie Welt oder klicken Sie auf Filter zurücksetzen."
+  articles: Artikel
+  stories: Meldungen
+  events: Ereignisse
+  tone: "Tonalität {v}"
+  tone_na: Tonalität k. A.
+  negative: negativ
+  positive: positiv
+  sources: "Quellen der Antwort ({n})"
+  diagram_source: Diagrammquelle (Mermaid)
+calendar:                  # Monday first, 12 months and 7 days
+  months: [Jan., Feb., März, Apr., Mai, Juni, Juli, Aug., Sept., Okt., Nov., Dez.]
+  months_long: [Januar, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember]
+  days: [Mo., Di., Mi., Do., Fr., Sa., So.]
+  days_long: [Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag, Sonntag]
+  formats:
+    day: "{wd}, {d}. {mon}"
+    long: "{wd_long}, {d}. {mon_long}"
+    full: "{d}. {mon} {y}"
+    time: "{wd}, {d}. {mon}, {hm}"

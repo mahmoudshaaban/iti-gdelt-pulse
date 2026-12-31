@@ -1,0 +1,82 @@
+# Academy, "Project map" (views/learn.py). Read by i18n.t("learn.<key>") and learning.diagram("learn", ...).
+# Translations: ../ar/learn.yaml and ../de/learn.yaml (same keys). Mermaid: translate only the labels.
+
+title: "Project map"
+concept: Requirements engineering
+lesson: >-
+  Specs come first, code comes last. Declarative assets (specs, contracts, semantics, SQL, prompts) live apart
+  from the code that runs them, so people can read and review them.
+
+columns:
+  folder: Folder
+  holds: What it holds
+  teaches: What it teaches
+  files: Files
+  metric: Metric
+  formula: Formula (SQL)
+  table: Table
+  meaning: Meaning
+folders:
+  1-specs:
+    holds: Constitution, spec, plan, tasks, traceability
+    teaches: "Requirements engineering: what we build and why, before any code"
+  2-contracts:
+    holds: One data contract per table (ODCS-style YAML)
+    teaches: "Data contracts: promised columns and SQL quality checks"
+  3-semantics:
+    holds: Ontology, domains, regions, metric formulas
+    teaches: "Semantic layer: one meaning per word, one formula per metric"
+  4-pipelines:
+    holds: Silver, gold and trends SQL transformations
+    teaches: "Data engineering: bronze → silver → gold, idempotent builds"
+  5-agents:
+    holds: Agent prompts and evals
+    teaches: "Agentic AI: models in a loop with tools, tested like code"
+  6-apps:
+    holds: This News Hub (Streamlit)
+    teaches: "Data products: the single point of truth people actually use"
+  7-platforms:
+    holds: "Databricks: pipelines, jobs, dashboards, Genie"
+    teaches: The same design on a lakehouse platform
+  8-ops:
+    holds: Runbooks for failing checks, the chaos lab
+    teaches: "Operations: what to do when a contract breaks"
+code_caption: "Code lives in src/pulse/ (the engine, one subpackage per layer) and run.py (one entry point). data/ holds the sample and the warehouse. The file counts are read live from disk."
+
+connections_title: How the pieces connect
+specs_title: Requirements (1-specs)
+specs_note: The documents are shown exactly as they are in the repository (in English).
+no_specs: No spec files yet.
+metrics_title: "Metrics: one definition, used everywhere"
+metrics_caption: >-
+  Change a formula in 3-semantics/ontology.yaml and every chart in this app, the agents and the Databricks metric
+  view follow.
+lookup_title: Look up a word the way the agent does
+lookup_label: Word
+lookup_help: This calls semantics.lookup(), the analyst's lookup_ontology tool. Words are matched in English.
+not_found: "'{term}' is not defined in the semantic layer. An agent should say so instead of guessing."
+
+diagrams:
+  connections:
+    title: From the spec to the people who use the data
+    caption: Solid arrows feed data or definitions; dotted arrows check or report.
+    code: |
+      flowchart LR
+        SPEC["1-specs<br/>what and why"] --> CON["2-contracts<br/>promises + checks"]
+        SPEC --> SEM["3-semantics<br/>meaning + metrics"]
+        SPEC --> PIPE["4-pipelines<br/>bronze, silver, gold"]
+        SEM -->|"ref tables"| PIPE
+        PIPE -.->|"checked by"| CON
+        SEM -->|"lookup"| AG["5-agents<br/>analyst, briefing, ops"]
+        SEM -->|"formulas"| APP["6-apps<br/>News Hub"]
+        PIPE --> APP
+        PIPE -->|"read gold"| AG
+        CON -.->|"failures"| OPS["8-ops<br/>runbooks"]
+        OPS -->|"pipeline-ops"| AG
+    links:
+      - {label: "1-specs", page: academy_specs, section: specs_in_demo}
+      - {label: "2-contracts", page: academy_contracts, section: contract_anatomy}
+      - {label: "3-semantics", page: academy_ontology, section: ontology_in_demo}
+      - {label: "4-pipelines", page: academy_foundations, section: medallion}
+      - {label: "5-agents", page: academy_agents, section: agents_in_demo}
+      - {label: "8-ops", page: academy_contracts, section: contracts_and_agents}

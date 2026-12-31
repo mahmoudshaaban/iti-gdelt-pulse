@@ -1,0 +1,285 @@
+# Namen aus der semantischen Schicht, gelesen von i18n.name(kind, value).
+# Keys = the English names stored in the warehouse (see ../en/semantics.yaml). Do not translate the keys.
+domain:
+  Politics: Politik
+  Economy: Wirtschaft
+  Technology: Technologie
+  Security & Conflict: Sicherheit & Konflikte
+  Health: Gesundheit
+  Environment: Umwelt
+  Society: Gesellschaft
+  Unclassified: Nicht zugeordnet
+subtopic:
+  Elections & parties: Wahlen & Parteien
+  Government & law: Regierung & Recht
+  Leaders: Spitzenpolitiker
+  Diplomacy & peace: Diplomatie & Frieden
+  Markets & finance: Märkte & Finanzen
+  Prices & inflation: Preise & Inflation
+  Jobs & business: Arbeit & Unternehmen
+  Trade & transport: Handel & Verkehr
+  Energy: Energie
+  Debt & taxes: Schulden & Steuern
+  AI & automation: KI & Automatisierung
+  Cyber & surveillance: Cyber & Überwachung
+  Science & space: Wissenschaft & Raumfahrt
+  Innovation & startups: Innovation & Start-ups
+  Internet & telecom: Internet & Telekommunikation
+  War & military: Krieg & Militär
+  Terrorism: Terrorismus
+  Crime & policing: Kriminalität & Polizei
+  Protests: Proteste
+  Deaths & injuries: Tote & Verletzte
+  Diseases & outbreaks: Krankheiten & Ausbrüche
+  Hospitals & care: Krankenhäuser & Pflege
+  Public health & vaccines: Öffentliche Gesundheit & Impfungen
+  Climate & clean energy: Klima & saubere Energie
+  Disasters & weather: Katastrophen & Wetter
+  Water, oceans & food: Wasser, Meere & Ernährung
+  Oil, gas & mining: Öl, Gas & Bergbau
+  Wildlife: Tierwelt
+  Education: Bildung
+  Media: Medien
+  Migration & refugees: Migration & Flüchtlinge
+  Religion: Religion
+  Rights, women & children: Rechte, Frauen & Kinder
+  Holidays & culture: Feiertage & Kultur
+region:
+  East Asia & Pacific: Ostasien & Pazifik
+  Europe & Central Asia: Europa & Zentralasien
+  Latin America & Caribbean: Lateinamerika & Karibik
+  Middle East & North Africa: Naher Osten & Nordafrika
+  North America: Nordamerika
+  Oceans & International: Ozeane & International
+  South Asia: Südasien
+  Sub-Saharan Africa: Subsahara-Afrika
+  Other: Sonstige
+cameo:
+  Make public statement: Öffentliche Erklärung
+  Appeal: Appell
+  Express intent to cooperate: Kooperationsabsicht bekunden
+  Consult: Beratung
+  Engage in diplomatic cooperation: Diplomatische Zusammenarbeit
+  Engage in material cooperation: Materielle Zusammenarbeit
+  Provide aid: Hilfe leisten
+  Yield: Nachgeben
+  Investigate: Ermitteln
+  Demand: Fordern
+  Disapprove: Missbilligen
+  Reject: Ablehnen
+  Threaten: Drohen
+  Protest: Protest
+  Exhibit force posture: Machtdemonstration
+  Reduce relations: Beziehungen abbauen
+  Coerce: Zwang ausüben
+  Assault: Angriff
+  Fight: Kampfhandlungen
+  Use unconventional mass violence: Unkonventionelle Massengewalt
+quad:
+  Verbal Cooperation: Verbale Kooperation
+  Material Cooperation: Materielle Kooperation
+  Verbal Conflict: Verbaler Konflikt
+  Material Conflict: Materieller Konflikt
+trend:
+  rising: steigend
+  steady: stabil
+  cooling: abkühlend
+country:
+  Oceans: Ozeane
+  Egypt: Ägypten
+  Libya: Libyen
+  Tunisia: Tunesien
+  Algeria: Algerien
+  Morocco: Marokko
+  Sudan: Sudan
+  Saudi Arabia: Saudi-Arabien
+  United Arab Emirates: Vereinigte Arabische Emirate
+  Qatar: Katar
+  Kuwait: Kuwait
+  Bahrain: Bahrain
+  Oman: Oman
+  Yemen: Jemen
+  Iraq: Irak
+  Syria: Syrien
+  Lebanon: Libanon
+  Jordan: Jordanien
+  Israel: Israel
+  West Bank: Westjordanland
+  Gaza Strip: Gazastreifen
+  Iran: Iran
+  Western Sahara: Westsahara
+  United Kingdom: Vereinigtes Königreich
+  Ireland: Irland
+  France: Frankreich
+  Germany: Deutschland
+  Italy: Italien
+  Spain: Spanien
+  Portugal: Portugal
+  Netherlands: Niederlande
+  Belgium: Belgien
+  Luxembourg: Luxemburg
+  Switzerland: Schweiz
+  Austria: Österreich
+  Denmark: Dänemark
+  Sweden: Schweden
+  Norway: Norwegen
+  Finland: Finnland
+  Iceland: Island
+  Poland: Polen
+  Czech Republic: Tschechien
+  Slovakia: Slowakei
+  Hungary: Ungarn
+  Romania: Rumänien
+  Bulgaria: Bulgarien
+  Greece: Griechenland
+  Cyprus: Zypern
+  Malta: Malta
+  Slovenia: Slowenien
+  Croatia: Kroatien
+  Bosnia and Herzegovina: Bosnien und Herzegowina
+  Serbia: Serbien
+  Serbia (old code): Serbien (alter Code)
+  Montenegro: Montenegro
+  Kosovo: Kosovo
+  North Macedonia: Nordmazedonien
+  Albania: Albanien
+  Estonia: Estland
+  Latvia: Lettland
+  Lithuania: Litauen
+  Belarus: Belarus
+  Ukraine: Ukraine
+  Moldova: Moldau
+  Russia: Russland
+  Turkey: Türkei
+  Azerbaijan: Aserbaidschan
+  Armenia: Armenien
+  Georgia: Georgien
+  Kazakhstan: Kasachstan
+  Uzbekistan: Usbekistan
+  Tajikistan: Tadschikistan
+  Kyrgyzstan: Kirgisistan
+  Turkmenistan: Turkmenistan
+  Vatican City: Vatikanstadt
+  Monaco: Monaco
+  Jersey: Jersey
+  Guernsey: Guernsey
+  Isle of Man: Isle of Man
+  Greenland: Grönland
+  Andorra: Andorra
+  Liechtenstein: Liechtenstein
+  San Marino: San Marino
+  Nigeria: Nigeria
+  Ghana: Ghana
+  Kenya: Kenia
+  Ethiopia: Äthiopien
+  South Africa: Südafrika
+  Uganda: Uganda
+  Tanzania: Tansania
+  Rwanda: Ruanda
+  DR Congo: DR Kongo
+  Republic of the Congo: Republik Kongo
+  Angola: Angola
+  Zambia: Sambia
+  Zimbabwe: Simbabwe
+  Mozambique: Mosambik
+  Malawi: Malawi
+  Botswana: Botsuana
+  Namibia: Namibia
+  Somalia: Somalia
+  Djibouti: Dschibuti
+  Eritrea: Eritrea
+  South Sudan: Südsudan
+  Chad: Tschad
+  Niger: Niger
+  Mali: Mali
+  Burkina Faso: Burkina Faso
+  Senegal: Senegal
+  Gambia: Gambia
+  Guinea: Guinea
+  Guinea-Bissau: Guinea-Bissau
+  Sierra Leone: Sierra Leone
+  Liberia: Liberia
+  Cote d'Ivoire: Elfenbeinküste
+  Togo: Togo
+  Benin: Benin
+  Cameroon: Kamerun
+  Central African Republic: Zentralafrikanische Republik
+  Gabon: Gabun
+  Equatorial Guinea: Äquatorialguinea
+  Madagascar: Madagaskar
+  Mauritius: Mauritius
+  Seychelles: Seychellen
+  Cape Verde: Kap Verde
+  Mauritania: Mauretanien
+  Burundi: Burundi
+  Lesotho: Lesotho
+  Eswatini: Eswatini
+  India: Indien
+  Pakistan: Pakistan
+  Bangladesh: Bangladesch
+  Sri Lanka: Sri Lanka
+  Nepal: Nepal
+  Bhutan: Bhutan
+  Maldives: Malediven
+  Afghanistan: Afghanistan
+  China: China
+  Japan: Japan
+  South Korea: Südkorea
+  North Korea: Nordkorea
+  Taiwan: Taiwan
+  Hong Kong: Hongkong
+  Macau: Macau
+  Mongolia: Mongolei
+  Vietnam: Vietnam
+  Thailand: Thailand
+  Malaysia: Malaysia
+  Singapore: Singapur
+  Indonesia: Indonesien
+  Philippines: Philippinen
+  Myanmar: Myanmar
+  Cambodia: Kambodscha
+  Laos: Laos
+  Brunei: Brunei
+  Timor-Leste: Osttimor
+  Australia: Australien
+  New Zealand: Neuseeland
+  Papua New Guinea: Papua-Neuguinea
+  Fiji: Fidschi
+  Vanuatu: Vanuatu
+  Marshall Islands: Marshallinseln
+  Cook Islands: Cookinseln
+  Solomon Islands: Salomonen
+  Samoa: Samoa
+  Tonga: Tonga
+  Guam: Guam
+  United States: Vereinigte Staaten
+  Canada: Kanada
+  Mexico: Mexiko
+  Brazil: Brasilien
+  Argentina: Argentinien
+  Chile: Chile
+  Colombia: Kolumbien
+  Peru: Peru
+  Venezuela: Venezuela
+  Ecuador: Ecuador
+  Bolivia: Bolivien
+  Paraguay: Paraguay
+  Uruguay: Uruguay
+  Guyana: Guyana
+  Suriname: Suriname
+  Cuba: Kuba
+  Haiti: Haiti
+  Dominican Republic: Dominikanische Republik
+  Jamaica: Jamaika
+  Trinidad and Tobago: Trinidad und Tobago
+  Bahamas: Bahamas
+  Barbados: Barbados
+  Guatemala: Guatemala
+  Honduras: Honduras
+  El Salvador: El Salvador
+  Nicaragua: Nicaragua
+  Costa Rica: Costa Rica
+  Panama: Panama
+  Belize: Belize
+  Puerto Rico: Puerto Rico
+  Bermuda: Bermuda

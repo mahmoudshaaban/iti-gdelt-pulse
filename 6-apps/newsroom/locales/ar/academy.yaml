@@ -1,0 +1,13 @@
+# تسميات المساعدات المشتركة للأكاديمية (6-apps/newsroom/academy.py)، تُستخدم في كل صفحات الأكاديمية.
+# المفاتيح مطابقة للملف ../en/academy.yaml.
+labels:
+  note: ملاحظة للمدرّب.
+  why: لماذا يهم هذا؟
+  mistake: خطأ شائع.
+  objectives: ستتعلم في هذا الدرس
+  takeaways: أهم ما تخرج به
+  question: "س{n}."
+  correct: إجابة صحيحة.
+  not_quite: ليس تمامًا.
+read_live: "مقروء مباشرة من {link}"
+marker_missing: "(لم يُعثر على العلامة «{marker}» في {path}: تغيّر الملف، افتحه على GitHub)"

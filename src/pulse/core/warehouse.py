@@ -22,6 +22,8 @@ class DuckDBWarehouse:
 
     name = "duckdb"
 
+    engine = "duckdb"                  # which contracts apply (a contract may list `engines`)
+
     def __init__(self, path: Path | None = None, read_only: bool = True, con: Any = None) -> None:
         import duckdb
 
@@ -44,6 +46,8 @@ class DatabricksWarehouse:
 
     name = "databricks"
 
+    engine = "databricks"              # which contracts apply (a contract may list `engines`)
+
     def __init__(self, catalog: str) -> None:
         from databricks import sql as dbsql  # pip install databricks-sql-connector
 
@@ -65,6 +69,8 @@ class SparkWarehouse:
     """Inside a Databricks notebook: same interface on top of the notebook's `spark` session."""
 
     name = "databricks"
+
+    engine = "databricks"              # which contracts apply (a contract may list `engines`)
 
     def __init__(self, spark: Any, catalog: str) -> None:
         self.spark = spark

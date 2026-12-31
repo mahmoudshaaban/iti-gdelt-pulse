@@ -20,11 +20,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from pulse.core.gdelt import EVENT_COLUMNS, FEEDS, GKG_COLUMNS, GKG_KEEP, file_url
-
-# Focus region of the committed sample: every row about these FIPS countries is kept (see thin_lines).
-FOCUS_FIPS = {"EG", "LY", "TS", "AG", "MO", "SU", "SA", "AE", "QA", "KU", "BA", "MU", "YM",
-              "IZ", "SY", "LE", "JO", "IS", "WE", "GZ", "IR"}
+from pulse.core.gdelt import FEEDS, GKG_COLUMNS, GKG_KEEP, file_url
 
 KEEP_IDX = {i for i, c in enumerate(GKG_COLUMNS) if c in GKG_KEEP}
 TITLE = re.compile(r"<PAGE_TITLE>.*?</PAGE_TITLE>")
@@ -42,26 +38,16 @@ def slim_gkg_line(line: str) -> str:
     return "\t".join(out)
 
 
-def in_focus(line: str, feed: str) -> bool:
-    """Is this row about the focus region? Events: where it happened. GKG: any place the article mentions."""
-    cols = line.split("\t")
-    if feed == "events":
-        idx = EVENT_COLUMNS.index("ActionGeo_CountryCode")
-        return len(cols) > idx and cols[idx] in FOCUS_FIPS
-    idx = GKG_COLUMNS.index("V1Locations")
-    return len(cols) > idx and any(loc.split("#")[2:3] and loc.split("#")[2] in FOCUS_FIPS for loc in cols[idx].split(";"))
-
-
 def thin_lines(text: str, feed: str, keep_one_in: int) -> str:
-    """Keep EVERY focus-region row and a fixed 1-in-N of the rest of the world.
+    """Keep a fixed 1-in-N of the rows, the same share for every country, so the sample stays truly global.
 
-    Only used for the committed sample, to keep the repo small (~14 MB instead of ~44 MB).
+    Only used for the committed sample, to keep the repo small.
     "Fixed" = decided by a checksum of the row id, so the same input always gives the same sample.
+    `feed` is kept in the signature so callers read the same for both feeds.
     """
     if keep_one_in <= 1:
         return text
-    kept = [line for line in text.splitlines()
-            if in_focus(line, feed) or zlib.crc32(line.split("\t")[0].encode()) % keep_one_in == 0]
+    kept = [line for line in text.splitlines() if zlib.crc32(line.split("\t")[0].encode()) % keep_one_in == 0]
     return "\n".join(kept) + "\n"
 
 
@@ -100,7 +86,7 @@ def download_slot(ts: dt.datetime, out_dir: Path, keep_one_in: int = 1) -> list[
 
 
 def build_sample(start: dt.datetime, days: int, step_hours: int, out_dir: Path, keep_one_in: int = 4) -> list[Path]:
-    """The committed sample: both feeds, one slot every `step_hours` for `days` days, thinned outside the focus region."""
+    """The committed sample: both feeds, one slot every `step_hours` for `days` days, 1-in-N of the rows everywhere."""
     written = []
     for i in range(int(days * 24 / step_hours)):
         got = download_slot(start + dt.timedelta(hours=step_hours * i), out_dir, keep_one_in)

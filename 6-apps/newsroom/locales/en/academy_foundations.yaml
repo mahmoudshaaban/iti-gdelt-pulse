@@ -1,0 +1,718 @@
+# Academy 2, "Data engineering foundations" (views/academy_foundations.py).
+# Read by i18n.t("academy_foundations.<key>") and by learning.py (sections, diagrams, tables).
+# Same keys in ../ar/ and ../de/ (lists of the same length). Terms: ../GLOSSARY.md.
+# Mermaid code: translate only the text inside quotes; ids, arrows and table names stay as they are.
+title: Data engineering foundations
+concept: Data engineering
+lead: "The classic ideas every data product stands on, taught with the real tables of this demo: GDELT events and GKG articles."
+
+objectives:
+  - Say what a data engineer builds, using this demo as the example
+  - Explain why loading the same file twice must change nothing (idempotency)
+  - Name the job of the bronze, silver and gold layers, and why bronze keeps raw text
+  - Find the grain of a fact table and avoid double counting with bridges
+  - Choose between batch and streaming, and read the run order of a pipeline
+  - Explain why trend tables store shares and how the Holt forecast works
+
+takeaways:
+  - "A pipeline is a promise: same input, same output, however often it runs."
+  - "Bronze keeps the evidence, silver keeps the rules, gold answers the questions."
+  - "Write the grain first; count DISTINCT when you go through a bridge."
+  - "Store additive daily counts once; trends, shares and forecasts are small queries on top."
+  - "The ideas stay, the platform changes: the same design runs on DuckDB and on Databricks."
+
+# ----------------------------------------------------------------------------- shared labels on the page
+live: "In this demo: live data, code and exercises"
+try_it: Try it yourself
+exercises_note: "The exercises use only files of this repository and the free local build. No paid API is called."
+quiz_heading: Check yourself (5 questions)
+quiz_score: "{score} of {total} correct"
+next: "Next: Ontologies & semantic model"
+
+# ----------------------------------------------------------------------------- live parts, per section
+what:
+  feeds_heading: The two GDELT feeds this demo reads
+  events_title: Events feed
+  events_text: "Who did what to whom, where. One row per event, 61 columns, coded with CAMEO event types (protest, aid, threat...)."
+  gkg_title: GKG feed (Global Knowledge Graph)
+  gkg_text: "One row per news article: its themes, the countries it mentions, its tone. 27 columns, many of them lists packed into text."
+  rows_bronze: Raw rows in bronze
+  files: "{n} files"
+  why: Without this work every chart and every agent would download, parse and clean GDELT on its own, and each would get a slightly different answer.
+  try:
+    - "Open `src/pulse/core/gdelt.py` and count the columns declared for each feed. Do they match the numbers above?"
+    - "Pick one page of the news hub and write down which gold table it reads. (Hint: the SQL is in `6-apps/newsroom/queries.py`.)"
+
+ingest:
+  files_total: Files in the ledger
+  files_loaded: Loaded
+  files_bad: Bad files (corrupt, empty, drift)
+  axis_files: Files
+  legend_status: Status
+  skipped_note: "`skipped` is not stored: it is what `ingest_file` returns when the ledger already says `loaded`."
+  excerpt_note: The first lines make re-runs safe; the DELETE makes a forced re-load replace rows instead of adding them twice.
+  lineage_heading: Lineage explorer
+  lineage_text: "Pick a file and follow its rows through the layers. Every bronze and silver row keeps the column `_source_file`."
+  lineage_pick: File
+  lineage_status: Ledger status
+  lineage_rows: "{table} rows"
+  lineage_help: "Silver can be smaller: a duplicate row that also arrived in a newer file is kept with that newer file."
+  mistake: "Appending rows on every run. The second run doubles every number, and nobody notices until a chart looks too good."
+  try:
+    - "In a terminal run `python run.py build` twice. The second run reports every file as skipped and prints the same row counts."
+    - "Open the Chaos lab page, break a file, and come back: the ledger above shows it as `corrupt` or `schema_drift`."
+
+medallion:
+  axis_rows: Rows
+  legend_feed: Feed
+  feed_events: Events
+  feed_gkg: Articles (GKG)
+  col_table: table
+  col_rows: rows
+  shrink: "Why do events shrink between silver and gold? `gold.fct_event_sources` keeps only events GDELT could place in a country (`WHERE country_fips IS NOT NULL`)."
+  types_heading: "Schema on read (bronze) and schema on write (silver), measured"
+  types_caption: "Computed from `information_schema`: bronze is all VARCHAR, silver has real types."
+  axis_columns: Columns
+  legend_type: Type
+  excerpt_note: Text in bronze becomes typed columns in silver
+  why: When a number looks wrong, you can walk back one layer at a time, and bronze lets you rebuild without asking GDELT again.
+  mistake: "Building the dashboard straight from raw files. Every chart then repeats its own cleaning, slightly differently."
+  try:
+    - "Find `NULLIF(Actor1Name, '')` in `4-pipelines/duckdb/20_silver.sql`. Why is empty text turned into NULL?"
+    - "Pick a file in the lineage explorer (section 2) and compare its bronze and silver row counts."
+
+model:
+  m_articles: Articles (fact rows)
+  m_domains: Domains per article (average)
+  m_domains_help: bridge rows / article rows
+  m_countries: Countries per article (average)
+  er_heading: All gold tables and their keys (drawn from the live schema)
+  excerpt_note: "Additive facts: sums and counts, the average is computed at query time"
+  mistake: "Joining a fact to a bridge and then summing: an article in two domains is counted twice. Count `DISTINCT article_id` (that is why the `article_count` metric is written that way)."
+  try:
+    - "Write the grain of `gold.fct_events_daily` in your own words, then check it against the GROUP BY in the excerpt."
+    - "An article mentions Egypt and France. How many rows does it have in `fct_articles`, and how many in `bridge_article_country`?"
+
+batch:
+  excerpt_note: One keyword, STREAM, turns a table into an incremental load
+  why: "Both give exactly-once loading. The ledger shows the idea in ten lines; Auto Loader does the same at scale."
+  mistake: "Choosing streaming because it sounds modern. It costs more to run and to debug; use it when freshness really pays."
+  try:
+    - "In `7-platforms/databricks/resources/pipeline.yml`, find `continuous: false`. What would change if it were `true`?"
+
+quality:
+  axis_checks: Checks
+  legend_severity: Severity
+  passing: "{ok} of {total} checks pass right now (meta.dq_results, written by the last build)."
+  excerpt_note: "Expectations on Databricks: FAIL UPDATE stops the run, DROP ROW removes the bad row, no action only counts it"
+  try:
+    - "Open the Data trust page and find one check with severity `warn`. What would you do if it failed?"
+
+orchestration:
+  laptop_note: The whole DuckDB build, step by step
+  cloud_note: Each task depends on the one before it
+  why: "Because every step is idempotent, the answer to \"it failed halfway\" is always the same: fix it and run it again."
+  mistake: "Starting steps by hand in the right order from memory. It works until the day someone forgets one."
+  try:
+    - "In `src/pulse/pipelines/build.py`, what happens if `transform` runs before `ingest_folder`? Which tables would be empty?"
+
+platforms:
+  duckdb_label: DuckDB
+  databricks_label: Databricks
+  tested: "The Databricks job was run on Free Edition (serverless): all 101 checks passed and the row counts equal the DuckDB build."
+  try:
+    - "Compare `4-pipelines/duckdb/30_gold.sql` with `7-platforms/databricks/pipeline/03_gold.sql`. List three differences in syntax."
+
+trends:
+  chart_heading: Count or share? See the difference
+  measure: Measure
+  measure_share: Share of the day's articles
+  measure_count: Articles
+  axis_day: Day
+  legend_domain: Category
+  source_days: "{live} live days and {history} history days in gold.fct_topic_daily ({first} to {last})."
+  excerpt_trends: Roll-up rows use the word 'All', so one table serves every chart
+  excerpt_holt: "The whole forecast: a dozen lines you can follow with a pencil"
+  outlook_heading: The forecast, right now
+  rising: Rising
+  steady: Steady
+  cooling: Cooling
+  no_outlook: "No forecast yet: it needs at least 8 weeks of history and this warehouse has only the live sample. A maintainer runs `python run.py history` once, then the build adds the forecast."
+  open_outlook: Open the Outlook page
+  open_trends: Open the Trends page
+  mistake: "Reading the forecast as a prediction of real-world events. It forecasts news attention, from sampled data. Treat \"rising\" as \"worth watching\", and read the articles."
+  try:
+    - Switch the chart above between count and share. On which days does the count jump while the share stays flat? Why?
+    - "In `forecast.py`, imagine PHI = 1.0 instead of 0.9. What happens to a topic that rose for three weeks?"
+
+# ----------------------------------------------------------------------------- concept sections (learning.concept)
+sections:
+  what_is_de:
+    title: What is data engineering?
+    summary: Building the reliable road that carries raw data to the people and programs that use it.
+    beginner:
+      body: |
+        Think of a city's water supply. Water comes from a river (the **source**), is pumped in (**ingestion**),
+        cleaned in stages (**transformation**), tested (**quality**) and delivered to every tap (**serving**).
+        Nobody at the tap thinks about the pipes, until the water is brown.
+
+        A data engineer builds those pipes for data. In this demo the river is **GDELT**, a free feed of world
+        news that publishes a new file every 15 minutes. The taps are the pages of this news hub and the AI agents.
+      links:
+        - {title: "Wikipedia: Data engineering", url: "https://en.wikipedia.org/wiki/Data_engineering", kind: article}
+        - {title: "The GDELT Project", url: "https://www.gdeltproject.org/", kind: docs}
+    intermediate:
+      body: |
+        The work follows a lifecycle: **generation → ingestion → storage → transformation → serving**, with
+        security, data management, orchestration and quality running underneath every step.
+
+        In this repository each step has a folder: specs in `1-specs/`, contracts in `2-contracts/`,
+        business words in `3-semantics/`, SQL in `4-pipelines/`, agents in `5-agents/`, this app in `6-apps/`
+        and the Databricks version in `7-platforms/`. One command, `python run.py build`, runs the whole chain.
+      links:
+        - {title: "Fundamentals of Data Engineering (Reis & Housley, O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+        - {title: "DataTalksClub: Data Engineering Zoomcamp (free course)", url: "https://github.com/DataTalksClub/data-engineering-zoomcamp", kind: course}
+    advanced:
+      body: |
+        Good pipelines share a few properties: **deterministic** (no model or random step moves data; the
+        constitution of this demo makes that rule 1), **idempotent** (safe to re-run), **observable** (every
+        run leaves a ledger and check results) and **reproducible** (rebuild everything from the raw copy).
+
+        The hard part at scale is rarely the SQL. It is late or duplicated data, schemas that change without
+        warning, backfills, cost, and many teams sharing one platform. Ideas such as data contracts and data
+        mesh exist to manage those people problems.
+      links:
+        - {title: "Designing Data-Intensive Applications (Kleppmann)", url: "https://dataintensive.net/", kind: book}
+        - {title: "Martin Fowler: Data Mesh Principles and Logical Architecture", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+    see_also:
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_specs, section: specs_in_demo}
+      - {page: academy_ontology, section: semantic_layer}
+
+  sources_ingestion:
+    title: Sources and ingestion
+    summary: Copy only new files, and make a second run change nothing.
+    beginner:
+      body: |
+        Imagine a librarian who receives a box of new books every 15 minutes. She writes every box in a
+        **register** before she shelves it. If the same box arrives twice, she checks the register and does
+        not shelve the books again.
+
+        This demo does exactly that. Each GDELT zip file is written in the table `meta.ingest_log` with a
+        status (`loaded`, `corrupt`, `empty`, `schema_drift`). A file already `loaded` is skipped.
+      links:
+        - {title: "GDELT: data feeds and formats", url: "https://www.gdeltproject.org/data.html", kind: docs}
+        - {title: "Wikipedia: Idempotence", url: "https://en.wikipedia.org/wiki/Idempotence", kind: article}
+    intermediate:
+      body: |
+        Two rules make ingestion safe:
+
+        - **Incremental**: only files not seen before are read (the ledger lists what is done).
+        - **Idempotent**: running twice gives the same result as running once. `ingest_file` in
+          `src/pulse/pipelines/ingest.py` reads the ledger first and returns `skipped`; a forced re-load first
+          deletes the rows of that file (`WHERE _source_file = ?`), so it replaces instead of appending.
+
+        A bad file never stops the build: it gets one ledger row with a reason, and the rest loads.
+      links:
+        - {title: "Stripe API: idempotent requests (the same idea in payments)", url: "https://docs.stripe.com/api/idempotent_requests", kind: docs}
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+    advanced:
+      body: |
+        At scale the ledger becomes a **checkpoint** (Auto Loader, Kafka consumer offsets) and ingestion meets
+        harder cases: files that arrive late or out of order, partial uploads, and sources that resend changed
+        rows. For databases the usual answer is **change data capture** (CDC): read the change log, not the table.
+
+        Exactly-once is a property of the whole chain, not of one step: a replay-safe source, an idempotent
+        sink and a record of what was done. Keep the raw file name on every row (`_source_file`) so lineage
+        and targeted re-loads stay possible.
+      links:
+        - {title: "Databricks: Auto Loader", url: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/", kind: docs}
+        - {title: "Wikipedia: Change data capture", url: "https://en.wikipedia.org/wiki/Change_data_capture", kind: article}
+    see_also:
+      - {page: academy_contracts, section: checks}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_foundations, section: batch_streaming}
+
+  medallion:
+    title: Medallion architecture (bronze, silver, gold)
+    summary: Raw, clean and business-ready data in three layers, each with one job you can test.
+    beginner:
+      body: |
+        Think of a restaurant kitchen. **Bronze** is the delivery room: vegetables exactly as the farmer sent
+        them. **Silver** is the prep station: washed, peeled, cut. **Gold** is the plate the guest receives.
+
+        If a dish tastes wrong, the chef walks back one station at a time. Data works the same way: when a
+        number on the news hub looks odd, you check gold, then silver, then the raw copy in bronze.
+      links:
+        - {title: "Databricks glossary: Medallion architecture", url: "https://www.databricks.com/glossary/medallion-architecture", kind: article}
+    intermediate:
+      body: |
+        - **Bronze** (`bronze.events`, `bronze.gkg`): an exact copy, every column as text (`VARCHAR`), plus `_source_file`.
+        - **Silver** (`silver.events`, `silver.articles`, `silver.article_themes`): types with `TRY_CAST`, empty
+          text to NULL, duplicates removed, list columns unnested. One table per business thing.
+        - **Gold** (`gold.fct_*`, `gold.dim_*`, `gold.bridge_*`): the star schema. The app and the agents read only gold.
+
+        Why raw text in bronze? **Schema on read**: a strange value such as `'12a'` never stops a load.
+        Silver applies **schema on write**: `TRY_CAST` turns a bad value into NULL, and the contracts count those NULLs.
+      links:
+        - {title: "Databricks docs: What is the medallion lakehouse architecture?", url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs}
+        - {title: "Microsoft Learn: Medallion architecture on Azure Databricks", url: "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion", kind: docs}
+    advanced:
+      body: |
+        The layers are a convention, not a law. Trade-offs to discuss:
+
+        - **Storage vs safety**: bronze doubles storage, but turns a silver bug into a rebuild instead of a re-download.
+        - **Full rebuild vs incremental**: this demo rebuilds silver and gold on every run (small data, simplest
+          correct choice). At scale you process only new partitions, and must handle late data and deletes.
+        - **Where the rules live**: cleaning in silver, business meaning in gold. Mixing them makes every change risky.
+
+        Some teams add a "platinum" layer or call the layers raw / staging / marts (dbt). The idea is the same.
+      links:
+        - {title: "dbt: How we structure our dbt projects", url: "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview", kind: docs}
+        - {title: "Delta Lake", url: "https://delta.io/", kind: docs}
+    see_also:
+      - {page: academy_contracts, section: contract_anatomy}
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_foundations, section: modelling}
+
+  modelling:
+    title: "Modelling: facts, dimensions, bridges and grain"
+    summary: Shape gold for questions, and write the grain before you write the table.
+    beginner:
+      body: |
+        A shop receipt is a **fact**: something that happened, with numbers (price, quantity). The product list
+        and the shop list are **dimensions**: the words you use to slice the facts ("sales per shop").
+
+        In this demo, `gold.fct_articles` has one row per news article (a fact). `gold.dim_country` and
+        `gold.dim_domain` are dimensions: you count articles per country or per category.
+      links:
+        - {title: "Wikipedia: Star schema", url: "https://en.wikipedia.org/wiki/Star_schema", kind: article}
+    intermediate:
+      body: |
+        The **grain** is the sentence "one row per ...". Examples from gold:
+
+        - `fct_articles`: one row per article.
+        - `fct_events_daily`: one row per day x country x CAMEO root x quad class.
+        - `bridge_article_domain`: one row per article x domain.
+
+        An article can cover Politics **and** Economy (many-to-many). A **bridge** table holds one row per pair, so
+        the fact keeps its grain. `fct_events_daily` stores **additive** facts (`tone_sum`, `events`), and the
+        average tone is computed at query time: `SUM(tone_sum) / SUM(events)`.
+      links:
+        - {title: "Kimball Group: Dimensional modeling techniques", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: docs}
+        - {title: "The Data Warehouse Toolkit (Kimball & Ross)", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/", kind: book}
+    advanced:
+      body: |
+        - **Double counting** is the classic bug: join a fact to a bridge and sum, and an article in two domains
+          counts twice. Count `DISTINCT article_id`; the `article_count` metric in `3-semantics/ontology.yaml` does.
+        - **Averages of averages** are wrong; ratios are computed from additive parts at the last moment.
+        - **Unknown members**: `dim_country` adds any country code seen in the data, so no fact points nowhere.
+        - **History of dimensions** (slowly changing dimensions) matters when a name or region changes over time.
+        - Wide denormalised tables are faster for BI tools; stars are easier to keep correct. Many teams build
+          the star and publish wide views (here: metric views, see the ontology page).
+      links:
+        - {title: "Wikipedia: Slowly changing dimension", url: "https://en.wikipedia.org/wiki/Slowly_changing_dimension", kind: article}
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_contracts, section: checks}
+
+  batch_streaming:
+    title: Batch vs streaming
+    summary: Load files now and then, or each file as soon as it lands. Freshness decides.
+    beginner:
+      body: |
+        The post office can empty the letterbox **once a day** (batch) or have someone stand next to it and
+        carry each letter away **as it drops in** (streaming). Both deliver every letter; the second is faster
+        and more expensive.
+
+        GDELT drops a new file every 15 minutes. On a laptop this demo loads them in a batch when you press
+        "Get latest news" or run `python run.py build`.
+      links:
+        - {title: "Wikipedia: Stream processing", url: "https://en.wikipedia.org/wiki/Stream_processing", kind: article}
+    intermediate:
+      body: |
+        - **Batch (DuckDB track)**: `src/pulse/pipelines/ingest.py` + the ledger `meta.ingest_log`. You start it.
+        - **Streaming (Databricks track)**: `CREATE OR REFRESH STREAMING TABLE ... FROM STREAM read_files(...)`
+          in `7-platforms/databricks/pipeline/01_bronze.sql`. Auto Loader keeps a checkpoint, so each file is read once.
+
+        Note that the Databricks pipeline is set to `continuous: false`: a streaming table can still run as a
+        triggered batch. "Streaming" describes how data is read (incrementally), not only how often.
+      links:
+        - {title: "Tyler Akidau: The world beyond batch, Streaming 101 (O'Reilly)", url: "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/", kind: article}
+        - {title: "Apache Spark: Structured Streaming guide", url: "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html", kind: docs}
+    advanced:
+      body: |
+        Real streams bring **event time vs processing time**, **watermarks** (how long to wait for late data),
+        state, and exactly-once sinks. Architectures such as Lambda (batch + speed layer) and Kappa (one stream
+        for everything) trade simplicity for freshness.
+
+        Rule of thumb: ask how fresh the answer must be and what a late answer costs. A news hub that refreshes
+        every 15 minutes is happy with micro-batches; fraud detection is not.
+      links:
+        - {title: "Apache Kafka: Introduction", url: "https://kafka.apache.org/intro", kind: docs}
+        - {title: "Wikipedia: Lambda architecture", url: "https://en.wikipedia.org/wiki/Lambda_architecture", kind: article}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_specs, section: nfr}
+
+  quality:
+    title: Data quality and contracts
+    summary: Every layer is checked after each build, with checks generated from one YAML file per table.
+    beginner:
+      body: |
+        A factory checks products before they leave: right size, no cracks, label present. Data needs the same
+        checks: is the ID there, is the date real, are there rows at all?
+
+        In this demo every build runs about a hundred checks and writes the results to `meta.dq_results`.
+        The Data trust page shows them, and the pipeline-ops agent reads them to find broken files.
+      links:
+        - {title: "Wikipedia: Data quality", url: "https://en.wikipedia.org/wiki/Data_quality", kind: article}
+    intermediate:
+      body: |
+        A **data contract** (`2-contracts/silver.events.yaml`, ...) promises a table's columns and rules. The
+        checks are **generated** from it by `src/pulse/contracts/quality.py`, so the promise and the test cannot drift apart.
+
+        Six things people usually check: **completeness**, **uniqueness**, **validity**, **consistency**,
+        **timeliness** and **volume** (see the table below). Each check has a severity: `error` or `warn`.
+      links:
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
+        - {title: "Great Expectations", url: "https://greatexpectations.io/", kind: tool}
+    advanced:
+      body: |
+        Where to enforce matters. On Databricks the same rules also run **inside** the pipeline as expectations
+        (`ON VIOLATION FAIL UPDATE` stops, `DROP ROW` filters, no action only counts). After-the-fact checks
+        catch drift across tables (gold reconciles with silver); in-pipeline checks stop bad rows early.
+
+        Decide per rule: block the run, quarantine the row, or warn and alert. Blocking everything makes a
+        pipeline fragile; warning about everything makes people stop reading the warnings.
+      links:
+        - {title: "Databricks: Manage data quality with pipeline expectations", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+        - {title: "Soda: data quality checks", url: "https://www.soda.io/", kind: tool}
+    see_also:
+      - {page: academy_contracts, section: what_is_contract}
+      - {page: academy_contracts, section: engines}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+  orchestration:
+    title: Orchestration
+    summary: Run the steps in the right order, stop on failure, and make a re-run always safe.
+    beginner:
+      body: |
+        A recipe says: boil the water, then add the pasta, then the sauce. Do it in the wrong order and dinner
+        fails. An **orchestrator** is the cook who follows the recipe every time, and stops if the water never boils.
+
+        In this demo the recipe is one function, `build()`, started by `python run.py build`. On Databricks it
+        is a **Lakeflow Job** with one task per step.
+      links:
+        - {title: "Wikipedia: Directed acyclic graph", url: "https://en.wikipedia.org/wiki/Directed_acyclic_graph", kind: article}
+    intermediate:
+      body: |
+        `src/pulse/pipelines/build.py` runs: `ingest.setup` → `load_reference` (from `3-semantics/`) →
+        `load_history` → `ingest_folder` → `transform` (the SQL files in name order, then the forecast) →
+        `run_checks` → `save_results`.
+
+        `7-platforms/databricks/resources/job.yml` has the same order as tasks: `setup` → `stage_files` →
+        `pipeline` → `quality` → `semantic_layer` → `agents`, each with `depends_on`.
+      links:
+        - {title: "Databricks: Lakeflow Jobs", url: "https://docs.databricks.com/aws/en/jobs/", kind: docs}
+        - {title: "Apache Airflow documentation", url: "https://airflow.apache.org/docs/", kind: docs}
+    advanced:
+      body: |
+        Orchestrators add schedules, retries, backfills, alerts and lineage. A task graph (DAG) is only safe to
+        retry when each task is **idempotent**: that is why the ledger and `CREATE OR REPLACE` matter more than
+        the tool you pick.
+
+        Declarative pipelines (Lakeflow, dbt) go one step further: you declare tables and their dependencies,
+        and the engine works out the order. Asset-based orchestrators (Dagster) think in tables, not tasks.
+      links:
+        - {title: "Dagster documentation", url: "https://docs.dagster.io/", kind: docs}
+        - {title: "dbt documentation", url: "https://docs.getdbt.com/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: workflow_vs_agent}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_foundations, section: platforms}
+
+  platforms:
+    title: The same design on DuckDB and Databricks
+    summary: A laptop track and a lakehouse track; the ideas stay, the tools change.
+    beginner:
+      body: |
+        You can learn to cook in a home kitchen and later work in a restaurant. The recipes are the same; the
+        stove is bigger.
+
+        This demo runs on **DuckDB** (a database in one file on your laptop, free, seconds to build) and on
+        **Databricks** (a cloud lakehouse). Same layers, same contracts, same row counts.
+      links:
+        - {title: "DuckDB: Why DuckDB", url: "https://duckdb.org/why_duckdb", kind: docs}
+        - {title: "Databricks: Data engineering", url: "https://www.databricks.com/product/data-engineering", kind: article}
+    intermediate:
+      body: |
+        The table below maps each idea to its file on both tracks. The SQL is nearly the same: DuckDB uses
+        `CREATE OR REPLACE TABLE`, Databricks uses streaming tables and **materialized views** in a Lakeflow
+        pipeline, with expectations for quality. Unity Catalog holds the tables, the volume holds the files.
+      links:
+        - {title: "Unity Catalog (open source)", url: "https://www.unitycatalog.io/", kind: docs}
+        - {title: "DuckDB documentation: SQL introduction", url: "https://duckdb.org/docs/sql/introduction", kind: docs}
+    advanced:
+      body: |
+        Portability comes from keeping logic in **plain SQL and YAML**, keeping platform glue thin
+        (`7-platforms/`), and testing both tracks against the same contracts. The Databricks job was run on Free
+        Edition (serverless): 101 of 101 checks passed with row counts equal to DuckDB.
+
+        What does not port for free: streaming semantics, permissions (Unity Catalog grants), cost controls and
+        concurrency. DuckDB has one writer; a lakehouse serves many teams at once.
+      links:
+        - {title: "Databricks: Declarative Automation Bundles", url: "https://docs.databricks.com/aws/en/dev-tools/bundles/", kind: docs}
+        - {title: "DuckDB on GitHub", url: "https://github.com/duckdb/duckdb", kind: repo}
+    see_also:
+      - {page: academy_contracts, section: engines}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_agents, section: agents_in_demo}
+
+  history_forecast:
+    title: History, trends and forecast
+    summary: "New in this version: six months of daily aggregates, shares instead of counts, and an explainable Holt forecast."
+    beginner:
+      body: |
+        A weather station keeps a daily diary of temperatures. From the diary you can see trends ("warmer than
+        last month") and make a careful guess about next week.
+
+        This demo keeps a daily diary of the news: how much of each day's coverage went to Economy, Health,
+        Conflict... The Trends page draws the diary; the Outlook page makes the careful guess.
+      links:
+        - {title: "Forecasting: Principles and Practice (Hyndman & Athanasopoulos, free online)", url: "https://otexts.com/fpp3/", kind: book}
+    intermediate:
+      body: |
+        1. **History, made small**: `python run.py history` (maintainers only) runs one GDELT slot per day through
+           the same pipeline and keeps only daily counts, about 1 MB of CSV instead of 500 MB of raw files.
+        2. **Daily aggregate tables**: `gold.fct_topic_daily` (day x domain x subtopic) and `gold.fct_country_daily`
+           join history and live data (`4-pipelines/duckdb/40_trends.sql`). Live data wins on days that have both.
+        3. **Shares, not counts**: the sample has 4 slots a day, history has 1, so "12% of the news" compares days fairly.
+        4. **Forecast**: `src/pulse/pipelines/forecast.py` turns daily shares into weekly ones and writes
+           `gold.fct_topic_forecast` and `gold.topic_outlook`.
+      links:
+        - {title: "FPP3: Holt's linear trend and damped trend methods", url: "https://otexts.com/fpp3/holt.html", kind: book}
+        - {title: "Wikipedia: Exponential smoothing", url: "https://en.wikipedia.org/wiki/Exponential_smoothing", kind: article}
+    advanced:
+      body: |
+        Holt's damped trend keeps a smoothed **level** (ALPHA = 0.5), a smoothed **slope** (BETA = 0.2) that
+        fades each week (PHI = 0.9, no topic grows forever), and a band of ±1.96 x the typical one-week error
+        that widens with the horizon. A dozen lines, no library, so every number can be explained.
+
+        Limits to state openly: it forecasts **news attention**, not events; sampled data adds noise; a rule
+        change in `domains.yaml` needs history to be rebuilt. Stronger models (ETS with seasonality, Prophet,
+        `ai_forecast` on Databricks) are worth it only when you can measure that they beat this baseline.
+      links:
+        - {title: "statsmodels: Holt-Winters exponential smoothing", url: "https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.ExponentialSmoothing.html", kind: docs}
+        - {title: "Prophet (Meta) forecasting library", url: "https://github.com/facebook/prophet", kind: repo}
+    see_also:
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_foundations, section: modelling}
+
+# ----------------------------------------------------------------------------- diagrams (learning.diagram)
+diagrams:
+  pipeline:
+    title: The whole pipeline on one picture
+    height: 300
+    code: |
+      flowchart LR
+        SRC["GDELT files, every 15 min"] --> ING["Ingestion + ledger"]
+        ING --> BR["Bronze: raw text"] --> SI["Silver: typed and clean"] --> GO["Gold: star schema"]
+        GO --> TR["Daily trends + forecast"] --> APP["News hub + agents"]
+        GO --> APP
+        QC{{"Data contracts"}} -.-> BR
+        QC -.-> SI
+        QC -.-> GO
+        ORC["Orchestrator"] -.-> ING
+    caption: "Follow a GDELT file from left to right. Dotted lines: things that check or start the flow."
+    links:
+      - {label: Ingestion, section: sources_ingestion}
+      - {label: Bronze · Silver · Gold, section: medallion}
+      - {label: Star schema, section: modelling}
+      - {label: Trends + forecast, section: history_forecast}
+      - {label: Data contracts, section: quality}
+      - {label: Orchestrator, section: orchestration}
+      - {label: News hub agents, page: academy_agents, section: agents_in_demo}
+      - {label: Business words, page: academy_ontology, section: semantic_layer}
+  ingest_states:
+    title: The life of one file in the ledger
+    height: 340
+    code: |
+      stateDiagram-v2
+        direction LR
+        [*] --> read_rows: new zip file
+        read_rows --> loaded: rows OK
+        read_rows --> corrupt: cannot open the zip
+        read_rows --> empty: no rows
+        read_rows --> schema_drift: wrong column count
+        loaded --> skipped: build again
+        corrupt --> loaded: re-ingest, approved by a human
+        empty --> loaded: re-ingest
+        schema_drift --> loaded: re-ingest
+    caption: "`skipped` is not stored: it is what `ingest_file` returns when the ledger already says `loaded`."
+    links:
+      - {label: Ledger contract, page: academy_contracts, section: contract_anatomy}
+      - {label: Human approval, page: academy_agents, section: tools_and_risk}
+      - {label: Quality checks, section: quality}
+  layers:
+    title: Which table lives in which layer
+    height: 360
+    code: |
+      flowchart LR
+        subgraph B["Bronze: exact raw copy"]
+          be[bronze.events]
+          bg[bronze.gkg]
+        end
+        subgraph S["Silver: typed, one table per thing"]
+          se[silver.events]
+          sa[silver.articles]
+          st[silver.article_themes]
+          sc[silver.article_countries]
+        end
+        subgraph G["Gold: facts, dimensions, bridges"]
+          fe[gold.fct_events_daily]
+          fa[gold.fct_articles]
+          bd[gold.bridge_article_domain]
+          ft[gold.fct_topic_daily]
+        end
+        be --> se --> fe
+        bg --> sa --> fa
+        bg --> st --> bd
+        bg --> sc
+        fa --> ft
+    caption: "Arrows are SQL steps in 4-pipelines/duckdb/ (20_silver.sql, 30_gold.sql, 40_trends.sql)."
+    links:
+      - {label: Facts and bridges, section: modelling}
+      - {label: Trend tables, section: history_forecast}
+      - {label: Ontology in this demo, page: academy_ontology, section: ontology_in_demo}
+  orchestration:
+    title: One run order, two orchestrators
+    height: 380
+    code: |
+      flowchart TB
+        subgraph L["Laptop: build() in run.py"]
+          l1[ingest.setup] --> l2[load_reference] --> l3[load_history] --> l4[ingest_folder] --> l5[transform] --> l6[run_checks]
+        end
+        subgraph D["Databricks: Lakeflow Job"]
+          d1[setup] --> d2[stage_files] --> d3[pipeline] --> d4[quality] --> d5[semantic_layer] --> d6[agents]
+        end
+    caption: "Same idea on both sides: reference data first, then files, then SQL, then checks."
+    links:
+      - {label: DuckDB vs Databricks, section: platforms}
+      - {label: "Workflow or agent?", page: academy_agents, section: workflow_vs_agent}
+      - {label: Checks, page: academy_contracts, section: checks}
+  forecast:
+    title: From daily counts to a forecast
+    height: 300
+    code: |
+      flowchart LR
+        H["History CSV, 1 slot a day"] --> TD[gold.fct_topic_daily]
+        LV["Live sample, 4 slots a day"] --> TD
+        TD --> WK["Weekly shares"] --> HO["Holt damped trend"]
+        HO --> FC[gold.fct_topic_forecast]
+        HO --> OL[gold.topic_outlook]
+        OL --> PG["Outlook page"]
+        TD --> TP["Trends page"]
+    caption: "Shares remove the sampling effect; the forecast is plain Python you can read in one screen."
+    links:
+      - {label: Metrics and shares, page: academy_ontology, section: metrics}
+      - {label: Facts and grain, section: modelling}
+
+# ----------------------------------------------------------------------------- illustrative tables (learning.table)
+tables:
+  layers:
+    title: The three layers at a glance
+    columns: [Layer, Its one job, Example table, Who reads it]
+    rows:
+      - [Bronze, "keep an exact raw copy, all text", bronze.gkg, the pipeline only]
+      - [Silver, "types, no duplicates, clean values", silver.articles, the pipeline and the checks]
+      - [Gold, "facts, dimensions, daily trends", gold.fct_articles, "the app, the agents, dashboards"]
+    caption: Each layer has one job, so each layer can be tested on its own.
+  grain:
+    title: The grain of each gold table
+    columns: [Table, Kind, One row per]
+    rows:
+      - [gold.fct_articles, fact, article]
+      - [gold.fct_events_daily, fact, day x country x CAMEO root x quad class]
+      - [gold.fct_event_sources, fact, event with its source URL]
+      - [gold.fct_topic_daily, fact (daily aggregate), day x domain x subtopic]
+      - [gold.dim_country, dimension, country (FIPS code)]
+      - [gold.dim_domain, dimension, domain]
+      - [gold.bridge_article_domain, bridge, article x domain]
+      - [gold.bridge_article_country, bridge, article x country]
+    caption: "If you cannot finish the sentence \"one row per ...\", the table is not ready to build."
+  batch_stream:
+    title: Batch or streaming?
+    columns: ["", Batch (DuckDB track), Streaming (Databricks Auto Loader)]
+    rows:
+      - [When it runs, when you start it (python run.py build), on a trigger or continuously]
+      - [Read each file once, the ledger meta.ingest_log, the Auto Loader checkpoint]
+      - [Where in this repo, src/pulse/pipelines/ingest.py, 7-platforms/databricks/pipeline/01_bronze.sql]
+      - [Good for, "a laptop, a small sample, teaching", a lakehouse with new files all day]
+  quality_dims:
+    title: Six quality dimensions, with a check from this demo
+    columns: [Dimension, The question, Example in this demo]
+    rows:
+      - [Completeness, "Is the required value there?", global_event_id is never NULL]
+      - [Uniqueness, "Is each key there once?", one row per article_id in silver.articles]
+      - [Validity, "Is the value allowed?", quad_class between 1 and 4]
+      - [Consistency, "Do layers agree?", gold article counts reconcile with silver]
+      - [Timeliness, "Is the date plausible?", no publication date in the future]
+      - [Volume, "Did the data arrive?", every table has rows; no duplicate flood]
+  platforms:
+    title: One design, two platforms
+    columns: [Idea, DuckDB (laptop), Databricks (Lakeflow)]
+    rows:
+      - [Storage, "one file: data/warehouse/gdelt.duckdb", Delta tables in Unity Catalog]
+      - [Ingestion + ledger, ingest.py + meta.ingest_log, 10_stage_files notebook + Auto Loader]
+      - [Bronze · silver · gold, 4-pipelines/duckdb/*.sql, "7-platforms/databricks/pipeline/*.sql (streaming tables, materialized views)"]
+      - [Quality, quality.py -> meta.dq_results, expectations + 20_quality notebook]
+      - [Orchestration, python run.py build, Lakeflow Job (resources/job.yml)]
+      - [Trends + forecast, 40_trends.sql + forecast.py, not ported yet in this version]
+
+# ----------------------------------------------------------------------------- quiz (academy.quiz)
+quiz:
+  - question: Why does bronze keep every GDELT column as text (VARCHAR)?
+    options:
+      - Text takes less disk space than numbers
+      - So a strange value never stops a load; silver types it with TRY_CAST and the contracts count the NULLs
+      - DuckDB cannot store numbers in bronze tables
+    answer: 1
+    section: medallion
+    explain: Bronze is the exact raw copy. If a silver rule has a bug, you fix the SQL and rebuild from bronze without downloading again.
+  - question: You run `python run.py build` twice. What happens to files the ledger meta.ingest_log already lists as `loaded`?
+    options:
+      - They are loaded again and their rows are appended
+      - The warehouse is deleted and built from scratch
+      - They are skipped, so every row count stays the same
+    answer: 2
+    section: sources_ingestion
+    explain: ingest_file reads the ledger first and returns "skipped". That is idempotency, and it makes re-runs always safe.
+  - question: Why does gold.fct_events_daily store tone_sum and events instead of an average tone?
+    options:
+      - Sums roll up correctly to any level (week, region); an average of averages is wrong
+      - DuckDB has no AVG function
+      - To save storage
+    answer: 0
+    section: modelling
+    explain: These are additive facts. The average is computed at query time as SUM(tone_sum) / NULLIF(SUM(events), 0).
+  - question: An article covers Politics and Economy. How does the model keep fct_articles at one row per article?
+    options:
+      - A list column in fct_articles
+      - Two rows in fct_articles, one per domain
+      - A bridge table, bridge_article_domain, with one row per article x domain
+    answer: 2
+    section: modelling
+    explain: A bridge handles many-to-many and keeps the grain of the fact. Count DISTINCT article_id so the article is not counted twice.
+  - question: Why do the trend tables (gold.fct_topic_daily) compare SHARES of the day's articles rather than article counts?
+    options:
+      - Shares are faster to compute
+      - "GDELT is sampled: the sample has 4 slots a day and history 1, so only shares compare days fairly"
+      - The forecast cannot use whole numbers
+    answer: 1
+    section: history_forecast
+    explain: A day with more files is not a busier news day. Dividing by that day's total removes the sampling effect, so trends and the Holt forecast compare like with like.

@@ -1,0 +1,39 @@
+# المظهر المشترك (ui.py): بطاقات الأخبار وشارات التصفية والحالات الفارغة ومسارات الوكلاء.
+# المفاتيح نفسها الموجودة في ../en/ui.yaml.
+domain: الفئة
+no_title: (بلا عنوان)
+what:
+  articles: مقالات
+  stories: أخبار
+  countries: دول
+  events: أحداث
+  trend_data: بيانات اتجاهات
+chips:
+  period: "من {start} إلى {end}"
+  sources: "المصادر: {n}"
+  tone: "النبرة من {lo} إلى {hi}"
+time:
+  utc: "{time} UTC"
+  exact: "نُشر {when} UTC (وقت دفعة GDELT)"
+card:
+  open: يفتح المقال الأصلي في علامة تبويب جديدة
+  outlets: "وسائل إعلام أخرى: {n}"
+  tone_help: "نبرة النص في GDELT: أقل من 0 سلبية، أكثر من 0 إيجابية"
+hero:
+  badge: الخبر الأبرز
+  outlets: "عدد وسائل الإعلام التي تنشره: {n}"
+table:
+  published: تاريخ النشر
+  headline: العنوان
+  country: الدولة
+  source: المصدر
+  tone: النبرة
+  link: الرابط
+trace:
+  no_answer: (لا توجد إجابة)
+  title: "مسار الوكيل · استدعاءات الأدوات: {n} · {llm}"
+  risks: READ = بلا آثار جانبية · WRITE = تغيير محلي قابل للتراجع · EXTERNAL = يحتاج موافقة إنسان
+  model: النموذج
+  tool: الأداة
+  decides: "يقرر: {calls}"
+  final_answer: الإجابة النهائية

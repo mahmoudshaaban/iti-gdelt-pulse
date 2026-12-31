@@ -131,8 +131,8 @@ def test_unknown_question_gets_a_graceful_default(world: dict[str, Path]) -> Non
 
 
 def test_missing_data_is_said_not_guessed(world: dict[str, Path]) -> None:
-    trace = ask(world, "analyst", "How many protests happened in Egypt per day?")   # none in the sample
-    assert "No protest events were recorded in Egypt" in trace.answer
+    trace = ask(world, "analyst", "How many protests happened in Morocco per day?")   # none in the sample
+    assert "No protest events were recorded in Morocco" in trace.answer
 
 
 def make_ctx(world: dict[str, Path]) -> Context:

@@ -20,9 +20,10 @@ from pulse.contracts.quality import load_checks, load_contracts  # noqa: E402
 from pulse.core.config import SAMPLE_DIR  # noqa: E402
 from pulse.ops import chaos  # noqa: E402
 from pulse.pipelines import build as pipeline  # noqa: E402
+from pulse.pipelines import forecast  # noqa: E402
 from pulse.semantics import ontology as semantics  # noqa: E402
 
-SLOTS = ["20261220000000", "20261220060000", "20261220120000", "20261220180000"]   # last day of the sample
+SLOTS = ["20261230000000", "20261230060000", "20261230120000", "20261230180000"]   # last day of the sample
 
 
 @pytest.fixture()
@@ -120,3 +121,52 @@ def test_semantic_layer_has_no_yaml_traps():
     assert all(rule for _domain, rule in semantics.domain_rule_rows())
     assert semantics.lookup("technology")["domains"]                 # agents can resolve domain words
     assert "14" in semantics.lookup("protest")["event_types"]        # ...and CAMEO words
+
+
+# ----------------------------------------------------------------------------- subtopics, history, forecast, refresh
+def test_subtopics_stay_inside_their_domain(lab):
+    pipeline.build(lab)
+    con = duckdb.connect(str(lab), read_only=True)
+    try:
+        subs = con.execute("SELECT COUNT(*), COUNT(DISTINCT subtopic) FROM gold.bridge_article_subtopic").fetchone()
+        known = {s for d in semantics.domain_names() for s in semantics.subtopic_names(d)}
+        seen = {r[0] for r in con.execute("SELECT DISTINCT subtopic FROM gold.bridge_article_subtopic").fetchall()}
+    finally:
+        con.close()
+    assert subs[0] > 0 and subs[1] > 10
+    assert seen <= known                                          # only subtopics written in domains.yaml
+
+
+def test_a_replaced_sample_starts_a_fresh_warehouse(lab):
+    pipeline.build(lab)
+    two = [p for p in pipeline.input_files() if p.name.startswith(SLOTS[0])]   # pretend the sample shrank to one slot
+    result = pipeline.build(lab, files=two)
+    assert result["files"] == {"loaded": 2}                       # loaded again from scratch, not "skipped"
+    con = duckdb.connect(str(lab), read_only=True)
+    try:
+        files = {r[0] for r in con.execute("SELECT DISTINCT _source_file FROM bronze.gkg").fetchall()}
+    finally:
+        con.close()
+    assert files == {f"{SLOTS[0]}.gkg.csv.zip"}                    # old files are gone, not mixed in
+
+
+def test_holt_forecast_follows_a_trend_and_damps_it():
+    rising = [0.10 + 0.01 * i for i in range(12)]                 # +1 point a week
+    future, sigma = forecast.holt(rising)
+    assert len(future) == forecast.HORIZON_WEEKS
+    assert future[0] > rising[-1]                                 # keeps going up...
+    assert future[-1] - future[-2] < future[1] - future[0]        # ...but more slowly each week (damped)
+    flat, sigma_flat = forecast.holt([0.2] * 12)
+    assert all(abs(v - 0.2) < 1e-9 for v in flat) and sigma_flat == 0
+    assert forecast.label(0.25) == "rising" and forecast.label(-0.2) == "cooling" and forecast.label(0.0) == "steady"
+
+
+def test_get_latest_news_is_throttled(tmp_path, monkeypatch):
+    from pulse.apps import local
+
+    online = tmp_path / "online"
+    online.mkdir()
+    (online / ".last_refresh").touch()                            # a refresh just happened
+    monkeypatch.setattr(local, "ONLINE_DIR", online)
+    result = local.refresh_latest(db_path=tmp_path / "w.duckdb")
+    assert result["ok"] is False and "10 minutes" in result["reason"]   # no download, no rebuild

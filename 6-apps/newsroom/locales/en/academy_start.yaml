@@ -1,0 +1,373 @@
+# Academy, "Start here" (views/academy_start.py): learning path, roadmap, build story, step-by-step walk, quiz.
+# Read by i18n.t("academy_start.<key>"), i18n.tl(...) and learning.concept/diagram/table("academy_start", ...).
+# Translations: ../ar/academy_start.yaml and ../de/academy_start.yaml (same keys, same list lengths).
+# Mermaid code: translate only the labels inside ["..."] and |"..."|; keep ids, arrows and syntax identical.
+
+title: "Start here: how we built it"
+concept: Start here
+lesson: From a requirement written in plain English to a news app and AI agents you can trust, one folder at a time.
+
+intro: >-
+  This Academy is the self-study companion of the ITI session on **agentic data engineering**. Every lesson uses
+  this demo as its example: the code, tables and numbers you read are taken live from the repository. Pick your
+  level below, follow the learning path in order, and test yourself at the end of each page.
+outcomes:
+  - "How a data product is built in layers: specs, data contracts, semantics, pipelines, agents, apps and operations"
+  - "The medallion architecture (bronze, silver, gold) and why apps and agents read only gold"
+  - "What an ontology and a semantic model are, and how this demo uses them to classify news and define metrics"
+  - "How AI agents work safely: tools with risk levels, guardrails and a human in the loop"
+  - "Requirements engineering and spec-driven development with GitHub Spec Kit and the BMAD Method"
+
+# ----------------------------------------------------------------------------- the learning path
+path_title: Your learning path
+path_caption: "{n} stops, about {minutes} minutes in total. Each page has short sections at three levels and a quiz."
+open: "Open · {minutes} min"
+sections_count: "{n} sections"
+product_link: "See the finished product: Latest news"
+path:
+  foundations:
+    title: Data engineering foundations
+    text: Sources, ingestion, the medallion layers, data modelling, quality and orchestration.
+  ontology:
+    title: Ontology & semantic model
+    text: One meaning per word and one formula per metric, and how this demo classifies every article.
+  contracts:
+    title: Data contracts
+    text: Promises about each table, written in YAML and turned into automatic quality checks.
+  agents:
+    title: Agentic data engineering
+    text: Models in a loop with tools, risk levels, guardrails, multi-agent teams and evals.
+  specs:
+    title: Requirements & spec-driven development
+    text: Requirements, user stories, traceability, GitHub Spec Kit and the BMAD Method.
+  map:
+    title: Project map
+    text: The live folder structure of this repository and how its pieces connect.
+  quiz:
+    title: Quiz & discussion
+    text: The final exam, discussion questions, exercises and a glossary.
+
+# ----------------------------------------------------------------------------- the roadmap and the concept map
+roadmap_title: The learning roadmap
+roadmap_intro: >-
+  Every Academy page and every section in it, in reading order. The map is drawn from the lesson files themselves,
+  so it always matches the pages. Open a page card below to jump straight to one section.
+roadmap_empty: The sections of this page are still being written.
+roadmap_cards: Jump to a section
+concept_map_title: How the topics connect
+concept_map_intro: >-
+  Each arrow counts the cross-references from the sections of one page to another page. Thick webs show where
+  ideas depend on each other: follow the "Connected ideas" links at the end of every section.
+concept_map_empty: No cross-references yet.
+
+# ----------------------------------------------------------------------------- the step-by-step walk
+steps_title: Walk through the build, step by step
+steps_caption: "Eleven steps, each one a folder of this repository. Every step shows a real excerpt, read live from the file."
+step_label: Step
+progress: "Step {n} of {total}: folder `{folder}`"
+goal: Goal.
+files: Files involved
+ai_here: "Ontology, semantics or AI here:"
+excerpt: A real excerpt (read from the file on disk, so it is never out of date)
+prev: Previous
+next: Next
+steps:
+  specs:
+    name: Specs
+    goal: "Write down WHAT we build and WHY before any code: a constitution, requirements with IDs and acceptance tests."
+    why: Every requirement has an ID and a test. When a check fails later, you know which promise to the user broke.
+    ai: "AI coding agents read spec.md, plan.md and tasks.md before writing code; traceability.md links each requirement to the code and test that prove it."
+  contracts:
+    name: Contracts
+    goal: Promise, per table, which columns exist and which rules hold. The checks are generated from the YAML.
+    why: "A contract is readable by people and executable by machines: one file, two audiences."
+  semantics:
+    name: Semantics
+    goal: "Define every business word and metric ONCE: domains and subtopics, regions, CAMEO codes and metric formulas."
+    why: "If the app, the agent and the dashboard each define 'tone' on their own, they will disagree."
+    ai: "This is the ontology: domains.yaml says which GDELT themes make an article 'Economy' or 'Technology'. The excerpt shows the Economy rule."
+  bronze:
+    name: Bronze
+    goal: Copy every raw file exactly (all text) with its file name, and record each file in a ledger.
+    why: "Raw stays raw: if silver has a bug, fix the SQL and rebuild. You never download again."
+  silver:
+    name: Silver
+    goal: "Type, clean and de-duplicate: one row per event and one per article, lists unnested."
+    why: The same event arrives in several files. Without de-duplication every count is inflated.
+  gold:
+    name: Gold
+    goal: "Shape the data for questions: a star schema with facts, dimensions and bridge tables."
+    why: Agents, the app and dashboards read gold only, so one tested layer serves every consumer.
+    ai: "Gold applies the ontology: each article's themes are matched against ref.domain_rules (loaded from domains.yaml) to fill gold.bridge_article_domain."
+  quality:
+    name: Quality
+    goal: Run every contract check after every build and store the results where people and agents can read them.
+    why: A pipeline that runs is not a pipeline you can trust. Checks turn trust into a number.
+  agents:
+    name: Agents
+    goal: Put a model in a loop with tools that declare their risk, a SQL guard and a human approval gate.
+    why: The model never touches the database. It can only ask; the harness decides.
+    ai: "The agents are grounded in the semantic layer: lookup_ontology returns the official metric formulas, and search_news accepts only domains and regions the ontology knows."
+  app:
+    name: App
+    goal: "Give people one place to use the data: filters, charts, agents and data health, all from gold."
+    why: "Read-only connections and bound parameters: a search box can never become a DROP TABLE."
+    ai: "Category tabs and subcategory chips are the ontology's domains and subtopics; every KPI uses a formula from ontology.yaml through queries.metric()."
+  databricks:
+    name: Databricks
+    goal: "Run the same contracts, semantics and agents on a lakehouse: Lakeflow pipeline, Unity Catalog, AI/BI, Genie."
+    why: If specs, contracts and semantics are files, the platform is a detail you can change.
+    ai: "3-semantics/build.py generates the Databricks metric views and an OWL ontology from the same YAML, so Genie uses the same definitions."
+  ops:
+    name: Ops
+    goal: Break things on purpose (chaos lab), and give every alarm a runbook that people and agents follow.
+    why: A data product is done when it fails safely and tells you what to do, not when it runs once.
+    ai: "The pipeline-ops agent reads the runbook, diagnoses with READ tools and proposes a fix; re-loading a file needs a human's yes."
+
+# ----------------------------------------------------------------------------- check and close
+check_title: Check your understanding
+score: "{score} of {total} correct so far."
+note: "Ask students to name, for each box of the build diagram, the file that defines it. If they can, they understand the project."
+begin: "Begin with lesson 1: Data engineering foundations"
+quiz:
+  - question: Which folder do you open first to learn WHAT this demo must do and WHY?
+    options: ["4-pipelines", "1-specs", "6-apps", "src/pulse"]
+    answer: 1
+    explain: "Specs come first: constitution, spec, plan and tasks. Code comes last and traces back to a requirement."
+  - question: How does an article end up in the 'Economy' category?
+    options:
+      - A language model reads the headline and guesses
+      - A journalist tags it by hand
+      - "Its GDELT themes match the Economy rules in 3-semantics/domains.yaml (at least 2 hits)"
+      - The outlet's name decides it
+    answer: 2
+    explain: "The ontology maps GDELT themes to domains with SQL LIKE patterns; 30_gold.sql applies them to fill gold.bridge_article_domain."
+  - question: Why does the analyst agent call lookup_ontology before writing SQL?
+    options:
+      - To use the same metric formulas as the app and the dashboards instead of inventing its own
+      - To download new GDELT files
+      - To ask a human for approval
+      - To translate the answer
+    answer: 0
+    explain: "Grounding: the semantic layer is the single definition of every metric, so the agent and the app cannot disagree."
+
+# ----------------------------------------------------------------------------- levelled sections (learning.concept)
+sections:
+  what_is_this_demo:
+    title: What this demo is
+    summary: A world-news data product, built the way real agentic data products are built.
+    beginner:
+      body: |
+        Imagine a newsroom that receives a firehose of news from every country, every 15 minutes. Someone has to
+        keep the originals, clean them, sort them into sections (Politics, Economy, Technology...), count what is
+        rising, and answer an editor's questions. **GDELT Pulse** does that with data.
+
+        - **GDELT** is a free project that publishes, every 15 minutes, files that list news articles and events
+          from all over the world.
+        - This demo turns those files into a **news reader**: Latest news, World map, Trends and an Outlook
+          (forecast), plus **AI agents** that answer questions and write a daily briefing.
+        - It runs on your laptop, offline and free, with one command: `python run.py`.
+      links:
+        - {title: "The GDELT Project", url: "https://www.gdeltproject.org/", kind: docs}
+        - {title: "Streamlit documentation", url: "https://docs.streamlit.io/", kind: docs}
+    intermediate:
+      body: |
+        GDELT has two feeds, and the demo reads both:
+
+        | Feed | File | What one row is |
+        |---|---|---|
+        | Events | `*.export.CSV.zip` (61 columns) | who did what to whom, coded with CAMEO event types |
+        | GKG | `*.gkg.csv.zip` (27 columns) | one article: its themes, places, tone and URL |
+
+        The files flow through **bronze → silver → gold** inside a DuckDB warehouse in `data/warehouse/`. Data
+        contracts in `2-contracts/` generate the quality checks, `3-semantics/` defines domains and metrics, and
+        `src/pulse/agents/` runs three agents: analyst, briefing and pipeline-ops. The Streamlit app in
+        `6-apps/newsroom/` reads gold only.
+      links:
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+        - {title: "Fundamentals of Data Engineering (O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+    advanced:
+      body: |
+        Design choices worth discussing:
+
+        - **Reproducible by default.** A committed GDELT sample builds the same warehouse on every laptop; live
+          downloads are opt-in. Teaching, tests and evals all depend on that.
+        - **Offline agents.** A scripted planner plays the model, so the agents are free and give the same answer
+          every time. Live mode lets Claude plan the tool calls, at a cost per question.
+        - **Portable design.** The same contracts, semantics and agents run on Databricks (Lakeflow, Unity Catalog,
+          metric views, Genie). Only `7-platforms/` changes.
+        - **Know the data's limits.** GDELT is machine-coded: tone is noisy and coverage is not the same as events.
+          The Outlook forecasts news *attention*, not what will happen.
+      links:
+        - {title: "Designing Data-Intensive Applications (O'Reilly)", url: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/", kind: book}
+        - {title: "Databricks documentation", url: "https://docs.databricks.com/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: what_is_de}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_specs, section: specs_in_demo}
+
+  how_we_built_it:
+    title: How we built it
+    summary: "Specs, contracts, semantics, pipelines, agents, app, operations: one folder per layer, in this order."
+    beginner:
+      body: |
+        Think of building a house. First the plan (what rooms, for whom), then the building code (what must hold),
+        then the vocabulary everybody uses (what a "room" or a "floor" is), then the pipes and walls, then the
+        helpers who live in it, then the front door, and finally the maintenance manual.
+
+        This demo was built in exactly that order, and every step is a numbered folder:
+        **1-specs → 2-contracts → 3-semantics → 4-pipelines → 5-agents → 6-apps → 7-platforms / 8-ops**.
+        AI coding agents helped write much of the code, but always from the written spec and always checked by tests.
+      links:
+        - {title: "GitHub Spec Kit", url: "https://github.com/github/spec-kit", kind: repo}
+    intermediate:
+      body: |
+        | Step | What was written | How it is run or checked |
+        |---|---|---|
+        | 1-specs | constitution, spec (FR/NFR with IDs), plan, tasks, traceability | every requirement points to code and a test |
+        | 2-contracts | one YAML contract per table | `python run.py contracts` → `meta.dq_results` |
+        | 3-semantics | `ontology.yaml`, `domains.yaml`, `regions.yaml` | loaded into `ref.*` tables by `src/pulse/pipelines/build.py` |
+        | 4-pipelines | `20_silver.sql`, `30_gold.sql`, `40_trends.sql` | `python run.py build` |
+        | 5-agents | prompts and eval cases | `python run.py evals` grades the agents' traces |
+        | 6-apps | the Streamlit News Hub | `tests/test_app.py` |
+        | 7-platforms, 8-ops | Databricks bundle, runbooks, chaos lab | `databricks.yml`, `src/pulse/ops/chaos.py` |
+
+        The engine code mirrors the layers: `src/pulse/contracts/` runs `2-contracts/`, `src/pulse/agents/` runs
+        `5-agents/`, and so on.
+      links:
+        - {title: "AGENTS.md: instructions for coding agents", url: "https://agents.md/", kind: docs}
+        - {title: "Claude Code on GitHub", url: "https://github.com/anthropics/claude-code", kind: repo}
+    advanced:
+      body: |
+        - **Declarative first.** Specs, contracts, semantics, SQL and prompts are plain files reviewed in pull
+          requests. Python only runs them, so a reviewer can judge the product without reading code.
+        - **Generated, not copied.** Quality checks, the OWL ontology and the Databricks metric views are generated
+          from YAML. Hand-copied definitions drift apart; generated ones cannot.
+        - **Spec-driven work with AI coding agents.** The spec is the source of truth, tasks are small, and tests
+          plus contracts are the acceptance criteria. An agent that changes code without a passing test is not done.
+        - **Dependencies point down.** Lower layers never import higher ones, which is why the same agents run on
+          DuckDB and on Databricks.
+      links:
+        - {title: "BMAD Method on GitHub", url: "https://github.com/bmad-code-org/BMAD-METHOD", kind: repo}
+        - {title: "Martin Fowler: Data Mesh principles", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+    see_also:
+      - {page: academy_specs, section: spec_driven}
+      - {page: academy_contracts, section: what_is_contract}
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_agents, section: coding_agents}
+
+  where_ai_ontology_semantics_used:
+    title: Where agentic AI, the ontology and the semantic model are used
+    summary: "Three ideas, three jobs: the ontology sorts the news, the semantic model counts it, agents use both."
+    beginner:
+      body: |
+        - The **ontology** is the dictionary: it says what "Economy" or "Middle East & North Africa" means. In the
+          app, the category tabs and the subcategory chips come from it.
+        - The **semantic model** holds the recipes for numbers: how to count articles, how to average tone. Every
+          number on a page is cooked with the same recipe.
+        - **Agentic AI** means assistants that use tools: *Ask the analyst* answers your question by looking up the
+          dictionary and querying the data, and shows its sources.
+      links:
+        - {title: "Wikipedia: Ontology (information science)", url: "https://en.wikipedia.org/wiki/Ontology_(information_science)", kind: article}
+        - {title: "Wikipedia: Semantic layer", url: "https://en.wikipedia.org/wiki/Semantic_layer", kind: article}
+    intermediate:
+      body: |
+        **Ontology → classification.** `3-semantics/domains.yaml` maps GDELT themes (SQL `LIKE` patterns such as
+        `ECON_%`) to seven domains and their subtopics. An article joins a domain when at least `min_hits` (2) of its
+        themes match. `build.py` loads the rules into `ref.domain_rules`; `30_gold.sql` joins
+        `t.theme LIKE r.theme_pattern` to fill `gold.bridge_article_domain` and `gold.bridge_article_subtopic`.
+        `regions.yaml` groups countries into regions; `ontology.yaml` names the CAMEO event types.
+
+        **Semantic model → metrics.** `ontology.yaml` defines `article_count`, `avg_tone`, `conflict_share` and more.
+        The app reads them with `queries.metric()`, the agents with the `lookup_ontology` tool, and Databricks gets
+        them as generated metric views.
+
+        **Agentic AI.** Three agents with 14 tools (`src/pulse/agents/team.py`); `search_news` refuses a domain or
+        region the ontology does not know. AI coding agents also helped build the code, guided by `1-specs/`.
+      links:
+        - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/research/building-effective-agents", kind: article}
+        - {title: "Model Context Protocol", url: "https://modelcontextprotocol.io/", kind: docs}
+    advanced:
+      body: |
+        - **Grounding beats guessing.** An agent that looks up the official formula cannot invent its own "tone".
+          Validating tool arguments against the ontology turns a hallucinated filter into a clear error.
+        - **Rules versus models for classification.** Theme rules are transparent, cheap and deterministic, but miss
+          articles with unusual themes. An ML or LLM classifier finds more, at the price of cost, drift and
+          evaluation work. Many teams combine both: rules first, a model for the rest, measured with evals.
+        - **One source, many outputs.** The same YAML becomes `ref.*` tables, an OWL file (`generated/gdelt.ttl`) for
+          knowledge-graph tools and metric views for Genie. Versioning the YAML versions the meaning.
+      links:
+        - {title: "W3C OWL", url: "https://www.w3.org/OWL/", kind: docs}
+        - {title: "Martin Fowler: Function calling using LLMs", url: "https://martinfowler.com/articles/function-call-LLM.html", kind: article}
+    see_also:
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_ontology, section: grounding_agents}
+
+# ----------------------------------------------------------------------------- diagrams (learning.diagram)
+diagrams:
+  build_story:
+    title: The build story in one picture
+    height: 520
+    caption: "Top: files people write and review. Bottom: what runs. The labelled arrows are where the ontology, the semantic model and AI agents come in."
+    code: |
+      flowchart TB
+        subgraph WRITE["What people write and review"]
+          direction LR
+          SPEC["1-specs<br/>what and why"] --> CON["2-contracts<br/>promises + checks"] --> SEM["3-semantics<br/>ontology + metrics"]
+        end
+        subgraph RUN["What runs"]
+          direction LR
+          RAW[("GDELT files")] --> PIPE["4-pipelines<br/>bronze, silver, gold"] --> AG["5-agents<br/>analyst, briefing, ops"]
+          PIPE --> APP["6-apps<br/>News Hub"] --> OPS["7-platforms + 8-ops<br/>Databricks, runbooks"]
+        end
+        SEM -->|"classifies articles"| PIPE
+        SEM -->|"lookup_ontology tool"| AG
+        SEM -->|"metric formulas"| APP
+        CON -.->|"quality checks"| PIPE
+        CODER(("AI coding agents")) -.->|"write code from the spec, checked by tests"| RUN
+    links:
+      - {label: "1-specs", page: academy_specs, section: specs_in_demo}
+      - {label: "2-contracts", page: academy_contracts, section: what_is_contract}
+      - {label: "3-semantics", page: academy_ontology, section: semantic_layer}
+      - {label: "4-pipelines", page: academy_foundations, section: medallion}
+      - {label: "5-agents", page: academy_agents, section: agents_in_demo}
+      - {label: "6-apps", page: learn}
+      - {label: "AI coding agents", page: academy_agents, section: coding_agents}
+      - {label: "8-ops", page: academy_foundations, section: orchestration}
+  article_journey:
+    title: "How one article becomes 'Economy': the ontology and the semantic model at work"
+    height: 420
+    caption: "Rules from the ontology sort the article; formulas from the semantic model count it; the agent uses both."
+    code: |
+      flowchart LR
+        A["GKG article<br/>themes: ECON_INFLATION, TAX_ECON_PRICE"] --> B{"domains.yaml rule:<br/>2 or more themes match?"}
+        B -->|"yes"| C["gold.bridge_article_domain<br/>domain = Economy"]
+        B -->|"no"| X["not in Economy"]
+        C --> D["Feed: Economy tab<br/>chip: Prices & inflation"]
+        C --> E["Agent tool<br/>search_news(domain)"]
+        M["ontology.yaml<br/>article_count formula"] --> K["KPIs on every page"]
+        M --> L["Agent tool<br/>lookup_ontology"]
+        C --> K
+    links:
+      - {label: "domains.yaml", page: academy_ontology, section: ontology_in_demo}
+      - {label: "gold.bridge_article_domain", page: academy_foundations, section: modelling}
+      - {label: "ontology.yaml", page: academy_ontology, section: metrics}
+      - {label: "lookup_ontology", page: academy_ontology, section: grounding_agents}
+
+# ----------------------------------------------------------------------------- tables (learning.table)
+tables:
+  layers:
+    title: Each folder, what it holds and where the Academy explains it
+    columns: [Folder, What it holds, Lesson, Academy page]
+    rows:
+      - ["1-specs", "constitution, spec, plan, tasks, traceability", "requirements engineering", "Requirements & spec-driven"]
+      - ["2-contracts", "one YAML contract per table", "data contracts and quality", "Data contracts"]
+      - ["3-semantics", "ontology, domains, regions, metric formulas", "ontology and semantic model", "Ontology & semantic model"]
+      - ["4-pipelines", "silver, gold and trends SQL", "medallion architecture", "Data engineering foundations"]
+      - ["5-agents", "agent prompts and eval cases", "agentic AI, evals", "Agentic data engineering"]
+      - ["6-apps", "this News Hub (Streamlit)", "data products", "Project map"]
+      - ["7-platforms", "Databricks bundle, pipeline, dashboard, Genie", "the same design on a lakehouse", "Data engineering foundations"]
+      - ["8-ops", "runbooks and the chaos lab", "operations", "Data contracts"]
+    caption: Folder names, files and table names are never translated. They are the same in every language.

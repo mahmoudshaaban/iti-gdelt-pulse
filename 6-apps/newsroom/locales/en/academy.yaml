@@ -1,0 +1,13 @@
+# Labels drawn by the shared Academy helpers (6-apps/newsroom/academy.py), used on every Academy page.
+# Read by i18n.t("academy.<key>"). Translations: ../ar/academy.yaml and ../de/academy.yaml (same keys).
+labels:
+  note: Instructor note.
+  why: Why it matters.
+  mistake: Common mistake.
+  objectives: In this lesson you will learn
+  takeaways: Key takeaways
+  question: "Q{n}."
+  correct: Correct.
+  not_quite: Not quite.
+read_live: "Read live from {link}"
+marker_missing: "(marker «{marker}» not found in {path}: the file changed, open it on GitHub)"

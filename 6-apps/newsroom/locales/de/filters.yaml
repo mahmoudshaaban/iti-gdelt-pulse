@@ -1,0 +1,16 @@
+# Filterleiste der Nachrichtenseiten (filters.py). Gleiche Schlüssel wie ../en/filters.yaml.
+category: Kategorie
+subcategory: Unterkategorie
+all_in: "Alle: {domain}"
+search: Suche
+search_placeholder: Schlagzeilen, Personen, Organisationen suchen (z. B. nvidia, imf, gaza)
+region: Region
+time: Zeitfenster
+windows:
+  24h: Letzte 24 Stunden
+  3d: Letzte 3 Tage
+  7d: Letzte 7 Tage
+reset: Zurücksetzen
+reset_help: Zurück zu allen Kategorien, der ganzen Welt und den letzten 7 Tagen
+country_chip: "Land: {name}"
+country_chip_help: Länderfilter entfernen (durch einen Klick auf die Karte gesetzt)

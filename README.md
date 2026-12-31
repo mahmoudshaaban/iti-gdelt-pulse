@@ -1,8 +1,9 @@
 # GDELT Pulse News Hub: an agentic data product, end to end
 
-GDELT Pulse is **one trusted place to follow world news**, by news domain (Politics, Economy, Technology...),
-region and country, with a focus on **Egypt and the Middle East & North Africa (MENA)**. It is built the way a
-real agentic data product is built: requirements first, then data contracts, a semantic layer, a medallion
+GDELT Pulse is **one trusted place to follow the latest world news**, browsed like a news reader: category tabs
+(Politics, Economy, Technology...), subcategory chips under them (Markets & finance, Prices & inflation...), a world
+map, six months of trends and a forecast of which topics are likely to grow. It is **global by default**; any region
+is one click away. It is built the way a real agentic data product is built: requirements first, then data contracts, a semantic layer, a medallion
 pipeline, AI agents with guardrails, an app, and operations. The same product runs in two places:
 
 - **Laptop demo:** DuckDB + a Streamlit app. Offline, free, one command.
@@ -26,7 +27,7 @@ What happens:
 
 1. The first run builds the warehouse `data/warehouse/gdelt.duckdb` from the committed GDELT sample
    (56 files, about 9 seconds). Later runs reuse it.
-2. The News Hub opens in your browser (Streamlit, usually http://localhost:8501).
+2. The News Hub opens on **Latest news** in your browser (Streamlit, usually http://localhost:8501).
 
 Everything is **offline and free by default**. The agents are played by a scripted planner: no API key, no
 cost, the same answer every time. The app's sidebar always shows which mode is on.
@@ -58,7 +59,7 @@ In the app, switch on **Use Claude (live)** in the sidebar. The model is `claude
    └─────────────────────────────────────────────────────────────────────────────┘
         ▲ ref.* tables                     │                        │
         │                                  ▼                        ▼
-   3-semantics/  (meaning)        2-contracts/ (101 checks)   5-agents/ + src/pulse/
+   3-semantics/  (meaning)        2-contracts/ (137 checks)   5-agents/ + src/pulse/
    ontology, domains, regions     -> meta.dq_results          analyst · briefing · pipeline-ops
                                                                     │
                                                                     ▼
@@ -88,7 +89,7 @@ the declarative files it runs.
 ```text
 iti-gdelt-pulse/
 ├── 1-specs/        WHY and WHAT: constitution, spec, plan, tasks, traceability (Spec Kit, BMAD)
-├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 101 quality checks
+├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 137 quality checks
 ├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, Unity pages, metric views
 ├── 4-pipelines/    duckdb/20_silver.sql, duckdb/30_gold.sql (the medallion SQL)
 ├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests)
@@ -98,7 +99,7 @@ iti-gdelt-pulse/
 ├── src/pulse/      the engine: Python package used by both platforms, one subpackage per layer:
 │                     core/ contracts/ semantics/ pipelines/ agents/ apps/ platforms/ ops/
 ├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
-├── tests/          57 offline unit and UI tests
+├── tests/          426 offline unit, UI and translation tests
 ├── sandbox/        the only folder agents may write to (git-ignored)
 ├── run.py          one entry point for every command
 └── databricks.yml  the Databricks bundle (root = this folder)
@@ -133,7 +134,7 @@ links every requirement to code and to a test. This follows [Spec Kit](https://g
 
 - **Open:** `1-specs/README.md`, then `constitution.md` (10 principles), `spec.md` (FR-01..FR-18, NFR-01..NFR-09), `traceability.md`.
 - **Try:** `python run.py contracts` and find the check IDs named in `traceability.md`.
-- **Notice:** every acceptance test is something you can run. FR-06 says "101 checks, from 8 contracts", and the command prints exactly that.
+- **Notice:** every acceptance test is something you can run. FR-06 says "137 checks, from 9 contracts", and the command prints exactly that.
 - **Exercise:** pick FR-05 in `traceability.md`. Follow it to `20_silver.sql` and to the check `silver.events.global_event_id.unique`.
 
 ### Lesson 2. Data engineering fundamentals (`4-pipelines/`, `src/pulse/pipelines/ingest.py`)
@@ -146,8 +147,8 @@ re-run never loads a file twice (**idempotent**), and a bad file becomes a row, 
 - **Try:** `python run.py build` twice. The second run prints `"skipped": 56` and the same row counts:
 
   ```text
-  "bronze.events": 10679, "bronze.gkg": 8279, "silver.events": 10679, "silver.articles": 8279,
-  "gold.fct_articles": 8279, "gold.fct_event_sources": 10379, "checks_passed": "101/101"
+  "bronze.events": 13836, "bronze.gkg": 10019, "silver.events": 13836, "silver.articles": 10019,
+  "gold.fct_articles": 10019, "gold.fct_event_sources": 13444, "checks_passed": "137/137"
   ```
 - **Notice:** GDELT files are split on TAB, not parsed as CSV (titles contain quotes). Silver de-duplicates
   with `ROW_NUMBER()`. Gold stores additive sums (`tone_sum`), never averages.
@@ -157,11 +158,11 @@ re-run never loads a file twice (**idempotent**), and a bad file becomes a row, 
 
 **Concept.** A data contract is a promise from the producer of a table to everyone who uses it: these
 columns exist and these rules hold. Here each contract is a YAML file in the style of
-[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/contracts/quality.py` turns **8 contracts
-into 101 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
+[ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/contracts/quality.py` turns **9 contracts
+into 137 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
 
 - **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/contracts/quality.py`.
-- **Try:** `python run.py contracts` (94 `error` checks, 7 `warn` checks). Then open the app page **Data trust**.
+- **Try:** `python run.py contracts` (129 `error` checks, 8 `warn` checks). Then open the app page **Data trust**.
 - **Notice:** `required: true` and `unique: true` generate checks for free. Hand-written rules carry a `remedy` that points to a runbook.
 - **Exercise:** add a `quality:` rule to `gold.articles.yaml` that fails when an article has an empty title. Rebuild and find it in the output.
 
@@ -251,46 +252,52 @@ dashboard and a Genie space.
 
 ## 5. The News Hub app
 
-`python run.py` opens it. The sidebar filters apply to every news page.
+`python run.py` opens it. The bar at the top of every page switches the language (English, العربية, Deutsch; Arabic reads
+right to left) and the theme (system, light, dark); both choices stay in the URL, so links and reloads keep them.
 
 | Page | What you see | Lesson |
 |---|---|---|
-| **News Hub** | KPIs (articles, sources, countries, tone, day-on-day change), domain mix (click a bar to filter), articles per day by domain, world map (click a bubble), latest headlines (cards or table, paged), top sources / people / organisations, tone by domain | data engineering |
-| **Domain explorer** | one domain in depth: trend, top countries, headlines, people and organisations; then a region x domain heatmap | semantic layer |
+| **Latest news** | the reader: category tabs with counts, subcategory chips, search, region and time window; one card per story (headline = link, outlet, time ago, country, topic, "+N outlets"), grouped by day, Load more; "Trending now" and a small map that filter the feed | data product, semantic layer |
+| **World map** | bubbles per country for 7 days, 30 days or 6 months: size = share of the news, colour = change vs the period before; click a country for its latest stories, its share over time and its topic mix | semantic layer |
+| **Trends** | bubbles of share vs change, a heat map of topic x day (or week), the biggest movers, for 7 days, 30 days or 6 months; categories or the subcategories of one | analytics engineering |
+| **Outlook (forecast)** | topics expected to grow or fade in the next 4 weeks, one topic's weekly share with the forecast and a 95% band, every topic in a table, and how the method works | predictive analytics |
 | **Events radar** | CAMEO event types, conflict share by country, events per day by region, protest radar, the source articles behind the events | ontology (CAMEO) |
 | **Ask the analyst** | chat with the read-only agent, example questions, the full trace (tools, SQL, sources) | agentic AI |
 | **Daily briefing** | the supervisor writes a briefing for the chosen scope; past briefings from `sandbox/` | multi-agent |
 | **Chaos lab + Ops** | inject a fault and rebuild, run pipeline-ops, Approve or Decline its request | human in the loop |
 | **Data trust** | contract results per contract and per layer, lineage counts, the ingest ledger, a Rebuild button | data contracts |
 
-**Academy** (sidebar group): a self-study course on how this demo was built, for students. Excerpts are read live from
-the repository files and every number is computed from the warehouse, so the pages never go stale. Diagrams use
-Mermaid (loaded from a CDN; offline you see the diagram source instead).
+**Academy** (sidebar group): a self-study course on how this demo was built, for students, in three languages. Pick
+**My level** (🌱 beginner, 🌿 intermediate, 🌳 advanced): every concept is explained in three tabs, one per level, with
+curated learning links and "Connected ideas" that jump to the related concept on another page. Diagram blocks link to
+the section that explains them. Excerpts are read live from the repository files and every number is computed from the
+warehouse, so the pages never go stale. Diagrams use Mermaid (loaded from a CDN; offline you see the diagram source).
 
 | Academy page | What you see | Lesson |
 |---|---|---|
-| **Start here: how we built it** | 11 steps from spec to ops: goal, files (GitHub links), a live code excerpt, a diagram, why it matters; Previous / Next | the whole journey |
-| **Data engineering foundations** | rows per layer, ingest ledger and file-status state diagram, lineage explorer, schema on read / write, batch vs Auto Loader, ER diagram of gold, quality by layer | data engineering |
-| **Ontologies & knowledge graphs** | the class graph drawn from `ontology.yaml`, explore a class (OWL excerpt, instance count), one real article as triples, metrics, `lookup_ontology`, auto-ontology vs OntoBricks | ontology, semantic layer |
+| **Start here: how we built it** | the learning path (7 stops, about 2 hours), a roadmap and a concept map generated from the lessons, where AI, the ontology and the semantic model are used, 11 build steps with live excerpts | the whole journey |
+| **Data engineering foundations** | 9 concepts (sources and ingestion, medallion, modelling, batch vs streaming, quality, orchestration, platforms, history and forecast), live row counts, ingest ledger, lineage, ER diagram of gold | data engineering |
+| **Ontologies & semantic model** | taxonomy vs ontology vs semantic layer vs knowledge graph, how `domains.yaml` classifies every article, a domain explorer and a classifier playground, metrics defined once, how the semantic layer grounds the agents | ontology, semantic layer |
 | **Data contracts** | checks by kind and severity, a contract's YAML next to the SQL generated from it, expectations vs checks, chaos faults | data contracts |
-| **Agentic data engineering** | the agent loop (sequence diagram), tools with risk levels, a SQL guard playground, the approval gate, supervisor / worker, evals, prompts | agentic AI |
-| **Requirements & spec-driven** | Spec Kit and BMAD, constitution, FR / NFR, tasks by phase, a traceability explorer (requirement -> tasks, files, live check status) | requirements engineering |
+| **Agentic data engineering** | agents that run the data product and coding agents that help build it: the loop, tools with risk levels, SQL guard and prompt-injection playgrounds, the approval gate, multi-agent, evals | agentic AI |
+| **Requirements & spec-driven** | requirements basics, user stories (Given / When / Then), NFRs, traceability, GitHub Spec Kit vs the BMAD Method, the specs of this demo live, a user-story exercise | requirements engineering |
 | **Project map** | the folders, the requirements, the metric formulas, an ontology lookup box | requirements engineering |
-| **Quiz & discussion** | self-check quizzes per topic, discussion questions, exercises, a searchable glossary, further reading; comments go to GitHub Issues (the app stores nothing) | self-check |
+| **Quiz & discussion** | a final exam from every lesson's quiz (wrong answers link to the section to review), a searchable glossary in three languages, discussion questions, exercises by level, further reading | self-check |
 
-The quiz, glossary and exercises live in `6-apps/newsroom/academy_content.yaml`, so they can be edited without Python.
+Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/locales/<en|ar|de>/<page>.yaml`, so it can be edited and translated without Python.
 
-| Sidebar filter | Values |
+| Control | Values |
 |---|---|
-| Scope | Focus region (Middle East & North Africa), World, or Choose regions |
-| Regions | any of the 8 regions in `regions.yaml` (with "Choose regions") |
-| Countries | only countries inside the chosen scope, busiest first, with article counts |
-| News domains | the 7 domains from `domains.yaml` (an article can be in several) |
-| Dates | inside the data window (2026-12-14 to 2026-12-20 in the sample) |
+| Category tabs | All and the 7 domains from `domains.yaml`, each with its article count for the current choice |
+| Subcategory chips | the subtopics of the chosen category (`subtopics` in `domains.yaml`), with counts |
 | Search | free text over headlines, people and organisations (sent as a bound parameter) |
-| Sources | news outlets, with article counts |
-| Tone | -30 to +30; a slider at its end means "no limit" |
-| Agent mode | **Use Claude (live)** toggle, off by default |
+| Region | World (default) or one of the 8 regions in `regions.yaml`; a click on the map adds a country |
+| Time window | last 24 hours, 3 days or 7 days, counted back from the newest article |
+| Get latest news (sidebar) | downloads the newest GDELT files and rebuilds (at most every 10 minutes) |
+| Agent mode (sidebar) | **Use Claude (live)** toggle, off by default |
+| Language (top bar) | English, العربية, Deutsch; headlines and outlet names stay in their original language |
+| Theme (top bar) | ◐ system, ☀ light, ☾ dark |
+| My level (Academy) | beginner, intermediate or advanced: the tab each concept opens at |
 
 ---
 
@@ -299,9 +306,9 @@ The quiz, glossary and exercises live in `6-apps/newsroom/academy_content.yaml`,
 | Slide component | What it is here | Where | Number to remember |
 |---|---|---|---|
 | GDELT 2.0 feed | Events + GKG, worldwide, every 15 minutes | `src/pulse/core/gdelt.py`, `fetch.py` | 61 + 27 columns; 56 sample files |
-| Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 21 tables |
-| Semantic layer + CAMEO ontology | metrics, domains, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 20 CAMEO codes, 198 countries |
-| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 8 contracts, 101 checks |
+| Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 32 tables |
+| Semantic layer + CAMEO ontology | metrics, domains, subcategories, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 34 subcategories, 20 CAMEO codes, 198 countries |
+| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 9 contracts, 137 checks |
 | Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents/team.py`, `5-agents/` | 14 tools, 26 eval cases |
 | Chaos lab | five faults, each caught by a named check | `src/pulse/ops/chaos.py`, `8-ops/runbooks/` | 5 faults, 7 runbooks |
 | 1 command | build if needed, open the app | `run.py` | `python run.py`, fresh build about 9 s |
@@ -315,16 +322,17 @@ The quiz, glossary and exercises live in `6-apps/newsroom/academy_content.yaml`,
 
 | What | How | Result |
 |---|---|---|
-| Unit and UI tests | `python -m pytest tests -q` | 57 passed (34 agents, 12 app, 11 pipeline), about 23 s |
+| Unit and UI tests | `python -m pytest tests -q` | 426 passed (37 agents, 30 app, 344 translations and links, 15 pipeline), about 75 s |
 | Agent behaviour evals | `python run.py evals` | 26/26 pass (18 agent cases, 8 SQL-guard cases) |
-| Data contracts | `python run.py build` | 101/101 checks pass on the sample |
-| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 101/101 again |
+| Data contracts | `python run.py build` | 137/137 checks pass on the sample |
+| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 137/137 again |
 | Lint and types | `ruff check`, `mypy src` | clean |
 
 **Not tested**
 
-- The whole **Databricks track** has never run on a workspace (bundle deploy, Lakeflow pipeline, metric views,
-  dashboard rendering, Genie, agents on Spark). Its README lists what was checked offline.
+- The **Databricks track** ran end to end on Databricks Free Edition on 2026-12-30 and 2026-12-31 (101/101 checks).
+  It does not have the new subcategories, trends and forecast yet (task T65): its job skips `gold.trends.yaml`.
+  The AI/BI dashboard and Genie were not checked by eye.
 - **NVIDIA auto-ontology, OntoBricks and Unity Ontology** steps are written but untested.
 - **Live mode** (Claude) is not part of the tests or evals: they use the scripted planner on purpose.
 
@@ -332,9 +340,12 @@ The quiz, glossary and exercises live in `6-apps/newsroom/academy_content.yaml`,
 
 - GDELT is machine-coded news **coverage**, not ground truth. Places can be wrong, stories duplicated, actors
   mis-coded. Every agent answer repeats this caveat.
-- The committed sample covers **2026-12-14 to 2026-12-20**, one 15-minute slot every 6 hours (28 slots x 2 feeds).
-  It keeps **every row about the MENA focus countries plus a fixed 1 in 4 of the rest of the world**, so world
-  totals are under-counted on purpose. Use `python run.py build --online 8` for full, current files.
+- The committed sample covers **2026-12-24 to 2026-12-30**, one 15-minute slot every 6 hours (28 slots x 2 feeds).
+  It keeps **a fixed 1 row in 2, the same for every country**, so shares are fair and totals are half of the real ones.
+  Use **Get latest news** in the app, or `python run.py build --online 8`, for full, current files.
+- **History** (2026-06-27 to 2026-12-23) is stored as daily counts in `data/history/` (about 1 MB), made once by
+  `python run.py history` from 1 GDELT slot a day through the same pipeline. Trends use shares, not counts.
+- The **Outlook** forecasts news attention, not events, with a simple, explainable method (Holt's damped trend).
 - The offline planner is **not AI**. It understands the question shapes listed in `5-agents/README.md`.
 
 ---

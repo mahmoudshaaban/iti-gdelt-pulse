@@ -1,0 +1,46 @@
+# Seite "Chaos-Labor + Ops" (views/chaos_ops.py). Gleiche Schlüssel in ../en/ und ../ar/.
+title: Chaos-Labor + Ops
+lesson_tag: Human in the Loop
+lesson: >-
+  Beschädigen Sie absichtlich eine Datei, sehen Sie zu, wie ein Data Contract den Fehler erkennt, lassen Sie den
+  pipeline-ops-Agenten die Ursache finden, und entscheiden Sie selbst, ob er die Daten reparieren darf.
+glance:
+  what_title: Was der Agent tut
+  what: Er sammelt Belege zu den fehlschlagenden Prüfungen, liest das Runbook und schreibt einen Korrekturvorschlag.
+  tools_title: Erlaubte Tools
+  decide_title: Wo Sie entscheiden
+  decide: "`reingest_file` ist EXTERNAL: Es verändert die echten Daten. Der Agent muss anhalten und warten, bis Sie in Schritt 3 auf **Freigeben** klicken."
+  cost_offline: "Offline, geskripteter Planer: kostenlos und jedes Mal gleich."
+  cost_live: "Live, Claude: Jeder Agentenlauf kostet Geld."
+english_note: "In dieser Demo antwortet der Agent auf Englisch: Der Offline-Planer versteht nur Englisch."
+step1: 1. Eine Datei beschädigen
+step1_note: Das Labor beschädigt eine Kopie einer Beispieldatei (das Original bleibt sicher) und baut dann das Data Warehouse neu.
+fault: Einzuschleusender Fehler
+faults:
+  corrupt_zip: Die ZIP-Datei halbieren, sodass sie sich nicht öffnen lässt.
+  schema_drift: Die letzte Spalte aus jeder Zeile entfernen.
+  empty_file: Die Datei durch eine leere ersetzen.
+  duplicate_flood: Jede Zeile dreimal wiederholen.
+  null_spike: Actor1CountryCode in jeder Zeile leeren (Ereignisdateien).
+caught_by: "Erkannt durch: `{check}`"
+inject: Fehler einschleusen + neu bauen
+injecting: Beschädigt eine Datei und baut neu...
+clear: Alle Fehler entfernen
+clearing: Entfernt beschädigte Kopien und baut neu...
+msg:
+  broke: "`{file}` mit `{fault}` beschädigt. Der Build ist nicht abgestürzt; jetzt fehlschlagend: {failing}"
+  cleared: "Entfernt: {removed}; {passed}/{total} Prüfungen bestanden."
+status:
+  all_pass: "Alle {n} Prüfungen der Data Contracts bestanden."
+  failing: "{bad} von {total} Prüfungen schlagen fehl: {ids}"
+step2: 2. Den pipeline-ops-Agenten diagnostizieren lassen
+step2_note: >-
+  Fordert der Agent eine EXTERNAL-Aktion an, antwortet die Seite nicht für Sie: Sie parkt die Anfrage und zeigt sie unten an.
+run: pipeline-ops-Agent starten
+running: Sammelt Belege...
+step3: 3. Ihre Entscheidung
+step3_note: "Freigeben führt genau diese Anfrage einmal aus. Ablehnen lässt den Agenten fertig werden, ohne die Daten zu ändern."
+approval_needed: "Freigabe nötig: `{tool}` mit `{input}`"
+approve: Freigeben
+approving: Lädt die saubere Datei neu und prüft erneut...
+decline: Ablehnen

@@ -38,16 +38,19 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 ### 1.2 Data flow and schemas
 
 ```text
-3-semantics/*.yaml ──► ref.countries, ref.domains, ref.domain_rules, ref.cameo_root        (pipeline.load_reference)
+3-semantics/*.yaml ──► ref.countries, ref.domains, ref.domain_rules, ref.subtopic_rules, ref.cameo_root  (load_reference)
+data/history/*.csv ──► silver.topic_daily_history, silver.country_daily_history          (build.load_history)
 data/{sample,online,faults}/{events,gkg}/*.zip ──► bronze.events, bronze.gkg + meta.ingest_log   (ingest.py)
 bronze ──► silver.events, silver.articles, silver.article_themes,
            silver.article_countries, silver.country_centroids                           (20_silver.sql)
 silver + ref ──► gold.dim_*, gold.bridge_*, gold.fct_*                                   (30_gold.sql)
-every table ──► 101 checks ──► meta.dq_results                                          (quality.py)
+gold + history ──► gold.fct_topic_daily, gold.fct_country_daily                          (40_trends.sql)
+gold.fct_topic_daily ──► gold.fct_topic_forecast, gold.topic_outlook                     (forecast.py)
+every table ──► 137 checks ──► meta.dq_results                                          (quality.py)
 ```
 
-One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 21 tables:
-`meta` 2, `ref` 4, `bronze` 2, `silver` 5, `gold` 8.
+One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 32 tables:
+`meta` 2, `ref` 5, `bronze` 2, `silver` 9 (including the live and history daily counts), `gold` 14.
 
 ### 1.3 Gold data model (star schema with bridges)
 
@@ -192,19 +195,44 @@ skips every file takes about **0.6 seconds** (SQL and checks still run).
 ### 2.3 How the committed sample is made (`fetch.py`)
 
 `python run.py sample` (maintainers only, needs internet) calls
-`build_sample(2026-12-14, days=7, step_hours=6, keep_one_in=4)`: 28 slots x 2 feeds = 56 files in `data/sample/`.
+`build_sample(2026-12-24, days=7, step_hours=6, keep_one_in=2)`: 28 slots x 2 feeds = 56 files in `data/sample/`.
 
 - **Events files** are kept byte-for-byte, then thinned.
 - **GKG files** are **slimmed** first (`slim_gkg_line`): the 16 columns not in `GKG_KEEP` are emptied, not removed,
   so the file still has 27 columns. From `V2ExtrasXML` only `<PAGE_TITLE>` stays; tone keeps its first value.
   A GKG file shrinks from about 14 MB to about 1 MB.
-- **Thinning** (`thin_lines`) keeps every row about the 21 focus FIPS codes in `FOCUS_FIPS` (events: where it
-  happened; GKG: any place mentioned) plus a fixed 1 in 4 of the rest, chosen by a CRC32 of the row id. Same
-  input, same sample.
+- **Thinning** (`thin_lines`) keeps a fixed 1 in 2 of the rows, chosen by a CRC32 of the row id, the same share
+  for every country, so the sample is global and unbiased. Same input, same sample.
 - Zip entries get a fixed timestamp, so a re-download gives the same bytes.
 
-Size budget: `data/sample/` is about 14 MB (NFR-09). Online files (`build --online N`) are neither thinned nor
-committed, but GKG is still slimmed.
+Size budget: `data/sample/` is about 16 MB (NFR-09). Online files (`build --online N`, or **Get latest news** in the
+app) are neither thinned nor committed, but GKG is still slimmed.
+
+When the inputs change (a new sample replaces the old one), `build.reset_if_inputs_changed` notices files in the
+ledger that are no longer inputs and rebuilds from an empty warehouse, so two samples never mix.
+
+### 2.4 History, trends and the outlook (`history.py`, `40_trends.sql`, `forecast.py`)
+
+Six months of raw GKG files would be about 500 MB even at one slot a day, so history is stored as **daily counts**:
+
+1. `python run.py history` (maintainers, needs internet) downloads 1 slot a day (12:00 UTC) for
+   2026-06-27 to 2026-12-23 into `data/history/raw/` (git-ignored, slimmed, resumable, 3 downloads at a time).
+2. It runs them through **the same pipeline**, one week at a time, in a throw-away DuckDB file
+   (`build(..., with_history=False)`), so history is classified by the same `domains.yaml` rules.
+3. It keeps `silver.topic_daily_live` and `silver.country_daily_live` of each week in `data/history/topic_daily.csv`
+   and `data/history/country_daily.csv.gz` (committed, written with fixed timestamps).
+
+`40_trends.sql` joins history and the live data into `gold.fct_topic_daily` (day x domain x subtopic) and
+`gold.fct_country_daily` (day x country x domain). Live days replace history days. Roll-up rows use `'All'`:
+(`All`, `All`) is every article that day. Each row carries its **share** of the day's articles: GDELT is sampled
+(1 slot a day in history, 4 in the sample, more after Get latest news), so shares compare days fairly and counts do not.
+
+`forecast.py` sums the daily rows into weekly shares, drops a newest week with fewer than 3 days, and runs Holt's
+damped trend (alpha 0.5, beta 0.2, phi 0.9) on every topic with at least 8 weeks. It writes the actual and the
+4 forecast weeks with a band of plus or minus 1.96 one-week errors (wider further out) to `gold.fct_topic_forecast`,
+and one row per topic (`recent_share` of the last 4 weeks, `next_share`, `change_pct`, `rising` / `steady` /
+`cooling` at plus or minus 10%) to `gold.topic_outlook`. If you edit `domains.yaml`, run `python run.py history`
+again: history keeps the rules it was made with.
 
 ---
 
@@ -215,24 +243,27 @@ committed, but GKG is still slimmed.
 | Command | What it does | Example output |
 |---|---|---|
 | `python run.py` | build if no warehouse file exists, then `streamlit run 6-apps/newsroom/app.py` | browser opens |
-| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "101/101"` |
+| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "137/137"` |
 | `python run.py build --online 8` | first download both feeds for the latest 8 slots (60-minute lag) into `data/online/` | one line per slot |
-| `python run.py contracts` | list every check: severity, id, description | `101 checks from 8 contracts in 2-contracts/` |
+| `python run.py contracts` | list every check: severity, id, description | `137 checks from 9 contracts in 2-contracts/` |
 | `python run.py ask "<question>" [--live]` | run the analyst once, print the trace and the answer | see README lesson 5 |
-| `python run.py brief [--live]` | run the briefing supervisor | writes `sandbox/briefing-2026-12-20.md` |
+| `python run.py brief [--live]` | run the briefing supervisor | writes `sandbox/briefing-2026-12-30.md` |
 | `python run.py chaos <fault>` | break a copy of the newest events file, rebuild | `checks failing now: ['ingest.no_corrupt_files']` |
 | `python run.py chaos clear` (or `chaos`) | remove every broken copy, rebuild | `removed faults: [...]` |
 | `python run.py triage [--yes] [--live]` | run pipeline-ops; ask at the approval gate (or approve with `--yes`) | `APPROVAL NEEDED: reingest_file(...)` |
 | `python run.py evals [prefix]` | offline behavioural evals, optionally only ids starting with `prefix` | `26/26 eval cases passed` |
 | `python run.py semantics` | regenerate `3-semantics/generated/` | `wrote 3-semantics/generated/: ...` |
 | `python run.py sample` | rebuild the committed sample from GDELT (maintainers) | one line per slot |
+| `python run.py history` | remake the six-month daily counts in `data/history/` (maintainers, about 500 MB download) | `{"days": 180, ...}` |
 
 Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`.
 
 ### 3.2 The app
 
-`6-apps/newsroom/app.py` sets up the page, draws the global sidebar (`filters.sidebar()` returns a frozen
-`Filters` object), and runs one of 15 pages from `views/` (7 product pages, 8 Academy pages). Pages read data only through `queries.py`:
+`6-apps/newsroom/app.py` sets up the page and a slim sidebar (Get latest news, agent mode), and runs one of 16 pages
+from `views/` (8 product pages, 8 Academy pages), with a language and theme bar above every page. The news pages start with `filters.bar()`: category tabs, subcategory
+chips, search, region and time window, kept in `st.session_state` so every page sees the same choice; it returns a
+frozen `Filters` object. Pages hide the controls they cannot use (`bar(search=False, ...)`). Pages read data only through `queries.py`:
 
 - every query opens a **short-lived read-only** DuckDB connection and closes it (the pipeline may write the file);
 - user input goes in as **bound parameters** (`?`);
@@ -240,7 +271,22 @@ Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_sp
 - results are cached with the warehouse file's modification time in the key, so a rebuild refreshes every chart.
 
 A chart click cannot change a widget that is already drawn, so `filters.set_filter()` stores the new values in
-`st.session_state["_pending"]` and reruns; the sidebar applies them before drawing.
+`st.session_state["_pending"]` and reruns (or opens another page with `page=`); the bar applies them before drawing.
+
+**Languages and theme.** Every visible text is a key such as `feed.title`, looked up by `i18n.t()` in
+`locales/<en|ar|de>/<page>.yaml` (English is the fallback, then the key itself, so a gap shows but never crashes).
+Names from the semantic layer (domains, subtopics, regions, countries, event types) go through `i18n.name(kind,
+english_value)` from `locales/<lang>/semantics.yaml`; widgets keep the English value, so filters and SQL do not change.
+Dates use `i18n.date()` with month names and word order per language. `prefs.bar()` draws the language and theme
+controls and writes both into the URL (`?lang=ar&theme=dark`); Streamlit clears URL parameters on a page change, so
+the session keeps a copy and the bar writes it back. The theme switch writes Streamlit's own browser setting
+(`stActiveTheme-<path>-v2`) and reloads once: Python cannot change the theme of a running page. Arabic gets a
+right-to-left stylesheet; charts, maps, tables and code stay left to right. Terms are fixed in `locales/GLOSSARY.md`.
+
+**Academy lessons.** A lesson page is a short script; its content is data in the locale file: `sections` (one concept,
+with `beginner`, `intermediate` and `advanced` parts, `links` and `see_also`), `diagrams` (Mermaid code plus a link per
+block) and `tables`. `learning.py` draws them: `concept()`, `diagram()`, `table()`, `level_picker()`, `page_link()`.
+The Start page builds its roadmap and concept map from every lesson's `sections` and `see_also`, so they never go stale.
 
 ### 3.3 The agents
 
@@ -306,10 +352,10 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 57 passed, about 23 s, offline
+.venv/bin/python -m pytest tests -q                  # 426 passed, about 75 s, offline (344 are translation and link checks)
 .venv/bin/python run.py evals                         # 26/26, a few seconds, offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
-.venv/bin/python -m mypy src                          # no issues in 17 source files
+.venv/bin/python -m mypy src                          # no issues in 27 source files
 ```
 
 | Test file | Tests | Covers |
@@ -323,8 +369,9 @@ Run all of these before you commit. Add a test for new code and an eval case for
 ### 4.2 Refreshing the sample
 
 1. `python run.py sample` (edit the start date in `run.py` if you want another week).
-2. Check the size: `du -sh data/sample` should stay near 14 MB. If it grows, raise `keep_one_in`.
-3. `rm data/warehouse/gdelt.duckdb && python run.py build`: expect 101/101. Counts in docs and specs
+2. Check the size: `du -sh data/sample` should stay near 16 MB. If it grows, raise `keep_one_in`.
+3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 137/137.
+   Then `python run.py history` with the new dates, so history ends the day before the sample starts. Counts in docs and specs
    (files, rows, dates) will change: update `README.md`, this file, `1-specs/spec.md` and the eval cases that
    name dates or files.
 
@@ -384,7 +431,9 @@ When you change the laptop track, check the cloud track too:
 - Full rebuild of silver and gold on every run: fine for the sample, slow for months of data.
 - Domains come from keyword-like theme rules: about 21% of sample articles are `Unclassified`
   (warn threshold 40%), and Technology is small on purpose (precise rules).
-- The sample under-counts the world outside MENA (1 in 4) and covers one week.
+- The sample keeps 1 row in 2 and covers one week; history is daily counts from 1 slot a day, not articles.
+- The outlook forecasts news attention with a simple method; it cannot see surprises coming.
+- Subcategories, trends and the forecast exist on DuckDB only; the Databricks job skips `gold.trends.yaml` (T65).
 - One writer at a time on the DuckDB file.
 - The Databricks main job is tested on Free Edition (2026-12-30). Genie, Unity Ontology, OntoBricks, auto-ontology
   and live Claude on Databricks are untested.
@@ -526,16 +575,19 @@ app trace.
 1. Create `6-apps/newsroom/views/<page>.py`. Start with `st.title(...)` and `ui.lesson(...)`, read filters with
    `filters.current()`, and get data only through `queries.py` (add a function there if needed, with bound
    parameters and `queries.metric(...)` formulas).
-2. Register it in the `pages` dict in `6-apps/newsroom/app.py`.
+2. Register it in `6-apps/newsroom/app.py` (one `(file name, icon)` entry) and add its title as `nav.<name>` to
+   `locales/<en|ar|de>/common.yaml`. Every visible text goes through `t()`: no English literals in the page.
 3. Add the page name to `PAGES` in `tests/test_app.py`.
 
 **Verify by:** `pytest tests/test_app.py -q` (the page renders); open it with `python run.py`.
 
 **An Academy page** (`views/academy_<topic>.py`) follows the same steps, plus three rules: read excerpts live with
 `academy.show_excerpt(path, start_marker, end_marker)` (markers are text, not line numbers, so excerpts follow the
-code); compute every number from the warehouse or the YAML, never type it; draw diagrams with `ui.mermaid(code, height)`,
-which also shows the Mermaid source. Quiz questions, glossary terms and exercises go in
-`6-apps/newsroom/academy_content.yaml`.
+code); compute every number from the warehouse or the YAML, never type it; put every text in
+`locales/en/<page>.yaml` first, then the same keys in `ar` and `de` (`tests/test_i18n.py` checks keys, placeholders,
+list lengths, Mermaid node ids and that every cross-reference points to an existing section). Explain each concept
+with `learning.concept(page, section_id)`; quiz questions go under `quiz:` (with the `section` that teaches each one),
+glossary terms in `academy_quiz.yaml`.
 
 ### 5.10 Add a new GDELT feed (example: Mentions)
 

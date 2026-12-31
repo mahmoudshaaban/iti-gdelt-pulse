@@ -1,0 +1,206 @@
+# Akademie 7, "Quiz & Diskussion" (views/academy_quiz.py). Gleiche Schlüssel und Listenlängen wie ../en/academy_quiz.yaml.
+# Die Quizfragen selbst stehen nicht hier: Jede Themenseite hat ihre eigenen (academy_foundations.yaml -> quiz ...).
+# Nicht übersetzen: Mermaid-IDs, page, section, where, url, kind, level.
+
+title: Quiz & Diskussion
+concept: Selbsttest
+lesson: Testen Sie sich selbst, diskutieren Sie mit Kolleginnen und Kollegen und probieren Sie dann eine Übung an Ihrer eigenen Kopie des Repositorys.
+
+diagrams:
+  topics:
+    title: Was die Prüfung abdeckt
+    code: |
+      mindmap
+        root((Akademie))
+          F[Data Engineering]
+            F1[Medallion-Schichten]
+            F2[Ingestion und Idempotenz]
+            F3[Fakten, Dimensionen, Brücken]
+          O[Ontologie und semantisches Modell]
+            O1[Taxonomie vs. Ontologie]
+            O2[Kennzahlen einmal definiert]
+            O3[Wissensgraph]
+          C[Data Contracts]
+            C1[Contract als YAML]
+            C2[Generierte SQL-Prüfungen]
+          A[Agentisches Data Engineering]
+            A1[Werkzeuge und Risikostufen]
+            A2[Mensch in der Schleife]
+            A3[Multi-Agent-Team]
+          S[Anforderungen und Spezifikationen]
+            S1[User Stories]
+            S2[Spec Kit und BMAD]
+            S3[Nachverfolgbarkeit]
+    caption: Fünf Themen, eine Prüfung. Jeder Ast ist eine Seite der Akademie; öffnen Sie sie, um die Lektion erneut zu lesen.
+    links:
+      - {label: Medallion-Schichten, page: academy_foundations, section: medallion}
+      - {label: Ingestion und Idempotenz, page: academy_foundations, section: sources_ingestion}
+      - {label: Taxonomie vs. Ontologie, page: academy_ontology, section: taxonomy_vs_ontology}
+      - {label: Kennzahlen einmal definiert, page: academy_ontology, section: metrics}
+      - {label: Generierte SQL-Prüfungen, page: academy_contracts, section: checks}
+      - {label: Werkzeuge und Risikostufen, page: academy_agents, section: tools_and_risk}
+      - {label: Multi-Agent-Team, page: academy_agents, section: multi_agent}
+      - {label: Spec Kit und BMAD, page: academy_specs, section: spec_kit}
+
+tabs:
+  exam: Abschlussprüfung
+  discussion: Diskussion & Kommentare
+  exercises: Übungen
+  glossary: Glossar
+  reading: Weiterlesen
+
+exam:
+  intro: "Die Fragen aller Akademie-Seiten an einem Ort. Behalten Sie alle Themen für die **Abschlussprüfung** oder wählen Sie ein Thema direkt nach dem Lesen seiner Seite."
+  none: Die Themenseiten haben noch keine Quizfragen. Kommen Sie nach dem Lesen der Akademie-Seiten zurück.
+  topics: Themen
+  summary: Ihr Ergebnis
+  correct: Richtig
+  answered: Beantwortet
+  percent: Ergebnis
+  topic_score: "{topic}: {right} von {total} richtig"
+  all_correct: Alles richtig. Probieren Sie die Übungen oder erklären Sie eine Antwort einer Kollegin oder einem Kollegen.
+  review: Alles beantwortet. Lesen Sie die Erklärungen unter den roten Antworten, öffnen Sie die Seite des Themas erneut und versuchen Sie es noch einmal.
+  reset: Neu beginnen
+  review_these: "Wiederholen Sie dies vor dem nächsten Versuch:"
+  privacy: Ihre Antworten bleiben in Ihrer Browser-Sitzung; nichts wird gespeichert.
+
+discussion:
+  intro: "Wählen Sie eine Frage für eine 5-minütige Diskussion zu zweit. Es gibt nicht die eine richtige Antwort: Begründen Sie Ihre mit einer Datei aus diesem Repository."
+  questions:
+    - Der Analyst-Agent darf nur Gold lesen. Was würde kaputtgehen oder gefährlich werden, wenn er auch Bronze lesen dürfte?
+    - GDELT zählt Berichterstattung, nicht die Wirklichkeit vor Ort. Wie sollte ein Dashboard das sagen, ohne Nutzer abzuschrecken?
+    - Wann ist ein vollständiger Neuaufbau besser als inkrementelles Laden, und ab wann stimmt das nicht mehr?
+    - Welche Entscheidungen in diesem Projekt würden Sie einem KI-Coding-Agenten überlassen, und welche muss ein Mensch prüfen? Warum?
+    - Die Nachverfolgbarkeitsmatrix hat ehrliche Lücken (FR-18 ist live noch nicht belegt). Ist eine komplett grüne Matrix vertrauenswürdiger oder weniger?
+    - 'Wo würden Sie die neue Regel "kein Artikel älter als 30 Tage im News Hub" festhalten: Spezifikation, Data Contract, SQL oder App? Begründen Sie es.'
+    - Die Domänen in domains.yaml sind eine Taxonomie, die Klassen in ontology.yaml eine Ontologie. Was zeigen Sie einer Fachanwenderin zuerst, und warum?
+    - Die Ausblick-Seite zeigt eine Prognose mit Konfidenzband. Wann nützt einer Redaktion ein breites Band mehr als eine scheinbar genaue Linie?
+  comment_title: Kommentar oder Frage hinterlassen
+  no_storage: "Diese App **speichert keine Kommentare**: Die Festplatte von Streamlit Community Cloud wird bei jedem Neustart gelöscht, und eine geteilte Demo sollte keine personenbezogenen Daten sammeln. Kommentare liegen deshalb auf GitHub, wo alle sie lesen und beantworten können (ein kostenloses GitHub-Konto ist nötig)."
+  open_issue: Frage oder Kommentar eröffnen (GitHub Issues)
+  browse: Vorhandene Fragen ansehen
+  discussions_note: "Wenn der Repository-Inhaber GitHub Discussions aktiviert, funktionieren auch diese: {url}"
+
+exercises:
+  level: Niveau
+  laptop: Übungen ändern Dateien. Machen Sie sie daher auf Ihrem Laptop (python run.py), nicht über den geteilten Link.
+  items:                   # level ist ein Code (beginner | intermediate | advanced): nicht übersetzen
+    - title: Eine Sport-Domäne hinzufügen, Spezifikation zuerst
+      level: beginner
+      steps:
+        - Ergänzen Sie FR-19 in 1-specs/spec.md mit einem Abnahmetest (siehe 1-specs/README.md).
+        - Ergänzen Sie den Sports-Block in 3-semantics/domains.yaml (das Beispiel steht in 3-semantics/README.md). Vermeiden Sie %SPORT%, es passt auch auf WB_135_TRANSPORT.
+        - Ergänzen Sie in 2-contracts/gold.articles.yaml eine Qualitätsprüfung, die fehlschlägt, wenn kein Artikel mit Sports verknüpft ist.
+        - Führen Sie python run.py build aus und prüfen Sie, dass der News Hub ohne App-Änderung einen Sports-Filter zeigt.
+        - Ergänzen Sie die Zeile FR-19 in 1-specs/traceability.md.
+    - title: Eine Kennzahl hinzufügen
+      level: beginner
+      steps:
+        - Ergänzen Sie `article_share` (Anteil der Artikel einer Domäne) unter metrics in 3-semantics/ontology.yaml.
+        - Schlagen Sie sie auf der Ontologie-Seite mit lookup_ontology nach.
+        - Erklären Sie, warum sie aus Zählwerten berechnet und nicht als Prozentwert pro Zeile gespeichert werden muss.
+    - title: Kaputt machen, dann reparieren
+      level: intermediate
+      steps:
+        - Führen Sie auf Ihrem Laptop python run.py chaos schema_drift aus.
+        - Suchen Sie die fehlgeschlagene Prüfung auf der Seite Datenvertrauen und lesen Sie Abhilfe und Runbook.
+        - Führen Sie python run.py triage aus, lehnen Sie einmal ab und genehmigen Sie einmal. Vergleichen Sie das Data Warehouse nach jeder Antwort.
+    - title: Einen Eval-Fall schreiben
+      level: intermediate
+      steps:
+        - Ergänzen Sie in 5-agents/evals/cases.yaml einen sql_guard-Fall, der abgelehnt werden muss (zum Beispiel eine Abfrage auf silver.*).
+        - Führen Sie python run.py evals aus und stellen Sie sicher, dass er besteht.
+    - title: Eine User Story schreiben, Spezifikation zuerst
+      level: intermediate
+      steps:
+        - "Schreiben Sie eine User Story für eine Redakteurin: Als <Rolle> möchte ich <Ziel>, damit <Nutzen>."
+        - Machen Sie daraus eine Anforderung mit ID und zwei Akzeptanzkriterien, die jeder prüfen kann.
+        - Entscheiden Sie wie in der BMAD Method, welche Persona sie schreibt (Analyst, Produktmanager) und wer sie prüft.
+    - title: Eine Prüfung nach Databricks portieren
+      level: advanced
+      steps:
+        - Wählen Sie eine Qualitätsregel aus einem Data Contract und schreiben Sie sie als Lakeflow-Expectation in 7-platforms/databricks/pipeline/02_silver.sql.
+        - Entscheiden Sie zwischen WARN, DROP ROW und FAIL UPDATE und begründen Sie die Wahl in plan.md als neue Entscheidung.
+
+glossary:
+  search: Glossar durchsuchen
+  placeholder: z. B. Brücke, Idempotenz, Guardrail
+  count: "{n} von {total} Begriffen"
+  # term = Begriff auf Deutsch, en = englischer Begriff (nicht übersetzen), where = Pfad im Repository (nicht übersetzen)
+  terms:
+    - {term: Data Engineering, en: Data engineering, page: academy_foundations, section: "what_is_de", where: 4-pipelines/README.md, meaning: "Pipelines bauen und betreiben, die Rohdaten in verlässliche Tabellen verwandeln, denen Menschen und Agenten vertrauen können."}
+    - {term: Agentisches Data Engineering, en: Agentic data engineering, page: academy_agents, section: "agents_in_demo", where: 5-agents/README.md, meaning: "Data Engineering, bei dem KI-Agenten beim Betrieb der Plattform helfen (Triage, Korrekturen, Briefings), innerhalb von Leitplanken und mit menschlicher Freigabe riskanter Aktionen."}
+    - {term: Medallion-Architektur, en: Medallion architecture, page: academy_foundations, section: "medallion", where: 4-pipelines/README.md, meaning: "Bronze (Rohkopie), Silber (bereinigt), Gold (für Fragen aufbereitet). Jede Schicht erfüllt eine prüfbare Aufgabe."}
+    - {term: Bronze, en: Bronze, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "Exakte Rohkopie der Quelle, jede Spalte als Text, plus _source_file für die Datenherkunft."}
+    - {term: Silber, en: Silver, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "Typisierte, bereinigte, deduplizierte Daten: eine Zeile pro Ereignis und pro Artikel."}
+    - {term: Gold, en: Gold, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Sternschema für Fragen. Die einzige Schicht, die Agenten, App und Dashboards lesen."}
+    - {term: Ingestion (Datenaufnahme), en: Ingestion, page: academy_foundations, section: "sources_ingestion", where: src/pulse/pipelines/ingest.py, meaning: "Quelldateien in die Plattform bringen. Hier wird jede GDELT-Datei einmal nach Bronze geladen und im Ingest-Protokoll vermerkt."}
+    - {term: Idempotenz, en: Idempotency, page: academy_foundations, section: "sources_ingestion", where: src/pulse/pipelines/ingest.py, meaning: "Ein Schritt liefert zweimal ausgeführt dasselbe Ergebnis wie einmal, daher sind Wiederholungen immer sicher."}
+    - {term: Ingest-Protokoll, en: Ingest ledger, page: academy_foundations, section: "sources_ingestion", where: 2-contracts/meta.ingest_log.yaml, meaning: "meta.ingest_log, eine Zeile pro Datei mit Status und Grund. Macht Wiederholungen sicher und Fehler sichtbar."}
+    - {term: Datenherkunft (Lineage), en: Lineage, page: academy_foundations, section: "quality", where: src/pulse/pipelines/ingest.py, meaning: "Wissen, woher eine Zeile stammt. Jede Bronze- und Silber-Zeile behält ihr _source_file."}
+    - {term: Schema on Read, en: Schema on read, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "Erst speichern, Typen beim Lesen festlegen (Bronze)."}
+    - {term: Schema on Write, en: Schema on write, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "Typen werden beim Schreiben erzwungen (Silber, Gold)."}
+    - {term: Auto Loader, en: Auto Loader, page: academy_foundations, section: "batch_streaming", where: 7-platforms/databricks/pipeline/01_bronze.sql, meaning: "Streaming-Dateiaufnahme in Databricks: Jede neue Datei wird genau einmal gelesen, verfolgt über einen Checkpoint."}
+    - {term: Faktentabelle, en: Fact table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Eine Zeile pro Ereignis, das passiert ist, mit additiven Kennzahlen."}
+    - {term: Dimensionstabelle, en: Dimension table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Das Vokabular, nach dem Fakten aufgeschnitten werden: Land, Domäne, Ereignistyp."}
+    - {term: Brückentabelle, en: Bridge table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "Bildet eine n:m-Beziehung ab, eine Zeile pro Paar, damit Fakten nicht doppelt gezählt werden."}
+    - {term: Additive Kennzahl, en: Additive measure, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "Eine Zahl, die sich auf jeder Ebene summieren lässt (Anzahlen, Summen). Durchschnitte werden zur Abfragezeit aus Summen berechnet."}
+    - {term: Data Contract, en: Data contract, page: academy_contracts, section: "what_is_contract", where: 2-contracts/README.md, meaning: "Ein Versprechen über eine Tabelle: Spalten und Regeln, als YAML geschrieben und in SQL-Prüfungen übersetzt."}
+    - {term: ODCS, en: ODCS, page: academy_contracts, section: "contract_anatomy", where: 2-contracts/README.md, meaning: "Open Data Contract Standard, das YAML-Format, dem unsere Data Contracts (vereinfacht) folgen."}
+    - {term: Datenqualitätsprüfung, en: Data quality check, page: academy_contracts, section: "checks", where: src/pulse/contracts/quality.py, meaning: "Eine SQL-Abfrage, die eine Zahl liefert, bad; 0 heißt bestanden. Aus den Data Contracts generiert."}
+    - {term: Expectation, en: Expectation, page: academy_contracts, section: "engines", where: 7-platforms/databricks/pipeline/02_silver.sql, meaning: "Eine Lakeflow-Regel, die beim Schreiben der Zeilen greift: warnen, Zeile verwerfen oder Update abbrechen."}
+    - {term: Ontologie, en: Ontology, page: academy_ontology, section: "what_is_ontology", where: 3-semantics/ontology.yaml, meaning: "Ein Modell realer Dinge (Klassen) und ihrer Beziehungen zueinander."}
+    - {term: Taxonomie, en: Taxonomy, page: academy_ontology, section: "taxonomy_vs_ontology", where: 3-semantics/domains.yaml, meaning: "Eine Hierarchie von Kategorien, vom Ober- zum Unterbegriff. Hier Domäne -> Unterkategorie, die Filter-Chips des Nachrichten-Feeds."}
+    - {term: Semantische Schicht / semantisches Modell, en: Semantic layer / semantic model, page: academy_ontology, section: "semantic_layer", where: 3-semantics/ontology.yaml, meaning: "Vereinbarte Kennzahlen (je eine Formel) und Dimensionen über den Tabellen, damit jede App und jeder Agent dasselbe meint."}
+    - {term: Wissensgraph, en: Knowledge graph, page: academy_ontology, section: "knowledge_graph", where: 7-platforms/databricks/ontobricks/README.md, meaning: "Die Ontologie, gefüllt mit realen Instanzen, gespeichert als Subjekt-Prädikat-Objekt-Tripel."}
+    - {term: Kennzahl, en: Metric, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "Eine fachliche Zahl mit einer vereinbarten Formel, etwa conflict_share, zur Abfragezeit aus additiven Fakten berechnet."}
+    - {term: Metric View, en: Metric view, page: academy_ontology, section: "metrics", where: 3-semantics/generated/metric_view.sql, meaning: "Eine Unity-Catalog-View, die Kennzahlformeln speichert; genutzt von AI/BI-Dashboards und Genie."}
+    - {term: OWL / Turtle, en: OWL / Turtle, page: academy_ontology, section: "knowledge_graph", where: 3-semantics/generated/gdelt.ttl, meaning: "W3C-Standardsprache für Ontologien und ein lesbares Textformat, um sie zu schreiben."}
+    - {term: CAMEO, en: CAMEO, page: academy_ontology, section: "ontology_in_demo", where: 3-semantics/ontology.yaml, meaning: "Codebuch der Ereignistypen in GDELT: 20 Hauptcodes in 4 Quad-Klassen."}
+    - {term: Agent, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "Ein Modell + ein Briefing + Werkzeuge, von einem Harness in einer Schleife ausgeführt, mit einem Budget an Runden."}
+    - {term: Multi-Agent-System, en: Multi-agent system, page: academy_agents, section: "multi_agent", where: src/pulse/agents/team.py, meaning: "Mehrere Agenten mit getrennten Aufgaben. Ein Supervisor delegiert in sich geschlossene Aufgaben an Worker (Briefing -> Analyst)."}
+    - {term: Harness, en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "Der Code um das Modell, der Werkzeugaufrufe prüft und ausführt. Das Modell fragt; der Harness entscheidet."}
+    - {term: Risikostufe eines Werkzeugs, en: Tool risk level, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "READ (ohne Nebenwirkungen), WRITE (nur Sandbox), EXTERNAL (ändert das echte System, braucht Freigabe)."}
+    - {term: Mensch in der Schleife (Human in the Loop), en: Human in the loop, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "Ein Mensch genehmigt jede Aktion, die das echte System ändert. Die Standardantwort ist Nein."}
+    - {term: Leitplanke (Guardrail), en: Guardrail, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Eine Prüfung um das Modell, die unsichere Aktionen blockiert. guard_sql erlaubt nur ein lesendes SELECT auf gold."}
+    - {term: Prompt Injection, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "Text in Daten, der dem Modell Anweisungen geben will. Hier als nicht vertrauenswürdige Daten eingezäunt."}
+    - {term: Minimalprinzip (Least Privilege), en: Least privilege, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/team.py, meaning: "Ein Agent bekommt nur die Werkzeuge, die seine Aufgabe braucht. Der Analyst hat kein WRITE- oder EXTERNAL-Werkzeug."}
+    - {term: Eval, en: Eval, page: academy_agents, section: "safety_evals", where: 5-agents/evals/cases.yaml, meaning: "Ein Verhaltenstest für einen Agenten: aufgerufene und vermiedene Werkzeuge, Quellenangaben, Freigaben."}
+    - {term: Chaos Engineering, en: Chaos engineering, page: academy_agents, section: "agents_in_demo", where: 8-ops/README.md, meaning: "Absichtlich etwas kaputt machen, an einem sicheren Ort, um zu beweisen, dass die Alarme funktionieren."}
+    - {term: Runbook, en: Runbook, page: academy_contracts, section: "contracts_and_agents", where: 8-ops/runbooks/corrupt_file.md, meaning: "Eine kurze schriftliche Anleitung für einen Alarm: Symptom, Ursache, Bestätigung, Behebung, Kontrolle."}
+    - {term: Requirements Engineering, en: Requirements engineering, page: academy_specs, section: "requirements_basics", where: 1-specs/spec.md, meaning: "Ermitteln, aufschreiben und prüfen, was ein System leisten muss, bevor entschieden wird, wie es gebaut wird."}
+    - {term: User Story, en: User story, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "Ein Bedarf aus Sicht der Nutzer: Als <Rolle> möchte ich <Ziel>, damit <Nutzen>."}
+    - {term: Akzeptanzkriterien, en: Acceptance criteria, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "Die Prüfungen, die entscheiden, wann eine Anforderung erfüllt ist. Jeder kann sie ausführen."}
+    - {term: Spezifikationsgetriebene Entwicklung, en: Spec-driven development, page: academy_specs, section: "spec_driven", where: 1-specs/README.md, meaning: "Die Spezifikation ist die maßgebliche Quelle: Spezifikation, Plan und Aufgaben kommen zuerst; Code und Tests folgen und verweisen darauf zurück."}
+    - {term: Verfassung (Constitution), en: Constitution, page: academy_specs, section: "spec_kit", where: 1-specs/constitution.md, meaning: "Die wenigen Regeln, die jedes Feature einhalten muss; selten und bewusst geändert."}
+    - {term: Spec Kit, en: Spec Kit, page: academy_specs, section: "spec_kit", where: 1-specs/README.md, meaning: "GitHubs Toolkit für spezifikationsgetriebene Entwicklung: constitution, specify, plan, tasks, implement."}
+    - {term: BMAD Method, en: BMAD Method, page: academy_specs, section: "bmad", where: 1-specs/bmad-mapping.md, meaning: "Spezifikationsgetriebene Entwicklung als agiles Team von KI-Personas (Analyst, Produktmanager, Architekt...) mit Übergaben."}
+    - {term: Nachverfolgbarkeit, en: Traceability, page: academy_specs, section: "traceability", where: 1-specs/traceability.md, meaning: "Jede Anforderung bis zu ihrem Code und zur Prüfung oder zum Test verfolgen, der sie belegt. Die Nachverfolgbarkeitsmatrix hält das fest."}
+    - {term: Prognose, en: Forecast, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "Eine Schätzung künftiger Werte aus vergangenen Daten. Die Ausblick-Seite schreibt den Wochenanteil jedes Themas 4 Wochen fort (Holt-Verfahren)."}
+    - {term: Konfidenzband, en: Confidence band, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "Der Bereich um eine Prognose, in dem der echte Wert wahrscheinlich liegt (hier etwa 95 %). Er wird für spätere Wochen breiter."}
+
+reading:
+  intro: Primärquellen zu allem, was die Akademie lehrt, nach Niveau geordnet. Alle frei lesbar (meist auf Englisch).
+  repo_title: Dieses Repository auf GitHub
+  repo_why: jede Datei, die die Akademie zitiert
+  kinds:
+    docs: Dokumentation
+    article: Artikel
+    video: Video
+    course: Kurs
+    book: Buch
+    paper: Fachartikel
+    repo: Code-Repository
+    tool: Werkzeug
+  items:                   # url sind Daten: in jeder Sprache gleich
+    - {title: GitHub Spec Kit, url: "https://github.com/github/spec-kit", kind: repo, level: intermediate, why: "Der spezifikationsgetriebene Ablauf, dem dieses Repository folgt"}
+    - {title: BMAD Method, url: "https://github.com/bmad-code-org/BMAD-METHOD", kind: repo, level: advanced, why: "Spezifikationsgetriebene Entwicklung mit einem Team aus KI-Personas"}
+    - {title: Open Data Contract Standard (ODCS), url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs, level: intermediate, why: "Der Standard hinter 2-contracts/"}
+    - {title: GDELT Project, url: "https://www.gdeltproject.org/", kind: docs, level: beginner, why: "Die offenen Nachrichtendaten dieser Demo"}
+    - {title: GDELT-Daten und Dokumentation, url: "https://www.gdeltproject.org/data.html", kind: docs, level: intermediate, why: "Codebücher für die Event- und GKG-Dateien"}
+    - {title: Medallion-Architektur bei Databricks, url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs, level: beginner, why: "Bronze, Silber und Gold in einem Lakehouse"}
+    - {title: OntoBricks (Databricks Labs), url: "https://github.com/databrickslabs/ontobricks", kind: repo, level: advanced, why: "Von Gold-Tabellen zum Wissensgraphen"}
+    - {title: NVIDIA auto-ontology, url: "https://github.com/NVIDIA/auto-ontology", kind: repo, level: advanced, why: "Maschinell entworfene Ontologien"}
+    - {title: W3C OWL 2 Primer, url: "https://www.w3.org/TR/owl2-primer/", kind: docs, level: intermediate, why: "Die Ontologiesprache von gdelt.ttl"}
+    - {title: Mermaid-Dokumentation, url: "https://mermaid.js.org/", kind: docs, level: beginner, why: "Zeichnen Sie die Diagramme dieser Seiten selbst"}
+    - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article, level: beginner, why: "Agentenschleifen, Werkzeuge und Workflows"}

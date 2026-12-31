@@ -1,0 +1,719 @@
+# الأكاديمية 2، "أساسيات هندسة البيانات" (views/academy_foundations.py).
+# تقرؤه i18n.t("academy_foundations.<key>") و learning.py (الأقسام والمخططات والجداول).
+# المفاتيح نفسها في ../en/ و ../de/ (قوائم بالطول نفسه). المصطلحات: ../GLOSSARY.md.
+# شيفرة Mermaid: يُترجَم النص بين علامتي التنصيص فقط؛ المعرّفات والأسهم وأسماء الجداول تبقى كما هي.
+title: أساسيات هندسة البيانات
+concept: هندسة البيانات
+lead: "الأفكار الكلاسيكية التي يقوم عليها كل منتج بيانات، نشرحها بالجداول الحقيقية لهذا العرض: أحداث GDELT ومقالات GKG."
+
+objectives:
+  - أن تصف ما يبنيه مهندس البيانات، مستخدمًا هذا العرض مثالًا
+  - أن تشرح لماذا يجب ألا يغيّر تحميلُ الملف نفسه مرتين أيَّ شيء (idempotency)
+  - أن تحدد وظيفة كل من الطبقات البرونزية والفضية والذهبية، ولماذا تحتفظ الطبقة البرونزية بالنص الخام
+  - أن تحدد حُبَيبية (grain) جدول الحقائق وتتجنب العدّ المزدوج عبر جداول الربط
+  - أن تختار بين المعالجة الدفعية والتدفقية، وتقرأ ترتيب تشغيل خط المعالجة
+  - أن تشرح لماذا تخزّن جداول الاتجاهات حصصًا، وكيف يعمل توقع Holt
+
+takeaways:
+  - "خط المعالجة وعدٌ: المدخلات نفسها تعطي المخرجات نفسها، مهما تكرر التشغيل."
+  - "البرونزي يحفظ الدليل، والفضي يحفظ القواعد، والذهبي يجيب عن الأسئلة."
+  - "اكتب الحُبَيبية أولًا، واستخدم العدّ DISTINCT عندما تمر عبر جدول ربط."
+  - "خزّن الأعداد اليومية القابلة للجمع مرة واحدة؛ الاتجاهات والحصص والتوقعات استعلامات صغيرة فوقها."
+  - "الأفكار ثابتة والمنصة تتغير: التصميم نفسه يعمل على DuckDB وعلى Databricks."
+
+# ----------------------------------------------------------------------------- تسميات مشتركة في الصفحة
+live: "في هذا العرض: بيانات حية وشيفرة وتمارين"
+try_it: جرّب بنفسك
+exercises_note: "تستخدم التمارين ملفات هذا المستودع والبناء المحلي المجاني فقط. لا يُستدعى أي API مدفوع."
+quiz_heading: اختبر نفسك (5 أسئلة)
+quiz_score: "{score} من {total} صحيحة"
+next: "التالي: الأنطولوجيا والنموذج الدلالي"
+
+# ----------------------------------------------------------------------------- الأجزاء الحية، لكل قسم
+what:
+  feeds_heading: موجزا GDELT اللذان يقرؤهما هذا العرض
+  events_title: موجز الأحداث
+  events_text: "من فعل ماذا بمن، وأين. صف واحد لكل حدث، 61 عمودًا، مرمّزة بأنواع أحداث CAMEO (احتجاج، مساعدة، تهديد...)."
+  gkg_title: موجز GKG (الرسم البياني المعرفي العالمي)
+  gkg_text: "صف واحد لكل مقال إخباري: موضوعاته، والدول التي يذكرها، ونبرته. 27 عمودًا، كثير منها قوائم مضغوطة في نص."
+  rows_bronze: الصفوف الخام في الطبقة البرونزية
+  files: "{n} ملفات"
+  why: من دون هذا العمل سيضطر كل مخطط وكل وكيل إلى تنزيل GDELT وتحليله وتنظيفه بنفسه، وسيحصل كل منهم على إجابة مختلفة قليلًا.
+  try:
+    - "افتح `src/pulse/core/gdelt.py` وعُدّ الأعمدة المعرّفة لكل موجز. هل تطابق الأرقام أعلاه؟"
+    - "اختر صفحة واحدة من مركز الأخبار واكتب أي جدول ذهبي تقرؤه. (تلميح: شيفرة SQL موجودة في `6-apps/newsroom/queries.py`.)"
+
+ingest:
+  files_total: الملفات في السجل
+  files_loaded: محمَّلة
+  files_bad: ملفات تالفة (corrupt، فارغة، انحراف المخطط)
+  axis_files: الملفات
+  legend_status: الحالة
+  skipped_note: "الحالة `skipped` لا تُخزَّن: إنها ما تُرجعه `ingest_file` عندما يقول السجل مسبقًا `loaded`."
+  excerpt_note: الأسطر الأولى تجعل إعادة التشغيل آمنة؛ وعبارة DELETE تجعل إعادة التحميل القسرية تستبدل الصفوف بدلًا من إضافتها مرتين.
+  lineage_heading: مستكشف تتبع النَّسب (lineage)
+  lineage_text: "اختر ملفًا وتتبّع صفوفه عبر الطبقات. كل صف برونزي وفضي يحتفظ بالعمود `_source_file`."
+  lineage_pick: الملف
+  lineage_status: الحالة في السجل
+  lineage_rows: "صفوف {table}"
+  lineage_help: "قد يكون الفضي أصغر: الصف المكرر الذي وصل أيضًا في ملف أحدث يُحتفظ به مع ذلك الملف الأحدث."
+  mistake: "إلحاق الصفوف في كل تشغيل. التشغيل الثاني يضاعف كل رقم، ولا يلاحظ أحد حتى يبدو أحد المخططات أجمل من اللازم."
+  try:
+    - "في الطرفية شغّل `python run.py build` مرتين. التشغيل الثاني يُبلغ عن كل ملف بأنه skipped ويطبع أعداد الصفوف نفسها."
+    - "افتح صفحة مختبر الفوضى، وأفسِد ملفًا، ثم عُد: السجل أعلاه يعرضه بالحالة `corrupt` أو `schema_drift`."
+
+medallion:
+  axis_rows: الصفوف
+  legend_feed: الموجز
+  feed_events: الأحداث
+  feed_gkg: المقالات (GKG)
+  col_table: الجدول
+  col_rows: الصفوف
+  shrink: "لماذا يقل عدد الأحداث بين الفضي والذهبي؟ الجدول `gold.fct_event_sources` يحتفظ فقط بالأحداث التي استطاع GDELT تحديد دولتها (`WHERE country_fips IS NOT NULL`)."
+  types_heading: "المخطط عند القراءة (البرونزي) والمخطط عند الكتابة (الفضي)، بالقياس"
+  types_caption: "محسوب من `information_schema`: البرونزي كله VARCHAR، والفضي له أنواع حقيقية."
+  axis_columns: الأعمدة
+  legend_type: النوع
+  excerpt_note: النص في البرونزي يصبح أعمدة ذات أنواع في الفضي
+  why: عندما يبدو رقم ما خاطئًا، يمكنك الرجوع طبقة طبقة، والبرونزي يتيح لك إعادة البناء دون أن تطلب البيانات من GDELT مرة أخرى.
+  mistake: "بناء لوحة المعلومات مباشرة من الملفات الخام. عندها يكرر كل مخطط تنظيفه الخاص، وبطريقة مختلفة قليلًا."
+  try:
+    - "ابحث عن `NULLIF(Actor1Name, '')` في `4-pipelines/duckdb/20_silver.sql`. لماذا يتحول النص الفارغ إلى NULL؟"
+    - "اختر ملفًا في مستكشف تتبع النَّسب (القسم 2) وقارن بين عدد صفوفه في البرونزي والفضي."
+
+model:
+  m_articles: المقالات (صفوف الحقائق)
+  m_domains: النطاقات لكل مقال (متوسط)
+  m_domains_help: صفوف الربط / صفوف المقالات
+  m_countries: الدول لكل مقال (متوسط)
+  er_heading: كل الجداول الذهبية ومفاتيحها (مرسومة من المخطط الحي)
+  excerpt_note: "حقائق قابلة للجمع: مجاميع وأعداد، والمتوسط يُحسب وقت الاستعلام"
+  mistake: "ربط جدول حقائق بجدول ربط ثم الجمع: المقال الذي ينتمي إلى نطاقين يُعدّ مرتين. استخدم `DISTINCT article_id` في العدّ (ولهذا كُتب المقياس `article_count` بهذه الطريقة)."
+  try:
+    - "اكتب حُبَيبية `gold.fct_events_daily` بكلماتك، ثم قارنها بعبارة GROUP BY في المقتطف."
+    - "مقال يذكر مصر وفرنسا. كم صفًا له في `fct_articles`، وكم صفًا في `bridge_article_country`؟"
+
+batch:
+  excerpt_note: كلمة مفتاحية واحدة، STREAM، تحوّل الجدول إلى تحميل تزايدي
+  why: "كلاهما يحقق التحميل مرة واحدة بالضبط (exactly-once). السجل يوضح الفكرة في عشرة أسطر؛ و Auto Loader يفعل الشيء نفسه على نطاق واسع."
+  mistake: "اختيار المعالجة التدفقية لأنها تبدو عصرية. تشغيلها وتصحيح أخطائها أعلى تكلفة؛ استخدمها عندما تكون حداثة البيانات مجزية فعلًا."
+  try:
+    - "في `7-platforms/databricks/resources/pipeline.yml`، ابحث عن `continuous: false`. ما الذي سيتغير لو كانت `true`؟"
+
+quality:
+  axis_checks: الفحوص
+  legend_severity: الخطورة
+  passing: "{ok} من {total} فحصًا ناجحة الآن (meta.dq_results، كتبها آخر بناء)."
+  excerpt_note: "التوقعات (expectations) على Databricks: FAIL UPDATE يوقف التشغيل، و DROP ROW يحذف الصف السيئ، وعدم تحديد إجراء يكتفي بعدّه"
+  try:
+    - "افتح صفحة موثوقية البيانات وابحث عن فحص خطورته `warn`. ماذا ستفعل لو فشل؟"
+
+orchestration:
+  laptop_note: بناء DuckDB كاملًا، خطوة بخطوة
+  cloud_note: كل مهمة تعتمد على المهمة التي قبلها
+  why: "لأن كل خطوة لا يتغير ناتجها بالتكرار (idempotent)، فالإجابة عن \"فشل في منتصف الطريق\" هي نفسها دائمًا: أصلِح الخطأ وشغّله مرة أخرى."
+  mistake: "تشغيل الخطوات يدويًا بالترتيب الصحيح اعتمادًا على الذاكرة. ينجح ذلك حتى اليوم الذي ينسى فيه أحدهم خطوة."
+  try:
+    - "في `src/pulse/pipelines/build.py`، ماذا يحدث لو شُغّلت `transform` قبل `ingest_folder`؟ أي الجداول ستكون فارغة؟"
+
+platforms:
+  duckdb_label: DuckDB
+  databricks_label: Databricks
+  tested: "شُغّلت مهمة Databricks على Free Edition (serverless): نجحت الفحوص الـ 101 كلها، وأعداد الصفوف تساوي بناء DuckDB."
+  try:
+    - "قارن `4-pipelines/duckdb/30_gold.sql` مع `7-platforms/databricks/pipeline/03_gold.sql`. اذكر ثلاثة فروق في الصياغة."
+
+trends:
+  chart_heading: عدد أم حصة؟ شاهد الفرق
+  measure: المقياس
+  measure_share: الحصة من مقالات اليوم
+  measure_count: المقالات
+  axis_day: اليوم
+  legend_domain: الفئة
+  source_days: "{live} يومًا حيًا و {history} يومًا من السجل التاريخي في gold.fct_topic_daily (من {first} إلى {last})."
+  excerpt_trends: صفوف التجميع تستخدم الكلمة 'All'، فيخدم جدول واحد كل المخططات
+  excerpt_holt: "التوقع كله: نحو اثني عشر سطرًا يمكنك تتبعها بقلم رصاص"
+  outlook_heading: التوقع، الآن
+  rising: صاعد
+  steady: مستقر
+  cooling: متراجع
+  no_outlook: "لا يوجد توقع بعد: يحتاج إلى 8 أسابيع على الأقل من السجل التاريخي، وهذا المستودع لا يحتوي إلا على العينة الحية. يشغّل أحد المشرفين `python run.py history` مرة واحدة، ثم يضيف البناء التوقع."
+  open_outlook: افتح صفحة النظرة المستقبلية
+  open_trends: افتح صفحة الاتجاهات
+  mistake: "قراءة التوقع على أنه تنبؤ بأحداث العالم الحقيقي. إنه يتوقع اهتمام الأخبار، من بيانات مأخوذة بالعيّنة. تعامل مع \"صاعد\" على أنه \"يستحق المتابعة\"، واقرأ المقالات."
+  try:
+    - بدّل المخطط أعلاه بين العدد والحصة. في أي الأيام يقفز العدد بينما تبقى الحصة ثابتة؟ ولماذا؟
+    - "في `forecast.py`، تخيّل أن PHI = 1.0 بدلًا من 0.9. ماذا يحدث لموضوع ظل صاعدًا ثلاثة أسابيع؟"
+
+# ----------------------------------------------------------------------------- أقسام المفاهيم (learning.concept)
+sections:
+  what_is_de:
+    title: ما هندسة البيانات؟
+    summary: بناء الطريق الموثوق الذي ينقل البيانات الخام إلى الناس والبرامج التي تستخدمها.
+    beginner:
+      body: |
+        فكّر في شبكة المياه في مدينة. تأتي المياه من نهر (**المصدر**)، وتُضخّ إلى الداخل (**الاستيعاب**)،
+        وتُنقّى على مراحل (**التحويل**)، وتُختبر (**الجودة**)، ثم تصل إلى كل صنبور (**التقديم**).
+        لا أحد عند الصنبور يفكر في الأنابيب، حتى يصبح لون الماء بنيًّا.
+
+        مهندس البيانات يبني هذه الأنابيب للبيانات. في هذا العرض النهر هو **GDELT**، وهو موجز مجاني لأخبار
+        العالم ينشر ملفًا جديدًا كل 15 دقيقة. والصنابير هي صفحات مركز الأخبار هذا ووكلاء الذكاء الاصطناعي.
+      links:
+        - {title: "ويكيبيديا: هندسة البيانات (Data engineering)", url: "https://en.wikipedia.org/wiki/Data_engineering", kind: article}
+        - {title: "مشروع GDELT (The GDELT Project)", url: "https://www.gdeltproject.org/", kind: docs}
+    intermediate:
+      body: |
+        يتبع العمل دورة حياة: **التوليد ← الاستيعاب (ingestion) ← التخزين ← التحويل ← التقديم (serving)**، مع
+        الأمان وإدارة البيانات والتنسيق (orchestration) والجودة تعمل تحت كل خطوة.
+
+        في هذا المستودع لكل خطوة مجلد: المواصفات في `1-specs/`، وعقود البيانات في `2-contracts/`،
+        ومصطلحات الأعمال في `3-semantics/`، وشيفرة SQL في `4-pipelines/`، والوكلاء في `5-agents/`، وهذا التطبيق في `6-apps/`
+        ونسخة Databricks في `7-platforms/`. أمر واحد، `python run.py build`، يشغّل السلسلة كلها.
+      links:
+        - {title: "Fundamentals of Data Engineering (Reis & Housley، O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
+        - {title: "DataTalksClub: Data Engineering Zoomcamp (دورة مجانية)", url: "https://github.com/DataTalksClub/data-engineering-zoomcamp", kind: course}
+    advanced:
+      body: |
+        تشترك خطوط المعالجة الجيدة في بضع خصائص: **حتمية (deterministic)** (لا يحرّك البيانات أي نموذج أو خطوة عشوائية؛
+        ودستور هذا العرض يجعل ذلك القاعدة رقم 1)، و**لا يتغير ناتجها بالتكرار (idempotent)** (إعادة التشغيل آمنة)،
+        و**قابلة للمراقبة (observable)** (كل تشغيل يترك سجلًا ونتائج فحوص)، و**قابلة لإعادة الإنتاج (reproducible)**
+        (إعادة بناء كل شيء من النسخة الخام).
+
+        الجزء الصعب على نطاق واسع نادرًا ما يكون SQL. إنه البيانات المتأخرة أو المكررة، والمخططات التي تتغير دون
+        إنذار، وإعادة الملء (backfills)، والتكلفة، وفرق كثيرة تتشارك منصة واحدة. وُجدت أفكار مثل عقود البيانات
+        وشبكة البيانات (data mesh) لإدارة هذه المشكلات البشرية.
+      links:
+        - {title: "Designing Data-Intensive Applications (Kleppmann)", url: "https://dataintensive.net/", kind: book}
+        - {title: "Martin Fowler: مبادئ Data Mesh ومعماريتها المنطقية", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+    see_also:
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_specs, section: specs_in_demo}
+      - {page: academy_ontology, section: semantic_layer}
+
+  sources_ingestion:
+    title: المصادر والاستيعاب
+    summary: انسخ الملفات الجديدة فقط، واجعل التشغيل الثاني لا يغيّر شيئًا.
+    beginner:
+      body: |
+        تخيّل أمينة مكتبة تستلم صندوقًا من الكتب الجديدة كل 15 دقيقة. تكتب كل صندوق في **سجل**
+        قبل أن تضع كتبه على الرفوف. وإذا وصل الصندوق نفسه مرتين، تراجع السجل ولا تضع
+        الكتب على الرفوف مرة أخرى.
+
+        هذا العرض يفعل الشيء نفسه تمامًا. كل ملف zip من GDELT يُكتب في الجدول `meta.ingest_log` مع
+        حالة (`loaded`، `corrupt`، `empty`، `schema_drift`). والملف الذي حالته `loaded` مسبقًا يُتخطّى.
+      links:
+        - {title: "GDELT: موجزات البيانات وصيغها", url: "https://www.gdeltproject.org/data.html", kind: docs}
+        - {title: "ويكيبيديا: عدم التأثر بالتكرار (Idempotence)", url: "https://en.wikipedia.org/wiki/Idempotence", kind: article}
+    intermediate:
+      body: |
+        قاعدتان تجعلان الاستيعاب (ingestion) آمنًا:
+
+        - **تزايدي (incremental)**: تُقرأ فقط الملفات التي لم تُرَ من قبل (السجل يذكر ما أُنجز).
+        - **لا يتغير ناتجه بالتكرار (idempotent)**: التشغيل مرتين يعطي النتيجة نفسها التي يعطيها التشغيل مرة واحدة. الدالة `ingest_file` في
+          `src/pulse/pipelines/ingest.py` تقرأ السجل أولًا وتُرجع `skipped`؛ وإعادة التحميل القسرية تحذف أولًا
+          صفوف ذلك الملف (`WHERE _source_file = ?`)، فتستبدلها بدلًا من إلحاقها.
+
+        الملف التالف لا يوقف البناء أبدًا: يحصل على صف واحد في السجل مع السبب، ويُحمَّل الباقي.
+      links:
+        - {title: "Stripe API: الطلبات التي لا تتأثر بالتكرار (الفكرة نفسها في المدفوعات)", url: "https://docs.stripe.com/api/idempotent_requests", kind: docs}
+        - {title: "توثيق DuckDB", url: "https://duckdb.org/docs/", kind: docs}
+    advanced:
+      body: |
+        على نطاق واسع يصبح السجل **نقطة تحقق (checkpoint)** (Auto Loader، وإزاحات المستهلك في Kafka)، ويواجه الاستيعاب
+        حالات أصعب: ملفات تصل متأخرة أو بغير ترتيب، وعمليات رفع جزئية، ومصادر تعيد إرسال صفوف
+        متغيرة. وفي قواعد البيانات الحل المعتاد هو **التقاط تغييرات البيانات (change data capture)** (CDC): اقرأ سجل التغييرات، لا الجدول.
+
+        التحميل مرة واحدة بالضبط (exactly-once) خاصية للسلسلة كلها، لا لخطوة واحدة: مصدر آمن لإعادة التشغيل، ووجهة
+        لا تتأثر بالتكرار، وسجل لما أُنجز. احتفظ باسم الملف الخام في كل صف (`_source_file`) ليبقى تتبع النَّسب
+        وإعادة التحميل الموجّهة ممكنين.
+      links:
+        - {title: "Databricks: Auto Loader", url: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/", kind: docs}
+        - {title: "ويكيبيديا: التقاط تغييرات البيانات (Change data capture)", url: "https://en.wikipedia.org/wiki/Change_data_capture", kind: article}
+    see_also:
+      - {page: academy_contracts, section: checks}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_foundations, section: batch_streaming}
+
+  medallion:
+    title: معمارية الميدالية (برونزي، فضي، ذهبي)
+    summary: بيانات خام ونظيفة وجاهزة للأعمال في ثلاث طبقات، لكل منها وظيفة واحدة يمكنك اختبارها.
+    beginner:
+      body: |
+        فكّر في مطبخ مطعم. **البرونزي** هو غرفة الاستلام: الخضروات تمامًا كما أرسلها المزارع.
+        **الفضي** هو منضدة التحضير: مغسولة ومقشّرة ومقطّعة. **الذهبي** هو الطبق الذي يصل إلى الضيف.
+
+        إذا كان مذاق الطبق خاطئًا، يرجع الطاهي محطة محطة. والبيانات تعمل بالطريقة نفسها: عندما يبدو
+        رقم في مركز الأخبار غريبًا، تفحص الذهبي، ثم الفضي، ثم النسخة الخام في البرونزي.
+      links:
+        - {title: "مسرد Databricks: معمارية الميدالية (Medallion architecture)", url: "https://www.databricks.com/glossary/medallion-architecture", kind: article}
+    intermediate:
+      body: |
+        - **البرونزي** (`bronze.events`، `bronze.gkg`): نسخة مطابقة، كل عمود نصًا (`VARCHAR`)، مع `_source_file`.
+        - **الفضي** (`silver.events`، `silver.articles`، `silver.article_themes`): أنواع عبر `TRY_CAST`، والنص
+          الفارغ يصبح NULL، وحذف المكرر، وفكّ أعمدة القوائم. جدول واحد لكل كيان من كيانات الأعمال.
+        - **الذهبي** (`gold.fct_*`، `gold.dim_*`، `gold.bridge_*`): المخطط النجمي (star schema). التطبيق والوكلاء يقرؤون الذهبي فقط.
+
+        لماذا النص الخام في البرونزي؟ **المخطط عند القراءة (schema on read)**: قيمة غريبة مثل `'12a'` لا توقف التحميل أبدًا.
+        والفضي يطبّق **المخطط عند الكتابة (schema on write)**: الدالة `TRY_CAST` تحوّل القيمة السيئة إلى NULL، وعقود البيانات تعدّ قيم NULL هذه.
+      links:
+        - {title: "توثيق Databricks: ما معمارية الميدالية في بيت البحيرة (lakehouse)؟", url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs}
+        - {title: "Microsoft Learn: معمارية الميدالية على Azure Databricks", url: "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion", kind: docs}
+    advanced:
+      body: |
+        الطبقات عُرف متّبع لا قانون. موازنات تستحق النقاش:
+
+        - **التخزين مقابل الأمان**: البرونزي يضاعف التخزين، لكنه يحوّل خطأً في الفضي إلى إعادة بناء بدلًا من إعادة تنزيل.
+        - **إعادة البناء الكامل مقابل التزايدي**: هذا العرض يعيد بناء الفضي والذهبي في كل تشغيل (بيانات صغيرة، وهو أبسط
+          خيار صحيح). على نطاق واسع تعالج الأقسام (partitions) الجديدة فقط، ويجب أن تتعامل مع البيانات المتأخرة والحذف.
+        - **أين تعيش القواعد**: التنظيف في الفضي، والمعنى التجاري في الذهبي. خلطهما يجعل كل تغيير محفوفًا بالمخاطر.
+
+        بعض الفرق تضيف طبقة "بلاتينية"، أو تسمي الطبقات raw / staging / marts (dbt). الفكرة واحدة.
+      links:
+        - {title: "dbt: كيف نهيكل مشاريع dbt", url: "https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview", kind: docs}
+        - {title: "Delta Lake", url: "https://delta.io/", kind: docs}
+    see_also:
+      - {page: academy_contracts, section: contract_anatomy}
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_foundations, section: modelling}
+
+  modelling:
+    title: "النمذجة: الحقائق والأبعاد وجداول الربط والحُبَيبية"
+    summary: شكّل الطبقة الذهبية لتجيب عن الأسئلة، واكتب الحُبَيبية قبل أن تكتب الجدول.
+    beginner:
+      body: |
+        إيصال الشراء من المتجر **حقيقة (fact)**: شيء حدث، ومعه أرقام (السعر، الكمية). وقائمة المنتجات
+        وقائمة المتاجر **أبعاد (dimensions)**: الكلمات التي تستخدمها لتقسيم الحقائق ("المبيعات لكل متجر").
+
+        في هذا العرض، الجدول `gold.fct_articles` فيه صف واحد لكل مقال إخباري (حقيقة). أما `gold.dim_country` و
+        `gold.dim_domain` فهما بُعدان: تعدّ المقالات لكل دولة أو لكل فئة.
+      links:
+        - {title: "ويكيبيديا: المخطط النجمي (Star schema)", url: "https://en.wikipedia.org/wiki/Star_schema", kind: article}
+    intermediate:
+      body: |
+        **الحُبَيبية (grain)** هي جملة "صف واحد لكل ...". أمثلة من الطبقة الذهبية:
+
+        - `fct_articles`: صف واحد لكل مقال.
+        - `fct_events_daily`: صف واحد لكل يوم x دولة x جذر CAMEO x فئة رباعية (quad class).
+        - `bridge_article_domain`: صف واحد لكل مقال x نطاق.
+
+        قد يغطي المقال السياسة **و** الاقتصاد (علاقة متعدد إلى متعدد). جدول **الربط (bridge)** يحمل صفًا واحدًا لكل زوج، فيحتفظ
+        جدول الحقائق بحُبَيبيته. ويخزّن `fct_events_daily` حقائق **قابلة للجمع (additive)** (`tone_sum`، `events`)، ومتوسط
+        النبرة يُحسب وقت الاستعلام: `SUM(tone_sum) / SUM(events)`.
+      links:
+        - {title: "Kimball Group: تقنيات النمذجة البُعدية", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: docs}
+        - {title: "The Data Warehouse Toolkit (Kimball & Ross)", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/", kind: book}
+    advanced:
+      body: |
+        - **العدّ المزدوج** هو الخطأ الكلاسيكي: اربط جدول حقائق بجدول ربط واجمع، فيُعدّ المقال الذي ينتمي إلى نطاقين
+          مرتين. استخدم `DISTINCT article_id` في العدّ؛ والمقياس `article_count` في `3-semantics/ontology.yaml` يفعل ذلك.
+        - **متوسطات المتوسطات** خاطئة؛ النسب تُحسب من أجزاء قابلة للجمع في اللحظة الأخيرة.
+        - **الأعضاء غير المعروفين**: `dim_country` يضيف أي رمز دولة يظهر في البيانات، فلا تشير أي حقيقة إلى لا شيء.
+        - **تاريخ الأبعاد** (الأبعاد بطيئة التغير، slowly changing dimensions) يهم عندما يتغير اسم أو منطقة مع الزمن.
+        - الجداول العريضة غير المطبَّعة أسرع لأدوات BI؛ والمخططات النجمية أسهل في الحفاظ على صحتها. كثير من الفرق تبني
+          المخطط النجمي وتنشر طرق عرض عريضة (هنا: metric views، انظر صفحة الأنطولوجيا).
+      links:
+        - {title: "ويكيبيديا: البُعد بطيء التغير (Slowly changing dimension)", url: "https://en.wikipedia.org/wiki/Slowly_changing_dimension", kind: article}
+        - {title: "Databricks: طرق عرض المقاييس في Unity Catalog (metric views)", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_contracts, section: checks}
+
+  batch_streaming:
+    title: المعالجة الدفعية مقابل التدفقية
+    summary: حمّل الملفات من حين لآخر، أو حمّل كل ملف فور وصوله. حداثة البيانات هي التي تقرر.
+    beginner:
+      body: |
+        يستطيع مكتب البريد أن يفرغ صندوق الرسائل **مرة في اليوم** (دفعي، batch) أو أن يضع شخصًا بجانبه
+        يحمل كل رسالة **فور سقوطها** (تدفقي، streaming). كلاهما يوصل كل رسالة؛ والثاني أسرع
+        وأعلى تكلفة.
+
+        ينشر GDELT ملفًا جديدًا كل 15 دقيقة. على الحاسوب المحمول يحمّلها هذا العرض دفعةً واحدة عندما تضغط
+        "Get latest news" أو تشغّل `python run.py build`.
+      links:
+        - {title: "ويكيبيديا: المعالجة التدفقية (Stream processing)", url: "https://en.wikipedia.org/wiki/Stream_processing", kind: article}
+    intermediate:
+      body: |
+        - **دفعي (مسار DuckDB)**: `src/pulse/pipelines/ingest.py` + السجل `meta.ingest_log`. أنت من يبدأ التشغيل.
+        - **تدفقي (مسار Databricks)**: `CREATE OR REFRESH STREAMING TABLE ... FROM STREAM read_files(...)`
+          في `7-platforms/databricks/pipeline/01_bronze.sql`. يحتفظ Auto Loader بنقطة تحقق، فيُقرأ كل ملف مرة واحدة.
+
+        لاحظ أن خط معالجة Databricks مضبوط على `continuous: false`: الجدول التدفقي يمكن أن يعمل أيضًا
+        دفعةً تُشغَّل عند الطلب. "التدفقي" يصف طريقة قراءة البيانات (تزايديًا)، لا عدد مرات التشغيل فقط.
+      links:
+        - {title: "Tyler Akidau: العالم ما بعد الدفعي، Streaming 101 (O'Reilly)", url: "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/", kind: article}
+        - {title: "Apache Spark: دليل Structured Streaming", url: "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html", kind: docs}
+    advanced:
+      body: |
+        التدفقات الحقيقية تجلب **وقت الحدث مقابل وقت المعالجة (event time vs processing time)**، و**العلامات المائية (watermarks)**
+        (كم ننتظر البيانات المتأخرة)، والحالة (state)، ووجهات تكتب مرة واحدة بالضبط. ومعماريات مثل Lambda (دفعي + طبقة سرعة)
+        و Kappa (تدفق واحد لكل شيء) تقايض البساطة بحداثة البيانات.
+
+        قاعدة عملية: اسأل كم يجب أن تكون الإجابة حديثة، وكم تكلّف الإجابة المتأخرة. مركز أخبار يتحدّث
+        كل 15 دقيقة تكفيه الدفعات الصغيرة (micro-batches)؛ أما كشف الاحتيال فلا.
+      links:
+        - {title: "Apache Kafka: مقدمة", url: "https://kafka.apache.org/intro", kind: docs}
+        - {title: "ويكيبيديا: معمارية Lambda", url: "https://en.wikipedia.org/wiki/Lambda_architecture", kind: article}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_specs, section: nfr}
+
+  quality:
+    title: جودة البيانات وعقود البيانات
+    summary: كل طبقة تُفحص بعد كل بناء، بفحوص مولَّدة من ملف YAML واحد لكل جدول.
+    beginner:
+      body: |
+        يفحص المصنع منتجاته قبل أن تغادر: المقاس صحيح، لا شقوق، الملصق موجود. والبيانات تحتاج إلى الفحوص
+        نفسها: هل المعرّف موجود، هل التاريخ حقيقي، هل توجد صفوف أصلًا؟
+
+        في هذا العرض يشغّل كل بناء نحو مئة فحص ويكتب النتائج في `meta.dq_results`.
+        صفحة موثوقية البيانات تعرضها، ووكيل عمليات خط المعالجة يقرؤها ليجد الملفات التالفة.
+      links:
+        - {title: "ويكيبيديا: جودة البيانات (Data quality)", url: "https://en.wikipedia.org/wiki/Data_quality", kind: article}
+    intermediate:
+      body: |
+        **عقد البيانات (data contract)** (`2-contracts/silver.events.yaml`، ...) يَعِد بأعمدة الجدول وقواعده. والفحوص
+        **تُولَّد** منه عبر `src/pulse/contracts/quality.py`، فلا يمكن أن يبتعد الوعد عن الاختبار.
+
+        ستة أمور يفحصها الناس عادة: **الاكتمال**، و**التفرّد**، و**الصلاحية**، و**الاتساق**،
+        و**التوقيت** و**الحجم** (انظر الجدول أدناه). لكل فحص درجة خطورة: `error` أو `warn`.
+      links:
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
+        - {title: "Great Expectations", url: "https://greatexpectations.io/", kind: tool}
+    advanced:
+      body: |
+        مكان الفرض مهم. على Databricks تعمل القواعد نفسها أيضًا **داخل** خط المعالجة على شكل توقعات (expectations)
+        (`ON VIOLATION FAIL UPDATE` يوقف، و `DROP ROW` يرشّح، وعدم تحديد إجراء يكتفي بالعدّ). الفحوص اللاحقة
+        تلتقط الانحراف عبر الجداول (الذهبي يتطابق مع الفضي)؛ والفحوص داخل خط المعالجة توقف الصفوف السيئة مبكرًا.
+
+        قرّر لكل قاعدة: أوقف التشغيل، أو اعزل الصف، أو حذّر وأطلق تنبيهًا. إيقاف كل شيء يجعل
+        خط المعالجة هشًّا؛ والتحذير من كل شيء يجعل الناس يتوقفون عن قراءة التحذيرات.
+      links:
+        - {title: "Databricks: إدارة جودة البيانات بتوقعات خط المعالجة", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+        - {title: "Soda: فحوص جودة البيانات", url: "https://www.soda.io/", kind: tool}
+    see_also:
+      - {page: academy_contracts, section: what_is_contract}
+      - {page: academy_contracts, section: engines}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+  orchestration:
+    title: التنسيق (Orchestration)
+    summary: شغّل الخطوات بالترتيب الصحيح، وتوقف عند الفشل، واجعل إعادة التشغيل آمنة دائمًا.
+    beginner:
+      body: |
+        تقول الوصفة: اغلِ الماء، ثم أضف المعكرونة، ثم الصلصة. نفّذها بترتيب خاطئ فيفشل العشاء.
+        **المنسّق (orchestrator)** هو الطاهي الذي يتبع الوصفة كل مرة، ويتوقف إذا لم يغلِ الماء أبدًا.
+
+        في هذا العرض الوصفة دالة واحدة، `build()`، يبدؤها `python run.py build`. وعلى Databricks هي
+        **Lakeflow Job** بمهمة واحدة لكل خطوة.
+      links:
+        - {title: "ويكيبيديا: الرسم البياني الموجّه غير الدوري (Directed acyclic graph)", url: "https://en.wikipedia.org/wiki/Directed_acyclic_graph", kind: article}
+    intermediate:
+      body: |
+        يشغّل `src/pulse/pipelines/build.py`: `ingest.setup` ← `load_reference` (من `3-semantics/`) ←
+        `load_history` ← `ingest_folder` ← `transform` (ملفات SQL بترتيب أسمائها، ثم التوقع) ←
+        `run_checks` ← `save_results`.
+
+        والملف `7-platforms/databricks/resources/job.yml` فيه الترتيب نفسه على شكل مهام: `setup` ← `stage_files` ←
+        `pipeline` ← `quality` ← `semantic_layer` ← `agents`، ولكل منها `depends_on`.
+      links:
+        - {title: "Databricks: Lakeflow Jobs", url: "https://docs.databricks.com/aws/en/jobs/", kind: docs}
+        - {title: "توثيق Apache Airflow", url: "https://airflow.apache.org/docs/", kind: docs}
+    advanced:
+      body: |
+        تضيف أدوات التنسيق الجداول الزمنية وإعادة المحاولة وإعادة الملء والتنبيهات وتتبع النَّسب. ورسم المهام البياني (DAG) لا تكون
+        إعادة محاولته آمنة إلا عندما تكون كل مهمة **لا يتغير ناتجها بالتكرار (idempotent)**: لهذا يهم السجل و `CREATE OR REPLACE` أكثر من
+        الأداة التي تختارها.
+
+        خطوط المعالجة التصريحية (declarative) (Lakeflow، dbt) تذهب خطوة أبعد: تصرّح بالجداول واعتمادياتها،
+        والمحرك يستنتج الترتيب. وأدوات التنسيق القائمة على الأصول (Dagster) تفكر بالجداول لا بالمهام.
+      links:
+        - {title: "توثيق Dagster", url: "https://docs.dagster.io/", kind: docs}
+        - {title: "توثيق dbt", url: "https://docs.getdbt.com/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: workflow_vs_agent}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_foundations, section: platforms}
+
+  platforms:
+    title: التصميم نفسه على DuckDB و Databricks
+    summary: مسار على الحاسوب المحمول ومسار على بيت البحيرة؛ الأفكار ثابتة والأدوات تتغير.
+    beginner:
+      body: |
+        يمكنك أن تتعلم الطبخ في مطبخ البيت ثم تعمل لاحقًا في مطعم. الوصفات واحدة؛ والموقد
+        أكبر.
+
+        يعمل هذا العرض على **DuckDB** (قاعدة بيانات في ملف واحد على حاسوبك، مجانية، تُبنى في ثوانٍ) وعلى
+        **Databricks** (بيت بحيرة سحابي، lakehouse). الطبقات نفسها، وعقود البيانات نفسها، وأعداد الصفوف نفسها.
+      links:
+        - {title: "DuckDB: لماذا DuckDB", url: "https://duckdb.org/why_duckdb", kind: docs}
+        - {title: "Databricks: هندسة البيانات", url: "https://www.databricks.com/product/data-engineering", kind: article}
+    intermediate:
+      body: |
+        الجدول أدناه يربط كل فكرة بملفها في المسارين. شيفرة SQL تكاد تكون واحدة: يستخدم DuckDB
+        `CREATE OR REPLACE TABLE`، ويستخدم Databricks الجداول التدفقية و**طرق العرض المجسَّدة (materialized views)** في خط معالجة
+        Lakeflow، مع التوقعات (expectations) للجودة. يحفظ Unity Catalog الجداول، ويحفظ الـ volume الملفات.
+      links:
+        - {title: "Unity Catalog (مفتوح المصدر)", url: "https://www.unitycatalog.io/", kind: docs}
+        - {title: "توثيق DuckDB: مقدمة في SQL", url: "https://duckdb.org/docs/sql/introduction", kind: docs}
+    advanced:
+      body: |
+        تأتي قابلية النقل من إبقاء المنطق في **SQL و YAML بسيطين**، وإبقاء شيفرة الربط بالمنصة رقيقة
+        (`7-platforms/`)، واختبار المسارين على عقود البيانات نفسها. شُغّلت مهمة Databricks على Free
+        Edition (serverless): نجح 101 من 101 فحص، وأعداد الصفوف مساوية لـ DuckDB.
+
+        ما لا ينتقل مجانًا: دلالات المعالجة التدفقية، والصلاحيات (منح Unity Catalog)، وضوابط التكلفة،
+        والتزامن. لدى DuckDB كاتب واحد؛ أما بيت البحيرة فيخدم فرقًا كثيرة في الوقت نفسه.
+      links:
+        - {title: "Databricks: Declarative Automation Bundles", url: "https://docs.databricks.com/aws/en/dev-tools/bundles/", kind: docs}
+        - {title: "DuckDB على GitHub", url: "https://github.com/duckdb/duckdb", kind: repo}
+    see_also:
+      - {page: academy_contracts, section: engines}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_agents, section: agents_in_demo}
+
+  history_forecast:
+    title: السجل التاريخي والاتجاهات والتوقع
+    summary: "جديد في هذا الإصدار: ستة أشهر من التجميعات اليومية، وحصص بدلًا من الأعداد، وتوقع Holt قابل للشرح."
+    beginner:
+      body: |
+        تحتفظ محطة الأرصاد بيومية لدرجات الحرارة. من هذه اليومية ترى الاتجاهات ("أدفأ من
+        الشهر الماضي") وتضع تخمينًا حذرًا للأسبوع القادم.
+
+        يحتفظ هذا العرض بيومية للأخبار: كم من تغطية كل يوم ذهب إلى الاقتصاد والصحة
+        والنزاعات... صفحة الاتجاهات ترسم اليومية؛ وصفحة النظرة المستقبلية تضع التخمين الحذر.
+      links:
+        - {title: "Forecasting: Principles and Practice (Hyndman & Athanasopoulos، مجاني على الإنترنت)", url: "https://otexts.com/fpp3/", kind: book}
+    intermediate:
+      body: |
+        1. **سجل تاريخي مُصغَّر**: الأمر `python run.py history` (للمشرفين فقط) يمرّر خانة GDELT واحدة لكل يوم عبر
+           خط المعالجة نفسه ويحتفظ بالأعداد اليومية فقط، نحو 1 MB من CSV بدلًا من 500 MB من الملفات الخام.
+        2. **جداول التجميع اليومي**: `gold.fct_topic_daily` (يوم x نطاق x فئة فرعية) و `gold.fct_country_daily`
+           تجمع السجل التاريخي والبيانات الحية (`4-pipelines/duckdb/40_trends.sql`). البيانات الحية تغلب في الأيام التي فيها الاثنان.
+        3. **حصص لا أعداد**: العينة فيها 4 خانات في اليوم، والسجل التاريخي فيه خانة واحدة، فعبارة "12% من الأخبار" تقارن الأيام بعدل.
+        4. **التوقع**: `src/pulse/pipelines/forecast.py` يحوّل الحصص اليومية إلى أسبوعية ويكتب
+           `gold.fct_topic_forecast` و `gold.topic_outlook`.
+      links:
+        - {title: "FPP3: طريقتا Holt للاتجاه الخطي والاتجاه المخمَّد", url: "https://otexts.com/fpp3/holt.html", kind: book}
+        - {title: "ويكيبيديا: التمهيد الأسي (Exponential smoothing)", url: "https://en.wikipedia.org/wiki/Exponential_smoothing", kind: article}
+    advanced:
+      body: |
+        طريقة Holt للاتجاه المخمَّد (damped trend) تحتفظ بـ **مستوى (level)** مُمهَّد (ALPHA = 0.5)، و**ميل (slope)** مُمهَّد (BETA = 0.2)
+        يخفت كل أسبوع (PHI = 0.9، فلا ينمو أي موضوع إلى الأبد)، ونطاق ثقة قدره ±1.96 x الخطأ المعتاد لأسبوع واحد
+        يتسع مع الأفق الزمني. نحو اثني عشر سطرًا، بلا مكتبة، فيمكن شرح كل رقم.
+
+        حدود يجب ذكرها بصراحة: إنه يتوقع **اهتمام الأخبار** لا الأحداث؛ والبيانات المأخوذة بالعيّنة تضيف ضجيجًا؛ وتغيير قاعدة
+        في `domains.yaml` يتطلب إعادة بناء السجل التاريخي. النماذج الأقوى (ETS مع الموسمية، Prophet،
+        `ai_forecast` على Databricks) تستحق العناء فقط عندما تستطيع أن تقيس أنها تتفوق على هذا الأساس المرجعي.
+      links:
+        - {title: "statsmodels: التمهيد الأسي Holt-Winters", url: "https://www.statsmodels.org/stable/generated/statsmodels.tsa.holtwinters.ExponentialSmoothing.html", kind: docs}
+        - {title: "Prophet (Meta): مكتبة للتوقع", url: "https://github.com/facebook/prophet", kind: repo}
+    see_also:
+      - {page: academy_ontology, section: metrics}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_foundations, section: modelling}
+
+# ----------------------------------------------------------------------------- المخططات (learning.diagram)
+diagrams:
+  pipeline:
+    title: خط المعالجة كله في صورة واحدة
+    height: 300
+    code: |
+      flowchart LR
+        SRC["ملفات GDELT، كل 15 دقيقة"] --> ING["الاستيعاب + السجل"]
+        ING --> BR["البرونزي - نص خام"] --> SI["الفضي - أنواع وتنظيف"] --> GO["الذهبي - مخطط نجمي"]
+        GO --> TR["اتجاهات يومية + توقع"] --> APP["مركز الأخبار + الوكلاء"]
+        GO --> APP
+        QC{{"عقود البيانات"}} -.-> BR
+        QC -.-> SI
+        QC -.-> GO
+        ORC["المنسّق"] -.-> ING
+    caption: "تتبّع ملف GDELT من اليسار إلى اليمين. الخطوط المنقطة: ما يفحص التدفق أو يبدؤه."
+    links:
+      - {label: الاستيعاب, section: sources_ingestion}
+      - {label: "برونزي · فضي · ذهبي", section: medallion}
+      - {label: المخطط النجمي, section: modelling}
+      - {label: "الاتجاهات + التوقع", section: history_forecast}
+      - {label: عقود البيانات, section: quality}
+      - {label: المنسّق, section: orchestration}
+      - {label: وكلاء مركز الأخبار, page: academy_agents, section: agents_in_demo}
+      - {label: مصطلحات الأعمال, page: academy_ontology, section: semantic_layer}
+  ingest_states:
+    title: حياة ملف واحد في السجل
+    height: 340
+    code: |
+      stateDiagram-v2
+        direction LR
+        [*] --> read_rows: ملف zip جديد
+        read_rows --> loaded: الصفوف سليمة
+        read_rows --> corrupt: تعذّر فتح ملف zip
+        read_rows --> empty: لا توجد صفوف
+        read_rows --> schema_drift: عدد أعمدة خاطئ
+        loaded --> skipped: بناء مرة أخرى
+        corrupt --> loaded: إعادة استيعاب بموافقة إنسان
+        empty --> loaded: إعادة استيعاب
+        schema_drift --> loaded: إعادة استيعاب
+    caption: "الحالة `skipped` لا تُخزَّن: إنها ما تُرجعه `ingest_file` عندما يقول السجل مسبقًا `loaded`."
+    links:
+      - {label: عقد السجل, page: academy_contracts, section: contract_anatomy}
+      - {label: الموافقة البشرية, page: academy_agents, section: tools_and_risk}
+      - {label: فحوص الجودة, section: quality}
+  layers:
+    title: أي جدول يعيش في أي طبقة
+    height: 360
+    code: |
+      flowchart LR
+        subgraph B["البرونزي - نسخة خام مطابقة"]
+          be[bronze.events]
+          bg[bronze.gkg]
+        end
+        subgraph S["الفضي - أنواع، جدول لكل كيان"]
+          se[silver.events]
+          sa[silver.articles]
+          st[silver.article_themes]
+          sc[silver.article_countries]
+        end
+        subgraph G["الذهبي - حقائق وأبعاد وجداول ربط"]
+          fe[gold.fct_events_daily]
+          fa[gold.fct_articles]
+          bd[gold.bridge_article_domain]
+          ft[gold.fct_topic_daily]
+        end
+        be --> se --> fe
+        bg --> sa --> fa
+        bg --> st --> bd
+        bg --> sc
+        fa --> ft
+    caption: "الأسهم خطوات SQL في 4-pipelines/duckdb/ (20_silver.sql، 30_gold.sql، 40_trends.sql)."
+    links:
+      - {label: الحقائق وجداول الربط, section: modelling}
+      - {label: جداول الاتجاهات, section: history_forecast}
+      - {label: الأنطولوجيا في هذا العرض, page: academy_ontology, section: ontology_in_demo}
+  orchestration:
+    title: ترتيب تشغيل واحد، ومنسّقان
+    height: 380
+    code: |
+      flowchart TB
+        subgraph L["الحاسوب المحمول - build() في run.py"]
+          l1[ingest.setup] --> l2[load_reference] --> l3[load_history] --> l4[ingest_folder] --> l5[transform] --> l6[run_checks]
+        end
+        subgraph D["Databricks - Lakeflow Job"]
+          d1[setup] --> d2[stage_files] --> d3[pipeline] --> d4[quality] --> d5[semantic_layer] --> d6[agents]
+        end
+    caption: "الفكرة نفسها في الجانبين: البيانات المرجعية أولًا، ثم الملفات، ثم SQL، ثم الفحوص."
+    links:
+      - {label: DuckDB مقابل Databricks, section: platforms}
+      - {label: "سير عمل أم وكيل؟", page: academy_agents, section: workflow_vs_agent}
+      - {label: الفحوص, page: academy_contracts, section: checks}
+  forecast:
+    title: من الأعداد اليومية إلى التوقع
+    height: 300
+    code: |
+      flowchart LR
+        H["ملف CSV تاريخي، خانة واحدة يوميًا"] --> TD[gold.fct_topic_daily]
+        LV["عينة حية، 4 خانات يوميًا"] --> TD
+        TD --> WK["حصص أسبوعية"] --> HO["Holt باتجاه مخمَّد"]
+        HO --> FC[gold.fct_topic_forecast]
+        HO --> OL[gold.topic_outlook]
+        OL --> PG["صفحة النظرة المستقبلية"]
+        TD --> TP["صفحة الاتجاهات"]
+    caption: "الحصص تزيل أثر أخذ العيّنات؛ والتوقع شيفرة Python بسيطة تقرؤها في شاشة واحدة."
+    links:
+      - {label: المقاييس والحصص, page: academy_ontology, section: metrics}
+      - {label: الحقائق والحُبَيبية, section: modelling}
+
+# ----------------------------------------------------------------------------- جداول توضيحية (learning.table)
+tables:
+  layers:
+    title: الطبقات الثلاث في لمحة
+    columns: [الطبقة, وظيفتها الوحيدة, جدول مثال, من يقرؤها]
+    rows:
+      - [البرونزي, "الاحتفاظ بنسخة خام مطابقة، كلها نص", bronze.gkg, خط المعالجة فقط]
+      - [الفضي, "أنواع، بلا تكرار، قيم نظيفة", silver.articles, خط المعالجة والفحوص]
+      - [الذهبي, "حقائق، أبعاد، اتجاهات يومية", gold.fct_articles, "التطبيق، الوكلاء، لوحات المعلومات"]
+    caption: لكل طبقة وظيفة واحدة، فيمكن اختبار كل طبقة وحدها.
+  grain:
+    title: حُبَيبية كل جدول ذهبي
+    columns: [الجدول, النوع, صف واحد لكل]
+    rows:
+      - [gold.fct_articles, حقيقة, مقال]
+      - [gold.fct_events_daily, حقيقة, يوم x دولة x جذر CAMEO x فئة رباعية]
+      - [gold.fct_event_sources, حقيقة, حدث مع رابط مصدره]
+      - [gold.fct_topic_daily, حقيقة (تجميع يومي), يوم x نطاق x فئة فرعية]
+      - [gold.dim_country, بُعد, دولة (رمز FIPS)]
+      - [gold.dim_domain, بُعد, نطاق]
+      - [gold.bridge_article_domain, جدول ربط, مقال x نطاق]
+      - [gold.bridge_article_country, جدول ربط, مقال x دولة]
+    caption: "إذا لم تستطع إكمال جملة \"صف واحد لكل ...\"، فالجدول غير جاهز للبناء."
+  batch_stream:
+    title: دفعي أم تدفقي؟
+    columns: ["", دفعي (مسار DuckDB), تدفقي (Databricks Auto Loader)]
+    rows:
+      - [متى يعمل, عندما تبدؤه أنت (python run.py build), عند مُشغِّل أو باستمرار]
+      - [قراءة كل ملف مرة واحدة, السجل meta.ingest_log, نقطة تحقق Auto Loader]
+      - [أين في هذا المستودع, src/pulse/pipelines/ingest.py, 7-platforms/databricks/pipeline/01_bronze.sql]
+      - [مناسب لـ, "حاسوب محمول، عينة صغيرة، التعليم", بيت بحيرة تصله ملفات جديدة طوال اليوم]
+  quality_dims:
+    title: ستة أبعاد للجودة، مع فحص من هذا العرض
+    columns: [البُعد, السؤال, مثال في هذا العرض]
+    rows:
+      - [الاكتمال, "هل القيمة المطلوبة موجودة؟", global_event_id ليس NULL أبدًا]
+      - [التفرّد, "هل كل مفتاح موجود مرة واحدة؟", صف واحد لكل article_id في silver.articles]
+      - [الصلاحية, "هل القيمة مسموح بها؟", quad_class بين 1 و 4]
+      - [الاتساق, "هل تتفق الطبقات؟", أعداد المقالات في الذهبي تتطابق مع الفضي]
+      - [التوقيت, "هل التاريخ معقول؟", لا تاريخ نشر في المستقبل]
+      - [الحجم, "هل وصلت البيانات؟", "كل جدول فيه صفوف؛ لا فيضان من التكرار"]
+  platforms:
+    title: تصميم واحد، ومنصتان
+    columns: [الفكرة, DuckDB (الحاسوب المحمول), Databricks (Lakeflow)]
+    rows:
+      - [التخزين, "ملف واحد: data/warehouse/gdelt.duckdb", جداول Delta في Unity Catalog]
+      - [الاستيعاب + السجل, ingest.py + meta.ingest_log, دفتر 10_stage_files + Auto Loader]
+      - [برونزي · فضي · ذهبي, 4-pipelines/duckdb/*.sql, "7-platforms/databricks/pipeline/*.sql (جداول تدفقية، طرق عرض مجسَّدة)"]
+      - [الجودة, quality.py -> meta.dq_results, توقعات + دفتر 20_quality]
+      - [التنسيق, python run.py build, Lakeflow Job (resources/job.yml)]
+      - [الاتجاهات + التوقع, 40_trends.sql + forecast.py, لم يُنقل بعد في هذا الإصدار]
+
+# ----------------------------------------------------------------------------- الاختبار القصير (academy.quiz)
+quiz:
+  - question: لماذا تحتفظ الطبقة البرونزية بكل أعمدة GDELT نصًا (VARCHAR)؟
+    options:
+      - النص يشغل مساحة على القرص أقل من الأرقام
+      - حتى لا توقف قيمةٌ غريبة التحميلَ أبدًا؛ فالفضي يحدد نوعها عبر TRY_CAST وعقود البيانات تعدّ قيم NULL
+      - لا يستطيع DuckDB تخزين الأرقام في الجداول البرونزية
+    answer: 1
+    section: medallion
+    explain: البرونزي هو النسخة الخام المطابقة. إذا كان في قاعدة من قواعد الفضي خطأ، تصلح شيفرة SQL وتعيد البناء من البرونزي دون تنزيل جديد.
+  - question: "شغّلت `python run.py build` مرتين. ماذا يحدث للملفات التي يذكرها السجل meta.ingest_log مسبقًا بالحالة `loaded`؟"
+    options:
+      - تُحمَّل مرة أخرى وتُلحق صفوفها
+      - يُحذف المستودع ويُبنى من الصفر
+      - تُتخطّى، فيبقى كل عدد صفوف كما هو
+    answer: 2
+    section: sources_ingestion
+    explain: تقرأ ingest_file السجل أولًا وتُرجع "skipped". هذا هو عدم التأثر بالتكرار (idempotency)، وهو ما يجعل إعادة التشغيل آمنة دائمًا.
+  - question: لماذا يخزّن gold.fct_events_daily القيمتين tone_sum و events بدلًا من متوسط النبرة؟
+    options:
+      - المجاميع تُجمَّع بشكل صحيح إلى أي مستوى (أسبوع، منطقة)؛ أما متوسط المتوسطات فخاطئ
+      - لا توجد في DuckDB دالة AVG
+      - لتوفير التخزين
+    answer: 0
+    section: modelling
+    explain: هذه حقائق قابلة للجمع. المتوسط يُحسب وقت الاستعلام على أنه SUM(tone_sum) / NULLIF(SUM(events), 0).
+  - question: مقال يغطي السياسة والاقتصاد. كيف يُبقي النموذج fct_articles عند صف واحد لكل مقال؟
+    options:
+      - عمود قائمة في fct_articles
+      - صفان في fct_articles، صف لكل نطاق
+      - جدول ربط، bridge_article_domain، فيه صف واحد لكل مقال x نطاق
+    answer: 2
+    section: modelling
+    explain: جدول الربط يعالج علاقة متعدد إلى متعدد ويحافظ على حُبَيبية جدول الحقائق. استخدم DISTINCT article_id في العدّ حتى لا يُعدّ المقال مرتين.
+  - question: لماذا تقارن جداول الاتجاهات (gold.fct_topic_daily) الحصص من مقالات اليوم بدلًا من أعداد المقالات؟
+    options:
+      - الحصص أسرع في الحساب
+      - "GDELT مأخوذ بالعيّنة: العينة فيها 4 خانات في اليوم والسجل التاريخي خانة واحدة، فالحصص وحدها تقارن الأيام بعدل"
+      - التوقع لا يستطيع استخدام الأعداد الصحيحة
+    answer: 1
+    section: history_forecast
+    explain: اليوم الذي فيه ملفات أكثر ليس يومًا أكثر ازدحامًا بالأخبار. القسمة على إجمالي ذلك اليوم تزيل أثر أخذ العيّنات، فتقارن الاتجاهات وتوقع Holt الشيء بمثله.

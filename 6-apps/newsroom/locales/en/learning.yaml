@@ -1,0 +1,11 @@
+# Labels of the levelled lessons (learning.py). Same keys in ../ar and ../de.
+levels:
+  beginner: Beginner
+  intermediate: Intermediate
+  advanced: Advanced
+my_level: My level
+my_level_help: Every section opens at this level first. You can always switch tabs inside a section.
+learn_more: Learn more
+go_deeper: "Go deeper: {level}"
+related: "Connected ideas: follow a link to see how this concept is used elsewhere"
+explore_blocks: "Explore each block:"

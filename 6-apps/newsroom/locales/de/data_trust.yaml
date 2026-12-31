@@ -1,0 +1,62 @@
+# Seite "Vertrauen in die Daten" (views/data_trust.py). Gleiche Schlüssel in ../en/ und ../ar/.
+title: Vertrauen in die Daten
+lesson_tag: Data Contracts
+lesson: >-
+  Jede Tabelle hat einen Data Contract (2-contracts/*.yaml): die Spalten, die sie zusagt, und SQL-Prüfungen, die
+  fehlerhafte Zeilen zählen. bad = 0 heißt bestanden. Sie laufen nach jedem Build, und auch die Agenten lesen die Ergebnisse.
+summary:
+  all_pass: "{n} Prüfungen, alle bestanden"
+  all_pass_meaning: Jede Tabelle hat nach dem letzten Build ihre Zusage eingehalten. Antworten auf Basis der Gold-Tabellen sind vertrauenswürdig.
+  failing: "{bad} von {total} Prüfungen schlagen fehl"
+  failing_meaning: >-
+    {errors} Fehler und {warnings} Warnung(en). Ein Fehler bedeutet: Vertrauen Sie Antworten auf Basis dieser Tabelle
+    erst, wenn er behoben ist. Eine Warnung bedeutet: Ein Mensch sollte nachsehen.
+  how: "Woher wir das wissen: Nach jedem Build zählt jede Prüfung die Zeilen, die eine Regel verletzen. Null fehlerhafte Zeilen = bestanden."
+details: Details
+english_note: "Beschreibungen und Abhilfen der Prüfungen stammen aus den Contract-Dateien und bleiben auf Englisch."
+rebuild: Warehouse neu bauen
+rebuild_help: "Bronze -> Silber -> Gold -> Prüfungen, etwa 10 Sekunden"
+building: Wird gebaut...
+last_rebuild: "Letzter Neubau: {passed}/{total} Prüfungen bestanden."
+kpi:
+  passing: Bestandene Prüfungen
+  errors: Fehler
+  errors_help: Fehler = Antworten auf Basis dieser Tabelle nicht vertrauen
+  warnings: Warnungen
+  warnings_help: Warnung = ein Mensch sollte nachsehen
+go_fix: Öffnen Sie die Seite Chaos-Labor + Ops, damit der pipeline-ops-Agent eine Korrektur vorschlägt.
+severity:
+  error: Fehler
+  warn: Warnung
+bad_rows: "{n} fehlerhafte Zeilen"
+remedy: "Abhilfe: {remedy}"
+result:
+  pass: bestanden
+  fail: fehlgeschlagen
+per_contract: Prüfungen pro Contract
+per_layer: Prüfungen pro Schicht
+axis:
+  checks: Prüfungen
+  result: Ergebnis
+  contract: Contract
+  layer: Schicht
+  passing: Bestanden
+  severity: Schweregrad
+  passed: Bestanden
+  remedy: Abhilfe
+layers_note: Ingestion-Prüfungen schützen Dateien, Bronze schützt Rohzeilen, Silber Typen und Schlüssel, Gold das Sternschema.
+all_checks: "Alle {n} Prüfungen"
+all_layers: Alle Schichten
+all_severities: Alle Schweregrade
+read_contract: Einen Contract lesen (die Zusage hinter den Prüfungen)
+contract_file: Contract-Datei
+lineage:
+  title: "Datenherkunft (Lineage): Bronze -> Silber -> Gold"
+  note: >-
+    Bronze speichert jede Datei genau so, wie sie ankam. Silber ergänzt Typen, entfernt Duplikate und zerlegt Listen.
+    Gold ist ein Sternschema für Fragen. Die Zahlen kommen live aus dem Data Warehouse.
+  rows: "{n} Zeilen"
+sql: Das SQL, das Silber und Gold baut
+ledger:
+  title: Ingest-Protokoll (meta.ingest_log)
+  note: "Eine Zeile pro Datei. Das Protokoll macht Wiederholungen sicher (eine geladene Datei wird übersprungen) und macht aus einer kaputten Datei eine Zeile statt eines Absturzes."

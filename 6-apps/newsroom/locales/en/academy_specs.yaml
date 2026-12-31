@@ -1,0 +1,701 @@
+# Academy page 6: requirements engineering and spec-driven development (views/academy_specs.py).
+# Read by i18n.t("academy_specs.<key>"). Translations: ../ar/academy_specs.yaml and ../de/academy_specs.yaml (same keys,
+# same list lengths, same {placeholders}). In Mermaid code translate only the labels inside quotes.
+title: Requirements & spec-driven development
+concept: Requirements engineering
+lesson: "The specification, not the prompt, is the source of truth. People and AI coding agents read the spec, plan,
+  slice the plan into tasks and build."
+goals_title: In this lesson you will learn
+goals:
+  - How to find out what users really need (elicitation) and write it down as requirements
+  - "The difference between functional and non-functional requirements, with data engineering examples"
+  - "How to write user stories with acceptance criteria in Given / When / Then form"
+  - Why traceability and change control keep a project honest
+  - "Why AI coding agents need written specs, and how GitHub Spec Kit and the BMAD Method organise them"
+  - "How this demo used the Spec Kit flow in 1-specs/, from FR-01 to the newest feature"
+time: "About 40 minutes. Beginners read the first tab of each section; come back later for the deeper tabs."
+
+# ----------------------------------------------------------------------------- diagrams
+diagrams:
+  flow:
+    title: "The spec-driven flow: from rules to proof, and back"
+    code: |
+      flowchart LR
+        C["Constitution<br/>constitution.md"] --> S["Specify<br/>spec.md"]
+        S --> P["Plan<br/>plan.md"] --> T["Tasks<br/>tasks.md"] --> I["Implement<br/>code"]
+        I --> V["Verify<br/>checks and tests"]
+        V -.->|"traceability.md"| S
+    caption: "Every step leaves a markdown file that people and agents read. The dotted arrow is traceability: every check
+      proves a requirement."
+    links:
+      - {label: "Constitution and Spec Kit", section: spec_kit}
+      - {label: "Specify: user stories", section: user_stories}
+      - {label: "Plan and tasks in this demo", section: specs_in_demo}
+      - {label: "Implement: coding agents", page: academy_agents, section: coding_agents}
+      - {label: "Verify: contract checks", page: academy_contracts, section: checks}
+      - {label: Traceability, section: traceability}
+  re_cycle:
+    title: The requirements engineering cycle
+    code: |
+      flowchart LR
+        E["Elicit<br/>interviews, observation"] --> A["Analyse<br/>FR, NFR, conflicts"]
+        A --> W["Write<br/>stories and acceptance"] --> V["Validate<br/>review with users"]
+        V --> M["Manage change<br/>versions and trace"]
+        M -.->|"new needs"| E
+    caption: Requirements are never finished. Each turn of the loop makes them a little more precise.
+    links:
+      - {label: "Elicit and analyse", section: requirements_basics}
+      - {label: "Write stories", section: user_stories}
+      - {label: "Non-functional needs", section: nfr}
+      - {label: "Manage change", section: traceability}
+  trace:
+    title: "One thread of traceability in this demo"
+    code: |
+      flowchart LR
+        U["US-1<br/>user story"] --> F["FR-19<br/>requirement"] --> T["T57<br/>task"]
+        T --> C["domains.yaml<br/>30_gold.sql"] --> K["within_domain<br/>contract check"]
+        K --> P["Latest news<br/>subcategory chips"]
+    caption: "Read it left to right to find the code; right to left when a check fails, to see which promise broke."
+    links:
+      - {label: "The story", section: user_stories}
+      - {label: "Subcategories in the semantic layer", page: academy_ontology, section: semantic_layer}
+      - {label: "The check", page: academy_contracts, section: checks}
+      - {label: "Follow it live", section: specs_in_demo}
+  bmad:
+    title: "The BMAD Method as a team of AI agents"
+    code: |
+      flowchart LR
+        AN["Analyst<br/>project brief"] --> PM["Product manager<br/>PRD"]
+        PM --> UX["UX designer<br/>UX spec"]
+        PM --> AR["Architect<br/>architecture"]
+        UX --> AR
+        AR --> SM["Scrum master or PO<br/>epics and stories"]
+        SM --> DEV["Developer<br/>code and tests"] --> QA["QA<br/>review"]
+        QA -.->|"fixes"| DEV
+    caption: "Each persona owns one artifact and hands it to the next. Small changes can skip straight to the developer."
+    links:
+      - {label: "The BMAD Method", section: bmad}
+      - {label: "Multi-agent systems", page: academy_agents, section: multi_agent}
+      - {label: "Spec Kit or BMAD?", section: spec_kit}
+
+# ----------------------------------------------------------------------------- tables
+tables:
+  fr_nfr:
+    title: Functional or non-functional? Examples from data engineering
+    columns: [Kind, "It answers", Example in this demo, How to test it]
+    rows:
+      - [Functional, "What does the system do?", "Classify every article into news domains (FR-07)", "gold.dim_domain.matches_semantics passes"]
+      - [Functional, "What does the system do?", "Show the newest story first, filtered by category (FR-10)", "tests/test_app.py clicks Economy"]
+      - [Non-functional, "How well, how fast, how safe?", "A full build takes under 30 seconds (NFR-02)", "Time a fresh build"]
+      - [Non-functional, "How well, how fast, how safe?", "Agents read gold only (NFR-05)", "guard_sql rejects silver.* and DELETE"]
+      - [Non-functional, "How well, how fast, how safe?", "Offline and free by default (NFR-03)", "Build with the network off"]
+    caption: "A non-functional requirement is still testable. If you cannot test it, it is a wish, not a requirement."
+  speckit:
+    title: GitHub Spec Kit, step by step
+    columns: [Step, Command, Creates, Question it answers]
+    rows:
+      - ["1. Constitution", "/speckit-constitution", ".specify/memory/constitution.md", "Which rules must every feature obey?"]
+      - ["2. Specify", "/speckit-specify", "specs/NNN-feature/spec.md (and a feature branch)", "What do we build, for whom, and how do we test it?"]
+      - ["3. Plan", "/speckit-plan", "plan.md, research.md, data-model.md, contracts/, quickstart.md", "How is it built, with which tools, and why?"]
+      - ["4. Tasks", "/speckit-tasks", "tasks.md", "Which small steps, in which order?"]
+      - ["5. Implement", "/speckit-implement", "code and tests", "Build the tasks one by one"]
+      - ["6. Check", "/speckit-converge", "a report", "Do the code and the spec agree? Repeat until converged"]
+    caption: "Command names as in the current Spec Kit README (the hyphen form used by GitHub Copilot skills). Older releases
+      and some agents write /speckit.specify. Check the README of the version you install."
+  compare:
+    title: "Prompt only, Spec Kit or BMAD: when to use which"
+    columns: [Aspect, "Prompt only", "GitHub Spec Kit", "BMAD Method"]
+    rows:
+      - [Shape, "One chat with an agent", "A command flow, a few markdown files per feature", "An agile team of AI personas with hand-offs"]
+      - [Main artifacts, "None, only the chat", "Constitution, spec, plan, tasks", "Brief, PRD, UX spec, architecture, epics and stories"]
+      - [Roles, "You and one agent", "You and one coding agent, step by step", "Analyst, PM, UX, architect, PO or scrum master, developer, QA"]
+      - [Ceremony, None, Light, "Medium to heavy (a fast lane exists for small changes)"]
+      - [Best for, "Throwaway prototypes", "One product, a solo developer or a small team adding features", "Larger efforts where several roles must agree before code is written"]
+      - [Main risk, "The agent guesses; nothing to review", "The spec drifts if nobody updates it", "Overhead on small changes"]
+      - [Install, "-", "uv tool install specify-cli", "npx bmad-method install"]
+      - [In this demo, "-", "File names and flow of 1-specs/", "Roles mapped in 1-specs/bmad-mapping.md"]
+    caption: "Both make the specification the source of truth. They differ in ceremony, not in principle."
+
+# ----------------------------------------------------------------------------- concept sections
+sections:
+  requirements_basics:
+    title: Requirements engineering basics
+    summary: "Find out what people really need, write it down so anyone can check it, and keep it up to date."
+    beginner:
+      body: |
+        Imagine ordering a cake. "A nice cake" is a wish. "Chocolate, for 12 people, ready on Friday at 18:00, no nuts"
+        is a **requirement**: the baker knows what to make, and you can check the result.
+
+        **Requirements engineering** is the craft of getting from wishes to checkable requirements:
+        - **Elicitation**: ask, listen and watch. Talk to the users, look at how they work today.
+        - **Analysis**: sort what you heard, find conflicts and gaps, decide what matters most.
+        - **Specification**: write it down with an ID and a test.
+        - **Validation**: read it back to the users: "is this what you meant?"
+        - **Change control**: when needs change, change the document on purpose, not by accident.
+
+        In this demo, the users are analysts, editors, on-call engineers and students (section 2 of `1-specs/spec.md`).
+      links:
+        - {title: "Wikipedia: Requirements engineering", url: "https://en.wikipedia.org/wiki/Requirements_engineering", kind: article}
+        - {title: "Wikipedia: Requirements elicitation", url: "https://en.wikipedia.org/wiki/Requirements_elicitation", kind: article}
+    intermediate:
+      body: |
+        Good elicitation techniques for data products:
+        - **Interviews** with each user group: "which question do you answer every Monday, and where do you get the numbers?"
+        - **Observation**: watch an editor build today's briefing by hand; every copy-paste is a requirement.
+        - **Data discovery**: profile the source before promising anything. GDELT Events cannot tell a technology story
+          from an economy story; only the GKG feed has themes (see "Open questions" in `spec.md`).
+        - **Prototypes**: a rough dashboard gets better feedback than a long document.
+
+        Write each requirement as one sentence with an **ID** (FR-07), the **requirement** (what, not how) and an
+        **acceptance test** (how anyone can check it). Keep tools out of the spec: "DuckDB" belongs in the plan.
+      links:
+        - {title: "IREB: Certified Professional for Requirements Engineering", url: "https://www.ireb.org/en", kind: course}
+        - {title: "Atlassian: Requirements in agile teams (user stories)", url: "https://www.atlassian.com/agile/project-management/user-stories", kind: article}
+    advanced:
+      body: |
+        Requirements fail in predictable ways: **ambiguity** ("real time" means seconds to one person, a day to another),
+        **gold plating** (features nobody asked for), **hidden stakeholders** (security, legal, the on-call engineer)
+        and **scope creep** (small additions nobody reviews).
+
+        Counter-measures used in industry:
+        - a **glossary** or semantic layer so one word has one meaning (here `3-semantics/`);
+        - **prioritisation** such as MoSCoW (must, should, could, won't), written next to each requirement;
+        - an explicit **out of scope** list (section 6 of `spec.md`: "judging whether a story is true");
+        - **change control**: a version on the spec (v3.0), a review by someone who is not the author, and a changelog.
+
+        For data products, add **data requirements**: freshness, completeness, allowed values, lineage. They become
+        data contracts.
+      links:
+        - {title: "Wikipedia: MoSCoW method", url: "https://en.wikipedia.org/wiki/MoSCoW_method", kind: article}
+        - {title: "Wikipedia: Change control", url: "https://en.wikipedia.org/wiki/Change_control", kind: article}
+        - {title: "Semantic Versioning", url: "https://semver.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: what_is_de}
+      - {page: academy_ontology, section: semantic_layer}
+      - {page: academy_contracts, section: what_is_contract}
+
+  user_stories:
+    title: User stories and acceptance criteria
+    summary: "A short story from the user's point of view, plus the tests that say when it is done."
+    beginner:
+      body: |
+        A **user story** is one sentence that keeps the user in the centre:
+
+        > As an **editor**, I want to **see today's top economy stories**, so that **I can write the morning briefing fast**.
+
+        The three parts are **who** (role), **what** (goal) and **why** (benefit). The "why" helps everyone, including an
+        AI agent, make good small decisions.
+
+        A story is done only when its **acceptance criteria** pass. They are concrete checks, often written as
+        **Given / When / Then**:
+        - **Given** the feed shows world news,
+        - **When** I click the Economy tab,
+        - **Then** every card shown is bridged to Economy, newest first.
+
+        This demo has six stories, US-1 to US-6, at the top of `1-specs/spec.md`. You can open them live below.
+      links:
+        - {title: "Wikipedia: User story", url: "https://en.wikipedia.org/wiki/User_story", kind: article}
+        - {title: "Martin Fowler: Given When Then", url: "https://martinfowler.com/bliki/GivenWhenThen.html", kind: article}
+    intermediate:
+      body: |
+        Check a story with **INVEST**: Independent, Negotiable, Valuable, Estimable, Small, Testable. A story that takes
+        more than a few days is an **epic**: split it (by data source, by user group, by happy path first).
+
+        Good acceptance criteria are **observable** (you can see the result), **specific** (numbers, names) and
+        **independent of the implementation**. Compare:
+        - weak: "filtering works well";
+        - strong: "Given 7 days of news, when I type `inflation`, then only titles, people or organisations that contain
+          the word are shown, and the count above the feed drops".
+
+        **Gherkin** is the formal syntax for Given / When / Then; tools such as Cucumber or pytest-bdd turn it into
+        automated tests. In this demo the same idea is in `tests/test_app.py`: set a widget, run, read the screen.
+      links:
+        - {title: "Wikipedia: INVEST (mnemonic)", url: "https://en.wikipedia.org/wiki/INVEST_(mnemonic)", kind: article}
+        - {title: "Cucumber: Gherkin reference", url: "https://cucumber.io/docs/gherkin/reference/", kind: docs}
+        - {title: "Martin Fowler: User Story", url: "https://martinfowler.com/bliki/UserStory.html", kind: article}
+    advanced:
+      body: |
+        Stories are a conversation starter, not a contract ("card, conversation, confirmation"). In larger systems
+        teams link them in a tree: **initiative -> epic -> story -> task**, and every level has its own acceptance.
+
+        **Behaviour-driven development (BDD)** makes the Given / When / Then scenarios executable, so the
+        specification and the test suite are the same text. For data, write scenarios about **data states**:
+        "Given a duplicated GKG file, when the build runs, then `silver.articles.url.unique` passes."
+
+        With AI agents, acceptance criteria double as the agent's **stopping condition**: the agent works until the
+        tests pass, and a reviewer checks the tests rather than every line of code.
+      links:
+        - {title: "Wikipedia: Behavior-driven development", url: "https://en.wikipedia.org/wiki/Behavior-driven_development", kind: article}
+        - {title: "Mike Cohn: User Stories Applied (book)", url: "https://www.mountaingoatsoftware.com/books/user-stories-applied", kind: book}
+    see_also:
+      - {page: academy_contracts, section: checks}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_foundations, section: quality}
+
+  nfr:
+    title: Non-functional requirements
+    summary: "Not what the system does, but how well: speed, cost, safety, reliability and maintainability."
+    beginner:
+      body: |
+        A car that drives (functional) but needs an hour to start is useless. **Non-functional requirements (NFRs)**
+        describe the qualities: **how fast, how safe, how cheap, how easy to change**.
+
+        In this demo:
+        - **NFR-02**: a full build takes under 30 seconds on a student laptop;
+        - **NFR-03**: offline and free by default, no account and no API key;
+        - **NFR-05**: agents read gold only, through a read-only connection.
+
+        Each one has a test, exactly like a functional requirement. Try the sorting game below.
+      links:
+        - {title: "Wikipedia: Non-functional requirement", url: "https://en.wikipedia.org/wiki/Non-functional_requirement", kind: article}
+        - {title: "Wikipedia: Functional requirement", url: "https://en.wikipedia.org/wiki/Functional_requirement", kind: article}
+    intermediate:
+      body: |
+        Common NFR families and their data engineering form:
+
+        | Quality | Data engineering form | In this demo |
+        |---|---|---|
+        | Performance | build time, query latency | NFR-02, about 9 s |
+        | Freshness | data no older than X | GDELT every 15 minutes, FR-22 refresh |
+        | Security | least privilege, read-only roles | NFR-05, `guard_sql` |
+        | Cost | free tier, row caps | NFR-03, NFR-04 (200 rows) |
+        | Portability | same logic on two engines | NFR-08, portable check SQL |
+        | Maintainability | readable code | NFR-07 |
+
+        Make every NFR **measurable**: a number, a unit and a condition ("under 30 s on the sample, on a laptop").
+      links:
+        - {title: "Google SRE book: Service level objectives", url: "https://sre.google/sre-book/service-level-objectives/", kind: book}
+        - {title: "Wikipedia: ISO/IEC 9126 software quality", url: "https://en.wikipedia.org/wiki/ISO/IEC_9126", kind: article}
+    advanced:
+      body: |
+        NFRs drive architecture far more than features do. "Under 30 seconds" and "free on a laptop" led to DuckDB and a
+        full rebuild (plan decisions D1 and D13); "agents read only" led to the risk-labelled tool harness (D9).
+
+        NFRs often **conflict**: freshness against cost, flexibility against safety. Write the trade-off down as a
+        decision record with the alternatives you rejected (the Decisions table in `plan.md` does exactly that).
+
+        In production, NFRs become **SLOs** with error budgets and monitoring, and data NFRs become **data contract
+        SLAs** (freshness, completeness). An NFR nobody measures is quietly broken.
+      links:
+        - {title: "Architecture decision records (ADR)", url: "https://adr.github.io/", kind: docs}
+        - {title: "Google SRE book (free online)", url: "https://sre.google/sre-book/table-of-contents/", kind: book}
+    see_also:
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_contracts, section: engines}
+
+  traceability:
+    title: Traceability and change control
+    summary: "Every requirement links to the code that implements it and the test that proves it, in both directions."
+    beginner:
+      body: |
+        Think of a parcel tracking number: at every step you know where the parcel is. **Traceability** gives every
+        requirement the same: from the user story, to the requirement, to the task, to the code, to the test.
+
+        It answers two daily questions:
+        - **Left to right**: "where is FR-19 implemented?"
+        - **Right to left**: "the check `within_domain` failed; which promise to the user is broken?"
+
+        In this demo the answers are in one table, `1-specs/traceability.md`. You can follow any row live below.
+      links:
+        - {title: "Wikipedia: Traceability matrix", url: "https://en.wikipedia.org/wiki/Traceability_matrix", kind: article}
+        - {title: "Wikipedia: Requirements traceability", url: "https://en.wikipedia.org/wiki/Requirements_traceability", kind: article}
+    intermediate:
+      body: |
+        A traceability matrix has one row per requirement and columns such as **implemented in**, **proven by** and
+        **where you see it**. Keep it cheap to maintain:
+        - put the requirement ID in each task (`T57 [FR-19]`), in commit messages and in test names;
+        - prefer proofs that run automatically (a contract check, a unit test) over "manual review";
+        - list the **gaps** honestly: a matrix that is all green is often a matrix nobody checked.
+
+        **Change control** keeps the matrix true: a change to a requirement updates spec, plan, tasks and matrix in the
+        same pull request, and the spec version goes up (this demo went from spec v2.0 to v3.0).
+      links:
+        - {title: "Wikipedia: Change control", url: "https://en.wikipedia.org/wiki/Change_control", kind: article}
+        - {title: "Keep a Changelog", url: "https://keepachangelog.com/", kind: docs}
+    advanced:
+      body: |
+        In regulated industries (medical, automotive, aviation) traceability is mandatory and audited. Tools such as
+        Jira, Azure DevOps or dedicated requirements tools store the links; the same idea works with markdown and IDs.
+
+        Traceability can be **checked by machine**: a CI step can fail when a requirement has no proof, when a task names
+        an unknown ID, or when a contract check is not mentioned in the matrix. This page does a small version of that:
+        it reads the matrix, finds the named checks and shows their live result from `meta.dq_results`.
+
+        **Data lineage** is traceability for data: from a dashboard number back to the source file. Requirement
+        traceability and data lineage together answer "which promise, which table, which file".
+      links:
+        - {title: "OpenLineage (open standard for data lineage)", url: "https://openlineage.io/", kind: docs}
+        - {title: "Wikipedia: Data lineage", url: "https://en.wikipedia.org/wiki/Data_lineage", kind: article}
+    see_also:
+      - {page: academy_contracts, section: checks}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_ontology, section: knowledge_graph}
+
+  spec_driven:
+    title: Spec-driven development with AI agents
+    summary: "Write the spec first; the agent plans, slices and builds from it, and you review the spec and the tests."
+    beginner:
+      body: |
+        Asking an AI agent "build me a news app" is like giving a builder one sentence and the keys to your house. The
+        agent fills every gap with a **guess**, and you only see the guesses when the work is done.
+
+        **Spec-driven development** turns it around: you write down **what** and **why** first (the spec), then the agent
+        writes the **how** (plan and tasks), then it builds. Three reasons it works:
+        1. **Context**: the agent reads the same files every time, not a chat it forgot.
+        2. **Less guessing**: acceptance criteria tell the agent when it is done.
+        3. **Reviewable**: a person can review a one-page spec and plan, long before reviewing thousands of lines.
+      links:
+        - {title: "GitHub Spec Kit: Spec-driven development, explained", url: "https://github.com/github/spec-kit/blob/main/spec-driven.md", kind: docs}
+        - {title: "AGENTS.md: a README for coding agents", url: "https://agents.md/", kind: docs}
+    intermediate:
+      body: |
+        The workflow has four kinds of files, whatever tool you use:
+        - **Constitution / project rules**: rules that hold for every feature (here `1-specs/constitution.md`, and for
+          the agents `AGENTS.md` at the repository root);
+        - **Spec**: users, stories, FR and NFR with acceptance tests;
+        - **Plan**: architecture and decisions with their reasons;
+        - **Tasks**: small steps, each naming its requirement.
+
+        The human stays in the loop at the **gates**: approve the spec, approve the plan, review the result against the
+        acceptance tests. The agent does the typing in between.
+      links:
+        - {title: "Anthropic: Claude Code best practices", url: "https://www.anthropic.com/engineering/claude-code-best-practices", kind: article}
+        - {title: "Martin Fowler's site: Understanding spec-driven development (Kiro, spec-kit, Tessl)", url: "https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html", kind: article}
+    advanced:
+      body: |
+        Open questions the industry is still working through:
+        - **Spec drift**: code changes but the spec does not. Fix it with traceability checks and by making spec updates
+          part of the definition of done.
+        - **Granularity**: too detailed and the spec becomes code in prose; too vague and the agent guesses again.
+        - **Spec as source**: some tools regenerate code from the spec; most teams still treat code as the truth and
+          the spec as the reviewed intent.
+        - **Evaluation**: agent output is non-deterministic, so acceptance tests and evals matter more, not less.
+
+        Data engineering is a good fit: contracts, schemas and semantic layers are already executable specs.
+      links:
+        - {title: "GitHub Spec Kit repository", url: "https://github.com/github/spec-kit", kind: repo}
+        - {title: "BMAD Method documentation", url: "https://docs.bmad-method.org/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: coding_agents}
+      - {page: academy_agents, section: what_is_agent}
+      - {page: academy_contracts, section: contracts_and_agents}
+      - {page: academy_ontology, section: grounding_agents}
+
+  spec_kit:
+    title: GitHub Spec Kit
+    summary: "An open-source toolkit from GitHub: a few slash commands that walk an AI agent from constitution to code."
+    beginner:
+      body: |
+        **Spec Kit** gives your AI coding tool a fixed path: **constitution -> specify -> plan -> tasks -> implement**.
+        Each step is a slash command, and each leaves a markdown file you can read and change.
+
+        You type the command with a sentence, for example `/speckit-specify Editors want sports news as its own
+        category`, and the agent writes `spec.md`. You read it, fix it, and only then run the next step.
+
+        This demo's folder `1-specs/` uses the same file names: `constitution.md`, `spec.md`, `plan.md`, `tasks.md`.
+      links:
+        - {title: "GitHub Spec Kit repository (README and install)", url: "https://github.com/github/spec-kit", kind: repo}
+        - {title: "Spec-driven development, the method behind Spec Kit", url: "https://github.com/github/spec-kit/blob/main/spec-driven.md", kind: docs}
+    intermediate:
+      body: |
+        Install the CLI with `uv tool install specify-cli`, then run `specify init <project>` and choose your AI tool
+        (GitHub Copilot, Claude Code, Cursor and others). It adds the slash commands and a `.specify/` folder with
+        templates and the constitution.
+
+        Per feature, `/speckit-specify` creates a numbered folder such as `specs/003-chat-system/` with `spec.md` (and a
+        branch); `/speckit-plan` adds `plan.md` with `research.md`, `data-model.md`, `contracts/` and `quickstart.md`;
+        `/speckit-tasks` writes `tasks.md`. The table below lists every step.
+
+        Command spelling changed over time (`/speckit.specify` in older releases, `/speckit-specify` now); flags also
+        change, so read the README of the version you install.
+      links:
+        - {title: "uv: Python package and tool manager", url: "https://docs.astral.sh/uv/", kind: tool}
+        - {title: "GitHub Spec Kit repository", url: "https://github.com/github/spec-kit", kind: repo}
+    advanced:
+      body: |
+        Why Spec Kit works well with agents:
+        - **Templates constrain the model**: the spec template forbids implementation details and marks unclear points
+          as `[NEEDS CLARIFICATION]` instead of guessing;
+        - **The constitution is checked at plan time**: a plan that breaks a principle must justify it;
+        - **Tasks are ordered and marked for parallel work**, so several agents (or people) can take independent tasks.
+
+        Limits: it is designed for one feature at a time in one repository. Cross-team programmes need more roles and
+        reviews, which is where BMAD fits. Recent versions add extensions (bug fixing, idea assessment) and a
+        convergence check between code and spec.
+      links:
+        - {title: "GitHub Spec Kit repository", url: "https://github.com/github/spec-kit", kind: repo}
+    see_also:
+      - {page: academy_agents, section: coding_agents}
+      - {page: academy_contracts, section: contract_anatomy}
+      - {page: academy_foundations, section: orchestration}
+
+  bmad:
+    title: The BMAD Method
+    summary: "Agile development run by a team of AI personas (analyst, PM, architect, developer...) that hand work to each other."
+    beginner:
+      body: |
+        Picture a small software company: an **analyst** asks what the problem is, a **product manager** writes the
+        requirements, an **architect** designs the system, a **scrum master or product owner** slices the work into
+        stories, a **developer** builds and **QA** checks. The **BMAD Method** gives each of these roles to an AI agent
+        with a name and a clear job.
+
+        The work travels as documents: **project brief -> PRD -> architecture -> stories -> code -> review**. Each
+        persona reads the previous document and writes the next one.
+
+        This demo maps the same roles onto its files in `1-specs/bmad-mapping.md` (live below).
+      links:
+        - {title: "BMAD Method documentation", url: "https://docs.bmad-method.org/", kind: docs}
+        - {title: "BMAD Method on GitHub", url: "https://github.com/bmad-code-org/BMAD-METHOD", kind: repo}
+    intermediate:
+      body: |
+        The classic BMAD flow has two halves:
+        1. **Planning**: the Analyst writes a *project brief*; the PM turns it into a **PRD** (product requirements
+           document: FR, NFR, epics); the UX designer adds a UX spec; the Architect writes the **architecture**.
+        2. **Development cycle**: the big documents are **sharded** (cut into small pieces), the Scrum Master writes one
+           **story file** at a time with full context, the Developer implements it, QA reviews it, and the loop repeats.
+
+        Sharding matters for agents: each story carries just the context it needs, so the developer agent is not
+        drowned in a 40-page PRD. Install with `npx bmad-method install` and follow the setup in your AI tool.
+      links:
+        - {title: "Install BMAD (official guide)", url: "https://docs.bmad-method.org/start/install-bmad/", kind: docs}
+        - {title: "The Scrum Guide", url: "https://www.scrumguides.org/scrum-guide.html", kind: docs}
+    advanced:
+      body: |
+        BMAD evolves quickly. Version 7 regroups the work into **Clarify -> Plan & Design -> Slice -> Build & Verify**,
+        with named personas (Mary the analyst, John the PM, Sally the UX designer, Winston the architect, Sofia the
+        product owner, Amelia the developer) and a **fast lane** that sends small, clear changes straight to build. Test
+        architecture is an optional module.
+
+        Trade-offs: BMAD gives strong alignment and rich documents for large or fuzzy efforts, but the ceremony costs
+        time and tokens on small changes. A common pattern: BMAD-style planning for a new product, a light Spec Kit
+        style flow for each later feature. Whatever you pick, keep the artifacts in git and review them like code.
+      links:
+        - {title: "BMAD Method documentation (v7)", url: "https://docs.bmad-method.org/", kind: docs}
+        - {title: "BMAD Method on GitHub", url: "https://github.com/bmad-code-org/BMAD-METHOD", kind: repo}
+    see_also:
+      - {page: academy_agents, section: multi_agent}
+      - {page: academy_agents, section: workflow_vs_agent}
+      - {page: academy_agents, section: coding_agents}
+
+  specs_in_demo:
+    title: "How this demo did it: 1-specs/"
+    summary: "The Spec Kit flow in practice: constitution, spec v3.0, plan, tasks and a traceability matrix, all live below."
+    beginner:
+      body: |
+        Open the folder `1-specs/` and read it in this order: `constitution.md` (10 rules), `spec.md` (problem, users,
+        stories, requirements), `plan.md` (architecture and decisions), `tasks.md` (steps with checkboxes) and
+        `traceability.md` (where each requirement lives and what proves it).
+
+        Everything below this section is read **live** from those files: the counts, a user story with its
+        requirements, the newest features and the traceability explorer. Change a file and this page changes too.
+      links:
+        - {title: "This demo's specs on GitHub (1-specs/)", url: "https://github.com/mahmoudshaaban/iti-gdelt-pulse/tree/main/1-specs", kind: repo}
+    intermediate:
+      body: |
+        How a new feature entered the project, spec first. The global reader (subcategories, trends, outlook and
+        "get latest news") was added as **spec v3.0**:
+        1. **Specify**: new requirements were appended to `spec.md`, each with an acceptance test;
+        2. **Plan**: decisions were added to `plan.md`;
+        3. **Tasks**: a new phase in `tasks.md`, each task tagged with its FR;
+        4. **Implement and verify**: pipelines, pages and contract checks;
+        5. **Trace**: one row per new FR in `traceability.md`.
+
+        Notice that old requirements were not renumbered: IDs are forever, so links in code, tests and commits stay valid.
+      links:
+        - {title: "Keep a Changelog", url: "https://keepachangelog.com/", kind: docs}
+    advanced:
+      body: |
+        Honest notes for reviewers:
+        - Parts of the project were built **before** the specs and the specs were rewritten from the code. That is
+          common; what matters is that they are kept in step now.
+        - Some tasks stay **open** (for example Databricks parity for the newest features). An open task in the list is
+          more useful than a silent gap.
+        - The matrix names **contract checks by ID**; this page joins those IDs with the last build's results, a small
+          machine check of traceability.
+
+        Exercise for teams: add a CI step that fails when a FR in `spec.md` has no row in `traceability.md`.
+      links:
+        - {title: "GitHub Actions documentation", url: "https://docs.github.com/en/actions", kind: docs}
+    see_also:
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_agents, section: agents_in_demo}
+      - {page: academy_contracts, section: checks}
+
+# ----------------------------------------------------------------------------- interactive parts
+sorter:
+  title: "Quick game: functional or non-functional?"
+  hint: Pick an answer for each statement. Feedback appears at once.
+  fr: Functional
+  nfr: Non-functional
+  right: "Right."
+  wrong: "Not quite."
+  items:
+    - {text: "The feed shows the newest story first.", answer: fr, why: "It describes what the system does for the user."}
+    - {text: "A full build from the sample finishes in under 30 seconds.", answer: nfr, why: "It is about speed, a quality (NFR-02)."}
+    - {text: "An agent query returns at most 200 rows.", answer: nfr, why: "It limits cost and risk, a quality (NFR-04)."}
+    - {text: "A user can filter stories by country.", answer: fr, why: "It is a feature the user uses (FR-10)."}
+    - {text: "The app works with no network and no API key.", answer: nfr, why: "It is about cost and availability (NFR-03)."}
+
+demo:
+  metrics:
+    fr: Functional requirements
+    nfr: Non-functional requirements
+    tasks: Tasks done
+    principles: Constitution principles
+  files_title: "The 1-specs/ folder, read in five minutes"
+  constitution_title: "The constitution: 10 rules that change rarely"
+  where: "Where you can see it:"
+  story_title: A live user story and the requirements behind it
+  story_pick: User story
+  story_reqs: "Requirements that make this story true (our reading of the spec):"
+  no_reqs: No requirement found for this story.
+  files_note: "Requirement texts are quoted from the repository files, which are written in English."
+  new_title: "The newest feature, added spec first: {first} to {last}"
+  new_intro: "These requirements were appended to spec.md, sliced into the tasks of the last phase in tasks.md and traced in traceability.md."
+  new_reqs: Requirements
+  new_tasks: Tasks
+  new_trace: Traceability rows
+  phases_title: Tasks by phase
+  phase_axis: Phase
+  tasks_axis: Tasks
+  done: done
+  open: open
+  phases_caption: "Parsed from 1-specs/tasks.md: [x] = exists today, [ ] = still open. Open tasks are honest gaps."
+  bmad_title: "The same project through BMAD eyes"
+  explorer_title: "Traceability explorer: follow one requirement"
+  explorer_intro: "Pick a requirement and follow it to its tasks, files, checks and the place you see it in the app."
+  requirement: Requirement
+  req_text: "Requirement:"
+  acceptance: "Acceptance test:"
+  implemented: Implemented in
+  tasks: Tasks
+  no_task: No task names this requirement.
+  see_it: Where you see it
+  proven: Proven by
+  status_caption: "Live status of the contract checks named in the matrix (meta.dq_results, last build)."
+  col_check: Check
+  col_result: Result
+  col_bad: Bad rows
+  pass: pass
+  fail: fail
+  matrix_title: The full traceability matrix
+  gaps_title: Honest gaps in the matrix
+  source: "Source: {link}"
+
+exercise:
+  title: "Hands-on: write a user story with acceptance criteria"
+  intro: "Pick a feature (or invent one), fill in the boxes and press Check. The page reviews your story the way a careful
+    colleague would and prints a row you could paste into spec.md."
+  ideas_label: Feature idea
+  ideas:
+    - Save a story to read later
+    - A weekly email digest for one category
+    - Show only stories from outlets in one language
+    - My own idea
+  role: "As a ... (who?)"
+  goal: "I want ... (what?)"
+  benefit: "so that ... (why?)"
+  given: "Given ... (the starting situation)"
+  when: "When ... (the action)"
+  then: "Then ... (the observable result)"
+  check: Check my story
+  story_line: "As a {role}, I want {goal}, so that {benefit}."
+  gwt_line: "Given {given}, when {when}, then {then}."
+  preview: "Your story, ready for spec.md:"
+  checks:
+    role: "Names a real user role (who)."
+    benefit: "Says why it matters (the benefit)."
+    gwt: "Has all three parts: Given, When and Then."
+    measurable: "The Then part is measurable (it contains a number, a limit or a count)."
+    no_tools: "Names no tools or technologies; those belong in the plan."
+    short: "The goal is short (under 20 words); a long goal is probably an epic, split it."
+  all_good: "A solid story. Next step: ask a colleague (or an agent) to try to break your acceptance criteria."
+  model_title: "A model answer"
+  model: |
+    **FR-23 (example).** As an **editor**, I want to **save a story to read later**, so that **I can build tomorrow's
+    briefing from stories I found today**.
+
+    - **Given** I am on Latest news, **when** I press Save on a card, **then** the story appears in "Saved" within 1 second.
+    - **Given** I saved 3 stories, **when** I reload the page, **then** "Saved" still lists the same 3 stories.
+    - **Given** I saved a story, **when** I press Remove, **then** "Saved" lists one story fewer.
+
+    Notice what is not there: no database, no library, no screen layout. Those go into the plan.
+
+mistakes_title: Common mistakes
+mistakes:
+  - "A requirement without an acceptance test (\"the app should be fast\"). Write how anyone can check it: \"a fresh build takes under 30 seconds\"."
+  - "Putting tools in the spec (\"use DuckDB\"). The spec says what and why; the plan says how. Otherwise you cannot change the tool without changing the promise."
+  - "Giving an AI agent a one-line prompt for a whole feature. Without a spec it guesses, and you review guesses instead of decisions."
+  - "Renumbering requirements. IDs are forever; links in tasks, tests and commits would point to the wrong promise."
+  - "Letting the spec drift: the code changes, the spec does not. Update spec, tasks and traceability in the same change."
+  - "Copying a heavy process into a tiny change. Match the ceremony to the risk: a typo fix does not need a PRD."
+
+quiz_title: Check yourself
+quiz:
+  - question: What should a good requirement always have?
+    section: requirements_basics
+    options:
+      - An ID and an acceptance test anyone can run
+      - The name of the library to use
+      - A deadline and the developer's name
+    answer: 0
+    explain: "Tools belong in the plan, not the spec. The test is how you prove the requirement later."
+  - question: '"A full build takes under 30 seconds" is a...'
+    section: nfr
+    options:
+      - Functional requirement
+      - Non-functional requirement
+      - User story
+    answer: 1
+    explain: "It describes a quality (speed), not a feature. It is NFR-02 in this demo, and it is still testable."
+  - question: "In Given / When / Then, which part must be observable and checkable?"
+    section: user_stories
+    options:
+      - Given
+      - When
+      - Then
+    answer: 2
+    explain: "Then is the expected result. If nobody can observe it, the criterion cannot fail, so it proves nothing."
+  - question: What does the traceability matrix connect?
+    section: traceability
+    options:
+      - People to salaries
+      - Each requirement to the code that implements it and the check or test that proves it
+      - Tables to indexes
+    answer: 1
+    explain: "Read left to right to find the code; right to left when a check fails, to know which promise broke."
+  - question: Why do AI coding agents work better from a written spec?
+    section: spec_driven
+    options:
+      - The spec makes the model faster
+      - "It gives stable context, fewer guesses and something a person can review before the code exists"
+      - Agents cannot read code
+    answer: 1
+    explain: "Context, less guessing and reviewability. The acceptance criteria also tell the agent when it is done."
+  - question: "Which Spec Kit step writes plan.md, the step where tools and architecture are chosen?"
+    section: spec_kit
+    options:
+      - /speckit-specify
+      - /speckit-plan
+      - /speckit-tasks
+    answer: 1
+    explain: "Specify says what and why; plan says how (with research.md, data-model.md, contracts/); tasks slices the plan."
+  - question: How do Spec Kit and BMAD differ?
+    section: bmad
+    options:
+      - "Spec Kit is a light command flow with a few files; BMAD models a team of AI personas with hand-offs"
+      - BMAD is only for Java
+      - Spec Kit does not use specs
+    answer: 0
+    explain: "Both make the specification the source of truth; they differ in ceremony. This demo uses Spec Kit names with BMAD roles on top."
+  - question: "In BMAD, why are the PRD and architecture sharded into story files?"
+    section: bmad
+    options:
+      - To save disk space
+      - "So each developer story carries just the context it needs, instead of a 40-page document"
+      - Because git cannot store long files
+    answer: 1
+    explain: "Small, focused context helps the developer agent stay accurate. It is the same idea as small tasks in Spec Kit."
+score: "Score: {score} of {total}"
+next: "Next: the Quiz & discussion page (add a Sports domain, spec first)"

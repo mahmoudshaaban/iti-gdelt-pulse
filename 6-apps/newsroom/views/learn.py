@@ -1,71 +1,80 @@
-"""Learn: the project map. Each numbered folder is one layer of an agentic data product, in teaching order."""
+"""Learn: the project map. Each numbered folder is one layer of an agentic data product, in teaching order.
+
+The lesson: declarative assets (specs, contracts, semantics, SQL, prompts) live apart from the code that runs them,
+so people can read and review them. Everything on this page is read from the repository as it is now:
+the file count per folder, the spec documents, and the metric formulas of the semantic layer. Only the explanations
+come from locales/<lang>/learn.yaml; folder names, file contents and formulas are data and are not translated.
+"""
 from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
 
-import ui
+import academy
+import learning
+from i18n import t
 from pulse.core.config import ROOT
 from pulse.semantics import ontology as semantics
 
-st.title("Learn: the project map")
-ui.lesson("Requirements engineering", "Specs come first, code comes last. Declarative assets (specs, contracts, semantics, "
-          "SQL, prompts) live apart from the code that runs them, so people can read and review them.")
+academy.header(t("learn.title"), t("learn.concept"), t("learn.lesson"))
 
-FOLDERS = [  # (folder, what it holds, what it teaches)
-    ("1-specs", "Constitution, spec, plan, tasks", "Requirements engineering: what we build and why, before any code"),
-    ("2-contracts", "One data contract per table (ODCS style YAML)", "Data contracts: promised columns + SQL quality checks"),
-    ("3-semantics", "Ontology, domains, regions, metric formulas", "Semantic layer: one meaning per word, one formula each"),
-    ("4-pipelines", "Silver and gold SQL transformations", "Data engineering: bronze -> silver -> gold, idempotent builds"),
-    ("5-agents", "Agent prompts and evals", "Agentic AI: models in a loop with tools, tested like code"),
-    ("6-apps", "This News Hub (Streamlit)", "Data products: the single point of truth people actually use"),
-    ("7-platforms", "Databricks: pipelines, jobs, dashboards", "The same design on a lakehouse platform"),
-    ("8-ops", "Runbooks for failing checks", "Operations: what to do when a contract breaks"),
-]
-rows = []
-for folder, holds, teaches in FOLDERS:
+# ----------------------------------------------------------------------------- the folders, counted live
+FOLDERS = ["1-specs", "2-contracts", "3-semantics", "4-pipelines", "5-agents", "6-apps", "7-platforms", "8-ops"]
+
+
+def file_count(folder: str) -> int:
+    """How many files a folder holds right now (Python caches do not count)."""
     path = ROOT / folder
-    files = [p for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts] if path.exists() else []
-    rows.append({"folder": folder, "holds": holds, "teaches": teaches, "files": len(files)})
-st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
-             column_config={"teaches": st.column_config.TextColumn(width="large")})
-st.caption("Code lives in src/pulse/ (the engine) and run.py (one entry point). data/ holds the sample and the warehouse.")
+    if not path.exists():
+        return 0
+    return sum(1 for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
 
-st.subheader("How the pieces connect")
-st.graphviz_chart("""digraph { rankdir=LR;
-  node [shape=box style="rounded,filled" fillcolor="#f5f7fa" fontname=Helvetica fontsize=11];
-  specs [label="1-specs\\nwhat and why"]; contracts [label="2-contracts\\npromises + checks"];
-  semantics [label="3-semantics\\nmeaning + metrics"]; pipelines [label="4-pipelines\\nbronze/silver/gold"];
-  agents [label="5-agents\\nanalyst, briefing, ops"]; apps [label="6-apps\\nNews Hub"]; ops [label="8-ops\\nrunbooks"];
-  specs -> contracts; specs -> semantics; specs -> pipelines; semantics -> pipelines [label="ref tables"];
-  pipelines -> contracts [label="checked by"]; semantics -> agents [label="lookup"]; semantics -> apps [label="formulas"];
-  pipelines -> apps; pipelines -> agents [label="read gold"];
-  contracts -> ops [label="failures"]; ops -> agents [label="pipeline-ops"]; }""")
 
-st.subheader("Requirements (1-specs)")
-specs = sorted((ROOT / "1-specs").glob("*.md"))
-order = ["constitution.md", "spec.md", "plan.md", "tasks.md"]
-specs.sort(key=lambda p: (order.index(p.name) if p.name in order else len(order), p.name))
+rows = [{"folder": folder, "holds": t(f"learn.folders.{folder}.holds"), "teaches": t(f"learn.folders.{folder}.teaches"),
+         "files": file_count(folder)} for folder in FOLDERS]
+# The column keys stay English (they are data); column_config gives them translated headers.
+st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={
+    "folder": st.column_config.TextColumn(t("learn.columns.folder")),
+    "holds": st.column_config.TextColumn(t("learn.columns.holds")),
+    "teaches": st.column_config.TextColumn(t("learn.columns.teaches"), width="large"),
+    "files": st.column_config.NumberColumn(t("learn.columns.files")),
+})
+st.caption(t("learn.code_caption"))
+
+# ----------------------------------------------------------------------------- how the pieces connect
+st.subheader(t("learn.connections_title"))
+learning.diagram("learn", "connections", height=420)    # each block links to the Academy section that explains it
+
+# ----------------------------------------------------------------------------- the spec documents, read live
+st.subheader(t("learn.specs_title"))
+st.caption(t("learn.specs_note"))
+order = ["constitution.md", "spec.md", "plan.md", "tasks.md"]          # reading order; other files follow by name
+specs = sorted((ROOT / "1-specs").glob("*.md"), key=lambda p: (order.index(p.name) if p.name in order else len(order), p.name))
 if not specs:
-    st.caption("No spec files yet.")
+    st.caption(t("learn.no_specs"))
 for p in specs:
     with st.expander(p.name, expanded=p.name == "constitution.md"):
         st.markdown(p.read_text(encoding="utf-8"))
 
-st.subheader("Metrics: one definition, used everywhere")
+# ----------------------------------------------------------------------------- the metrics of the semantic layer
+st.subheader(t("learn.metrics_title"))
 metrics = semantics.load()["metrics"]
 st.dataframe(pd.DataFrame([{"metric": k, "formula": v["sql"], "table": v["table"], "meaning": v["description"]}
-                           for k, v in metrics.items()]), hide_index=True, width="stretch")
-st.caption("Change a formula in 3-semantics/ontology.yaml and every chart in this app, the agents and the Databricks "
-           "metric view follow.")
+                           for k, v in metrics.items()]), hide_index=True, width="stretch", column_config={
+    "metric": st.column_config.TextColumn(t("learn.columns.metric")),
+    "formula": st.column_config.TextColumn(t("learn.columns.formula")),
+    "table": st.column_config.TextColumn(t("learn.columns.table")),
+    "meaning": st.column_config.TextColumn(t("learn.columns.meaning")),
+})
+st.caption(t("learn.metrics_caption"))
 
-st.subheader("Look up a word the way the agent does")
-term = st.text_input("Word", "technology", key="learn_term",
-                     help="This calls semantics.lookup(), the analyst's lookup_ontology tool.")
+# ----------------------------------------------------------------------------- try the agent's lookup tool
+st.subheader(t("learn.lookup_title"))
+term = st.text_input(t("learn.lookup_label"), "technology", key="learn_term", help=t("learn.lookup_help"))
 if term.strip():
-    hits = semantics.lookup(term)
+    hits = semantics.lookup(term)                       # exactly what the analyst's lookup_ontology tool returns
     found = {k: v for k, v in hits.items() if isinstance(v, dict) and v}
     if found:
         st.json(found, expanded=2)
     else:
-        st.caption(f"'{term}' is not defined in the semantic layer. An agent should say so instead of guessing.")
+        st.caption(t("learn.not_found", term=term))

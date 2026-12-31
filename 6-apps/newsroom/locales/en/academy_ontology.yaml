@@ -1,0 +1,541 @@
+# Academy page "Ontologies & semantic model" (views/academy_ontology.py). Same keys in ../ar and ../de.
+# sections / diagrams / tables are drawn by learning.py (see its docstring); live.* are the labels of the live parts.
+title: Ontologies & the semantic model
+concept: Semantic layer
+lesson: Tables say how many. An ontology says what things mean and how they connect. Here is how this demo writes meaning down once and uses it everywhere.
+
+objectives:
+  - Explain in plain words the difference between a taxonomy, an ontology, a semantic layer and a knowledge graph.
+  - Follow one idea, "this article is about Economy", from domains.yaml to a gold table to the app and the agents.
+  - Classify a list of GDELT themes yourself, with the same rule the SQL uses.
+  - Say why a metric must be defined once, and where this demo defines it.
+  - Explain how an agent that asks the semantic layer first makes fewer things up.
+
+diagrams:
+  overview:
+    title: The big picture, from categories to grounded answers
+    code: |
+      flowchart LR
+        T["Taxonomy: a tree of categories"] --> O["Ontology: concepts, relations, rules"]
+        O --> K["Knowledge graph: real things, linked"]
+        O --> S["Semantic layer: agreed metrics on tables"]
+        S --> A["App and dashboards"]
+        S --> G["AI agents: grounded answers"]
+        K --> G
+    caption: Each word adds one thing to the one before it. Read the sections below in this order.
+    links:
+      - {label: Taxonomy, section: taxonomy_vs_ontology}
+      - {label: Ontology, section: what_is_ontology}
+      - {label: Knowledge graph, section: knowledge_graph}
+      - {label: Semantic layer, section: semantic_layer}
+      - {label: AI agents, section: grounding_agents}
+  flow:
+    title: How meaning travels through this demo
+    code: |
+      flowchart LR
+        Y["domains.yaml: domains, subtopics, theme patterns"] --> P["ontology.py"]
+        P --> R[("ref.domain_rules and ref.subtopic_rules")]
+        T[("silver.article_themes")] --> S["30_gold.sql: theme LIKE pattern"]
+        R --> S
+        S --> B[("gold.bridge_article_domain and _subtopic")]
+        B --> A["News Hub category chips"]
+        B --> G["Analyst agent"]
+        Y -.-> D["Databricks: metric views, Genie"]
+    caption: Change domains.yaml, rebuild, and the app, the agents and Databricks all follow. No app code changes.
+    links:
+      - {label: Silver themes, page: academy_foundations, section: medallion}
+      - {label: Gold bridges, page: academy_foundations, section: modelling}
+      - {label: Contract on the bridges, page: academy_contracts, section: checks}
+      - {label: Analyst agent, page: academy_agents, section: agents_in_demo}
+  grounding:
+    title: "One question, grounded: the analyst agent asks the semantic layer first"
+    code: |
+      sequenceDiagram
+        actor U as Reader
+        participant A as Analyst agent
+        participant O as lookup_ontology
+        participant W as Gold tables
+        U->>A: How much protest news this week?
+        A->>O: What does protest mean here?
+        O-->>A: CAMEO code 14, domain Security and Conflict, the formula
+        A->>W: One SELECT that uses that formula
+        W-->>A: Numbers
+        A-->>U: Answer, plus the SQL it ran
+    caption: The model never guesses a definition. It looks it up, then shows its SQL, so a person can check it.
+    links:
+      - {label: Tools and risk, page: academy_agents, section: tools_and_risk}
+      - {label: Agents in this demo, page: academy_agents, section: agents_in_demo}
+      - {label: Evals, page: academy_agents, section: safety_evals}
+
+tables:
+  four_words:
+    title: Four words people mix up, side by side
+    columns: [Word, Plain meaning, Answers the question, In this demo, Typical standard or tool]
+    rows:
+      - [Taxonomy, a tree of categories, "Which box does it go in?", Domain -> subtopic (Economy -> Prices & inflation), "SKOS, product catalogues"]
+      - [Ontology, concepts + relations + rules, "What is it, and how does it relate to other things?", ontology.yaml classes and relationships; domains.yaml rules, "OWL, RDF, Protégé"]
+      - [Semantic layer (semantic model), agreed metrics and dimensions on top of tables, "How do we compute it, the same way every time?", "metrics: in ontology.yaml, generated metric views", "dbt Semantic Layer, Databricks metric views, Cube"]
+      - [Knowledge graph, the ontology filled with real things, "Which real things are linked, and how?", this article -> mentions -> Egypt, "RDF triple stores, Neo4j, SPARQL"]
+      - [Controlled vocabulary, a closed list of allowed values, "Which words are allowed?", "20 CAMEO event codes, 7 domains, regions", "code lists, enums"]
+    caption: A taxonomy is the simplest; each row below it adds something. Real systems mix them.
+  industry:
+    title: The same ideas in industry tools (similar idea, not the same product)
+    columns: [Tool or standard, What it does, The part of this demo that plays a similar role]
+    rows:
+      - [Databricks Unity Catalog metric views, "metrics and dimensions defined once in YAML on a table, queried with SQL", 3-semantics/generated/metric_view.sql]
+      - [dbt Semantic Layer (MetricFlow), "metrics defined in the dbt project, served to BI tools through one API", "metrics: in ontology.yaml + queries.metric()"]
+      - ["Cube, LookML (Looker)", a modelling layer between the warehouse and dashboards, the same metrics table above]
+      - [W3C OWL and RDF, "a standard language for ontologies and linked data", 3-semantics/generated/gdelt.ttl]
+      - [W3C SKOS, "a standard for taxonomies and thesauri (broader / narrower)", the domain -> subtopic tree]
+      - ["Graph databases (Neo4j and others)", store and query knowledge graphs, the article -> country -> region links in gold]
+    caption: This demo keeps everything in small YAML files on purpose, so students can read the whole semantic model in ten minutes.
+
+sections:
+  what_is_ontology:
+    title: What is an ontology?
+    summary: A shared, written agreement about what things are, how they relate, and which rules always hold.
+    beginner:
+      body: |
+        Imagine a new colleague asks "what do we mean by *a protest*?" or "can an article be about two topics?".
+        If the answers live only in people's heads, every dashboard and every report answers differently.
+
+        An **ontology** writes the answers down, in three parts:
+        - **Concepts** (also called classes): the kinds of things we talk about. Here: *Article*, *Event*, *Country*, *Domain*.
+        - **Relations**: how they connect. *An Article mentions a Country. A Country is in a Region.*
+        - **Rules**: what must always be true. *An article belongs to a domain when at least two of its themes match.*
+
+        Everyday analogy: a family tree is a tiny ontology. Concepts (person), relations (parent of, married to),
+        rules (nobody is their own grandparent).
+
+        **In this demo** the ontology is two small YAML files in `3-semantics/`: `ontology.yaml` (classes,
+        relationships, event codes, metrics) and `domains.yaml` (the news domains and their rules).
+      links:
+        - {title: "Wikipedia: Ontology (information science)", url: "https://en.wikipedia.org/wiki/Ontology_(information_science)", kind: article}
+        - {title: "Noy and McGuinness: Ontology Development 101", url: "https://protege.stanford.edu/publications/ontology_development/ontology101.pdf", kind: paper}
+    intermediate:
+      body: |
+        Open `3-semantics/ontology.yaml`. You will find:
+        - `classes`: each class names the **gold table** that holds its instances and its key, for example
+          *Article -> gold.fct_articles, article_id*. That link makes the ontology executable, not just a drawing.
+        - `relationships`: *from*, *to*, a name, and `via`, the column or bridge table that implements it.
+        - `cameo_root_codes`: a **controlled vocabulary** of 20 event types with the synonyms people use.
+        - `metrics`: one SQL formula per business word (see the section on metrics).
+
+        `src/pulse/semantics/ontology.py` reads these files once per process and gives the pipeline the rows of
+        the `ref.*` tables, and the agents the `lookup()` function. `3-semantics/build.py` generates an OWL file
+        (`generated/gdelt.ttl`) from the same YAML, for tools that speak the W3C standard.
+      links:
+        - {title: "W3C OWL 2 Primer", url: "https://www.w3.org/TR/owl2-primer/", kind: docs}
+        - {title: "Protégé, the free ontology editor (Stanford)", url: "https://protege.stanford.edu/", kind: tool}
+    advanced:
+      body: |
+        Trade-offs a real team faces:
+        - **Expressive or simple?** OWL can express logic (disjoint classes, cardinality) that a reasoner checks.
+          This demo stays with YAML plus SQL rules: less power, but every engineer can read and review it in a pull request.
+        - **Who owns it?** An ontology is a product. It needs an owner, a version number (`version: 2.0.0`) and a
+          change process; otherwise it drifts like any other document.
+        - **Machine drafts, humans decide.** Tools (and LLMs) can draft classes from a schema in minutes, as the
+          `3-semantics/auto-ontology/` experiment shows. They cannot know that CAMEO code 14 means *Protest*, or
+          that GDELT measures coverage, not truth. A domain expert reviews every draft.
+        - **Open world vs closed world.** OWL assumes missing facts are unknown; SQL assumes they are false. Know
+          which one your consumers expect before you publish an answer like "no protests in Norway".
+      links:
+        - {title: "W3C OWL overview", url: "https://www.w3.org/OWL/", kind: docs}
+        - {title: "Hogan et al.: Knowledge Graphs (survey)", url: "https://arxiv.org/abs/2003.02320", kind: paper}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_specs, section: requirements_basics}
+      - {page: academy_contracts, section: what_is_contract}
+
+  taxonomy_vs_ontology:
+    title: Taxonomy vs ontology
+    summary: A taxonomy sorts things into boxes; an ontology also says how the boxes relate and which rules hold.
+    beginner:
+      body: |
+        A **taxonomy** is a tree of categories, like the aisles of a supermarket: *Food -> Dairy -> Cheese*.
+        It answers one question: *which box does this go in?*
+
+        An **ontology** goes further. It also says *cheese is made from milk*, *a shop sells products*, and
+        *every product has a price*. It describes relations and rules, not only boxes.
+
+        **In this demo** the news categories are a taxonomy: *Economy -> Prices & inflation*. They sit inside a
+        bigger ontology that also knows *an article mentions countries* and *a country belongs to a region*.
+      links:
+        - {title: "Wikipedia: Taxonomy", url: "https://en.wikipedia.org/wiki/Taxonomy", kind: article}
+        - {title: "W3C SKOS Primer (standard for taxonomies)", url: "https://www.w3.org/TR/skos-primer/", kind: docs}
+    intermediate:
+      body: |
+        Look at `domains.yaml`: 7 domains, each with subtopics. That tree is the taxonomy. The ontology adds:
+        - **rules**: `min_hits` (how many matching themes make an article belong to a domain; Technology needs only 1)
+        - **many-to-many membership**: one article can be in several domains, so gold uses a **bridge table**
+          (`gold.bridge_article_domain`), not one column
+        - **a primary choice**: `primary_domain` on `gold.fct_articles` is the domain with the most hits (ties: the
+          order in the file), so charts that must add up to 100% still can
+
+        A pure taxonomy would force one box per article and lose information.
+      links:
+        - {title: "Kimball: dimensional modelling techniques (bridge tables)", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: docs}
+    advanced:
+      body: |
+        Choices with consequences:
+        - **Mutually exclusive or overlapping categories?** Overlap is closer to reality but breaks naive sums: the
+          domain shares of all articles add up to more than 100%. The metric view therefore uses the primary domain
+          and the agents use the bridge for "any article that touches Technology" (read the comment at the top of
+          `3-semantics/generated/metric_view.sql`).
+        - **Depth.** Two levels (domain, subtopic) are easy to browse and to translate. Deep trees look precise but
+          most leaves end up nearly empty.
+        - **Classification by rules vs by a model.** Rules (`ECON_%`) are transparent and cheap; an ML or LLM
+          classifier finds more but must be evaluated and can drift. Many teams start with rules and add a model for
+          the "Unclassified" rest, checked by a data-quality threshold (see `gold.fct_articles.domain_coverage`).
+      links:
+        - {title: "W3C SKOS Reference", url: "https://www.w3.org/TR/skos-reference/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_specs, section: user_stories}
+
+  semantic_layer:
+    title: The semantic layer (semantic model)
+    summary: The agreed metrics and dimensions that sit between raw tables and everyone who asks questions.
+    beginner:
+      body: |
+        Ask three people "how many articles about Egypt?" and you may get three numbers: one counts rows, one counts
+        distinct articles, one counts only the primary country. All three wrote SQL; none of them is "wrong".
+
+        A **semantic layer** (also called a **semantic model**) fixes that. It is a list of agreed definitions:
+        *article_count = COUNT(DISTINCT article_id) on gold.fct_articles*. Dashboards, apps and AI agents use the
+        definition instead of writing their own.
+
+        Analogy: a recipe book in a restaurant. Every cook makes the dish the same way, so it tastes the same at
+        every table.
+      links:
+        - {title: "Wikipedia: Semantic layer", url: "https://en.wikipedia.org/wiki/Semantic_layer", kind: article}
+        - {title: "dbt: About the dbt Semantic Layer", url: "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl", kind: docs}
+    intermediate:
+      body: |
+        In this demo the semantic layer is the `metrics:` and `dimensions:` part of `3-semantics/ontology.yaml`.
+        Each metric has a description, one SQL formula, its table and **synonyms** (the words people really type).
+
+        Three consumers read the same formulas:
+        1. **The app**: `queries.metric("article_count")` pastes the formula into its SQL.
+        2. **The agents**: the `lookup_ontology` tool returns the formula, and the analyst must use it.
+        3. **Databricks**: `3-semantics/build.py` generates Unity Catalog **metric views**
+           (`generated/metric_view.sql`), used by AI/BI dashboards and Genie.
+      links:
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+        - {title: "dbt: About MetricFlow", url: "https://docs.getdbt.com/docs/build/about-metricflow", kind: docs}
+    advanced:
+      body: |
+        Design rules that save you later:
+        - **Ratios are computed from sums, never averaged.** `avg_tone` is `SUM(tone_sum) / NULLIF(SUM(events), 0)`,
+          so it stays correct at any grouping level. An average of daily averages is wrong.
+        - **One fact table per metric view.** A metric view joins dimensions many-to-one. Joining a many-to-many
+          bridge would repeat facts and silently inflate counts; that is why the bridge is queried directly.
+        - **Generate, do not copy.** The metric view is generated from the YAML, so the dashboard and the app cannot
+          disagree. A hand-copied formula drifts on the first change.
+        - **Headless BI.** Industry tools (dbt Semantic Layer, Cube, LookML, metric views) all follow this idea: the
+          model lives below the dashboards and serves many front ends, including LLMs.
+      links:
+        - {title: "Cube documentation (semantic layer)", url: "https://cube.dev/docs", kind: docs}
+        - {title: "Designing Data-Intensive Applications (O'Reilly)", url: "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/", kind: book}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_agents, section: tools_and_risk}
+
+  ontology_in_demo:
+    title: How this demo uses its ontology
+    summary: domains.yaml -> reference tables -> one SQL join -> every article classified, for the app, the agents and Databricks.
+    beginner:
+      body: |
+        GDELT tags every article with machine **themes** such as `ECON_INFLATION` or `PROTEST`, thousands of them.
+        People think in a handful of **domains**: Economy, Politics, Technology...
+
+        `domains.yaml` is the translation table between the two, written once:
+        - a **domain** lists theme patterns (`ECON_%` = every theme starting with ECON_)
+        - an article belongs to a domain when enough of its themes match (`min_hits`, usually 2)
+        - each domain is split into **subtopics** (Economy -> Prices & inflation, Energy...) for the second row of
+          chips in the News Hub
+
+        Try it below: pick a domain to see its subtopics, then type themes and watch the classification happen.
+      links:
+        - {title: "The GDELT Project: data and documentation", url: "https://www.gdeltproject.org/data.html", kind: docs}
+    intermediate:
+      body: |
+        The path of one rule, step by step (see the diagram):
+        1. `src/pulse/semantics/ontology.py` turns the YAML into rows: `domain_rule_rows()` and `subtopic_rule_rows()`.
+        2. `src/pulse/pipelines/build.py` loads them as `ref.domain_rules` and `ref.subtopic_rules`.
+        3. `4-pipelines/duckdb/30_gold.sql` joins `silver.article_themes` to the rules with `theme LIKE theme_pattern`,
+           counts distinct matching themes, and keeps the article when the count reaches `min_hits`:
+           that is `gold.bridge_article_domain`. A subtopic needs one matching theme, inside a domain the article
+           already has: `gold.bridge_article_subtopic`.
+        4. The News Hub filters, the analyst agent and the Databricks Genie space read the bridges.
+
+        Data, not code: adding a subtopic is a YAML edit and a rebuild.
+      links:
+        - {title: "DuckDB: pattern matching (LIKE)", url: "https://duckdb.org/docs/stable/sql/functions/pattern_matching", kind: docs}
+    advanced:
+      body: |
+        Lessons learned on real data, all visible in `domains.yaml` comments:
+        - **Broad themes pollute.** GDELT tags any page that mentions a website with ICT themes, so recipe pages
+          looked like Technology. The fix: keep only specific themes and set `min_hits: 1` for that domain.
+        - **LIKE has two wildcards.** `%` is any text and `_` is any ONE character. `WB_135_TRANSPORT` matches
+          `%SPORT%`, which is why a Sports domain must not use that pattern.
+        - **YAML has traps too.** Unquoted `NO` (Norway) becomes `false`. Quote codes; a contract check caught it.
+        - **Watch the rest.** The `gold.fct_articles.domain_coverage` check warns when more than 40% of articles are
+          Unclassified: the signal to add patterns. Rules are cheap to change, so measure them.
+      links:
+        - {title: "YAML 1.2 specification", url: "https://yaml.org/spec/1.2.2/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: medallion}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_specs, section: specs_in_demo}
+
+  metrics:
+    title: Metrics, defined once
+    summary: Every business number has exactly one formula, written in one place and reused by every consumer.
+    beginner:
+      body: |
+        A **metric** is a number the business cares about: *how many articles*, *average tone*, *share of
+        conflict events*. The rule of this demo: **each metric is written once**, in `3-semantics/ontology.yaml`.
+
+        Why? If the dashboard computes "tone" one way and the AI agent another, people stop trusting both.
+        One definition means the app, the agents and Databricks give the same number, to the last digit.
+
+        The table below is read live from the YAML: it is the whole list.
+      links:
+        - {title: "dbt: About the dbt Semantic Layer", url: "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl", kind: docs}
+    intermediate:
+      body: |
+        Each entry has `description`, `sql`, `table` and `synonyms`. Follow one metric through the code:
+        - `queries.metric("article_count")` in `6-apps/newsroom/queries.py` returns the formula for the app's SQL
+          (the excerpt below the table).
+        - `lookup("articles")` in `src/pulse/semantics/ontology.py` finds the same metric through its synonyms and
+          hands the formula to the analyst agent.
+        - `3-semantics/build.py` writes it into `generated/metric_view.sql` for Unity Catalog.
+
+        Exercise idea: add `article_share` and see it appear in all three places after a rebuild.
+      links:
+        - {title: "Databricks: Unity Catalog metric views", url: "https://docs.databricks.com/aws/en/metric-views/", kind: docs}
+    advanced:
+      body: |
+        What breaks metric layers in practice:
+        - **Additivity.** Counts add up across days and countries; distinct counts and ratios do not. Store
+          sums (`tone_sum`, `events`) and divide at query time.
+        - **Grain.** `event_count` sits on `gold.fct_events_daily` (one row per day, country, event type);
+          `article_count` sits on `gold.fct_articles`. Mixing grains in one query double counts.
+        - **Versioning.** Changing a formula changes history. Treat it as a breaking change: new version, release
+          note, and an eval case that pins the expected answer (`5-agents/evals/cases.yaml`).
+        - **Synonyms are routing signals.** They decide which metric an agent picks for "mood" or "sentiment";
+          review them like code.
+      links:
+        - {title: "Kimball: dimensional modelling techniques (additive facts, grain)", url: "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_specs, section: traceability}
+
+  knowledge_graph:
+    title: Knowledge graphs
+    summary: Fill the ontology with real things and you get a graph of facts you can walk and query.
+    beginner:
+      body: |
+        The ontology says *an Article mentions a Country*. A **knowledge graph** holds the real facts:
+        *this article mentions Egypt*, *Egypt is in the Middle East & North Africa*.
+
+        Each fact is a **triple**: subject - relation - object. Many triples together form a graph, and a question
+        becomes a path: *which outlets publish technology news that mentions Egypt?*
+
+        **In this demo** the facts already sit in gold tables: `gold.bridge_article_country` (article -> country),
+        `gold.dim_country` (country -> region), `gold.bridge_article_domain` (article -> domain).
+      links:
+        - {title: "Wikipedia: Knowledge graph", url: "https://en.wikipedia.org/wiki/Knowledge_graph", kind: article}
+        - {title: "W3C RDF overview", url: "https://www.w3.org/RDF/", kind: docs}
+    intermediate:
+      body: |
+        From tables to triples: every row of a bridge table is one edge. `gold.bridge_article_country` with
+        `(article_id, country_fips, mentions)` becomes *article --mentions--> country*, with `mentions` as a weight.
+
+        `3-semantics/build.py` exports the ontology as OWL/Turtle (`generated/gdelt.ttl`). On Databricks, the
+        OntoBricks folder (`7-platforms/databricks/ontobricks/`) maps gold tables to those classes so the facts can
+        be queried with **SPARQL**, the W3C query language for RDF.
+      links:
+        - {title: "W3C SPARQL 1.1 Query Language", url: "https://www.w3.org/TR/sparql11-query/", kind: docs}
+        - {title: "Neo4j: getting started with graph databases", url: "https://neo4j.com/docs/getting-started/", kind: docs}
+    advanced:
+      body: |
+        When is a graph worth it?
+        - **Good fit:** many-hop questions (supplier of a supplier), changing schemas, linking data from many
+          sources by shared identifiers.
+        - **Poor fit:** aggregations over millions of rows. A warehouse with a star schema answers "articles per day
+          per domain" faster and more cheaply. This demo keeps facts in SQL and exports the graph only when needed.
+        - **GraphRAG.** LLM systems can retrieve a neighbourhood of the graph as context. It helps with connected
+          questions, but the graph must be clean: wrong edges become confident wrong answers.
+        - **Identity is the hard part.** Linking "Egypt", "EG" and "Arab Republic of Egypt" to one node is entity
+          resolution; here the FIPS code is the shared key.
+      links:
+        - {title: "Hogan et al.: Knowledge Graphs (survey)", url: "https://arxiv.org/abs/2003.02320", kind: paper}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_agents, section: multi_agent}
+      - {page: academy_foundations, section: platforms}
+
+  grounding_agents:
+    title: Grounding agents in the semantic layer
+    summary: Agents answer through the semantic layer, so their words and numbers match ours and they make fewer things up.
+    beginner:
+      body: |
+        A language model knows a lot about the world but nothing about *our* tables. Ask it "how much protest news?"
+        and it may invent a column or a formula. That is a **hallucination**.
+
+        **Grounding** means the agent must look things up before it answers. In this demo the analyst agent first
+        calls the tool `lookup_ontology("protest")`. The tool answers from our YAML: *protest = CAMEO code 14, in
+        domain Security & Conflict, and here is the formula*. Only then does it write SQL.
+
+        Try the same tool yourself below: type a word and see what the agent sees.
+      links:
+        - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+    intermediate:
+      body: |
+        How the grounding is wired:
+        - `src/pulse/agents/team.py` registers `lookup_ontology` as a **READ** tool (no side effects). It calls
+          `semantics.lookup(term)`, which matches metric names and synonyms, domains, subtopics, regions, CAMEO codes
+          and classes, and always returns the **caveat** (GDELT measures coverage, not truth).
+        - The analyst prompt (`5-agents/prompts/analyst.md`) says: ground the words first, then run one SELECT on gold.
+        - `run_sql` only accepts a single SELECT on gold tables, so a made-up table fails fast instead of answering.
+        - When the lookup finds nothing, a good agent says "not defined here" instead of guessing.
+      links:
+        - {title: "Anthropic docs: Tool use with Claude", url: "https://docs.anthropic.com/en/docs/build-with-claude/tool-use", kind: docs}
+    advanced:
+      body: |
+        Why this works better than "just give the model the schema":
+        - **Meaning, not only structure.** A schema says `quad_class INTEGER`; the semantic layer says 3 and 4 mean
+          conflict. Models fail on meaning far more often than on syntax.
+        - **Small, relevant context.** The tool returns only the matching definitions, not the whole catalogue,
+          which keeps prompts short and cacheable.
+        - **Testable.** Eval cases in `5-agents/evals/cases.yaml` pin expected tool calls and answers, so a prompt
+          change that skips the lookup is caught.
+        - **Limits.** Grounding reduces hallucination; it does not remove it. The model can still misread a result,
+          so answers show their SQL and sources, and humans approve anything with side effects.
+      links:
+        - {title: "Lewis et al.: Retrieval-Augmented Generation (paper)", url: "https://arxiv.org/abs/2005.11401", kind: paper}
+        - {title: "Databricks: Genie (AI/BI)", url: "https://docs.databricks.com/aws/en/genie/", kind: docs}
+    see_also:
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_contracts, section: contracts_and_agents}
+
+live:
+  excerpt_note: The Economy domain as written in the YAML. Its subtopics follow below this excerpt in the file.
+  explore:
+    title: Explore a domain
+    intro: Read live from the ontology (pulse.semantics.ontology). Article counts come from gold.bridge_article_subtopic.
+    pick: Domain
+    min_hits: "An article needs at least {n} matching theme(s) to belong to this domain."
+    col_subtopic: Subtopic
+    col_patterns: Theme patterns (SQL LIKE)
+    col_articles: Articles now
+    domain_patterns: "All {n} theme patterns of the domain"
+    synonyms: "Synonyms the agents understand: {words}"
+    like_hint: "In a pattern, % means any text and _ means any ONE character, exactly as in SQL LIKE."
+  try:
+    title: Classify it yourself
+    intro: These are the themes of a real article in the warehouse. Edit them (one per line, or separated by commas) and watch the result change. The rule is the same as in 30_gold.sql.
+    input: GDELT themes
+    input_help: Try adding ECON_INFLATION and TAX_ECON_PRICE, or removing a line.
+    none: No domain matches these themes. In the warehouse this article would be Unclassified.
+    member: belongs
+    not_member: not enough
+    hits: "{hits} matching theme(s), {need} needed"
+    subtopics: "subtopics: {names}"
+    no_subtopic: none
+    note: Ask students to find a theme that matches two domains at once. Then ask why the bridge table, not a single column, is the right model.
+  metrics:
+    title: "The semantic layer: {n} metrics, one formula each"
+    col_metric: Metric
+    col_formula: Formula (SQL)
+    col_table: Table
+    note_app: How the app reads a formula. It never types one.
+    note_dbx: The same formulas, generated as a Unity Catalog metric view for AI/BI and Genie.
+  lookup:
+    title: Look a word up, the way the analyst agent does
+    input: Word to look up (lookup_ontology)
+    not_found: Not defined in the semantic layer. A good agent says so instead of guessing.
+
+exercises:
+  title: Exercises
+  items:
+    - level: beginner
+      title: Read the ontology
+      steps:
+        - Open 3-semantics/domains.yaml and pick one domain.
+        - Write down its subtopics and two theme patterns of each.
+        - Use the explorer above to check your answer and see how many articles each subtopic holds.
+    - level: intermediate
+      title: Add a metric
+      steps:
+        - Add `article_share` (share of articles in a domain) under metrics in 3-semantics/ontology.yaml, with synonyms.
+        - Look it up with the lookup box on this page.
+        - Explain why it must be computed from counts at query time, not stored as a percentage per row.
+    - level: advanced
+      title: Add a Sports domain, spec first
+      steps:
+        - Add a requirement with an acceptance test to 1-specs/spec.md.
+        - Add the Sports block to 3-semantics/domains.yaml. Avoid %SPORT%, it matches WB_135_TRANSPORT.
+        - Add a quality check to 2-contracts/gold.articles.yaml that fails when no article is bridged to Sports.
+        - Run python run.py build and check that the News Hub shows a Sports chip without any app change.
+
+mistakes_title: Common mistakes
+mistakes:
+  - Letting the model invent a formula. The analyst looks the word up and uses the formula, so its answer matches the dashboard to the last digit.
+  - Copying a metric's SQL into a chart. The next change to the definition will update one copy and miss the others.
+  - Forcing one category per article. Overlapping topics are real; use a bridge table and a primary domain for charts that must add up to 100%.
+  - "Writing a pattern that is too broad: %SPORT% also matches WB_135_TRANSPORT. Test new patterns on real themes first."
+
+takeaways:
+  - A taxonomy sorts, an ontology also relates and constrains, a semantic layer computes, a knowledge graph holds the facts.
+  - In this demo, meaning is written once in 3-semantics/ and generated into tables, metric views and OWL.
+  - Agents that ask the semantic layer first give answers that match the dashboards and can be checked.
+
+quiz_title: Check yourself
+quiz:
+  - section: knowledge_graph
+    question: What is the difference between an ontology and a knowledge graph?
+    options:
+      - They are the same thing
+      - The ontology defines concepts, relations and rules; the knowledge graph is the ontology filled with real facts (triples)
+      - A knowledge graph is a chart of the ontology
+    answer: 1
+    explain: "\"An Article mentions a Country\" is ontology. \"This article mentions Egypt\" is a triple in the knowledge graph."
+  - section: ontology_in_demo
+    question: An article has the themes ECON_INFLATION and TAX_ECON_PRICE. Economy needs min_hits 2. What happens?
+    options:
+      - It belongs to Economy, and it gets the subtopic Prices & inflation
+      - It belongs to Economy, but subtopics are chosen by hand
+      - Nothing, because two themes are never enough
+    answer: 0
+    explain: Two themes match Economy patterns, so the article is bridged to Economy. One matching theme is enough for a subtopic of a domain it already has.
+  - section: metrics
+    question: Where is the formula of the metric `conflict_share` defined?
+    options:
+      - Once, in 3-semantics/ontology.yaml; the app, the agents and the metric views read it from there
+      - In each dashboard chart
+      - In the analyst prompt
+    answer: 0
+    explain: Meaning is written once. Generated files (metric views, OWL) cannot drift apart from the YAML.
+  - section: grounding_agents
+    question: Why does the analyst agent call lookup_ontology before writing SQL?
+    options:
+      - To make the answer longer
+      - To use our definitions and formulas instead of guessing, which reduces hallucinations
+      - Because SQL cannot run without it
+    answer: 1
+    explain: Grounding gives the model the meaning of our words (protest = CAMEO 14) and the exact formula, so its numbers match the app.
+  - section: what_is_ontology
+    question: A tool drafted an ontology from our warehouse in minutes. What do we do with it?
+    options:
+      - Put it straight into production
+      - Ignore it
+      - Compare it with the expert-reviewed YAML; a machine drafts, a human reviews
+    answer: 2
+    explain: A draft finds tables and columns but cannot know that CAMEO code 14 means Protest, or that GDELT counts coverage, not truth.

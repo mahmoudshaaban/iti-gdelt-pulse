@@ -3,7 +3,8 @@
 --   dimensions                        facts                               bridges (many-to-many)
 --   gold.dim_country   (regions.yaml) gold.fct_articles     1 per article  gold.bridge_article_domain   article x domain
 --   gold.dim_domain    (domains.yaml) gold.fct_events_daily day x country  gold.bridge_article_country  article x country
---   gold.dim_cameo_root(ontology)     gold.fct_event_sources 1 per event
+--   gold.dim_cameo_root(ontology)     gold.fct_event_sources 1 per event  gold.bridge_article_subtopic article x subtopic
+--   gold.dim_subtopic  (domains.yaml)
 --
 -- The ref.* tables are loaded from 3-semantics/*.yaml by src/pulse/pipelines/build.py before this file runs.
 -- Databricks version of the same logic: 7-platforms/databricks/pipeline/03_gold.sql
@@ -16,7 +17,8 @@ WITH countries AS (
     SELECT country_fips, country_name, region FROM ref.countries
     UNION ALL
     SELECT DISTINCT seen.country_fips, seen.country_fips AS country_name, 'Other' AS region
-    FROM (SELECT country_fips FROM silver.events UNION SELECT country_fips FROM silver.article_countries) seen
+    FROM (SELECT country_fips FROM silver.events UNION SELECT country_fips FROM silver.article_countries
+          UNION SELECT country_fips FROM silver.country_daily_history) seen   -- history may name other countries
     WHERE seen.country_fips IS NOT NULL
       AND seen.country_fips NOT IN (SELECT country_fips FROM ref.countries)
 )
@@ -38,6 +40,19 @@ JOIN ref.domain_rules r ON t.theme LIKE r.theme_pattern
 JOIN ref.domains d ON d.domain = r.domain
 GROUP BY t.article_id, r.domain, d.min_hits
 HAVING COUNT(DISTINCT t.theme) >= d.min_hits;
+
+-- Subtopics: the second row of chips in the feed (Economy -> Markets & finance, Prices & inflation...).
+-- An article gets a subtopic of a domain it already belongs to when ONE of its themes matches that subtopic.
+CREATE OR REPLACE TABLE gold.dim_subtopic AS
+SELECT r.domain, r.subtopic, MIN(r.sort_order) AS sort_order
+FROM ref.subtopic_rules r GROUP BY ALL;
+
+CREATE OR REPLACE TABLE gold.bridge_article_subtopic AS
+SELECT t.article_id, r.domain, r.subtopic, COUNT(DISTINCT t.theme) AS theme_hits
+FROM silver.article_themes t
+JOIN ref.subtopic_rules r ON t.theme LIKE r.theme_pattern
+JOIN gold.bridge_article_domain b ON b.article_id = t.article_id AND b.domain = r.domain
+GROUP BY ALL;
 
 CREATE OR REPLACE TABLE gold.bridge_article_country AS
 SELECT article_id, country_fips, mentions FROM silver.article_countries;

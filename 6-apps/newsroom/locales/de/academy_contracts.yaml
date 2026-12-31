@@ -1,0 +1,452 @@
+# Academy page "Data contracts" (views/academy_contracts.py). Same keys in ../ar and ../de.
+# sections / diagrams / tables are drawn by learning.py (see its docstring); live.* are the labels of the live parts.
+title: Data Contracts
+concept: Data Contracts
+lesson: "Ein Versprechen des Teams, das eine Tabelle erzeugt, an alle, die sie nutzen: Diese Spalten existieren, diese Regeln gelten, oder Sie erfahren es."
+
+objectives:
+  - In einem Satz erklären, was ein Data Contract ist und wen er schützt.
+  - Einen Contract dieses Repos lesen und seine Teile benennen (Owner, Schema, Qualitätsregeln, Engines).
+  - Vorhersagen, welche SQL-Prüfungen der Generator aus einem Contract erzeugt und was "bad = 0" bedeutet.
+  - Erklären, warum derselbe Contract auf DuckDB 137 Prüfungen ergibt und auf Databricks 101.
+  - Schritt für Schritt beschreiben, was bei einer fehlgeschlagenen Prüfung passiert und wo Agent und Mensch ins Spiel kommen.
+
+diagrams:
+  overview:
+    title: Der Lebenszyklus eines Contracts
+    code: |
+      flowchart LR
+        P["Produzierendes Team schreibt den Contract"] --> R["Review im Pull Request"]
+        R --> G["quality.py erzeugt SQL-Prüfungen"]
+        G --> X["Prüfungen laufen nach jedem Build"]
+        X --> D[("meta.dq_results")]
+        D --> T["Seite Datenvertrauen"]
+        D --> O["Pipeline-Ops-Agent"]
+        O --> H["Ein Mensch genehmigt den Fix"]
+        H --> P
+    caption: Ein Contract ist ein Kreislauf, kein Dokument, das man einmal schreibt. Jeder Fehler lehrt den Produzenten etwas.
+    links:
+      - {label: Was ein Contract ist, section: what_is_contract}
+      - {label: Aufbau eines Contracts, section: contract_anatomy}
+      - {label: Erzeugte Prüfungen, section: checks}
+      - {label: Zwei Engines, section: engines}
+      - {label: Agent und Mensch, section: contracts_and_agents}
+      - {label: Datenqualität, page: academy_foundations, section: quality}
+  generation:
+    title: Von YAML zu SQL, Regel für Regel
+    code: |
+      flowchart TB
+        Y["2-contracts/*.yaml"] --> Q["quality.py"]
+        Q -->|"properties"| S["Schema-Prüfung: jede Spalte existiert"]
+        Q -->|"required: true"| R["NULL-Prüfung"]
+        Q -->|"unique: true"| U["Duplikat-Prüfung"]
+        Q -->|"quality: SQL"| H["Handgeschriebene Regel"]
+        S & R & U & H --> B["Eine Zahl: bad"]
+        B --> E1["DuckDB: python run.py build"]
+        B --> E2["Databricks: 20_quality.py"]
+    caption: Vier Arten von Regeln, eine Form des Ergebnisses. bad = 0 heißt, die Prüfung ist bestanden.
+    links:
+      - {label: Der Generator, section: checks}
+      - {label: Zwei Engines, section: engines}
+      - {label: Medallion-Schichten, page: academy_foundations, section: medallion}
+      - {label: Orchestrierung, page: academy_foundations, section: orchestration}
+  incident:
+    title: "Wenn eine Prüfung fehlschlägt: der Vorfall Schritt für Schritt"
+    code: |
+      sequenceDiagram
+        participant F as GDELT-Datei
+        participant P as Pipeline
+        participant C as Contract-Prüfungen
+        participant A as Pipeline-Ops-Agent
+        actor H as Engineer
+        F->>P: Eine defekte Datei kommt an
+        P->>C: Build, dann alle Prüfungen ausführen
+        C-->>A: Fehlgeschlagene Prüfung und ihre Abhilfe
+        A->>A: Ingest-Log lesen, Dateien profilieren, Runbook lesen
+        A->>H: Fix vorschlagen: Datei aus sauberer Quelle neu laden
+        H-->>A: Genehmigen oder ablehnen
+        A->>P: Neu laden und neu bauen, erst nach Genehmigung
+        P->>C: Prüfungen bestehen wieder
+    caption: Der Agent untersucht mit READ-Tools und schlägt vor. Nur ein Mensch kann den Schritt genehmigen, der das System verändert.
+    links:
+      - {label: Agenten in dieser Demo, page: academy_agents, section: agents_in_demo}
+      - {label: Tools und Risiko, page: academy_agents, section: tools_and_risk}
+      - {label: Sicherheit und Evals, page: academy_agents, section: safety_evals}
+
+tables:
+  anatomy:
+    title: Die Teile eines Contracts (2-contracts/gold.articles.yaml)
+    columns: [Feld, Was es aussagt, Beispiel, Wer sich darauf verlässt]
+    rows:
+      - ["id, version, status", "welche Tabelle und welche Version des Versprechens", "gold.articles, 1.0.0, active", "alle, ein Versionssprung signalisiert eine Breaking Change"]
+      - ["team", "wer der Owner ist und wen man anruft", "owner: data-engineering, steward: news-desk", "der Engineer in Rufbereitschaft"]
+      - ["description", "Zweck, Nutzung, Einschränkungen in einfachen Worten", "Domains come from machine themes", "Analysten und neue Teammitglieder"]
+      - ["schema / properties", "die Spalten, auf die sich Konsumenten verlassen, und ihre Typen", "article_id: string, required, unique", "die App, die Agenten, der Generator"]
+      - ["schema / quality", "zusätzliche Regeln als SQL, das fehlerhafte Zeilen zählt", "gold.fct_articles.reconciles_with_silver", "der Generator, die Abhilfe lesen Menschen und der Ops-Agent"]
+      - ["engines (optional)", "die Engines, die diese Tabelle bauen", "gold.trends: [duckdb]", "der Databricks-Job, der sie überspringt"]
+    caption: Der Aufbau folgt dem Open Data Contract Standard (ODCS) v3, für die Lehre vereinfacht.
+  prevent_detect:
+    title: Verhindern oder erkennen? Zwei Arten von Schutz
+    columns: [Frage, Pipeline-Expectation (verhindern), Contract-Prüfung (erkennen)]
+    rows:
+      - ["Wann läuft sie?", "während Zeilen geschrieben werden", "nach dem Build"]
+      - ["Was betrachtet sie?", "eine Zeile nach der anderen", "ganze Tabellen: Anzahlen, Duplikate, Abgleich zwischen Schichten"]
+      - ["Was kann sie tun?", "warnen, die Zeile verwerfen oder das Update abbrechen", "Bestanden oder Fehlgeschlagen speichern, mit der Zahl fehlerhafter Zeilen"]
+      - ["Beispiel hier", "CONSTRAINT event_id_present in 02_silver.sql (Databricks)", "silver.events.quad_class_valid"]
+      - ["Gut für", "offensichtlich defekte Zeilen früh stoppen", "erkennen, was keine einzelne Zeile zeigt (ein fehlender Tag, eine Flut von Duplikaten)"]
+    caption: Nutzen Sie beides. Expectations halten die schlimmsten Zeilen fern, Prüfungen belegen, dass die ganze Tabelle ihr Versprechen hält.
+  tools:
+    title: Data Contracts und Prüfungen in Industrie-Tools
+    columns: [Tool oder Standard, Was es tut, Der Teil dieser Demo mit ähnlicher Rolle]
+    rows:
+      - ["Open Data Contract Standard (ODCS)", "ein offener YAML-Standard für Contracts: Schema, Qualität, Owner, SLAs", "der Aufbau von 2-contracts/*.yaml"]
+      - ["Data Contract CLI", "prüft Contracts per Lint und testet Daten dagegen, auf vielen Engines", "src/pulse/contracts/quality.py"]
+      - ["dbt tests and model contracts", "Spaltentests (not_null, unique) und erzwungene Modell-Schemas", "die erzeugten required- und unique-Prüfungen"]
+      - ["Great Expectations, Soda", "Bibliotheken und Dienste, die Datenqualitätsregeln ausführen und Ergebnisse speichern", "meta.dq_results und die Seite Datenvertrauen"]
+      - ["Lakeflow pipeline expectations (Databricks)", "Regeln auf Zeilenebene, angewendet während eine Pipeline schreibt", "CONSTRAINT-Zeilen in 7-platforms/databricks/pipeline/"]
+    caption: Ähnliche Ideen, nicht dieselben Produkte. Diese Demo hält den Generator bei etwa 30 Zeilen, damit Studierende alles lesen können.
+
+sections:
+  what_is_contract:
+    title: Was ist ein Data Contract?
+    summary: Ein schriftliches, versioniertes Versprechen über eine Tabelle, lesbar für Menschen und ausführbar für Maschinen.
+    beginner:
+      body: |
+        Wenn Sie ein Paket bestellen, steht auf dem Lieferschein, was drin ist, wer es geschickt hat und wen Sie anrufen,
+        wenn etwas fehlt. Ein **Data Contract** ist der Lieferschein einer Tabelle.
+
+        Das Team, das eine Tabelle **erzeugt**, verspricht allen, die sie **nutzen**:
+        - *diese Spalten existieren und haben diese Typen*
+        - *diese Regeln gelten immer* (keine leeren IDs, keine Duplikate, jedes Land ist bekannt)
+        - *wenn ein Versprechen bricht, erfahren Sie es*, weil eine Prüfung fehlschlägt und es meldet
+
+        **In dieser Demo** gibt es pro Tabellenfamilie einen Contract in `2-contracts/`, neun YAML-Dateien, von den
+        Rohdateien (`meta.ingest_log`) bis zu den Gold-Tabellen, die die App liest.
+      links:
+        - {title: "Martin Fowler: Consumer-Driven Contracts", url: "https://martinfowler.com/articles/consumerDrivenContracts.html", kind: article}
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    intermediate:
+      body: |
+        Ein Contract ist nur nützlich, wenn er **beides** ist:
+        - **lesbar**: einfaches YAML, im Pull Request wie Code reviewt, mit Ownern und einer Beschreibung von Zweck und Grenzen
+        - **ausführbar**: `src/pulse/contracts/quality.py` macht aus jedem Versprechen eine SQL-Prüfung, die nach jedem Build läuft
+
+        Das ist der Unterschied zu einer Wiki-Seite: Eine Wiki-Seite kann monatelang falsch sein, ein falscher Contract
+        lässt den nächsten Build fehlschlagen. Hier landen die Ergebnisse in `meta.dq_results`, das App und Agenten lesen.
+      links:
+        - {title: "Data Contract CLI (GitHub)", url: "https://github.com/datacontract/datacontract-cli", kind: repo}
+        - {title: "datacontract.com: what is a data contract", url: "https://datacontract.com/", kind: article}
+    advanced:
+      body: |
+        Contracts sind ebenso ein organisatorisches wie ein technisches Werkzeug:
+        - **Verantwortung wandert nach upstream.** Der Produzent ist für die Qualität zuständig, nicht der Analyst, der das
+          Problem findet. Das ist eine Kernidee von Data Mesh ("Data as a Product").
+        - **Änderungsmanagement.** Eine Spalte umzubenennen ist eine Breaking Change: neue Contract-Version, Hinweis an
+          die Konsumenten, eine Übergangszeit, in der beide existieren. Semantic Versioning liefert das Vokabular.
+        - **Contracts vs. SLAs.** Aktualität und Verfügbarkeit (ein SLA) können in derselben Datei stehen. Diese Demo
+          behält nur Schema und Qualität, plus eine Aktualitätsprüfung auf dem Ingest-Log.
+        - **Zu viele Regeln sind auch ein Fehlermuster.** Jede Prüfung kostet Rechenzeit und Aufmerksamkeit. Eine Prüfung,
+          die ständig warnt, wird ignoriert. Schreiben Sie weniger, schärfere Regeln, jede mit einer Abhilfe.
+      links:
+        - {title: "Martin Fowler: Data Mesh Principles", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+        - {title: "Semantic Versioning", url: "https://semver.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: quality}
+      - {page: academy_specs, section: requirements_basics}
+      - {page: academy_ontology, section: what_is_ontology}
+
+  contract_anatomy:
+    title: Was in unseren Contracts steht
+    summary: Owner, eine Beschreibung, die versprochenen Spalten, zusätzliche Regeln als SQL und die Engines, die sie ausführen.
+    beginner:
+      body: |
+        Öffnen Sie eine beliebige Datei in `2-contracts/`. Lesen Sie sie von oben nach unten wie ein Formular:
+        1. **Wer und was**: `id`, `version`, `status` und `team` (Owner und Steward).
+        2. **Warum**: `description` mit `purpose`, `usage` und `limitations`, in einfachen Worten.
+        3. **Das Versprechen**: `schema`, eine Liste von Tabellen. Für jede: `properties` (die Spalten) und `quality` (zusätzliche Regeln).
+        4. **Wo es läuft**: optional `engines`.
+
+        Die Tabelle und der Auszug unten zeigen den echten `gold.articles`-Contract.
+      links:
+        - {title: "ODCS v3 on GitHub (examples and schema)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
+    intermediate:
+      body: |
+        Details, auf die es ankommt:
+        - Eine **Property** ist `{name, logicalType, required, unique}`. `required: true` und `unique: true` werden
+          automatisch zu Prüfungen, dafür schreiben Sie kein SQL.
+        - Ein **Quality**-Eintrag hat `id`, `severity` (`error` oder `warn`), `description`, eine `query`, die eine Spalte
+          namens `bad` liefert, und eine `remedy` für den Engineer in Rufbereitschaft.
+        - **Severity** hat eine Bedeutung: `error` = dieser Tabelle nicht mehr vertrauen, `warn` = ein Mensch sollte
+          hinschauen, Antworten sind weiter erlaubt.
+        - Die `id` einer Prüfung ist stabil (`gold.fct_articles.domain_coverage`), damit Historie, Dashboards und Eval-Cases
+          darauf verweisen können.
+      links:
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    advanced:
+      body: |
+        Gute Contracts schreiben:
+        - **Abgleich schlägt Zeilenregeln.** `gold.fct_articles.reconciles_with_silver` vergleicht Anzahlen über Schichten
+          hinweg und erkennt Joins, die Zeilen verlieren oder verdoppeln. Das sieht keine Regel für einzelne Zeilen.
+        - **Schwellenwerte kodieren Urteilsvermögen.** `domain_coverage` warnt ab über 40 % Unclassified. Schreiben Sie
+          den Grund in die Beschreibung und überprüfen Sie die Zahl mit Daten, nicht nach Gefühl.
+        - **Die Abhilfe ist ein Prompt.** Der Pipeline-Ops-Agent liest sie. "Check silver.articles" ist schwach, "find the
+          rows with X IS NULL and the _source_file they came from" führt zu Belegen.
+        - **Einschränkungen gehören zum Versprechen.** "An article can be Unclassified" verhindert einen falschen Schluss
+          downstream besser als jede Prüfung.
+      links:
+        - {title: "Google SRE book: Being on-call", url: "https://sre.google/sre-book/being-on-call/", kind: book}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_specs, section: nfr}
+
+  checks:
+    title: Wie aus Contracts Prüfungen werden
+    summary: Jede Regel wird zu einer SQL-Abfrage, die eine Zahl liefert, bad. Null heißt bestanden.
+    beginner:
+      body: |
+        Eine Prüfung beantwortet eine Ja/Nein-Frage, indem sie Probleme zählt: *Wie viele Zeilen verletzen diese Regel?*
+        Ist die Antwort **0**, ist die Prüfung bestanden. Ist sie 12, brechen zwölf Zeilen das Versprechen.
+
+        Aus einem Contract entstehen vier Arten von Prüfungen:
+        - **schema**: jede versprochene Spalte existiert
+        - **required**: keine leeren (NULL) Werte in einer Pflichtspalte
+        - **unique**: keine Duplikate in einer eindeutigen Spalte
+        - **quality**: eine handgeschriebene Regel, ausgeführt wie geschrieben
+
+        Wählen Sie unten einen Contract und öffnen Sie seine Prüfungen: Sie sehen das SQL und das Ergebnis des letzten Builds.
+      links:
+        - {title: "dbt docs: Add data tests to your DAG", url: "https://docs.getdbt.com/docs/build/data-tests", kind: docs}
+    intermediate:
+      body: |
+        Der ganze Generator ist `checks_for_table()` in `src/pulse/contracts/quality.py` (Auszug unten):
+        - schema: `SELECT COUNT(*) AS bad FROM (VALUES ...) AS expected(col) WHERE col NOT IN (information_schema.columns ...)`
+        - required: `SELECT COUNT(*) AS bad FROM t WHERE col IS NULL`
+        - unique: `SELECT COUNT(*) - COUNT(DISTINCT col) AS bad FROM t`
+
+        `run_checks()` führt sie alle aus. Eine Abfrage, die fehlschlägt (eine gelöschte Tabelle), wird als fehlgeschlagene
+        Prüfung mit `bad = -1` gespeichert, nie als Absturz. `python run.py contracts` listet alle Prüfungen auf, `python run.py build` führt sie aus.
+      links:
+        - {title: "Wikipedia: Information schema", url: "https://en.wikipedia.org/wiki/Information_schema", kind: article}
+        - {title: "Great Expectations documentation", url: "https://docs.greatexpectations.io/", kind: docs}
+    advanced:
+      body: |
+        Warum "eine Zahl" ein starkes Design ist:
+        - **Einheitliche Speicherung.** Jedes Ergebnis passt in eine Tabelle (`meta.dq_results`): id, severity, passed, bad.
+          Trends über die Zeit werden zu einer einfachen Abfrage.
+        - **Günstig auszuwerten.** Aggregationen laufen in der Engine, keine Zeilen wandern zu Python.
+        - **Leicht zu reviewen.** Ein Reviewer liest ein SELECT, kein Framework.
+        - **Was es nicht kann.** Es sagt Ihnen nicht, *welche* Zeilen fehlerhaft sind. Die Abhilfe sagt, wie man sie findet.
+          Tools wie Great Expectations oder Soda speichern Beispiele fehlerhafter Zeilen, wenn Sie das brauchen.
+        - **Ein Fehler der Prüfung selbst** zählt als Fehlschlag: Ein stilles Überspringen wäre das gefährlichste Ergebnis.
+      links:
+        - {title: "Soda: data quality checks", url: "https://www.soda.io/", kind: tool}
+    see_also:
+      - {page: academy_foundations, section: quality}
+      - {page: academy_ontology, section: taxonomy_vs_ontology}
+      - {page: academy_specs, section: traceability}
+
+  engines:
+    title: Derselbe Contract, zwei Engines
+    summary: Dasselbe YAML läuft auf DuckDB (137 Prüfungen) und auf Databricks (101), weil das SQL portabel ist und das Feld engines sagt, was übersprungen wird.
+    beginner:
+      body: |
+        Diese Demo läuft auf einem Laptop mit **DuckDB** und in der Cloud auf **Databricks**. Beide lesen dieselben
+        Contract-Dateien, also sind sich beide einig, was "gute Daten" bedeutet.
+
+        Warum unterscheiden sich die Zahlen? Manche Tabellen gibt es vorerst nur auf dem Laptop (die Trend-Tabellen). Ihr
+        Contract sagt `engines: [duckdb]`, also überspringt Databricks sie, statt an Tabellen zu scheitern, die es nie bauen sollte.
+        Der Unterschied sind genau die Prüfungen dieser Contracts. Die Zähler unten werden live berechnet.
+      links:
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+        - {title: "Databricks documentation", url: "https://docs.databricks.com/", kind: docs}
+    intermediate:
+      body: |
+        - `quality.load_checks()` liefert alle Prüfungen (DuckDB). `quality.load_checks("databricks")` überspringt Contracts,
+          deren `engines`-Liste Databricks nicht nennt.
+        - DuckDB führt sie in `python run.py build` aus, Databricks führt `7-platforms/databricks/notebooks/20_quality.py` aus,
+          das **dasselbe** Modul importiert.
+        - Nur portables SQL: `TRY_CAST`, `CASE`, `COUNT`, `LIKE`, Unterabfragen, `information_schema`. Keine Regex, keine
+          Engine-spezifischen Funktionen, einfache Spaltennamen (Quoting unterscheidet sich: `"x"` in DuckDB, Backticks in Spark).
+      links:
+        - {title: "Apache Spark SQL reference", url: "https://spark.apache.org/docs/latest/sql-ref.html", kind: docs}
+    advanced:
+      body: |
+        Einen Contract auf mehreren Engines auszuführen ist ein echtes Praxisproblem:
+        - **Dialekt-Drift.** Jede Engine hat kleine Unterschiede (Ganzzahldivision, NULL-Sortierung, Groß-/Kleinschreibung
+          von Namen in `information_schema`). Deshalb schreibt der Generator Spaltennamen klein.
+        - **Überspringen, nie zum Schein bestehen.** `engines` macht ein Überspringen explizit und reviewbar. Eine still leere
+          Tabelle, die "besteht", würde eine fehlende Pipeline verbergen.
+        - **Verhindern und erkennen.** Auf Databricks wirken zusätzlich Lakeflow-Expectations, während Zeilen geschrieben werden
+          (Tabelle unten). Die Contract-Prüfungen laufen danach trotzdem auf ganzen Tabellen.
+        - **Skalierung.** Planen Sie auf großen Tabellen teure Abgleichsprüfungen seltener als günstige, oder arbeiten Sie mit Stichproben.
+      links:
+        - {title: "Databricks: manage data quality with pipeline expectations", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_specs, section: specs_in_demo}
+
+  contracts_and_agents:
+    title: Wie Menschen und Agenten fehlgeschlagene Prüfungen nutzen
+    summary: Eine fehlgeschlagene Prüfung ist ein Alarm mit Abhilfe. Menschen sehen ihn auf Datenvertrauen, der Pipeline-Ops-Agent untersucht und schlägt einen Fix vor, den ein Mensch genehmigt.
+    beginner:
+      body: |
+        Ein Alarm nützt nur, wenn jemand handelt. Wenn eine Prüfung fehlschlägt:
+        1. Die Seite **Datenvertrauen** zeigt sie rot an, mit ihrer Abhilfe.
+        2. Der **Pipeline-Ops-Agent** liest die fehlgeschlagenen Prüfungen, untersucht und schreibt einen Fix-Vorschlag.
+        3. Ein **Mensch** genehmigt oder lehnt ab. Nichts, was das System verändert, passiert ohne diesen Klick.
+
+        Sie können gefahrlos üben: Das **Chaos-Labor** beschädigt absichtlich eine Kopie einer Datei, und eine benannte Prüfung muss es erkennen.
+      links:
+        - {title: "Principles of Chaos Engineering", url: "https://principlesofchaos.org/", kind: article}
+    intermediate:
+      body: |
+        Die Tools des Agenten (`src/pulse/agents/team.py`):
+        - `get_quality_results` (READ): Summen und fehlgeschlagene Prüfungen aus `meta.dq_results`, mit Abhilfen (Auszug unten).
+        - `get_ingest_log`, `profile_files`, `inspect_file`, `read_runbook` (READ): Belege.
+        - `write_fix_proposal` (WRITE, lokal): ein Markdown-Vorschlag in der Sandbox.
+        - `reingest_file` (EXTERNAL): verändert das echte System und **braucht daher eine menschliche Genehmigung**. Die
+          Standardantwort auf eine Genehmigungsanfrage ist "nein".
+
+        Führen Sie es auf Ihrem Laptop aus: `python run.py chaos corrupt_zip`, dann `python run.py triage`.
+      links:
+        - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+    advanced:
+      body: |
+        Designentscheidungen, die sich zum Nachmachen lohnen:
+        - **Zahlen kommen aus den Daten.** Das Tool liest Summen aus der Ergebnistabelle, nie eine im Code getippte Zahl,
+          denn Contracts wachsen.
+        - **Least Privilege.** Untersuchungs-Tools sind nur lesend, das eine Tool mit Seiteneffekten ist abgesichert und idempotent.
+        - **Runbooks als Kontext.** `8-ops/runbooks/` gibt dem Agenten das Vorgehen des Teams, damit sein Vorschlag ihm folgt.
+        - **Alarme beweisen.** Jeder Chaos-Fehler ist der Prüfung zugeordnet, die ihn erkennen muss. Ein Eval-Case pro Fehler
+          (`5-agents/evals/cases.yaml`) hält den Agenten ehrlich, wenn sich Prompts ändern.
+        - **Blameless Follow-up.** Verbessern Sie nach einem echten Vorfall den Contract oder die Abhilfe, nicht nur die Daten.
+      links:
+        - {title: "Google SRE book: Postmortem culture", url: "https://sre.google/sre-book/postmortem-culture/", kind: book}
+    see_also:
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_ontology, section: grounding_agents}
+
+live:
+  excerpt_note: Der Anfang des gold.articles-Contracts, bis zu seinen ersten Qualitätsregeln.
+  generator_note: Der ganze Generator, etwa 30 Zeilen.
+  counts:
+    contracts: Contracts
+    duckdb: Prüfungen auf DuckDB
+    duckdb_help: quality.load_checks(), ausgeführt von python run.py build.
+    databricks: Prüfungen auf Databricks
+    databricks_help: quality.load_checks("databricks"), ausgeführt von notebooks/20_quality.py.
+    passing: Aktuell bestanden
+    passing_help: Aus meta.dq_results, das Ergebnis des letzten Builds.
+    engines: "Contracts, die durch das Feld engines beschränkt sind: {only}. Sie erklären den Unterschied von {diff} Prüfungen."
+  pick:
+    title: "Von YAML zu SQL: Wählen Sie einen Contract"
+    label: Contract
+    tab_yaml: Der Contract (YAML)
+    tab_sql: Die daraus erzeugten Prüfungen (SQL)
+    count: "{n} Prüfungen. Öffnen Sie eine, um ihr SQL, ihr letztes Ergebnis und die Abhilfe für den Engineer in Rufbereitschaft zu sehen."
+    remedy: Abhilfe
+  kinds:
+    schema: Schema
+    required: required
+    unique: unique
+    quality: Qualitätsregel
+  status:
+    pass: bestanden
+    fail: fehlgeschlagen
+    not_run: nicht ausgeführt
+  fail:
+    all_pass: Im letzten Build wurden alle Prüfungen bestanden. Nutzen Sie das Chaos-Labor auf Ihrem Laptop, um einen Fehlschlag zu sehen.
+    some_fail: "{n} Prüfung(en) im letzten Build fehlgeschlagen. Mit dieser Liste beginnt der Pipeline-Ops-Agent."
+    tool_note: Das Tool des Agenten, das diese Ergebnisse liest.
+  chaos:
+    title: Das Chaos-Labor, jeder Fehler und die Prüfung, die ihn erkennt
+    col_fault: Fehler
+    col_what: Was er beschädigt (an einer Kopie)
+    col_check: Prüfung, die ihn erkennt
+    faults:
+      corrupt_zip: Schneidet die ZIP-Datei in der Mitte ab, sodass sie sich nicht öffnen lässt.
+      schema_drift: Entfernt die letzte Spalte aus jeder Zeile.
+      empty_file: Ersetzt die Datei durch eine leere.
+      duplicate_flood: Wiederholt jede Zeile dreimal.
+      null_spike: Leert Actor1CountryCode in jeder Zeile (Events-Dateien).
+
+exercises:
+  title: Übungen
+  items:
+    - level: beginner
+      title: Einen Contract lesen
+      steps:
+        - Öffnen Sie 2-contracts/silver.events.yaml.
+        - Listen Sie die als required markierten Spalten auf und die als unique markierten.
+        - Sagen Sie voraus, wie viele Prüfungen der Generator daraus erzeugt, und prüfen Sie Ihre Antwort mit der Auswahl auf dieser Seite.
+    - level: intermediate
+      title: Kaputt machen, dann reparieren
+      steps:
+        - Führen Sie auf Ihrem Laptop python run.py chaos schema_drift aus.
+        - Finden Sie die fehlgeschlagene Prüfung auf der Seite Datenvertrauen und lesen Sie ihre Abhilfe.
+        - Führen Sie python run.py triage aus, lehnen Sie einmal ab, genehmigen Sie einmal. Vergleichen Sie das Data Warehouse nach jeder Antwort.
+        - Räumen Sie mit python run.py chaos clear auf.
+    - level: advanced
+      title: Eine Prüfung nach Databricks portieren
+      steps:
+        - Wählen Sie eine Qualitätsregel aus einem Contract und schreiben Sie sie als Lakeflow-Expectation in 7-platforms/databricks/pipeline/02_silver.sql.
+        - Entscheiden Sie zwischen warn, Zeile verwerfen oder Update abbrechen, und begründen Sie die Wahl als neue Entscheidung in 1-specs/plan.md.
+        - Erklären Sie, warum die Contract-Prüfung bleiben sollte, auch wenn die Expectation existiert.
+
+mistakes_title: Häufige Fehler
+mistakes:
+  - "Engine-spezifisches SQL in einer Prüfung (eine Regex, eine Funktion nur für DuckDB). Dann bricht der Databricks-Lauf. Halten Sie Prüfungen portabel: TRY_CAST, CASE, COUNT, LIKE, Unterabfragen."
+  - Eine Abhilfe wie "investigate". Schreiben Sie sie für einen müden Engineer um 3 Uhr nachts und auch für den Agenten, der sie liest.
+  - Jede Prüfung zum error machen. Wenn alles das Band anhält, lernen Menschen, die Alarme zu ignorieren. Nutzen Sie warn, wo ein Mensch nur hinschauen soll.
+  - Eine Spalte ändern, ohne die Contract-Version zu ändern. Konsumenten erfahren davon durch ein kaputtes Dashboard statt durch Release Notes.
+
+takeaways:
+  - Ein Data Contract ist ein Versprechen über eine Tabelle, das Menschen reviewen und Maschinen ausführen können.
+  - Jede Regel wird zu einer SQL-Abfrage, die bad liefert. 0 heißt bestanden, und dasselbe YAML läuft auf DuckDB und Databricks.
+  - Fehlgeschlagene Prüfungen sind Alarme mit Abhilfen. Der Agent untersucht und schlägt vor, ein Mensch genehmigt die Änderung.
+
+quiz_title: Testen Sie sich
+quiz:
+  - section: checks
+    question: Was liefert eine Contract-Prüfung?
+    options:
+      - Eine Zahl, bad. 0 heißt bestanden
+      - True oder False
+      - Eine Liste fehlerhafter Zeilen
+    answer: 0
+    explain: Jede Prüfung ist eine SQL-Abfrage, die eine Zahl liefert. Dasselbe SQL läuft auf DuckDB und Databricks.
+  - section: checks
+    question: "Eine Spalte ist im Contract als required: true markiert. Welche Prüfung wird erzeugt?"
+    options:
+      - Eine Eindeutigkeitsprüfung
+      - Eine NULL-Prüfung (keine NULLs in dieser Spalte erlaubt)
+      - Eine Bereichsprüfung
+    answer: 1
+    explain: required -> NULL-Prüfung, unique -> Duplikat-Prüfung, properties -> Schema-Prüfung, quality -> wie geschrieben ausgeführt.
+  - section: engines
+    question: Warum führt Databricks weniger Prüfungen aus als DuckDB?
+    options:
+      - Databricks ist weniger streng
+      - "Contracts mit engines: [duckdb] beschreiben Tabellen, die Databricks noch nicht baut, also überspringt es sie"
+      - Einige Prüfungen sind auf Databricks fehlgeschlagen und wurden entfernt
+    answer: 1
+    explain: Das Feld engines macht das Überspringen explizit und reviewbar, statt an Tabellen zu scheitern, die dort nie gebaut wurden.
+  - section: engines
+    question: Was ist der Unterschied zwischen einer Pipeline-Expectation und einer Contract-Prüfung?
+    options:
+      - Es gibt keinen
+      - Expectations verhindern (wirken auf Zeilen beim Schreiben), Prüfungen erkennen (betrachten ganze Tabellen nach dem Build)
+      - Prüfungen laufen nur auf Databricks
+    answer: 1
+    explain: Nutzen Sie beides. Expectations verwerfen fehlerhafte Zeilen früh oder brechen ab, Prüfungen erkennen Abgleichs-, Duplikat- und Mengenprobleme.
+  - section: contracts_and_agents
+    question: Eine Prüfung schlägt fehl und der Pipeline-Ops-Agent will eine Datei neu laden. Was passiert?
+    options:
+      - Der Agent lädt sie sofort neu
+      - Er schlägt den Fix vor. Ein Mensch muss das Neuladen genehmigen, weil es das echte System verändert
+      - Nichts, Agenten sehen keine Prüfergebnisse
+    answer: 1
+    explain: reingest_file ist ein EXTERNAL-Tool. Die Genehmigung ist standardmäßig nein, also bleibt bei jeder Änderung ein Mensch in der Schleife.

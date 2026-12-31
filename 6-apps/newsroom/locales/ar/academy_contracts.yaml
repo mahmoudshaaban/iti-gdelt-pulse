@@ -1,0 +1,452 @@
+# Academy page "Data contracts" (views/academy_contracts.py). Same keys in ../en and ../de.
+# sections / diagrams / tables are drawn by learning.py (see its docstring); live.* are the labels of the live parts.
+title: عقود البيانات
+concept: عقود البيانات
+lesson: "وعد من الفريق الذي ينتج جدولًا لكل من يستخدمه: هذه الأعمدة موجودة، وهذه القواعد مُحترمة، وإلا فستعرف."
+
+objectives:
+  - اشرح في جملة واحدة ما هو عقد البيانات ومن يحميه.
+  - اقرأ عقدًا من هذا المستودع وسمِّ أجزاءه (المالكون، المخطط (schema)، قواعد الجودة، المحركات).
+  - توقّع فحوص SQL التي يولّدها المولّد من العقد، وما معنى "bad = 0".
+  - اشرح لماذا يعطي العقد نفسه 137 فحصًا على DuckDB و101 على Databricks.
+  - صف خطوة بخطوة ما يحدث عندما يفشل فحص، وأين يأتي دور الوكيل ودور الإنسان.
+
+diagrams:
+  overview:
+    title: دورة حياة العقد
+    code: |
+      flowchart LR
+        P["الفريق المنتج يكتب العقد"] --> R["مراجعة في طلب سحب (pull request)"]
+        R --> G["quality.py يولّد فحوص SQL"]
+        G --> X["الفحوص تعمل بعد كل بناء"]
+        X --> D[("meta.dq_results")]
+        D --> T["صفحة الثقة بالبيانات"]
+        D --> O["وكيل عمليات خط المعالجة"]
+        O --> H["إنسان يوافق على الإصلاح"]
+        H --> P
+    caption: العقد حلقة متكررة، لا وثيقة تُكتب مرة واحدة. كل فشل يعلّم الفريق المنتج شيئًا جديدًا.
+    links:
+      - {label: ما هو العقد, section: what_is_contract}
+      - {label: داخل العقد, section: contract_anatomy}
+      - {label: الفحوص المولَّدة, section: checks}
+      - {label: محركان, section: engines}
+      - {label: الوكيل والإنسان, section: contracts_and_agents}
+      - {label: جودة البيانات, page: academy_foundations, section: quality}
+  generation:
+    title: من YAML إلى SQL، قاعدة تلو الأخرى
+    code: |
+      flowchart TB
+        Y["2-contracts/*.yaml"] --> Q["quality.py"]
+        Q -->|"properties"| S["فحص المخطط: كل عمود موجود"]
+        Q -->|"required: true"| R["فحص NULL"]
+        Q -->|"unique: true"| U["فحص التكرار"]
+        Q -->|"quality: SQL"| H["قاعدة مكتوبة يدويًا"]
+        S & R & U & H --> B["رقم واحد: bad"]
+        B --> E1["DuckDB: python run.py build"]
+        B --> E2["Databricks: 20_quality.py"]
+    caption: أربعة أنواع من القواعد، وشكل واحد للنتيجة. bad = 0 تعني أن الفحص نجح.
+    links:
+      - {label: المولّد, section: checks}
+      - {label: محركان, section: engines}
+      - {label: طبقات الميدالية, page: academy_foundations, section: medallion}
+      - {label: التنسيق (orchestration), page: academy_foundations, section: orchestration}
+  incident:
+    title: "عندما يفشل فحص: الحادثة خطوة بخطوة"
+    code: |
+      sequenceDiagram
+        participant F as ملف GDELT
+        participant P as خط المعالجة
+        participant C as فحوص العقد
+        participant A as وكيل عمليات خط المعالجة
+        actor H as المهندس
+        F->>P: يصل ملف تالف
+        P->>C: البناء، ثم تشغيل كل الفحوص
+        C-->>A: الفحص الفاشل وطريقة علاجه
+        A->>A: يقرأ سجل الاستيعاب، ويحلّل الملفات، ويقرأ دليل التشغيل
+        A->>H: يقترح إصلاحًا: إعادة تحميل الملف من مصدره السليم
+        H-->>A: موافقة أو رفض
+        A->>P: إعادة التحميل والبناء، بعد الموافقة فقط
+        P->>C: الفحوص تنجح من جديد
+    caption: يحقق الوكيل بأدوات READ ثم يقترح. وحده الإنسان يستطيع الموافقة على الخطوة التي تغيّر النظام.
+    links:
+      - {label: الوكلاء في هذا العرض, page: academy_agents, section: agents_in_demo}
+      - {label: الأدوات والمخاطر, page: academy_agents, section: tools_and_risk}
+      - {label: الأمان والتقييمات, page: academy_agents, section: safety_evals}
+
+tables:
+  anatomy:
+    title: أجزاء عقد واحد (2-contracts/gold.articles.yaml)
+    columns: [الحقل, ماذا يقول, مثال, من يعتمد عليه]
+    rows:
+      - ["id, version, status", "أي جدول وأي إصدار من الوعد", "gold.articles, 1.0.0, active", "الجميع؛ رفع الإصدار يعني تغييرًا كاسرًا"]
+      - ["team", "من يملكه ومن نتصل به", "owner: data-engineering, steward: news-desk", "المهندس المناوب"]
+      - ["description", "الغرض والاستخدام والقيود بكلمات بسيطة", "Domains come from machine themes", "المحللون وأعضاء الفريق الجدد"]
+      - ["schema / properties", "الأعمدة التي يعتمد عليها المستهلكون وأنواعها", "article_id: string, required, unique", "التطبيق والوكلاء والمولّد"]
+      - ["schema / quality", "قواعد إضافية مكتوبة بـ SQL تعدّ الصفوف السيئة", "gold.fct_articles.reconciles_with_silver", "المولّد؛ وطريقة العلاج يقرؤها البشر ووكيل العمليات"]
+      - ["engines (اختياري)", "المحركات التي تبني هذا الجدول", "gold.trends: [duckdb]", "مهمة Databricks، التي تتخطاه"]
+    caption: يتبع الشكل معيار Open Data Contract Standard (ODCS) v3، مبسَّطًا لأغراض التعليم.
+  prevent_detect:
+    title: المنع أم الاكتشاف؟ نوعان من الحماية
+    columns: [السؤال, توقع خط المعالجة (منع), فحص العقد (اكتشاف)]
+    rows:
+      - ["متى يعمل؟", "أثناء كتابة الصفوف", "بعد البناء"]
+      - ["إلامَ ينظر؟", "صف واحد في كل مرة", "جداول كاملة: أعداد، تكرارات، مطابقة بين الطبقات"]
+      - ["ماذا يستطيع أن يفعل؟", "التحذير، أو حذف الصف، أو إفشال التحديث", "تخزين النجاح أو الفشل مع عدد الصفوف السيئة"]
+      - ["مثال هنا", "CONSTRAINT event_id_present في 02_silver.sql (Databricks)", "silver.events.quad_class_valid"]
+      - ["مناسب لـ", "إيقاف الصفوف التالفة بوضوح مبكرًا", "التقاط ما لا يُظهره صف واحد (يوم مفقود، فيضان من التكرارات)"]
+    caption: استخدم الاثنين معًا. التوقعات تُبعد أسوأ الصفوف، والفحوص تثبت أن الجدول ككل يفي بوعده.
+  tools:
+    title: عقود البيانات والفحوص في أدوات الصناعة
+    columns: [الأداة أو المعيار, ماذا تفعل, الجزء من هذا العرض الذي يؤدي دورًا مشابهًا]
+    rows:
+      - ["Open Data Contract Standard (ODCS)", "معيار YAML مفتوح للعقود: المخطط والجودة والمالكون واتفاقيات مستوى الخدمة (SLA)", "شكل ملفات 2-contracts/*.yaml"]
+      - ["Data Contract CLI", "يدقق العقود ويختبر البيانات مقابلها، على محركات كثيرة", "src/pulse/contracts/quality.py"]
+      - ["dbt tests and model contracts", "اختبارات الأعمدة (not_null, unique) ومخططات نماذج مفروضة", "فحوص required وunique المولَّدة"]
+      - ["Great Expectations, Soda", "مكتبات وخدمات تشغّل قواعد جودة البيانات وتحفظ النتائج", "meta.dq_results وصفحة الثقة بالبيانات"]
+      - ["Lakeflow pipeline expectations (Databricks)", "قواعد على مستوى الصف تُطبَّق أثناء كتابة خط المعالجة", "أسطر CONSTRAINT في 7-platforms/databricks/pipeline/"]
+    caption: أفكار متشابهة، لا منتجات متطابقة. يُبقي هذا العرض المولّد في نحو 30 سطرًا كي يقرأه الطلاب كاملًا.
+
+sections:
+  what_is_contract:
+    title: ما هو عقد البيانات؟
+    summary: وعد مكتوب وله إصدارات بشأن جدول، يقرؤه البشر وتنفّذه الآلات.
+    beginner:
+      body: |
+        عندما تطلب طردًا، تخبرك ورقة التسليم بما في داخله، ومن أرسله، وبمن تتصل إن نقص شيء.
+        **عقد البيانات (data contract)** هو ورقة التسليم الخاصة بالجدول.
+
+        الفريق الذي **ينتج** الجدول يَعِد كل من **يستخدمه**:
+        - *هذه الأعمدة موجودة ولها هذه الأنواع*
+        - *هذه القواعد صحيحة دائمًا* (لا معرّفات فارغة، لا تكرارات، كل دولة معروفة)
+        - *إن انكسر وعد فستعرف*، لأن فحصًا سيفشل ويخبرك بذلك
+
+        **في هذا العرض** يوجد عقد واحد لكل عائلة جداول في `2-contracts/`، تسعة ملفات YAML، من الملفات الخام
+        (`meta.ingest_log`) حتى الجداول الذهبية التي يقرؤها التطبيق.
+      links:
+        - {title: "Martin Fowler: Consumer-Driven Contracts", url: "https://martinfowler.com/articles/consumerDrivenContracts.html", kind: article}
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    intermediate:
+      body: |
+        لا يكون العقد مفيدًا إلا إذا كان **الأمرين معًا**:
+        - **مقروءًا**: ملف YAML بسيط، يُراجَع في طلب سحب (pull request) مثل الكود، فيه المالكون ووصف للغرض والحدود
+        - **قابلًا للتنفيذ**: يحوّل `src/pulse/contracts/quality.py` كل وعد إلى فحص SQL يعمل بعد كل بناء
+
+        هذا هو الفرق عن صفحة الويكي: قد تبقى صفحة الويكي خاطئة لشهور، أما العقد الخاطئ فيُفشل
+        البناء التالي. هنا تذهب النتائج إلى `meta.dq_results`، التي يقرؤها التطبيق والوكلاء.
+      links:
+        - {title: "Data Contract CLI (GitHub)", url: "https://github.com/datacontract/datacontract-cli", kind: repo}
+        - {title: "datacontract.com: what is a data contract", url: "https://datacontract.com/", kind: article}
+    advanced:
+      body: |
+        العقود أداة تنظيمية بقدر ما هي أداة تقنية:
+        - **الملكية تنتقل إلى المصدر.** المنتج يملك الجودة، لا المحلل الذي يكتشف المشكلة. هذه
+          فكرة جوهرية في شبكة البيانات (data mesh): "البيانات كمنتج".
+        - **إدارة التغيير.** إعادة تسمية عمود تغيير كاسر (breaking change): إصدار جديد من العقد، وإشعار
+          للمستهلكين، وفترة يتعايش فيها الاثنان. الإصدار الدلالي (semantic versioning) يعطينا المفردات.
+        - **العقود مقابل اتفاقيات مستوى الخدمة (SLA).** الحداثة والتوافر يمكن أن يعيشا في الملف نفسه؛ هذا العرض
+          يكتفي بالمخطط والجودة، مع فحص حداثة على سجل الاستيعاب.
+        - **كثرة القواعد نمط فشل أيضًا.** كل فحص يكلّف حوسبة وانتباهًا. الفحص الذي يحذّر دائمًا
+          يتجاهله الناس؛ اكتب قواعد أقل وأدق، لكل منها طريقة علاج.
+      links:
+        - {title: "Martin Fowler: Data Mesh Principles", url: "https://martinfowler.com/articles/data-mesh-principles.html", kind: article}
+        - {title: "Semantic Versioning", url: "https://semver.org/", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: quality}
+      - {page: academy_specs, section: requirements_basics}
+      - {page: academy_ontology, section: what_is_ontology}
+
+  contract_anatomy:
+    title: ماذا يوجد داخل عقودنا
+    summary: المالكون، ووصف، والأعمدة الموعودة، وقواعد إضافية بـ SQL، والمحركات التي تشغّلها.
+    beginner:
+      body: |
+        افتح أي ملف في `2-contracts/`. اقرأه من الأعلى إلى الأسفل كأنه استمارة:
+        1. **من وماذا**: `id` و`version` و`status` و`team` (المالك والمشرف).
+        2. **لماذا**: `description` مع `purpose` و`usage` و`limitations`، بكلمات بسيطة.
+        3. **الوعد**: `schema`، وهي قائمة جداول. لكل جدول: `properties` (الأعمدة) و`quality` (قواعد إضافية).
+        4. **أين يعمل**: الحقل الاختياري `engines`.
+
+        الجدول والمقتطف أدناه يعرضان عقد `gold.articles` الحقيقي.
+      links:
+        - {title: "ODCS v3 on GitHub (examples and schema)", url: "https://github.com/bitol-io/open-data-contract-standard", kind: repo}
+    intermediate:
+      body: |
+        تفاصيل مهمة:
+        - **الخاصية (property)** هي `{name, logicalType, required, unique}`. يتحول `required: true` و`unique: true` إلى فحوص
+          تلقائيًا؛ لا تكتب لهما SQL.
+        - عنصر **الجودة (quality)** له `id` و`severity` (`error` أو `warn`) و`description` و`query` يعيد عمودًا واحدًا
+          اسمه `bad`، و`remedy` مكتوب للمهندس المناوب.
+        - **للخطورة (severity)** معنى: `error` = توقّف عن الثقة بهذا الجدول؛ `warn` = يجب أن ينظر إنسان، والإجابات
+          ما زالت مسموحة.
+        - `id` الفحص ثابت (`gold.fct_articles.domain_coverage`)، لذا يمكن للسجل التاريخي ولوحات المتابعة وحالات التقييم
+          أن تشير إليه.
+      links:
+        - {title: "Open Data Contract Standard (Bitol)", url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs}
+    advanced:
+      body: |
+        كتابة عقود جيدة:
+        - **المطابقة أقوى من قواعد الصف.** يقارن `gold.fct_articles.reconciles_with_silver` الأعداد بين الطبقات
+          ويلتقط عمليات الربط (joins) التي تُسقط صفوفًا أو تكررها، وهو ما لا تراه أي قاعدة على مستوى الصف.
+        - **العتبات تُجسّد الحُكم.** يحذّر `domain_coverage` عندما تتجاوز نسبة Unclassified ‏40%. اكتب السبب في
+          الوصف، وراجع الرقم بالبيانات لا بالإحساس.
+        - **طريقة العلاج موجِّه (prompt).** وكيل عمليات خط المعالجة يقرؤها. عبارة "Check silver.articles" ضعيفة؛ أما "find the
+          rows with X IS NULL and the _source_file they came from" فتقود إلى الدليل.
+        - **القيود جزء من الوعد.** عبارة "An article can be Unclassified" تمنع استنتاجًا خاطئًا
+          في المراحل اللاحقة أفضل من أي فحص.
+      links:
+        - {title: "Google SRE book: Being on-call", url: "https://sre.google/sre-book/being-on-call/", kind: book}
+    see_also:
+      - {page: academy_foundations, section: modelling}
+      - {page: academy_ontology, section: ontology_in_demo}
+      - {page: academy_specs, section: nfr}
+
+  checks:
+    title: كيف تتحول العقود إلى فحوص
+    summary: كل قاعدة تصبح استعلام SQL واحدًا يعيد رقمًا واحدًا، bad. الصفر يعني النجاح.
+    beginner:
+      body: |
+        يجيب الفحص عن سؤال واحد بنعم أو لا عن طريق عدّ المشكلات: *كم صفًا يخالف هذه القاعدة؟*
+        إذا كانت الإجابة **0** نجح الفحص. وإذا كانت 12، فهناك اثنا عشر صفًا تخالف الوعد.
+
+        من العقد تأتي أربعة أنواع من الفحوص:
+        - **schema**: كل عمود موعود موجود
+        - **required**: لا قيم فارغة (NULL) في عمود إلزامي
+        - **unique**: لا تكرارات في عمود فريد
+        - **quality**: قاعدة مكتوبة يدويًا، تُشغَّل كما كُتبت
+
+        اختر عقدًا أدناه وافتح فحوصه: سترى SQL ونتيجة آخر بناء.
+      links:
+        - {title: "dbt docs: Add data tests to your DAG", url: "https://docs.getdbt.com/docs/build/data-tests", kind: docs}
+    intermediate:
+      body: |
+        المولّد كله هو الدالة `checks_for_table()` في `src/pulse/contracts/quality.py` (المقتطف أدناه):
+        - schema: `SELECT COUNT(*) AS bad FROM (VALUES ...) AS expected(col) WHERE col NOT IN (information_schema.columns ...)`
+        - required: `SELECT COUNT(*) AS bad FROM t WHERE col IS NULL`
+        - unique: `SELECT COUNT(*) - COUNT(DISTINCT col) AS bad FROM t`
+
+        تنفّذها `run_checks()` جميعًا. الاستعلام الذي يفشل (جدول محذوف) يُسجَّل كفحص فاشل مع
+        `bad = -1`، ولا يتعطل البرنامج أبدًا. يسرد `python run.py contracts` كل الفحوص، ويشغّلها `python run.py build`.
+      links:
+        - {title: "Wikipedia: Information schema", url: "https://en.wikipedia.org/wiki/Information_schema", kind: article}
+        - {title: "Great Expectations documentation", url: "https://docs.greatexpectations.io/", kind: docs}
+    advanced:
+      body: |
+        لماذا تصميم "الرقم الواحد" قوي:
+        - **تخزين موحّد.** كل نتيجة تتسع في جدول واحد (`meta.dq_results`): id وseverity وpassed وbad. تصبح الاتجاهات عبر
+          الزمن استعلامًا بسيطًا.
+        - **رخيص التقييم.** التجميعات تُدفع إلى المحرك؛ لا تنتقل أي صفوف إلى Python.
+        - **سهل المراجعة.** يقرأ المراجع جملة SELECT واحدة، لا إطار عمل كاملًا.
+        - **ما لا يستطيعه.** لا يخبرك *أي* الصفوف سيئة. طريقة العلاج تشرح كيف تجدها؛ وأدوات
+          مثل Great Expectations أو Soda تحفظ عينات من الصفوف الفاشلة عندما تحتاج ذلك.
+        - **فشل الفحص نفسه** يُعدّ فشلًا: التخطي الصامت سيكون أخطر نتيجة ممكنة.
+      links:
+        - {title: "Soda: data quality checks", url: "https://www.soda.io/", kind: tool}
+    see_also:
+      - {page: academy_foundations, section: quality}
+      - {page: academy_ontology, section: taxonomy_vs_ontology}
+      - {page: academy_specs, section: traceability}
+
+  engines:
+    title: العقد نفسه على محركين
+    summary: يعمل ملف YAML نفسه على DuckDB (137 فحصًا) وعلى Databricks (101)، لأن SQL قابل للنقل وحقل engines يحدد ما يُتخطّى.
+    beginner:
+      body: |
+        يعمل هذا العرض على حاسوب محمول باستخدام **DuckDB** وفي السحابة على **Databricks**. كلاهما يقرأ ملفات العقود
+        نفسها، فيتفقان على معنى "البيانات الجيدة".
+
+        لماذا تختلف الأرقام؟ بعض الجداول موجودة حاليًا على الحاسوب المحمول فقط (جداول الاتجاهات). عقدها
+        يقول `engines: [duckdb]`، فيتخطاها Databricks بدلًا من أن يفشل على جداول لم يُطلب منه بناؤها أصلًا.
+        الفرق هو بالضبط فحوص تلك العقود؛ والعدّادات أدناه تُحسب مباشرة.
+      links:
+        - {title: "DuckDB documentation", url: "https://duckdb.org/docs/", kind: docs}
+        - {title: "Databricks documentation", url: "https://docs.databricks.com/", kind: docs}
+    intermediate:
+      body: |
+        - تعيد `quality.load_checks()` كل الفحوص (DuckDB). أما `quality.load_checks("databricks")` فتتخطى العقود
+          التي لا تذكر قائمة `engines` فيها Databricks.
+        - يشغّلها DuckDB داخل `python run.py build`؛ ويشغّل Databricks الملف `7-platforms/databricks/notebooks/20_quality.py`،
+          الذي يستورد الوحدة **نفسها**.
+        - SQL قابل للنقل فقط: `TRY_CAST`، `CASE`، `COUNT`، `LIKE`، الاستعلامات الفرعية، `information_schema`. لا تعابير نمطية (regex)، ولا
+          دوال خاصة بمحرك واحد، وأسماء أعمدة بسيطة (طريقة الاقتباس تختلف: `"x"` في DuckDB، وعلامات backtick في Spark).
+      links:
+        - {title: "Apache Spark SQL reference", url: "https://spark.apache.org/docs/latest/sql-ref.html", kind: docs}
+    advanced:
+      body: |
+        تشغيل عقد واحد على عدة محركات مشكلة حقيقية في العمل:
+        - **انحراف اللهجات (dialect drift).** لكل محرك فروق صغيرة (القسمة الصحيحة، ترتيب NULL، حالة الأحرف في الأسماء داخل
+          `information_schema`). لهذا السبب يحوّل المولّد أسماء الأعمدة إلى أحرف صغيرة.
+        - **تخطَّ، ولا تزيّف النجاح أبدًا.** يجعل `engines` التخطي صريحًا وقابلًا للمراجعة. الجدول الفارغ بصمت الذي
+          "ينجح" سيُخفي خط معالجة مفقودًا.
+        - **المنع والاكتشاف.** على Databricks، تعمل توقعات Lakeflow (expectations) أيضًا أثناء كتابة الصفوف (الجدول أدناه)؛
+          وتبقى فحوص العقد تعمل بعدها على الجداول كاملة.
+        - **الحجم.** على الجداول الكبيرة، جدوِل فحوص المطابقة الثقيلة بتواتر أقل من الفحوص الرخيصة، أو استخدم العينات.
+      links:
+        - {title: "Databricks: manage data quality with pipeline expectations", url: "https://docs.databricks.com/aws/en/dlt/expectations", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: platforms}
+      - {page: academy_foundations, section: orchestration}
+      - {page: academy_specs, section: specs_in_demo}
+
+  contracts_and_agents:
+    title: كيف يستخدم البشر والوكلاء الفحوص الفاشلة
+    summary: الفحص الفاشل إنذار معه طريقة علاج. يراه البشر في صفحة الثقة بالبيانات، ويحقق فيه وكيل عمليات خط المعالجة ويقترح إصلاحًا يوافق عليه إنسان.
+    beginner:
+      body: |
+        الإنذار لا يفيد إلا إذا تصرّف أحد بناءً عليه. عندما يفشل فحص:
+        1. تعرضه صفحة **الثقة بالبيانات** باللون الأحمر، مع طريقة علاجه.
+        2. يقرأ **وكيل عمليات خط المعالجة** الفحوص الفاشلة، ويحقق، ويكتب مقترح إصلاح.
+        3. يوافق **إنسان** أو يرفض. لا يحدث شيء يغيّر النظام دون تلك النقرة.
+
+        يمكنك التدرّب بأمان: **مختبر الفوضى** يكسر نسخة من ملف عمدًا، ويجب أن يلتقطه فحص محدد بالاسم.
+      links:
+        - {title: "Principles of Chaos Engineering", url: "https://principlesofchaos.org/", kind: article}
+    intermediate:
+      body: |
+        أدوات الوكيل (`src/pulse/agents/team.py`):
+        - `get_quality_results` (READ): الإجماليات والفحوص الفاشلة من `meta.dq_results`، مع طرق العلاج (المقتطف أدناه).
+        - `get_ingest_log` و`profile_files` و`inspect_file` و`read_runbook` (READ): لجمع الأدلة.
+        - `write_fix_proposal` (WRITE، محلي): مقترح بصيغة markdown داخل بيئة العزل (sandbox).
+        - `reingest_file` (EXTERNAL): يغيّر النظام الحقيقي، لذا **يحتاج موافقة إنسان**. الإجابة الافتراضية
+          على طلب الموافقة هي "لا".
+
+        شغّله على حاسوبك: `python run.py chaos corrupt_zip`، ثم `python run.py triage`.
+      links:
+        - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article}
+    advanced:
+      body: |
+        قرارات تصميم تستحق النسخ:
+        - **الأعداد تأتي من البيانات.** تقرأ الأداة الإجماليات من جدول النتائج، لا من رقم مكتوب في الكود،
+          لأن العقود تكبر.
+        - **أقل صلاحية ممكنة (least privilege).** أدوات التحقيق للقراءة فقط؛ والأداة الوحيدة ذات الآثار الجانبية محمية بموافقة ومتساوية القوة (idempotent).
+        - **أدلة التشغيل كسياق.** يعطي `8-ops/runbooks/` الوكيل إجراءات الفريق، فيتبعها مقترحه.
+        - **أثبِت أن الإنذارات تعمل.** كل عطل في مختبر الفوضى مربوط بالفحص الذي يجب أن يلتقطه؛ وحالة تقييم لكل عطل
+          (`5-agents/evals/cases.yaml`) تُبقي الوكيل صادقًا عندما تتغير الموجِّهات.
+        - **متابعة بلا لوم.** بعد حادثة حقيقية، حسّن العقد أو طريقة العلاج، لا البيانات فقط.
+      links:
+        - {title: "Google SRE book: Postmortem culture", url: "https://sre.google/sre-book/postmortem-culture/", kind: book}
+    see_also:
+      - {page: academy_agents, section: tools_and_risk}
+      - {page: academy_agents, section: safety_evals}
+      - {page: academy_ontology, section: grounding_agents}
+
+live:
+  excerpt_note: أعلى عقد gold.articles، حتى أولى قواعد الجودة فيه.
+  generator_note: المولّد كاملًا، في نحو 30 سطرًا.
+  counts:
+    contracts: العقود
+    duckdb: الفحوص على DuckDB
+    duckdb_help: quality.load_checks()، يشغّلها python run.py build.
+    databricks: الفحوص على Databricks
+    databricks_help: quality.load_checks("databricks")، يشغّلها notebooks/20_quality.py.
+    passing: الناجحة الآن
+    passing_help: من meta.dq_results، نتيجة آخر بناء.
+    engines: "عقود يقيّدها حقل engines: {only}. وهي سبب الفرق البالغ {diff} فحصًا."
+  pick:
+    title: "من YAML إلى SQL: اختر عقدًا"
+    label: العقد
+    tab_yaml: العقد (YAML)
+    tab_sql: الفحوص المولَّدة منه (SQL)
+    count: "{n} فحصًا. افتح أحدها لترى SQL الخاص به، ونتيجته الأخيرة، وطريقة العلاج المكتوبة للمهندس المناوب."
+    remedy: طريقة العلاج
+  kinds:
+    schema: المخطط (schema)
+    required: إلزامي (required)
+    unique: فريد (unique)
+    quality: قاعدة جودة
+  status:
+    pass: ناجح
+    fail: فاشل
+    not_run: لم يُشغَّل
+  fail:
+    all_pass: نجحت كل الفحوص في آخر بناء. استخدم مختبر الفوضى على حاسوبك لترى فشلًا.
+    some_fail: "فشل {n} فحص في آخر بناء. هذه هي القائمة التي يبدأ منها وكيل عمليات خط المعالجة."
+    tool_note: أداة الوكيل التي تقرأ هذه النتائج.
+  chaos:
+    title: مختبر الفوضى، كل عطل والفحص الذي يلتقطه
+    col_fault: العطل
+    col_what: ماذا يكسر (على نسخة)
+    col_check: الفحص الذي يلتقطه
+    faults:
+      corrupt_zip: يقطع ملف zip إلى النصف، فلا يمكن فتحه.
+      schema_drift: يحذف العمود الأخير من كل صف.
+      empty_file: يستبدل الملف بملف فارغ.
+      duplicate_flood: يكرر كل صف ثلاث مرات.
+      null_spike: يفرّغ Actor1CountryCode في كل صف (ملفات events).
+
+exercises:
+  title: تمارين
+  items:
+    - level: beginner
+      title: اقرأ عقدًا
+      steps:
+        - افتح 2-contracts/silver.events.yaml.
+        - اكتب قائمة بالأعمدة المعلَّمة required والأعمدة المعلَّمة unique.
+        - توقّع عدد الفحوص التي سيولّدها المولّد منها، ثم تحقق من إجابتك باستخدام أداة الاختيار في هذه الصفحة.
+    - level: intermediate
+      title: اكسره، ثم أصلحه
+      steps:
+        - على حاسوبك، شغّل python run.py chaos schema_drift.
+        - ابحث عن الفحص الفاشل في صفحة الثقة بالبيانات واقرأ طريقة علاجه.
+        - شغّل python run.py triage، وارفض مرة ووافق مرة. قارن مستودع البيانات بعد كل إجابة.
+        - نظّف باستخدام python run.py chaos clear.
+    - level: advanced
+      title: انقل فحصًا واحدًا إلى Databricks
+      steps:
+        - اختر قاعدة جودة من عقد واكتبها كتوقع Lakeflow (expectation) في 7-platforms/databricks/pipeline/02_silver.sql.
+        - قرّر بين warn أو حذف الصف أو إفشال التحديث، وبرّر اختيارك كقرار جديد في 1-specs/plan.md.
+        - اشرح لماذا يجب أن يبقى فحص العقد حتى بعد وجود التوقع.
+
+mistakes_title: أخطاء شائعة
+mistakes:
+  - "كتابة SQL خاص بمحرك معيّن في فحص (تعبير نمطي regex، أو دالة خاصة بـ DuckDB). عندها يتعطل التشغيل على Databricks. اجعل الفحوص قابلة للنقل: TRY_CAST وCASE وCOUNT وLIKE والاستعلامات الفرعية."
+  - طريقة علاج مثل "investigate". اكتبها لمهندس متعب في الثالثة فجرًا، وللوكيل الذي يقرؤها أيضًا.
+  - جعل كل فحص بدرجة error. إذا كان كل شيء يوقف خط الإنتاج، يتعلم الناس تجاهل الإنذارات؛ استخدم warn حيث يكفي أن ينظر إنسان.
+  - تغيير عمود دون تغيير إصدار العقد. عندها يعرف المستهلكون بالتغيير من لوحة متابعة معطلة بدلًا من ملاحظات الإصدار.
+
+takeaways:
+  - عقد البيانات وعد بشأن جدول، يستطيع البشر مراجعته وتستطيع الآلات تنفيذه.
+  - كل قاعدة تصبح استعلام SQL واحدًا يعيد bad؛ الصفر يعني النجاح، وملف YAML نفسه يعمل على DuckDB وDatabricks.
+  - الفحوص الفاشلة إنذارات معها طرق علاج؛ الوكيل يحقق ويقترح، والإنسان يوافق على التغيير.
+
+quiz_title: اختبر نفسك
+quiz:
+  - section: checks
+    question: ماذا يعيد فحص العقد؟
+    options:
+      - رقمًا واحدًا، bad؛ والصفر يعني النجاح
+      - True أو False
+      - قائمة بالصفوف الفاشلة
+    answer: 0
+    explain: كل فحص استعلام SQL واحد يعيد رقمًا واحدًا. ونفس SQL يعمل على DuckDB وDatabricks.
+  - section: checks
+    question: "عمود معلَّم بـ required: true في عقد. أي فحص يُولَّد؟"
+    options:
+      - فحص تفرّد
+      - فحص NULL (لا يُسمح بقيم NULL في هذا العمود)
+      - فحص نطاق
+    answer: 1
+    explain: required -> فحص NULL، وunique -> فحص التكرار، وproperties -> فحص المخطط، وquality -> يُشغَّل كما كُتب.
+  - section: engines
+    question: لماذا يشغّل Databricks فحوصًا أقل من DuckDB؟
+    options:
+      - لأن Databricks أقل صرامة
+      - "العقود المعلَّمة بـ engines: [duckdb] تصف جداول لا يبنيها Databricks بعد، لذا يتخطاها"
+      - لأن بعض الفحوص فشلت على Databricks فحُذفت
+    answer: 1
+    explain: يجعل حقل engines التخطي صريحًا وقابلًا للمراجعة، بدلًا من الفشل على جداول لم تُبنَ هناك أصلًا.
+  - section: engines
+    question: ما الفرق بين توقع خط المعالجة (pipeline expectation) وفحص العقد؟
+    options:
+      - لا فرق بينهما
+      - التوقعات تمنع (تعمل على الصفوف أثناء الكتابة)؛ والفحوص تكتشف (تنظر إلى الجداول كاملة بعد البناء)
+      - الفحوص تعمل على Databricks فقط
+    answer: 1
+    explain: استخدم الاثنين. التوقعات تحذف الصفوف السيئة أو تُفشلها مبكرًا؛ والفحوص تلتقط مشكلات المطابقة والتكرار والحجم.
+  - section: contracts_and_agents
+    question: فشل فحص ويريد وكيل عمليات خط المعالجة إعادة تحميل ملف. ماذا يحدث؟
+    options:
+      - يعيد الوكيل تحميله فورًا
+      - يقترح الإصلاح؛ ويجب أن يوافق إنسان على إعادة التحميل، لأنها تغيّر النظام الحقيقي
+      - لا شيء، فالوكلاء لا يرون نتائج الفحوص
+    answer: 1
+    explain: reingest_file أداة EXTERNAL. الموافقة الافتراضية هي "لا"، لذا يبقى الإنسان في الحلقة عند كل تغيير.

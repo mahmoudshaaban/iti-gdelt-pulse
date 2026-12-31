@@ -7,6 +7,9 @@
 #     (default below; a domain can override it, see Technology)
 #   - an article can belong to several domains (bridge table gold.bridge_article_domain);
 #     its primary_domain is the one with the most hits (ties: the order below)
+#   - `subtopics` split a domain for the feed's second row of chips (Economy -> Markets & finance, Prices...).
+#     An article of the domain gets a subtopic when ONE of its themes matches (gold.bridge_article_subtopic);
+#     it can have several, or none.
 #
 # To add a domain or a theme: edit this file, rebuild. The app filters, the agents and the Databricks
 # Genie space all pick it up, because they read gold.dim_domain / gold.bridge_article_domain.
@@ -21,6 +24,11 @@ domains:
              WB_831_GOVERNANCE, WB_696_PUBLIC_SECTOR_MANAGEMENT, WB_723_PUBLIC_ADMINISTRATION, DEMOCRACY, IDEOLOGY,
              APPOINTMENT, TAX_FNCACT_PRESIDENT, TAX_FNCACT_PRIME_MINISTER, TAX_FNCACT_MINISTER, EPU_POLICY_CONGRESS,
              NEGOTIATIONS, CEASEFIRE, PEACEKEEPING, SOVEREIGNTY]
+    subtopics:
+      Elections & parties: [ELECTION%, TAX_POLITICAL_PARTY%, EPU_POLICY_POLITICAL, IDEOLOGY, DEMOCRACY]
+      Government & law: [GENERAL_GOVERNMENT, LEGISLATION, EPU_POLICY_LAW, EPU_POLICY_LEGISLATION, EPU_POLICY_CONGRESS, EPU_POLICY_LAWMAKERS, WB_696_PUBLIC_SECTOR_MANAGEMENT, WB_723_PUBLIC_ADMINISTRATION, WB_831_GOVERNANCE, APPOINTMENT]
+      Leaders: [LEADER, TAX_FNCACT_PRESIDENT, TAX_FNCACT_PRIME_MINISTER, TAX_FNCACT_MINISTER]
+      Diplomacy & peace: [NEGOTIATIONS, CEASEFIRE, PEACEKEEPING, SOVEREIGNTY]
 
   Economy:
     description: Markets, prices, trade, jobs, companies, finance and energy business.
@@ -30,6 +38,13 @@ domains:
              WB_507_ENERGY_AND_EXTRACTIVES, UNEMPLOYMENT, TAX_FNCACT_CEO, WB_318_FINANCIAL_ARCHITECTURE_AND_BANKING%,
              WB_444_DEBT%, WB_1235_CENTRAL_BANKS, FUELPRICES, POVERTY, INVESTMENT%,
              WB_135_TRANSPORT, WB_1803_TRANSPORT_INFRASTRUCTURE, TAX_FOODSTAPLES]
+    subtopics:
+      Markets & finance: [ECON_STOCKMARKET, ECON_WORLDCURRENCIES%, ECON_INTEREST_RATES, WB_1920_FINANCIAL_SECTOR_DEVELOPMENT, WB_318_FINANCIAL_ARCHITECTURE_AND_BANKING%, WB_1235_CENTRAL_BANKS, INVESTMENT%]
+      Prices & inflation: [TAX_ECON_PRICE, ECON_INFLATION, FUELPRICES, TAX_FOODSTAPLES, ECON_OILPRICE]
+      Jobs & business: [WB_2670_JOBS, UNEMPLOYMENT, TAX_FNCACT_CEO, WB_1921_PRIVATE_SECTOR_DEVELOPMENT, WB_405_BUSINESS_CLIMATE, ECON_ENTREPRENEURSHIP]
+      Trade & transport: [WB_698_TRADE, WB_135_TRANSPORT, WB_1803_TRANSPORT_INFRASTRUCTURE, ECON_FREETRADE, ECON_TRADE%]
+      Energy: [WB_507_ENERGY_AND_EXTRACTIVES, ECON_OILPRICE, FUELPRICES]
+      Debt & taxes: [ECON_TAXATION, ECON_DEBT, WB_444_DEBT%, WB_1104_MACROECONOMIC_VULNERABILITY_AND_DEBT]
 
   Technology:
     description: Digital technology, AI, telecoms, cyber security, science and research.
@@ -40,6 +55,12 @@ domains:
     min_hits: 1
     themes: [CYBER_ATTACK, TECH_%, SCIENCE, SURVEILLANCE, WB_667_ICT_INFRASTRUCTURE, WB_2457_ARTIFICIAL_INTELLIGENCE%,
              WB_2939_DIGITAL%, WB_1208_INTERNET%, SOC_INNOVATION%, WB_376_INNOVATION%, SPACE%]
+    subtopics:
+      AI & automation: [WB_2457_ARTIFICIAL_INTELLIGENCE%, TECH_AUTOMATION, TECH_BIGDATA, TECH_SUPERCOMPUTING]
+      Cyber & surveillance: [CYBER_ATTACK, SURVEILLANCE]
+      Science & space: [SCIENCE, SPACE%]
+      Innovation & startups: [SOC_INNOVATION%, WB_376_INNOVATION%]
+      Internet & telecom: [WB_667_ICT_INFRASTRUCTURE, WB_1208_INTERNET%, WB_2939_DIGITAL%, TECH_VIRTUALREALITY]
 
   Security & Conflict:
     description: War, military, terrorism, crime, protests and arrests.
@@ -48,18 +69,34 @@ domains:
              TERROR%, SECURITY_SERVICES, EPU_CATS_NATIONAL_SECURITY, PROTEST, ARREST, SOC_GENERALCRIME, UNGP_CRIME_VIOLENCE,
              CRISISLEX_T03_DEAD, CRISISLEX_T02_INJURED, TAX_MILITARY_TITLE%, WB_2490_NATIONAL_PROTECTION_AND_SECURITY,
              REBELLION, BLOCKADE, SEIGE, TAX_WEAPONS%, KIDNAP]
+    subtopics:
+      War & military: [ARMEDCONFLICT, MILITARY%, TAX_MILITARY_TITLE%, TAX_WEAPONS%, SEIGE, BLOCKADE, REBELLION, WB_2432_FRAGILITY_CONFLICT_AND_VIOLENCE, WB_2433_CONFLICT_AND_VIOLENCE]
+      Terrorism: [TERROR%]
+      Crime & policing: [SOC_GENERALCRIME, ARREST, UNGP_CRIME_VIOLENCE, KIDNAP, SECURITY_SERVICES]
+      Protests: [PROTEST]
+      Deaths & injuries: [KILL, CRISISLEX_T03_DEAD, CRISISLEX_T02_INJURED]
 
   Health:
     description: Diseases, hospitals, public health and medicine.
     synonyms: [health, medical, disease, hospital, vaccine, epidemic]
     themes: [MEDICAL%, GENERAL_HEALTH, TAX_DISEASE%, WB_621_HEALTH_NUTRITION_AND_POPULATION, WB_635_PUBLIC_HEALTH,
              WB_1406_DISEASES, HEALTH_%, CRISISLEX_C03_WELLBEING_HEALTH, EPIDEMIC]
+    subtopics:
+      Diseases & outbreaks: [TAX_DISEASE%, WB_1406_DISEASES, HEALTH_PANDEMIC, EPIDEMIC]
+      Hospitals & care: [MEDICAL%, GENERAL_HEALTH, CRISISLEX_C03_WELLBEING_HEALTH]
+      Public health & vaccines: [WB_635_PUBLIC_HEALTH, HEALTH_VACCINATION, WB_621_HEALTH_NUTRITION_AND_POPULATION]
 
   Environment:
     description: Climate, weather, natural disasters, water, agriculture and nature.
     synonyms: [environment, climate, weather, disaster, flood, drought, water, agriculture]
     themes: [ENV_%, NATURAL_DISASTER%, UNGP_FORESTS_RIVERS_OCEANS, WB_137_WATER, CLIMATE%, WB_435_AGRICULTURE_AND_FOOD_SECURITY,
              WB_567_CLIMATE_CHANGE, DISASTER%, FOOD_SECURITY, DROUGHT, WILDLIFE%]
+    subtopics:
+      Climate & clean energy: [CLIMATE%, ENV_CLIMATECHANGE, WB_567_CLIMATE_CHANGE, ENV_GREEN, ENV_SOLAR]
+      Disasters & weather: [NATURAL_DISASTER%, DISASTER%, DROUGHT]
+      Water, oceans & food: [WB_137_WATER, UNGP_FORESTS_RIVERS_OCEANS, WB_435_AGRICULTURE_AND_FOOD_SECURITY, FOOD_SECURITY, ENV_WATERWAYS]
+      Oil, gas & mining: [ENV_OIL, ENV_MINING, ENV_COAL, ENV_NATURALGAS, ENV_METALS]
+      Wildlife: [WILDLIFE%]
 
   Society:
     description: Education, religion, migration, media, culture and daily life.
@@ -67,3 +104,11 @@ domains:
     themes: [EDUCATION, WB_470_EDUCATION, TAX_RELIGION%, EPU_CATS_MIGRATION%, IMMIGRATION, REFUGEES, WB_694_BROADCAST_AND_MEDIA,
              MEDIA_MSM, GEN_HOLIDAY, SOC_POINTSOFINTEREST_UNIVERSITY, WB_697_SOCIAL_PROTECTION_AND_LABOR, HUMAN_RIGHTS%,
              TAX_FNCACT_WOMEN, TAX_FNCACT_CHILDREN]
+    subtopics:
+      Education: [EDUCATION, WB_470_EDUCATION, SOC_POINTSOFINTEREST_UNIVERSITY]
+      Media: [MEDIA_MSM, WB_694_BROADCAST_AND_MEDIA]
+      Migration & refugees: [EPU_CATS_MIGRATION%, IMMIGRATION, REFUGEES]
+      Religion: [TAX_RELIGION%]
+      Rights, women & children: [HUMAN_RIGHTS%, TAX_FNCACT_WOMEN, TAX_FNCACT_CHILDREN, WB_697_SOCIAL_PROTECTION_AND_LABOR]
+      Holidays & culture: [GEN_HOLIDAY]
+

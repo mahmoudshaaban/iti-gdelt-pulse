@@ -1,0 +1,100 @@
+# Seite „Ausblick“ (views/outlook.py). Gleiche Schlüssel, {Platzhalter} und Listenlängen wie ../en/outlook.yaml.
+title: "Ausblick: Was mehr Aufmerksamkeit bekommt"
+lesson:
+  concept: Prädiktive Analytik
+  text: "Eine transparente Prognose auf Gold: wöchentliche Anteile pro Thema, geglättet und vier Wochen fortgeschrieben, mit einem wahrscheinlichen Bereich. Sie sagt Nachrichtenaufmerksamkeit voraus, keine Ereignisse."
+intro:
+  title: Prädiktive Analytik in drei Schritten
+  count:
+    title: 1. Zählen
+    text: "Welchen Anteil an allen Nachrichten hatte jedes Thema in jeder Woche? Das ist unser Verlauf."
+  pattern:
+    title: 2. Muster finden
+    text: "Das Rauschen glätten: Wo steht das Thema jetzt, und wie schnell steigt oder fällt es?"
+  project:
+    title: 3. Vorausschauen
+    text: "Diese Bewegung einige Wochen fortsetzen, dabei abbremsen, und mit einem Band zeigen, wie sicher wir sind."
+trend:
+  rising: steigend
+  steady: stabil
+  cooling: abkühlend
+chart:
+  y: Anteil an den Nachrichten
+  week: Woche ab
+  actual: Tatsächlich
+  forecast: Prognose
+  low: Wahrscheinlich min.
+  high: Wahrscheinlich max.
+  now: jetzt
+read:
+  title: So lesen Sie dieses Diagramm
+  items:
+    - "**Durchgezogene Linie**: was wirklich passiert ist, Woche für Woche (der Anteil dieses Themas an allen Nachrichten)."
+    - "**Gestrichelte Linie**: die Prognose für die nächsten vier Wochen."
+    - "**Schattiertes Band**: der wahrscheinliche Bereich (etwa 95 % sicher). Ein breites Band heißt: weniger sicher."
+    - "**Steigend** oder **abkühlend**: Die nächsten vier Wochen liegen voraussichtlich mindestens 10 % über oder unter den letzten vier Wochen. Sonst **stabil**."
+method:
+  title: "So funktioniert es: Holts gedämpfter Trend (erklärbar)"
+  text: |
+    Die Methode führt jede Woche zwei Zahlen: ein **Niveau** (wo der Anteil jetzt steht) und einen **Trend** (wie schnell er sich bewegt).
+    Jede neue Woche verschiebt beide ein wenig: `level = alpha × this week + (1 − alpha) × what we expected`.
+    Der Trend ist **gedämpft**: Er lässt Woche für Woche nach, denn kein Thema wächst ewig.
+    Das Band ist ±1,96 × der typische Fehler einer Woche und wird für spätere Wochen breiter.
+
+    Einstellungen: alpha = {alpha} (wie schnell das Niveau neuen Wochen folgt), beta = {beta} (wie schnell sich die Steigung anpasst),
+    phi = {phi} (wie schnell die Steigung abklingt). Ein Thema braucht mindestens {weeks} Wochen Verlauf.
+
+    **Warum diese Methode?** Sie passt in ein Dutzend Zeilen, braucht keine zusätzliche Bibliothek und ist eine starke Baseline
+    für kurze, verrauschte Wochenreihen. Ein Machine-Learning-Modell bräuchte viel mehr Verlauf, um sie zu schlagen, und wäre schwerer zu prüfen.
+    Das ist genau der Code, den die Pipeline ausführt:
+  source: "Code: src/pulse/pipelines/forecast.py · Daten: gold.fct_topic_daily → gold.fct_topic_forecast, gold.topic_outlook"
+limits:
+  title: Ehrliche Grenzen
+  items:
+    - "Sie sagt **Nachrichtenaufmerksamkeit** voraus (den Anteil der GDELT-Stichprobe), keine Ereignisse in der realen Welt."
+    - "Überraschungen sieht sie nicht kommen: eine vorgezogene Wahl, ein Erdbeben, ein Skandal."
+    - "Der Verlauf ist eine Stichprobe (ein GDELT-Zeitfenster pro Tag; in der neuesten Woche vier oder mehr), deshalb schwanken kleine Themen stark."
+    - "Nutzen Sie sie, um zu entscheiden, was Sie beobachten, und lesen Sie dann die Meldungen."
+play:
+  title: "Probieren Sie es aus: dieselbe Methode an drei einfachen Mustern"
+  how: Erfundene Daten, echte Methode. Wählen Sie ein Muster und sehen Sie, wie die gestrichelte Prognose reagiert.
+  pattern: Muster
+  patterns:
+    growing: Stetiges Wachstum
+    spike: Ausreißer-Woche
+    fading: Langsames Abklingen
+  notes:
+    growing: "Die Prognose steigt weiter, aber immer flacher: Die Dämpfung nimmt an, dass Wachstum nachlässt."
+    spike: "Eine laute Woche bewegt die Prognose kaum: Die Glättung behandelt einen Ausreißer als Rauschen, nicht als neuen Trend."
+    fading: "Die Prognose fällt weiter, flacht aber ab: Kein Thema verschwindet ganz."
+empty:
+  title: "Die Prognose wartet auf mehr Verlauf. Nichts ist kaputt: Eine Prognose braucht einige Wochen Vergangenheit, um ein Muster zu erkennen."
+  progress: "Gesammelter Verlauf: {have} von {need} Wochen"
+  why: "Eine Prognose lernt aus der Vergangenheit. Mit weniger als **{need} Wochen** an Wochenanteilen könnte eine einzige volle Woche wie ein Trend aussehen. Deshalb zeigen wir lieber nichts als eine Vermutung. Der Spielplatz unten zeigt inzwischen, wie die Methode arbeitet."
+  fix: "Für Maintainer: `python run.py history` lädt sechs Monate tägliche Themenzahlen; der nächste Build schreibt dann die Prognose."
+headline:
+  rising: "In den nächsten {weeks} Wochen gewinnt voraussichtlich {topic} am meisten Aufmerksamkeit: von {now} auf {next} der Nachrichten ({change})."
+  calm: "Kein Thema steigt in den nächsten {weeks} Wochen voraussichtlich um 10 % oder mehr: Der Nachrichtenmix wirkt stabil."
+  cooling: "{topic} kühlt voraussichtlich am stärksten ab ({change})."
+cards:
+  rising: Voraussichtlich steigend
+  cooling: Voraussichtlich abkühlend
+  none_rising: Kein Thema steigt voraussichtlich um 10 % oder mehr.
+  none_cooling: Kein Thema kühlt voraussichtlich um 10 % oder mehr ab.
+  help: "{category}. Letzte 4 Wochen: {now} der Nachrichten. Nächste 4 Wochen (Prognose): {next}."
+  now_next: "jetzt {now} → bald {next}"
+closer:
+  title: Ein Thema genauer ansehen
+  pick: Thema
+  legend: "Durchgezogen = tatsächlich · gestrichelt = Prognose · schattiert = wahrscheinlicher Bereich"
+  summary: "{weeks} Wochen Verlauf. Letzte 4 Wochen {now}, nächste 4 Wochen {next} ({change})."
+  read: "Neueste Meldungen zu {topic} lesen"
+table:
+  title: Alle Themen
+  topic: Thema
+  category: Kategorie
+  recent: Letzte 4 Wochen
+  next: Nächste 4 Wochen
+  change: Veränderung %
+  trend: Trend
+  weeks: Wochen Verlauf

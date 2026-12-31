@@ -1,0 +1,28 @@
+# Seite "Fragen Sie den Analysten" (views/ask_analyst.py). Gleiche Schlüssel in ../en/ und ../ar/.
+title: Fragen Sie den Analysten
+lesson_tag: Agentische KI
+lesson: >-
+  Ein Agent ist ein Modell in einer Schleife mit Werkzeugen: Er entscheidet, welches Tool er aufruft, liest das
+  Ergebnis und wiederholt das, bis er antworten kann. Öffnen Sie den Trace unter jeder Antwort, um jeden Schritt zu sehen.
+glance:
+  what_title: Was der Agent tut
+  what: Sie stellen eine Frage zu den Nachrichten. Der Analyst wählt seine Tools, fragt die Gold-Tabellen ab und antwortet mit Quellen.
+  tools_title: Erlaubte Tools
+  tools_note: "Alle READ: ohne Nebenwirkungen. SQL läuft durch eine Leitplanke (Guardrail), die nur ein einzelnes SELECT durchlässt."
+  cost_title: Was es kostet
+  cost_offline: "**Offline, geskripteter Planer:** kostenlos und jedes Mal gleich."
+  cost_live: "**Live, Claude:** Jede Frage kostet Geld."
+  approval: Nur READ-Tools, daher müssen Sie nichts freigeben.
+english_note: "In dieser Demo antwortet der Agent auf Englisch: Der Offline-Planer versteht nur Englisch."
+examples_title: "Probieren Sie eine Beispielfrage:"
+examples:
+  mena_events: Meiste Ereignisse in MENA-Ländern?
+  tech_week: Top-Technologiemeldungen dieser Woche?
+  israel_protests: Proteste in Israel pro Tag?
+  negative_tone: Länder mit der negativsten Tonalität?
+input: "Fragen Sie zu den Nachrichtendaten, z. B. 'economy news in Saudi Arabia'"
+sent_as: "An den Agenten gesendet als: {q}"
+thinking: Denkt mit Tools nach...
+error: "Der Analyst konnte nicht ausgeführt werden: {err}"
+clear: Unterhaltung löschen
+no_memory: "Jede Frage läuft für sich: Der Analyst erinnert sich nicht an frühere Fragen (ein bewusst einfaches Design)."

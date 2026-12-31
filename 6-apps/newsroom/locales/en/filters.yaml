@@ -1,0 +1,18 @@
+# The filter bar on the news pages (filters.py). Read by i18n.t("filters.<key>").
+# Category, subcategory and region NAMES come from semantics.yaml; only our own words are here.
+# Translations: ../ar/filters.yaml and ../de/filters.yaml (same keys, same {placeholders}).
+category: Category
+subcategory: Subcategory
+all_in: "All {domain}"
+search: Search
+search_placeholder: Search headlines, people, organisations (e.g. nvidia, imf, gaza)
+region: Region
+time: Time window
+windows:
+  24h: Last 24 hours
+  3d: Last 3 days
+  7d: Last 7 days
+reset: Reset
+reset_help: Back to all categories, the whole world, last 7 days
+country_chip: "Country: {name}"
+country_chip_help: Remove the country filter (set by a click on the map)

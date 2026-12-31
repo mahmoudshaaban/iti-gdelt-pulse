@@ -1,0 +1,101 @@
+# Outlook page (views/outlook.py). Read by i18n.t("outlook.<key>") and i18n.tl() for the lists.
+# Translations: ../ar/outlook.yaml and ../de/outlook.yaml (same keys, same {placeholders}, same list lengths).
+title: "Outlook: what will get more attention"
+lesson:
+  concept: Predictive analytics
+  text: "A transparent forecast on top of gold: weekly shares per topic, smoothed and projected four weeks ahead with a likely range. It forecasts news attention, not events."
+intro:
+  title: Predictive analytics in three steps
+  count:
+    title: 1. Count
+    text: "Every week, what share of all news did each topic get? That is our history."
+  pattern:
+    title: 2. Find the pattern
+    text: "Smooth out the noise: where is the topic now, and how fast is it moving up or down?"
+  project:
+    title: 3. Look ahead
+    text: "Continue that movement a few weeks, slowing it down, and show how sure we are with a band."
+trend:
+  rising: rising
+  steady: steady
+  cooling: cooling
+chart:
+  y: Share of the news
+  week: Week of
+  actual: What happened
+  forecast: Forecast
+  low: Likely low
+  high: Likely high
+  now: now
+read:
+  title: How to read this chart
+  items:
+    - "**Solid line**: what really happened, week by week (the share of all news this topic got)."
+    - "**Dashed line**: the forecast for the next four weeks."
+    - "**Shaded band**: the likely range (about 95% sure). A wide band means: less sure."
+    - "**Rising** or **cooling**: the next four weeks are expected to be at least 10% above or below the last four weeks. Otherwise **steady**."
+method:
+  title: "How it works: Holt's damped trend (explainable)"
+  text: |
+    Every week the method keeps two numbers: a **level** (where the share is now) and a **trend** (how fast it moves).
+    Each new week nudges both a little: `level = alpha × this week + (1 − alpha) × what we expected`.
+    The trend is **damped**: it fades week by week, because no topic grows forever.
+    The band is ±1.96 × the typical one-week error, wider for weeks further away.
+
+    Settings: alpha = {alpha} (how fast the level follows new weeks), beta = {beta} (how fast the slope adapts),
+    phi = {phi} (how fast the slope fades). A topic needs at least {weeks} weeks of history.
+
+    **Why this method?** It fits in a dozen lines, needs no extra library and is a strong baseline for short, noisy
+    weekly series. A machine-learning model would need far more history to beat it, and would be harder to check.
+    This is the exact code the pipeline runs:
+  source: "Code: src/pulse/pipelines/forecast.py · data: gold.fct_topic_daily → gold.fct_topic_forecast, gold.topic_outlook"
+limits:
+  title: Honest limits
+  items:
+    - "It forecasts **news attention** (the share of sampled GDELT articles), not real-world events."
+    - "It cannot see a surprise coming: an election called, an earthquake, a scandal."
+    - "History is sampled (one GDELT slot a day; the newest week four or more), so small topics are noisy."
+    - "Use it to decide what to watch, then read the stories."
+play:
+  title: "Try it: the same method on three simple patterns"
+  how: Made-up data, real method. Pick a pattern and watch how the dashed forecast reacts.
+  pattern: Pattern
+  patterns:
+    growing: Steady growth
+    spike: One-week spike
+    fading: Slow fade
+  notes:
+    growing: "The forecast keeps going up, but less and less steeply: the damping assumes growth slows down."
+    spike: "One loud week barely moves the forecast: smoothing treats a spike as noise, not as a new trend."
+    fading: "The forecast keeps falling, but flattens out: no topic disappears completely."
+empty:
+  title: "The forecast is waiting for more history. Nothing is broken: a forecast needs a few weeks of the past to see a pattern."
+  progress: "History collected: {have} of {need} weeks"
+  why: "A forecast learns from the past. With fewer than **{need} weeks** of weekly shares, one busy week could look like a trend, so we prefer to show nothing rather than a guess. Meanwhile, the playground below shows how the method works."
+  fix: "For maintainers: `python run.py history` downloads six months of daily topic counts; the next build then writes the forecast."
+headline:
+  rising: "In the next {weeks} weeks, {topic} is expected to gain the most attention: from {now} to {next} of the news ({change})."
+  calm: "No topic is expected to rise by 10% or more in the next {weeks} weeks: the news mix looks stable."
+  cooling: "{topic} is expected to cool most ({change})."
+cards:
+  rising: Expected to rise
+  cooling: Expected to cool
+  none_rising: No topic is expected to rise by 10% or more.
+  none_cooling: No topic is expected to cool by 10% or more.
+  help: "{category}. Last 4 weeks: {now} of the news. Next 4 weeks (forecast): {next}."
+  now_next: "now {now} → next {next}"
+closer:
+  title: Look closer at one topic
+  pick: Topic
+  legend: "Solid = what happened · dashed = forecast · shaded = likely range"
+  summary: "{weeks} weeks of history. Last 4 weeks {now}, next 4 weeks {next} ({change})."
+  read: "Read the latest stories on {topic}"
+table:
+  title: All topics
+  topic: Topic
+  category: Category
+  recent: Last 4 weeks
+  next: Next 4 weeks
+  change: Change %
+  trend: Trend
+  weeks: Weeks of history

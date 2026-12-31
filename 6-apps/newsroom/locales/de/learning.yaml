@@ -1,0 +1,11 @@
+# Beschriftungen der Lektionen in drei Stufen (learning.py). Gleiche Schlüssel in ../en und ../ar.
+levels:
+  beginner: Einsteiger
+  intermediate: Fortgeschritten
+  advanced: Experte
+my_level: Mein Niveau
+my_level_help: Jeder Abschnitt öffnet zuerst auf diesem Niveau. Innerhalb eines Abschnitts können Sie jederzeit den Tab wechseln.
+learn_more: Weiterlernen
+go_deeper: "Tiefer einsteigen: {level}"
+related: "Verwandte Konzepte: Folgen Sie einem Link, um zu sehen, wo dieses Konzept noch verwendet wird"
+explore_blocks: "Jeden Baustein erkunden:"

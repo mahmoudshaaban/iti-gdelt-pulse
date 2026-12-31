@@ -1,0 +1,33 @@
+# Seite „Weltkarte“ (views/world_map.py). Gleiche Schlüssel wie ../en/world_map.yaml.
+title: Weltkarte
+lesson_concept: Semantische Schicht
+lesson: "Länder stammen aus den Ortsnamen von GDELT und werden in 3-semantics/regions.yaml FIPS-Codes und Regionen zugeordnet. So bedeutet „Europa“ hier, bei den Agenten und auf Databricks dasselbe."
+period: Zeitraum
+periods:
+  7d: Letzte 7 Tage
+  30d: Letzte 30 Tage
+  6m: Letzte 6 Monate
+new: neu
+tooltip: "{country}\n{share} der Nachrichten · {change} ggü. vorher\n{n} Artikel"
+caption: "{start} bis {end}. Blasengröße = Anteil aller Nachrichten, die das Land erwähnen; rot = mehr Aufmerksamkeit als im Zeitraum davor, blau = weniger, grau = etwa gleich. Klicken Sie auf eine Blase."
+pick: Land öffnen
+pick_placeholder: Oder wählen Sie ein Land aus der Liste ...
+kpi:
+  share: Anteil an den Nachrichten
+  share_help: Der Teil aller Artikel im Zeitraum, der dieses Land erwähnt.
+  change: Veränderung
+  change_help: Anteil jetzt im Vergleich zum gleich langen Zeitraum davor.
+  articles: Artikel
+latest: Neueste Meldungen
+no_stories: Keine Meldungen im aktuellen Zeitfenster.
+open_feed: "Alle Nachrichten zu {name} im Feed öffnen"
+mix: Warum das Land in den Nachrichten ist
+share_line: "Anteil der Nachrichten, die {name} erwähnen (wöchentlich)"
+week: Woche ab
+top_title: Am häufigsten in den Nachrichten
+top_caption: Klicken Sie auf eine Blase oder wählen Sie oben ein Land, um seine Übersicht zu öffnen.
+col:
+  country: Land
+  region: Region
+  share: Anteil
+  change: Veränderung %

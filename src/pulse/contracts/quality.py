@@ -82,14 +82,20 @@ def checks_for_table(contract_id: str, table: dict[str, Any]) -> list[Check]:
     return out
 
 
-def load_checks() -> list[Check]:
-    return [c for contract in load_contracts() for table in contract["schema"] for c in checks_for_table(contract["id"], table)]
+def load_checks(engine: str | None = None) -> list[Check]:
+    """Every check of every contract. With `engine`, skip contracts whose `engines` list does not name it.
+
+    `engines` is optional in a contract: a new table that exists on DuckDB only (not yet on Databricks) says
+    `engines: [duckdb]`, so the Databricks job is not failed by tables it was never asked to build.
+    """
+    return [c for contract in load_contracts() if engine is None or engine in contract.get("engines", [engine])
+            for table in contract["schema"] for c in checks_for_table(contract["id"], table)]
 
 
 def run_checks(wh: Warehouse) -> list[CheckResult]:
     """Execute every check. A query that errors counts as a failed check, not a crash."""
     results = []
-    for c in load_checks():
+    for c in load_checks(getattr(wh, "engine", None)):
         remedy = c.remedy
         try:
             bad = int(wh.query(c.sql)[0]["bad"] or 0)

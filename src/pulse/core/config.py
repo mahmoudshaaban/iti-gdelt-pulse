@@ -22,6 +22,8 @@ RUNBOOKS_DIR = ROOT / "8-ops" / "runbooks"              # what to do when a chec
 # ---- data
 SAMPLE_DIR = ROOT / "data" / "sample"                   # committed GDELT files: sample/events/*.zip, sample/gkg/*.zip
 ONLINE_DIR = ROOT / "data" / "online"                   # files pulled with --online (git-ignored), same layout
+HISTORY_DIR = ROOT / "data" / "history"                 # 6 months of daily topic counts (committed, small CSV files)
+HISTORY_RAW = HISTORY_DIR / "raw"                       # GDELT files used to make them (git-ignored, maintainers only)
 FAULTS_DIR = ROOT / "data" / "faults"                   # broken copies made by the chaos lab, same layout
 WAREHOUSE = ROOT / "data" / "warehouse" / "gdelt.duckdb"  # the DuckDB database file (git-ignored)
 SANDBOX = ROOT / "sandbox"                              # the only folder agents may write to (git-ignored)

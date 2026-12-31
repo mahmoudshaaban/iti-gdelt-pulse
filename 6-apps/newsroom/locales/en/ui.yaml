@@ -1,0 +1,40 @@
+# Shared look and feel (ui.py): news cards, filter chips, empty states, agent traces.
+# Small shared words (today, tone, just now ...) live in common.yaml (common.words.*) and are reused from there.
+# Translations: ../ar/ui.yaml and ../de/ui.yaml (same keys, same {placeholders}).
+domain: Category
+no_title: (no title)
+what:                       # the {what} in common.words.empty
+  articles: articles
+  stories: stories
+  countries: countries
+  events: events
+  trend_data: trend data
+chips:
+  period: "{start} to {end}"
+  sources: "{n} source(s)"
+  tone: "tone {lo} to {hi}"
+time:
+  utc: "{time} UTC"
+  exact: "Published {when} UTC (GDELT batch time)"
+card:
+  open: Opens the original article in a new tab
+  outlets: "+{n} outlets"
+  tone_help: "GDELT tone of the text: below 0 negative, above 0 positive"
+hero:
+  badge: TOP STORY
+  outlets: "carried by {n} outlets"
+table:
+  published: Published
+  headline: Headline
+  country: Country
+  source: Source
+  tone: Tone
+  link: Link
+trace:
+  no_answer: (no answer)
+  title: "Agent trace: {n} tool calls · {llm}"
+  risks: READ = no side effects · WRITE = local and reversible · EXTERNAL = needs a human to approve
+  model: model
+  tool: tool
+  decides: "decides: {calls}"
+  final_answer: final answer

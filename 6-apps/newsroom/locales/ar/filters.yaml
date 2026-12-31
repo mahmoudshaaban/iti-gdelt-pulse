@@ -1,0 +1,16 @@
+# شريط عوامل التصفية في صفحات الأخبار (filters.py). المفاتيح نفسها الموجودة في ../en/filters.yaml.
+category: الفئة
+subcategory: الفئة الفرعية
+all_in: "كل {domain}"
+search: بحث
+search_placeholder: ابحث في العناوين والأشخاص والمنظمات (مثل nvidia أو imf أو gaza)
+region: المنطقة
+time: النافذة الزمنية
+windows:
+  24h: آخر 24 ساعة
+  3d: آخر 3 أيام
+  7d: آخر 7 أيام
+reset: إعادة ضبط
+reset_help: العودة إلى كل الفئات والعالم كله وآخر 7 أيام
+country_chip: "الدولة: {name}"
+country_chip_help: إزالة عامل تصفية الدولة (الذي ضُبط بالنقر على الخريطة)

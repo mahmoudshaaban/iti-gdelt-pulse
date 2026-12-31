@@ -1,0 +1,23 @@
+# Seite „Aktuelle Nachrichten“ (views/feed.py). Gleiche Schlüssel wie ../en/feed.yaml.
+title: Aktuelle Weltnachrichten
+lesson_concept: Datenprodukt
+lesson: "Eine Gold-Tabelle, eine semantische Schicht für die Kategorien und ein Layout für Lesende: Jede Karte führt zum Originalartikel."
+how_to: "So lesen Sie: ① Kategorie wählen ② mit einer Unterkategorie eingrenzen ③ Karten überfliegen ④ Schlagzeile anklicken, der Originalartikel öffnet sich in einem neuen Tab."
+count: "{n} Meldungen · neueste zuerst · Daten bis {when} UTC"
+load_more: "Mehr laden ({n} von {left} übrig)"
+pulse:
+  title: Puls der Kategorien
+  none: Noch keine Tageszahlen.
+  caption: "Artikel pro Kategorie am {day}, weltweit. Der Pfeil vergleicht mit dem Vortag."
+trending:
+  title: Gerade im Trend
+  none: Noch nicht genug Tage für einen Vergleich.
+  help: "{domain}: {now} der Nachrichten in den letzten 2 Tagen, {before} in der Woche davor."
+  caption: Anteil an allen Nachrichten in den letzten 2 Tagen im Vergleich zur Woche davor. Klicken Sie auf ein Thema, um seine Meldungen zu lesen.
+where:
+  title: Wo
+  none: Für diese Meldungen wurden keine Orte gefunden.
+  tooltip: "{country}: {n} Artikel"
+  country: Land
+  articles: Artikel
+  caption: Blasenfarbe = Hauptthema des Landes. Klicken Sie auf eine Blase, um nur die Nachrichten dieses Landes zu lesen.

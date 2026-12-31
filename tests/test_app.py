@@ -23,8 +23,8 @@ from pulse.ops import chaos  # noqa: E402
 from pulse.pipelines import build as pipeline  # noqa: E402
 
 APP = str(ROOT / "6-apps" / "newsroom" / "app.py")
-PAGES = ["domain_explorer", "events_radar", "ask_analyst", "daily_briefing", "data_trust", "chaos_ops", "learn",
-         "academy_start", "academy_foundations", "academy_ontology", "academy_contracts", "academy_agents",
+PAGES = ["world_map", "trends", "outlook", "events_radar", "ask_analyst", "daily_briefing", "data_trust", "chaos_ops",
+         "learn", "academy_start", "academy_foundations", "academy_ontology", "academy_contracts", "academy_agents",
          "academy_specs", "academy_quiz"]
 
 
@@ -46,19 +46,22 @@ def start() -> AppTest:
     return at
 
 
-def metric(at: AppTest, label: str) -> int:
-    return int(next(m.value for m in at.metric if m.label == label).replace(",", ""))
+def stories(at: AppTest) -> int:
+    """The story count in the feed's caption: '1,234 stories · newest first · ...'."""
+    caption = next(c.value for c in at.caption if " stories · " in c.value)
+    return int(caption.split(" stories")[0].replace(",", ""))
 
 
 def button(at: AppTest, label: str):  # type: ignore[no-untyped-def]
     return next(b for b in at.button if b.label == label)
 
 
-def test_app_loads_with_live_mode_off() -> None:
+def test_app_opens_on_the_global_feed_with_live_mode_off() -> None:
     at = start()
-    assert at.title[0].value == "News Hub"
+    assert at.title[0].value == "Latest world news"
     assert at.toggle(key="live").value is False          # never call the paid API by default
-    assert metric(at, "Articles") > 0
+    assert at.selectbox(key="f_region").value == "World"  # global by default, not one region
+    assert stories(at) > 0
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -68,59 +71,121 @@ def test_every_page_renders(page: str) -> None:
     assert not at.exception, [e.value for e in at.exception]
 
 
-def test_scope_and_domain_filters() -> None:
+def test_category_tabs_and_subcategory_chips() -> None:
     at = start()
-    focus = metric(at, "Articles")
-    at.radio(key="f_scope").set_value("world").run()
-    world = metric(at, "Articles")
-    assert world > focus                                 # the world has more news than one region
-    at.multiselect(key="f_domains").set_value(["Technology"]).run()
+    world = stories(at)
+    at.segmented_control(key="f_domain").set_value("Economy").run()
+    economy = stories(at)
+    assert 0 < economy < world
+    assert "Prices & inflation" in at.pills(key="f_sub").options[2]   # chips appear only under a category
+    at.pills(key="f_sub").set_value("Prices & inflation").run()
     assert not at.exception
-    assert 0 < metric(at, "Articles") < world
-    button(at, "Reset filters").click().run()
-    assert metric(at, "Articles") == focus
+    assert 0 < stories(at) < economy
+    at.selectbox(key="f_region").set_value("Europe & Central Asia").run()
+    assert not at.exception
+    button(at, "Reset").click().run()
+    assert stories(at) == world
 
 
-def test_keyword_search_uses_parameters() -> None:
+def test_search_uses_parameters() -> None:
     at = start()
-    at.radio(key="f_scope").set_value("world").run()
-    at.text_input(key="f_keyword").set_value("china").run()
-    assert 0 < metric(at, "Articles") < 8000
-    at.text_input(key="f_keyword").set_value("x'); DROP TABLE gold.fct_articles; --").run()   # just text, finds nothing
+    world = stories(at)
+    at.text_input(key="f_query").set_value("china").run()
+    assert 0 < stories(at) < world
+    at.text_input(key="f_query").set_value("x'); DROP TABLE gold.fct_articles; --").run()   # just text, finds nothing
     assert not at.exception
     assert any("No articles match" in i.value for i in at.info)
 
 
-def test_chart_click_sets_filters() -> None:
-    # A click on a chart leaves a "pending filter" note and reruns; the sidebar applies it before drawing widgets.
+def test_click_sets_filters() -> None:
+    # A click on a chart or a "trending" button leaves a pending note and reruns; the bar applies it before drawing.
     at = start()
-    at.session_state["_pending"] = {"f_scope": "world", "f_domains": ["Health"]}
+    at.session_state["_pending"] = {"f_domain": "Health", "f_sub": "Diseases & outbreaks"}
     at.run()
     assert not at.exception
-    assert at.multiselect(key="f_domains").value == ["Health"]
-    assert at.radio(key="f_scope").value == "world"
+    assert at.segmented_control(key="f_domain").value == "Health"
+    assert at.pills(key="f_sub").value == "Diseases & outbreaks"
+
+
+def test_feed_shows_one_card_per_story_with_links() -> None:
+    at = start()
+    cards = [m.value for m in at.markdown if "target='_blank'" in m.value and "pulse-hero" not in m.value]
+    assert len(cards) == 30                              # the first page of the feed (the top story box is extra)
+    assert all("href='http" in c for c in cards)         # only http(s) links are clickable
+
+
+def test_trends_headline_periods_and_movers() -> None:
+    """Trends says the "so what" in one sentence, works for every period, and a mover opens the feed on that topic."""
+    at = start()
+    at.switch_page("views/trends.py").run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("fastest-rising" in m.value or "leads the news" in m.value for m in at.markdown)
+    for period in ("7d", "30d", "6m"):
+        at.session_state["trend_period"] = period
+        at.run()
+        assert not at.exception, (period, [e.value for e in at.exception])
+    movers = [b for b in at.button if (b.key or "").startswith("mv-")]
+    assert movers, "expected at least one mover button"
+    movers[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.session_state["f_domain"] != "All"         # the feed opened filtered on the clicked topic
+
+
+def test_outlook_forecast_or_friendly_wait() -> None:
+    """With enough history: rising / cooling cards. Without: a friendly explanation and the playground, never a crash."""
+    at = start()
+    at.switch_page("views/outlook.py").run()
+    assert not at.exception, [e.value for e in at.exception]
+    waiting = any("waiting for more history" in i.value for i in at.info)
+    cards = any(h.value in ("Expected to rise", "Expected to cool") for h in at.subheader)   # forecast cards
+    assert waiting or cards
+    for pattern in ("growing", "spike", "fading"):           # the playground runs the real Holt code on toy data
+        at.session_state["outlook_toy"] = pattern
+        at.run()
+        assert not at.exception, (pattern, [e.value for e in at.exception])
+    assert any("def holt" in c.value for c in at.code)       # the method is shown, not just described
+
+
+@pytest.mark.parametrize("lang", ["ar", "de"])
+def test_trends_and_outlook_are_translated(lang: str) -> None:
+    for page, english in (("trends", "Biggest movers"), ("outlook", "Honest limits")):
+        at = AppTest.from_file(APP, default_timeout=120)
+        at.session_state["_lang"] = lang                     # the language picker's key (prefs.py)
+        at.run()
+        at.switch_page(f"views/{page}.py").run()
+        assert not at.exception, [e.value for e in at.exception]
+        texts = [x.value for x in [*at.subheader, *at.markdown, *at.caption]] + [e.label for e in at.expander]
+        assert english not in texts
+        assert not any(x.startswith(f"{page}.") for x in texts)   # no unresolved key such as "trends.title"
 
 
 def test_academy_step_selector_and_next() -> None:
     """The journey selector shows the chosen step; Next moves on. Excerpts are read live from the repo files."""
     at = start()
     at.switch_page("views/academy_start.py").run()
-    at.session_state["academy_step"] = "5. Silver"
+    at.session_state["academy_step"] = 5                     # 5 = Silver (the options are step numbers)
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("ROW_NUMBER()" in c.value for c in at.code)          # the live excerpt from 20_silver.sql
     button(at, "Next").click().run()
-    assert at.session_state["academy_step"] == "6. Gold"
-    assert any("gold.fct_events_daily" in c.value for c in at.code)
+    assert at.session_state["academy_step"] == 6               # 6 = Gold
+    assert any("gold.bridge_article_domain" in c.value for c in at.code)   # the ontology applied in 30_gold.sql
 
 
 def test_academy_quiz_gives_feedback() -> None:
+    """The final exam gathers each topic page's quiz; a wrong answer explains and links back to the lesson."""
+    import yaml
+
+    first_q = yaml.safe_load((ROOT / "6-apps/newsroom/locales/en/academy_foundations.yaml").read_text("utf-8"))["quiz"][0]
+    right = first_q["answer"]
+    wrong = (right + 1) % len(first_q["options"])
     at = start()
     at.switch_page("views/academy_quiz.py").run()
-    first = at.radio(key="quiz_Data engineering foundations_1")
-    first.set_value(first.options[0]).run()                         # a wrong answer
+    assert not at.exception, [e.value for e in at.exception]
+    first = at.radio(key="quiz_academy_foundations_en_1")         # academy.quiz keys: quiz_<topic>_<lang>_<n>
+    first.set_value(first.options[wrong]).run()
     assert any(e.value.startswith("Not quite.") for e in at.error)
-    first.set_value(first.options[1]).run()                         # the right one (answer: 1 in academy_content.yaml)
+    first.set_value(first.options[right]).run()
     assert any(s.value.startswith("Correct.") for s in at.success)
 
 

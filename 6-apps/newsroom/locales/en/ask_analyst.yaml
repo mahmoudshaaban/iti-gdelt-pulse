@@ -1,0 +1,28 @@
+# Page "Ask the analyst" (views/ask_analyst.py). Same keys in ../ar/ and ../de/.
+title: Ask the analyst
+lesson_tag: Agentic AI
+lesson: >-
+  An agent is a model in a loop with tools: it decides which tool to call, reads the result and repeats until it
+  can answer. Open the trace under each answer to see every step.
+glance:
+  what_title: What the agent does
+  what: You ask a question about the news. The analyst picks its tools, queries the gold tables and answers with its sources.
+  tools_title: Tools it may call
+  tools_note: "All READ: no side effects. SQL goes through a guard that only lets a single SELECT through."
+  cost_title: What it costs
+  cost_offline: "**Offline, scripted planner:** free and the same every time."
+  cost_live: "**Live, Claude:** every question costs money."
+  approval: Only READ tools, so there is nothing for you to approve.
+english_note: "In this demo the agent answers in English: the offline planner only speaks English."
+examples_title: "Try an example question:"
+examples:
+  mena_events: Most events in MENA countries?
+  tech_week: Top technology stories this week?
+  israel_protests: Protests in Israel per day?
+  negative_tone: Countries with the most negative tone?
+input: "Ask about the news data, e.g. 'economy news in Saudi Arabia'"
+sent_as: "Sent to the agent as: {q}"
+thinking: Thinking with tools...
+error: "The analyst could not run: {err}"
+clear: Clear conversation
+no_memory: "Each question runs on its own: the analyst does not remember earlier turns (a deliberate, simple design)."

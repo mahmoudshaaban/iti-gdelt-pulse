@@ -1,9 +1,11 @@
 """The DuckDB pipeline, end to end:
 
-    3-semantics/*.yaml ──► ref.*        reference data (countries, domains, CAMEO codes)
+    3-semantics/*.yaml ──► ref.*        reference data (countries, domains, subtopics, CAMEO codes)
+    data/history/*.csv ──► silver.*_history   six months of daily topic counts  (src/pulse/pipelines/history.py)
     data/**/*.zip      ──► bronze.*     raw copy + ledger              (src/pulse/pipelines/ingest.py)
     bronze             ──► silver.*     typed, de-duplicated           (4-pipelines/duckdb/20_silver.sql)
     silver + ref       ──► gold.*       star schema                    (4-pipelines/duckdb/30_gold.sql)
+    gold + history     ──► gold.fct_topic_daily, trends + forecast       (40_trends.sql, src/pulse/pipelines/forecast.py)
     every table        ──► meta.dq_results   data contracts            (2-contracts/*.yaml, src/pulse/contracts/quality.py)
 
 Deterministic code only: no model call ever moves or changes data (constitution rule 1).
@@ -20,8 +22,14 @@ from pulse.contracts.quality import run_checks, summary
 from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SQL_DIR, WAREHOUSE
 from pulse.core.gdelt import FEEDS, feed_of
 from pulse.core.warehouse import DuckDBWarehouse
-from pulse.pipelines import ingest
+from pulse.pipelines import forecast, ingest
+from pulse.pipelines.history import COUNTRY_FILE, TOPIC_FILE
 from pulse.semantics import ontology as semantics
+
+HISTORY_TYPES = {
+    "topic_daily_history": "{'day': 'DATE', 'domain': 'VARCHAR', 'subtopic': 'VARCHAR', 'articles': 'BIGINT'}",
+    "country_daily_history": "{'day': 'DATE', 'country_fips': 'VARCHAR', 'domain': 'VARCHAR', 'articles': 'BIGINT'}",
+}
 
 
 def input_files() -> list[Path]:
@@ -42,6 +50,8 @@ def load_reference(con: duckdb.DuckDBPyConnection) -> None:
         "countries": ("country_fips VARCHAR, country_name VARCHAR, region VARCHAR", semantics.country_rows()),
         "domains": ("domain VARCHAR, description VARCHAR, sort_order INTEGER, min_hits INTEGER", semantics.domain_rows()),
         "domain_rules": ("domain VARCHAR, theme_pattern VARCHAR", semantics.domain_rule_rows()),
+        "subtopic_rules": ("domain VARCHAR, subtopic VARCHAR, theme_pattern VARCHAR, sort_order INTEGER",
+                           semantics.subtopic_rule_rows()),
         "cameo_root": ("event_root_code VARCHAR, event_root_name VARCHAR, quad_class INTEGER, quad_class_name VARCHAR",
                        semantics.cameo_rows()),
     }
@@ -50,10 +60,28 @@ def load_reference(con: duckdb.DuckDBPyConnection) -> None:
         con.executemany(f"INSERT INTO ref.{name} VALUES ({', '.join('?' for _ in rows[0])})", rows)
 
 
+def load_history(con: duckdb.DuckDBPyConnection, enabled: bool = True) -> None:
+    """silver.*_history: six months of daily counts made by `python run.py history` (data/history/*.csv).
+
+    Empty tables when the files are missing or `enabled` is False (the history maker itself builds without them).
+    """
+    con.execute("CREATE OR REPLACE TABLE silver.topic_daily_history "
+                "(day DATE, domain VARCHAR, subtopic VARCHAR, articles BIGINT)")
+    con.execute("CREATE OR REPLACE TABLE silver.country_daily_history "
+                "(day DATE, country_fips VARCHAR, domain VARCHAR, articles BIGINT)")
+    if not enabled:
+        return
+    for table, path in (("topic_daily_history", TOPIC_FILE), ("country_daily_history", COUNTRY_FILE)):
+        if path.exists():  # read_csv understands .gz; the path is ours, not user input
+            con.execute(f"INSERT INTO silver.{table} SELECT * FROM read_csv('{path.as_posix()}', header = true, "
+                        f"columns = {HISTORY_TYPES[table]})")
+
+
 def transform(con: duckdb.DuckDBPyConnection) -> None:
-    """Run the SQL files in name order: 20_silver.sql, then 30_gold.sql."""
+    """Run the SQL files in name order (20_silver.sql, 30_gold.sql, 40_trends.sql), then the topic forecast."""
     for sql_file in sorted(SQL_DIR.glob("*.sql")):
         con.execute(sql_file.read_text(encoding="utf-8"))
+    forecast.write(con)                                     # gold.fct_topic_forecast + gold.topic_outlook (Python)
 
 
 def save_results(con: duckdb.DuckDBPyConnection, results: list[Any]) -> None:
@@ -70,14 +98,35 @@ def row_counts(con: duckdb.DuckDBPyConnection) -> dict[str, int]:
     return {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}  # type: ignore[index]
 
 
-def build(db_path: Path = WAREHOUSE, files: list[Path] | None = None) -> dict[str, Any]:
+def reset_if_inputs_changed(con: duckdb.DuckDBPyConnection, files: list[Path]) -> bool:
+    """Start from an empty warehouse when the ledger lists files that are no longer inputs.
+
+    The ledger skips files already loaded (idempotent), but it never forgets one. When the committed sample is
+    replaced (a new week), the old rows would stay in bronze and mix two samples. So: rebuild from scratch.
+    """
+    names = {p.name for p in files}
+    try:
+        old = {r[0] for r in con.execute("SELECT DISTINCT file FROM meta.ingest_log").fetchall()}
+    except duckdb.CatalogException:
+        return False                                        # a new warehouse: nothing to reset
+    if old <= names:
+        return False
+    for schema in ("gold", "silver", "bronze", "meta"):
+        con.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
+    return True
+
+
+def build(db_path: Path = WAREHOUSE, files: list[Path] | None = None, with_history: bool = True) -> dict[str, Any]:
     """Build or refresh the warehouse. Safe to run again and again (idempotent)."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(db_path))                      # the pipeline is the only writer
     try:
+        inputs = files if files is not None else input_files()
+        reset_if_inputs_changed(con, inputs)
         ingest.setup(con)
         load_reference(con)
-        loaded = ingest.ingest_folder(con, files if files is not None else input_files())
+        load_history(con, with_history)
+        loaded = ingest.ingest_folder(con, inputs)
         transform(con)
         results = run_checks(DuckDBWarehouse(con=con))
         save_results(con, results)

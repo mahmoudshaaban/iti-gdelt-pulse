@@ -1,0 +1,107 @@
+# Data contract: subtopics, six-month trends and the topic outlook, what the Feed, Trends and Outlook pages read.
+apiVersion: v3.0.2
+kind: DataContract
+id: gold.trends
+version: 1.0.0
+status: active
+engines: [duckdb]       # not built on Databricks yet: the Databricks job skips this contract until it is
+team: {owner: data-engineering, steward: news-desk}
+description:
+  purpose: Subtopics for the feed's second row of chips, daily topic and country shares for six months, and a forecast.
+  usage: The Feed, World map, Trends and Outlook pages of the News Hub.
+  limitations: >-
+    History is sampled (4 GDELT slots a day) and stored as counts made with the domain rules of the day it was made
+    (python run.py history). Shares compare days fairly; counts do not. The outlook forecasts news attention, not events.
+
+schema:
+  - name: gold.dim_subtopic
+    layer: gold
+    properties:
+      - {name: domain, logicalType: string, required: true}
+      - {name: subtopic, logicalType: string, required: true}
+      - {name: sort_order, logicalType: integer, required: true}
+    quality:
+      - id: gold.dim_subtopic.domain_known
+        severity: error
+        description: Every subtopic belongs to a domain in gold.dim_domain.
+        query: SELECT COUNT(*) AS bad FROM gold.dim_subtopic WHERE domain NOT IN (SELECT domain FROM gold.dim_domain)
+        remedy: A subtopic sits under a domain name that does not exist; check the indentation in 3-semantics/domains.yaml.
+
+  - name: gold.bridge_article_subtopic
+    layer: gold
+    properties:
+      - {name: article_id, logicalType: string, required: true}
+      - {name: domain, logicalType: string, required: true}
+      - {name: subtopic, logicalType: string, required: true}
+    quality:
+      - id: gold.bridge_article_subtopic.within_domain
+        severity: error
+        description: An article only gets a subtopic of a domain it belongs to.
+        query: >-
+          SELECT COUNT(*) AS bad FROM gold.bridge_article_subtopic s
+          WHERE NOT EXISTS (SELECT 1 FROM gold.bridge_article_domain b WHERE b.article_id = s.article_id AND b.domain = s.domain)
+        remedy: The join to gold.bridge_article_domain in 30_gold.sql is missing.
+
+  - name: gold.fct_topic_daily
+    layer: gold
+    properties:
+      - {name: day, logicalType: date, required: true}
+      - {name: domain, logicalType: string, required: true}
+      - {name: subtopic, logicalType: string, required: true}
+      - {name: articles, logicalType: integer, required: true}
+      - {name: day_articles, logicalType: integer, required: true}
+      - {name: share, logicalType: number, required: true}
+      - {name: source, logicalType: string, required: true}
+    quality:
+      - id: gold.fct_topic_daily.one_row_per_key
+        severity: error
+        description: One row per day, domain and subtopic (live data replaces history for the same day).
+        query: >-
+          SELECT COUNT(*) - COUNT(DISTINCT CAST(day AS VARCHAR) || '|' || domain || '|' || subtopic) AS bad
+          FROM gold.fct_topic_daily
+        remedy: A day is in both silver.topic_daily_live and the history file; check the NOT IN filter in 40_trends.sql.
+      - id: gold.fct_topic_daily.share_in_range
+        severity: error
+        description: Every share is between 0 and 1 (a topic cannot be more than all the news).
+        query: SELECT COUNT(*) AS bad FROM gold.fct_topic_daily WHERE share < 0 OR share > 1
+        remedy: The day total and the topic count come from different data; rebuild, or remake the history file.
+      - id: gold.fct_topic_daily.has_history
+        severity: warn
+        description: At least 8 weeks of days, so trends and the outlook have something to work with.
+        query: SELECT CASE WHEN COUNT(DISTINCT day) < 56 THEN 1 ELSE 0 END AS bad FROM gold.fct_topic_daily
+        remedy: data/history/topic_daily.csv is missing or short; run python run.py history.
+
+  - name: gold.fct_country_daily
+    layer: gold
+    properties:
+      - {name: day, logicalType: date, required: true}
+      - {name: country_fips, logicalType: string, required: true}
+      - {name: domain, logicalType: string, required: true}
+      - {name: articles, logicalType: integer, required: true}
+      - {name: share, logicalType: number, required: true}
+    quality:
+      - id: gold.fct_country_daily.country_known
+        severity: error
+        description: Every country exists in gold.dim_country, so the map can place it.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_country_daily WHERE country_fips NOT IN (SELECT country_fips FROM gold.dim_country)
+        remedy: dim_country must include the countries of the history file; check the UNION in 30_gold.sql.
+
+  - name: gold.topic_outlook
+    layer: gold
+    properties:
+      - {name: domain, logicalType: string, required: true}
+      - {name: subtopic, logicalType: string, required: true}
+      - {name: recent_share, logicalType: number, required: true}
+      - {name: next_share, logicalType: number, required: true}
+      - {name: trend, logicalType: string, required: true}
+    quality:
+      - id: gold.topic_outlook.trend_values
+        severity: error
+        description: The trend label is rising, steady or cooling.
+        query: SELECT COUNT(*) AS bad FROM gold.topic_outlook WHERE trend NOT IN ('rising', 'steady', 'cooling')
+        remedy: Check label() in src/pulse/pipelines/forecast.py.
+      - id: gold.fct_topic_forecast.band_holds_forecast
+        severity: error
+        description: Every forecast week lies inside its own uncertainty band.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_topic_forecast WHERE kind = 'forecast' AND (share < lower OR share > upper)
+        remedy: Check the band in write() of src/pulse/pipelines/forecast.py.

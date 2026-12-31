@@ -1,6 +1,8 @@
 # Spec 001: GDELT Pulse, one trusted news hub
 
-> Spec Kit step: `/speckit-specify`. Status: accepted. Version 2.0 (adds the GKG feed and news domains).
+> Spec Kit step: `/speckit-specify`. Status: accepted. Version 3.1 (English, Arabic and German; light and dark themes;
+> a levelled, cross-linked Academy). v3.0: global by default, a reader feed with subcategories, six-month trends and a
+> forecast. v2.0 added the GKG feed and news domains.
 >
 > A spec says **what** we build and **why**. It names no tools or libraries: those belong in
 > [plan.md](plan.md). Every requirement has an ID and an acceptance test, so anyone can check it.
@@ -9,37 +11,45 @@
 
 People who follow the news for work (analysts, editors, students) jump between TV channels, news
 sites, social feeds and newsletters. The picture is scattered, the same story appears ten times, and
-nobody can say "how much was written about the economy in Egypt this week, and where?".
+nobody can say "how much was written about the economy this week, where, and is it growing?".
 
 GDELT reads news from almost every country and publishes it as open data every 15 minutes. It is
 the raw material for a single hub, but raw GDELT is hard to use: files with 61 or 27 columns and no
 header, machine-made codes, duplicates, and the occasional broken file.
 
-**Goal:** one hub that collects worldwide news, with a focus on Egypt and the Middle East & North
-Africa (MENA), cleans it, classifies it by domain and region, and answers questions with evidence.
-It becomes the single point of truth instead of ten scattered sources.
+**Goal:** one hub that collects the latest news from the whole world, cleans it, classifies it by category,
+subcategory and region, shows what is trending and what is likely to grow, and answers questions with
+evidence. It becomes the single point of truth instead of ten scattered sources. It is global by default;
+any region (for example the Middle East & North Africa) is one click away.
 
 ## 2. Users
 
 | User | What they need | Typical question |
 |---|---|---|
 | **Analyst** | Numbers with sources, in plain language | "Which MENA countries had the most conflict news this week?" |
-| **Editor** | A short daily briefing and a feed they can filter | "What are today's top economy stories about Egypt?" |
+| **Editor** | A short daily briefing and a feed they can browse like a news reader | "What are today's top economy stories, worldwide?" |
 | **Data engineer on call** | To know why a load failed and fix it safely | "Which file broke, which rule caught it, what do I do?" |
 | **Student** | To see every layer of a real data product and change it | "How does a theme like `ECON_INFLATION` become the domain Economy?" |
 
 ## 3. User stories
 
-- **US-1** As an editor, I open the hub, pick *Technology* and *Middle East & North Africa*, type
-  "AI", and see matching articles with title, outlet, date and a link to the original.
+- **US-1** As an editor, I open the hub and see the latest world news, newest first. I click the *Economy* tab,
+  then the *Prices & inflation* chip, and see matching stories with title, outlet, time and a link to the original.
 - **US-2** As an analyst, I ask a question in English and get a short answer with numbers, the SQL
   that produced them, and links to the articles behind them.
-- **US-3** As an editor, I get a daily briefing on Egypt and MENA built from several analyst answers,
-  each with its sources.
+- **US-3** As an editor, I get a daily briefing on the world or a region I choose, built from several analyst
+  answers, each with its sources.
 - **US-4** As an engineer on call, when a file is corrupt, empty, drifted, duplicated or half empty,
   the hub tells me which file, which rule failed and what to do, and nothing is re-loaded without my approval.
 - **US-5** As a student, I can add a news domain or a country by editing one YAML file, rebuild,
   and see it everywhere: filters, agents and dashboards.
+- **US-6** As an analyst, I see which topics and countries got more or less attention over the last week,
+  month and six months, and which topics are likely to grow in the next weeks, with an honest range.
+- **US-7** As a reader, I switch the whole hub between English, Arabic and German, and between a light, a dark and my
+  system's theme, at any moment and from any page, and my choice stays when I move between pages or reload.
+- **US-8** As a student, I choose my level (beginner, intermediate or advanced) and learn each concept of the Academy
+  at that depth, then go deeper; every concept links to the related concepts, to the code that implements it and to
+  good outside learning material.
 
 ## 4. Functional requirements
 
@@ -50,11 +60,11 @@ It becomes the single point of truth instead of ten scattered sources.
 | **FR-03** | Re-running the build is safe: a file that already loaded is never loaded twice. | Run `python run.py build` twice. The second run reports `"skipped": 56` and the same row counts. |
 | **FR-04** | A bad file (corrupt, empty, wrong number of columns) is recorded with a status and a reason, and the run continues with the other files. | `python run.py chaos corrupt_zip`: `meta.ingest_log` shows `status = 'corrupt'` for one file, `ingest.no_corrupt_files` fails, every other file is still loaded. |
 | **FR-05** | Silver holds exactly one row per event and one row per article, even when the source repeats them. | `silver.events.global_event_id.unique` and `silver.articles.url.unique` pass, also after `python run.py chaos duplicate_flood`. |
-| **FR-06** | Every table has a data contract. The checks generated from it run on every build, and the results are stored where people and agents can read them. | `python run.py contracts` lists every check (101 today, from 8 contracts). `meta.dq_results` has one row per check after each build. |
+| **FR-06** | Every table has a data contract. The checks generated from it run on every build, and the results are stored where people and agents can read them. | `python run.py contracts` lists every check (137 today, from 9 contracts; Databricks runs the 101 that exist there). `meta.dq_results` has one row per check after each build. |
 | **FR-07** | Classify every article into news **domains** (Politics, Economy, Technology, Security & Conflict, Health, Environment, Society). An article can have several domains and one primary domain. | `gold.dim_domain.matches_semantics` passes. `gold.bridge_article_domain` can hold several rows per article. `gold.fct_articles.domain_coverage` warns if more than 40% of articles are Unclassified. |
 | **FR-08** | Map every country code to a name and a world region. Codes not yet in the list still load, under region "Other", and a check warns. | `gold.dim_country.country_fips.unique` passes. `gold.dim_country.few_unknown_regions` warns above 5% of events in "Other". |
 | **FR-09** | Define every metric (article count, event count, tone, conflict share...) once, with one formula, and synonyms people use. | Each metric appears once in `3-semantics/ontology.yaml`. The agents' `lookup_ontology` tool and the generated metric views use that formula. |
-| **FR-10** | The hub lets a user browse articles and filter by **domain, region, country, source, date range, tone and keyword**, and open the original article. | In the News Hub, select Technology + MENA: every listed article is bridged to Technology and mentions a MENA country. Typing a keyword keeps only titles containing it. Each row links to its URL. |
+| **FR-10** | The hub is a **news reader**: newest first, one card per story (the same headline from several outlets once), grouped by day, filtered by **category tabs, subcategory chips, region, country, time window and keyword**, each headline linking to the original article. | On "Latest news", click Economy: every card is bridged to Economy; click a subcategory chip: every card is bridged to it. Typing a keyword keeps only matching titles, people or organisations. Each card links to its URL. `tests/test_app.py` covers it. |
 | **FR-11** | The hub shows an **events radar**: event counts by CAMEO event type, country and day, with conflict share. | The radar page shows counts that equal `SUM(events)` in `gold.fct_events_daily` for the same filters. |
 | **FR-12** | The hub shows **data health**: the ingest ledger and the result of every contract check. | The Data trust page lists `meta.ingest_log` and `meta.dq_results`; a failing check is visible after any chaos fault. |
 | **FR-13** | An **analyst agent** answers questions using only gold tables and the ontology, shows its SQL, and cites source URLs. If the data cannot answer, it says so. | `python run.py ask "Which MENA countries had the most events?"` returns a ranked answer, the SQL, and at least one `http` source URL. A question the data cannot answer gets a plain "not covered" (live mode) or "offline mode only knows the example questions" (scripted mode), never a made-up number. |
@@ -63,6 +73,13 @@ It becomes the single point of truth instead of ten scattered sources.
 | **FR-16** | A **chaos lab** breaks a file on purpose in five ways, and a named check catches each one. Clearing the lab restores a clean build. | Each of `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike` makes its check fail (see [../8-ops/README.md](../8-ops/README.md)). `python run.py chaos clear` brings back 101/101. |
 | **FR-17** | Export the semantic layer for other tools: an OWL ontology, Unity Ontology pages and metric views, all generated from `3-semantics/`. | `python run.py semantics` rewrites the three files in `3-semantics/generated/` from the YAML files. |
 | **FR-18** | The same product runs on **Databricks**: the same layers, contracts, semantic layer and agents, plus a managed pipeline, a dashboard and a natural-language Q&A space. | The Databricks job runs end to end and its quality task stores the same checks in `meta.dq_results`. |
+| **FR-19** | Every news domain has **subcategories** (for example Economy -> Markets & finance, Prices & inflation, Energy), defined once in the semantic layer. An article gets the subcategories of its domains whose themes it carries. | `gold.bridge_article_subtopic.within_domain` passes; the feed shows the chips of the chosen category with article counts. |
+| **FR-20** | The hub shows **trends** for the last 7 days, 30 days and 6 months: each topic's and country's share of all news, a heat map, a bubble chart of share versus change, and the biggest movers. | `gold.fct_topic_daily.share_in_range`, `one_row_per_key` and `has_history` pass; the Trends and World map pages render for each period. |
+| **FR-21** | The hub shows an **outlook**: for every topic with at least 8 weeks of history, a 4-week forecast of its share with an uncertainty range, labelled rising, steady or cooling, and an explanation of the method and its limits. | `gold.topic_outlook.trend_values` and `gold.fct_topic_forecast.band_holds_forecast` pass; `tests/test_pipeline.py` checks the forecast on a known series. |
+| **FR-22** | A user can **get the latest news** from the app: the newest GDELT files are downloaded and loaded, at most once every 10 minutes, and the app keeps working if GDELT cannot be reached. | The sidebar button "Get latest news" calls `local.refresh_latest`; a second press within 10 minutes is refused with a reason. |
+| **FR-23** | Every text of the hub is available in **English, Arabic and German**; the reader switches language at any time, from any page, and the choice stays across pages and reloads. Arabic is shown right to left. News headlines and outlet names stay in their original language. | `tests/test_i18n.py`: the three languages have the same keys and placeholders; every page renders in each language with no untranslated key; the language survives a page change. |
+| **FR-24** | The reader picks a **light, dark or system** theme at the top of every page; colours, charts, maps and diagrams stay readable in both themes. | `tests/test_i18n.py` (theme control writes the choice); no page hard-codes a text or background colour. |
+| **FR-25** | The **Academy** explains each concept at three levels (beginner, intermediate, advanced) with level flags, links each concept to related concepts on other pages, to live code from this repository and to outside learning material, and shows diagrams whose blocks link to their explanation. | `tests/test_i18n.py`: every section has three levels; every cross-reference and diagram link points to an existing page and section; every learning link is `https`. |
 
 ## 5. Non-functional requirements
 
@@ -76,7 +93,8 @@ It becomes the single point of truth instead of ten scattered sources.
 | **NFR-06** | Every agent run ends: each agent has a turn budget. | `max_turns` is 8 (analyst), 10 (pipeline-ops) or 16 (briefing, which delegates many questions); a run that hits it ends with a clear message. |
 | **NFR-07** | Code and SQL are written for teaching: short files, plain names, comments that explain *why*. | Review: each file opens with a comment that says what it does and where it sits in the flow. |
 | **NFR-08** | Contract checks use portable SQL, so both engines can run them unchanged. | No regex or engine-only functions in `2-contracts/*.yaml` (rule in [../2-contracts/README.md](../2-contracts/README.md)). |
-| **NFR-09** | The committed sample stays small enough for a git repository. | `data/sample/` is about 14 MB (all MENA rows, 1 in 4 of the rest of the world). |
+| **NFR-09** | The committed sample stays small enough for a git repository, and unbiased. | `data/sample/` is about 16 MB: 1 row in 2, the same share for every country. Six months of history is stored as daily counts, about 1 MB. |
+| **NFR-10** | Translations are complete and consistent: one term for one idea in each language. | `6-apps/newsroom/locales/GLOSSARY.md` lists the agreed terms; `tests/test_i18n.py` fails on a missing key or placeholder. |
 
 ## 6. Out of scope
 

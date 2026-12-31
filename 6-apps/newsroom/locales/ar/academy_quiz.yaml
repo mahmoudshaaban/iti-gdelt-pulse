@@ -1,0 +1,206 @@
+# الأكاديمية 7، "اختبار ونقاش" (views/academy_quiz.py). نفس مفاتيح ../en/academy_quiz.yaml ونفس أطوال القوائم.
+# أسئلة الاختبار نفسها ليست هنا: كل صفحة موضوع تحتفظ بأسئلتها (academy_foundations.yaml -> quiz ...).
+# لا تترجم: معرّفات المخطط في Mermaid، وpage وsection وwhere وurl وkind وlevel.
+
+title: اختبار ونقاش
+concept: اختبر نفسك
+lesson: اختبر معلوماتك، وناقش زملاءك، ثم جرّب تمرينًا على نسختك الخاصة من المستودع.
+
+diagrams:
+  topics:
+    title: ما الذي يغطيه الاختبار
+    code: |
+      mindmap
+        root((الأكاديمية))
+          F[هندسة البيانات]
+            F1[طبقات الميدالية]
+            F2[الاستيعاب وعدم التأثر بالتكرار]
+            F3[الحقائق والأبعاد وجداول الربط]
+          O[الأنطولوجيا والنموذج الدلالي]
+            O1[التصنيف الهرمي مقابل الأنطولوجيا]
+            O2[مقاييس تُعرَّف مرة واحدة]
+            O3[الرسم البياني المعرفي]
+          C[عقود البيانات]
+            C1[عقد بصيغة YAML]
+            C2[فحوص SQL مولَّدة]
+          A[هندسة البيانات الوكيلية]
+            A1[الأدوات ومستويات الخطورة]
+            A2[الإنسان في الحلقة]
+            A3[فريق متعدد الوكلاء]
+          S[المتطلبات والمواصفات]
+            S1[قصص المستخدم]
+            S2[Spec Kit وBMAD]
+            S3[قابلية التتبع]
+    caption: خمسة مواضيع واختبار واحد. كل فرع صفحة من صفحات الأكاديمية؛ افتحه لتقرأ الدرس من جديد.
+    links:
+      - {label: طبقات الميدالية, page: academy_foundations, section: medallion}
+      - {label: الاستيعاب وعدم التأثر بالتكرار, page: academy_foundations, section: sources_ingestion}
+      - {label: التصنيف الهرمي مقابل الأنطولوجيا, page: academy_ontology, section: taxonomy_vs_ontology}
+      - {label: مقاييس تُعرَّف مرة واحدة, page: academy_ontology, section: metrics}
+      - {label: فحوص SQL مولَّدة, page: academy_contracts, section: checks}
+      - {label: الأدوات ومستويات الخطورة, page: academy_agents, section: tools_and_risk}
+      - {label: فريق متعدد الوكلاء, page: academy_agents, section: multi_agent}
+      - {label: Spec Kit وBMAD, page: academy_specs, section: spec_kit}
+
+tabs:
+  exam: الاختبار النهائي
+  discussion: نقاش وتعليقات
+  exercises: تمارين
+  glossary: المسرد
+  reading: قراءات إضافية
+
+exam:
+  intro: "أسئلة كل صفحات الأكاديمية في مكان واحد. أبقِ كل المواضيع مختارة لتخوض **الاختبار النهائي**، أو اختر موضوعًا واحدًا بعد قراءة صفحته مباشرة."
+  none: لا توجد أسئلة اختبار في صفحات المواضيع بعد. عد إلى هنا بعد قراءة صفحات الأكاديمية.
+  topics: المواضيع
+  summary: نتيجتك
+  correct: إجابات صحيحة
+  answered: أسئلة مُجابة
+  percent: النتيجة
+  topic_score: "{topic}: {right} من {total} صحيحة"
+  all_correct: كل الإجابات صحيحة. جرّب تبويب التمارين، أو اشرح إحدى الإجابات لزميل.
+  review: أجبت عن كل الأسئلة. اقرأ الشرح تحت الإجابات الحمراء، وارجع إلى صفحة ذلك الموضوع، ثم حاول مجددًا.
+  reset: ابدأ من جديد
+  review_these: "راجع هذا قبل أن تحاول مجددًا:"
+  privacy: تبقى إجاباتك في جلسة المتصفح فقط؛ لا يُسجَّل أي شيء.
+
+discussion:
+  intro: "اختر سؤالًا واحدًا لنقاش مدته 5 دقائق في أزواج. لا توجد إجابة صحيحة واحدة: دافع عن إجابتك بملف من هذا المستودع."
+  questions:
+    - لا يستطيع وكيل المحلل قراءة غير الطبقة الذهبية (gold). ما الذي سيتعطل، أو يصبح خطرًا، لو استطاع قراءة الطبقة البرونزية (bronze) أيضًا؟
+    - يحصي GDELT التغطية الإخبارية، لا الحقيقة على الأرض. كيف تقول لوحة المعلومات ذلك دون أن تُنفّر المستخدمين؟
+    - متى تكون إعادة البناء الكاملة أفضل من التحميل التدريجي، ومتى يتوقف ذلك عن أن يكون صحيحًا؟
+    - أي القرارات في هذا المشروع ستسلّمها لوكيل برمجة ذكي، وأيها يجب أن يراجعها إنسان؟ ولماذا؟
+    - في مصفوفة التتبع فجوات معلنة بصدق (FR-18 لم يُثبت بعد على البيانات الحية). هل المصفوفة الخضراء بالكامل أجدر بالثقة أم أقل؟
+    - 'أين تضع قاعدة جديدة "لا مقال أقدم من 30 يومًا في News Hub": في المواصفة، أم عقد البيانات، أم SQL، أم التطبيق؟ دافع عن اختيارك.'
+    - المجالات في domains.yaml تصنيف هرمي (taxonomy)، والفئات في ontology.yaml أنطولوجيا. أيهما تعرض أولًا على مستخدم من قطاع الأعمال، ولماذا؟
+    - تعرض صفحة النظرة المستقبلية توقعًا مع نطاق ثقة. متى يكون النطاق العريض أنفع لغرفة الأخبار من خط يبدو دقيقًا؟
+  comment_title: اترك تعليقًا أو سؤالًا
+  no_storage: "هذا التطبيق **لا يخزّن التعليقات**: يُمسح قرص Streamlit Community Cloud كلما أُعيد تشغيل التطبيق، ولا ينبغي لعرض توضيحي مشترك أن يجمع بيانات شخصية. لذلك تعيش التعليقات على GitHub، حيث يمكن للجميع قراءتها والرد عليها (يلزم حساب GitHub مجاني)."
+  open_issue: افتح سؤالًا أو تعليقًا (GitHub Issues)
+  browse: تصفّح الأسئلة الموجودة
+  discussions_note: "إذا فعّل مالك المستودع GitHub Discussions فيمكن استخدامها أيضًا: {url}"
+
+exercises:
+  level: المستوى
+  laptop: التمارين تغيّر الملفات، فنفّذها على حاسوبك (python run.py)، لا على الرابط المشترك.
+  items:                   # level رمز (beginner | intermediate | advanced): لا تترجمه
+    - title: أضف مجال الرياضة، المواصفة أولًا
+      level: beginner
+      steps:
+        - أضف FR-19 إلى 1-specs/spec.md مع اختبار قبول (اتبع 1-specs/README.md).
+        - أضف كتلة Sports إلى 3-semantics/domains.yaml (المثال في 3-semantics/README.md). تجنّب %SPORT% لأنه يطابق WB_135_TRANSPORT.
+        - أضف فحص جودة إلى 2-contracts/gold.articles.yaml يفشل إذا لم يُربط أي مقال بمجال Sports.
+        - شغّل python run.py build وتأكد أن News Hub يعرض مرشّح Sports دون أي تغيير في التطبيق.
+        - أضف سطر FR-19 إلى 1-specs/traceability.md.
+    - title: أضف مقياسًا
+      level: beginner
+      steps:
+        - أضف `article_share` (حصة المقالات في مجال) تحت metrics في 3-semantics/ontology.yaml.
+        - ابحث عنه في صفحة الأنطولوجيا باستخدام lookup_ontology.
+        - اشرح لماذا يجب حسابه من الأعداد، لا تخزينه نسبةً مئوية في كل صف.
+    - title: اكسره ثم أصلحه
+      level: intermediate
+      steps:
+        - على حاسوبك، شغّل python run.py chaos schema_drift.
+        - جد الفحص الفاشل في صفحة ثقة البيانات، واقرأ طريقة علاجه ودليل التشغيل (runbook) الخاص به.
+        - شغّل python run.py triage، وارفض مرة ووافق مرة. قارن مستودع البيانات بعد كل إجابة.
+    - title: اكتب حالة تقييم (eval)
+      level: intermediate
+      steps:
+        - أضف حالة sql_guard إلى 5-agents/evals/cases.yaml يجب رفضها (مثل استعلام على silver.*).
+        - شغّل python run.py evals وتأكد من نجاحها.
+    - title: اكتب قصة مستخدم، المواصفة أولًا
+      level: intermediate
+      steps:
+        - "اكتب قصة مستخدم لمحرر في غرفة أخبار: بصفتي <الدور>، أريد <الهدف>، حتى <الفائدة>."
+        - حوّلها إلى متطلب له معرّف ومعياران للقبول يستطيع أي شخص التحقق منهما.
+        - قرّر، كما في BMAD Method، أي شخصية تكتبها (المحلل، مدير المنتج) ومن يراجعها.
+    - title: انقل فحصًا واحدًا إلى Databricks
+      level: advanced
+      steps:
+        - اختر قاعدة جودة من عقد بيانات واكتبها كتوقّع Lakeflow (expectation) في 7-platforms/databricks/pipeline/02_silver.sql.
+        - اختر بين WARN وDROP ROW وFAIL UPDATE، وعلّل اختيارك في plan.md كقرار جديد.
+
+glossary:
+  search: ابحث في المسرد
+  placeholder: مثل bridge، أو عدم التأثر بالتكرار، أو حاجز أمان
+  count: "{n} من {total} مصطلحًا"
+  # term = المصطلح بالعربية، en = المصطلح الإنجليزي (لا يُترجم)، where = مسار في المستودع (لا يُترجم)
+  terms:
+    - {term: هندسة البيانات, en: Data engineering, page: academy_foundations, section: "what_is_de", where: 4-pipelines/README.md, meaning: "بناء خطوط المعالجة وتشغيلها لتحويل البيانات الخام إلى جداول موثوقة يعتمد عليها الناس والوكلاء."}
+    - {term: هندسة البيانات الوكيلية, en: Agentic data engineering, page: academy_agents, section: "agents_in_demo", where: 5-agents/README.md, meaning: "هندسة بيانات يساعد فيها وكلاء الذكاء الاصطناعي في تشغيل المنصة (فرز الأعطال، الإصلاحات، الموجزات) ضمن حواجز أمان، مع موافقة إنسان على الإجراءات الخطرة."}
+    - {term: معمارية الميدالية, en: Medallion architecture, page: academy_foundations, section: "medallion", where: 4-pipelines/README.md, meaning: "برونزي (نسخة خام)، فضي (نظيف)، ذهبي (مُشكَّل للإجابة عن الأسئلة). كل طبقة تؤدي مهمة واحدة قابلة للاختبار."}
+    - {term: برونزي, en: Bronze, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "نسخة خام مطابقة للمصدر، كل الأعمدة نصية، مع _source_file لتتبع النَّسب."}
+    - {term: فضي, en: Silver, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "بيانات محددة الأنواع ومنظفة وبلا تكرار: صف واحد لكل حدث ولكل مقال."}
+    - {term: ذهبي, en: Gold, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/30_gold.sql, meaning: "مخطط نجمي للإجابة عن الأسئلة. الطبقة الوحيدة التي يقرؤها الوكلاء والتطبيق ولوحات المعلومات."}
+    - {term: الاستيعاب, en: Ingestion, page: academy_foundations, section: "sources_ingestion", where: src/pulse/pipelines/ingest.py, meaning: "إدخال ملفات المصدر إلى المنصة. هنا يُحمَّل كل ملف GDELT مرة واحدة في الطبقة البرونزية ويُسجَّل في سجل الاستيعاب."}
+    - {term: عدم التأثر بالتكرار, en: Idempotency, page: academy_foundations, section: "sources_ingestion", where: src/pulse/pipelines/ingest.py, meaning: "تشغيل الخطوة مرتين يعطي النتيجة نفسها كتشغيلها مرة واحدة، فتكون إعادة التشغيل آمنة دائمًا."}
+    - {term: سجل الاستيعاب, en: Ingest ledger, page: academy_foundations, section: "sources_ingestion", where: 2-contracts/meta.ingest_log.yaml, meaning: "meta.ingest_log، صف واحد لكل ملف مع حالته وسببها. يجعل إعادة التشغيل آمنة والأعطال ظاهرة."}
+    - {term: تتبع النَّسب, en: Lineage, page: academy_foundations, section: "quality", where: src/pulse/pipelines/ingest.py, meaning: "معرفة مصدر كل صف. كل صف برونزي وفضي يحتفظ بـ _source_file."}
+    - {term: المخطط عند القراءة, en: Schema on read, page: academy_foundations, section: "medallion", where: src/pulse/pipelines/ingest.py, meaning: "خزّن أولًا، وحدّد الأنواع عند القراءة (الطبقة البرونزية)."}
+    - {term: المخطط عند الكتابة, en: Schema on write, page: academy_foundations, section: "medallion", where: 4-pipelines/duckdb/20_silver.sql, meaning: "تُفرض الأنواع عند كتابة البيانات (الطبقتان الفضية والذهبية)."}
+    - {term: Auto Loader, en: Auto Loader, page: academy_foundations, section: "batch_streaming", where: 7-platforms/databricks/pipeline/01_bronze.sql, meaning: "استيعاب الملفات المتدفق في Databricks: يُقرأ كل ملف جديد مرة واحدة بالضبط، وتتتبعه نقطة تحقق (checkpoint)."}
+    - {term: جدول الحقائق, en: Fact table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "صف واحد لكل شيء حدث، مع مقاييس قابلة للجمع."}
+    - {term: جدول الأبعاد, en: Dimension table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "المفردات التي تقسّم بها الحقائق: الدولة، المجال، نوع الحدث."}
+    - {term: جدول الربط, en: Bridge table, page: academy_foundations, section: "modelling", where: 4-pipelines/duckdb/30_gold.sql, meaning: "يحمل علاقة متعدد-لمتعدد، صف لكل زوج، حتى لا تُحسب الحقائق مرتين."}
+    - {term: مقياس قابل للجمع, en: Additive measure, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "رقم يمكن جمعه على أي مستوى (أعداد، مجاميع). تُحسب المتوسطات من المجاميع وقت الاستعلام."}
+    - {term: عقد بيانات, en: Data contract, page: academy_contracts, section: "what_is_contract", where: 2-contracts/README.md, meaning: "وعد بشأن جدول: أعمدته وقواعده، مكتوب بصيغة YAML، ويتحول إلى فحوص SQL."}
+    - {term: ODCS, en: ODCS, page: academy_contracts, section: "contract_anatomy", where: 2-contracts/README.md, meaning: "Open Data Contract Standard، تنسيق YAML الذي تتبعه عقودنا (بصيغة مبسطة)."}
+    - {term: فحص جودة البيانات, en: Data quality check, page: academy_contracts, section: "checks", where: src/pulse/contracts/quality.py, meaning: "استعلام SQL واحد يعيد رقمًا واحدًا، bad؛ والصفر يعني النجاح. يُولَّد من العقود."}
+    - {term: توقّع Lakeflow, en: Expectation, page: academy_contracts, section: "engines", where: 7-platforms/databricks/pipeline/02_silver.sql, meaning: "قاعدة في Lakeflow تُطبَّق أثناء كتابة الصفوف: تحذير، أو حذف الصف، أو إفشال التحديث."}
+    - {term: أنطولوجيا, en: Ontology, page: academy_ontology, section: "what_is_ontology", where: 3-semantics/ontology.yaml, meaning: "نموذج لأشياء العالم الحقيقي (فئات) وكيف ترتبط ببعضها (علاقات)."}
+    - {term: تصنيف هرمي, en: Taxonomy, page: academy_ontology, section: "taxonomy_vs_ontology", where: 3-semantics/domains.yaml, meaning: "تسلسل هرمي للفئات من الأصل إلى الفرع. هنا: المجال ثم الفئة الفرعية، وهي أزرار تصفية موجز الأخبار."}
+    - {term: طبقة دلالية / نموذج دلالي, en: Semantic layer / semantic model, page: academy_ontology, section: "semantic_layer", where: 3-semantics/ontology.yaml, meaning: "مقاييس متفق عليها (معادلة واحدة لكل منها) وأبعاد فوق الجداول، حتى يقصد كل تطبيق ووكيل المعنى نفسه."}
+    - {term: رسم بياني معرفي, en: Knowledge graph, page: academy_ontology, section: "knowledge_graph", where: 7-platforms/databricks/ontobricks/README.md, meaning: "الأنطولوجيا وقد امتلأت بحالات حقيقية، مخزنة كثلاثيات فاعل-علاقة-مفعول."}
+    - {term: مقياس, en: Metric, page: academy_ontology, section: "metrics", where: 3-semantics/ontology.yaml, meaning: "رقم أعمال له معادلة واحدة متفق عليها، مثل conflict_share، يُحسب من حقائق قابلة للجمع وقت الاستعلام."}
+    - {term: عرض المقاييس, en: Metric view, page: academy_ontology, section: "metrics", where: 3-semantics/generated/metric_view.sql, meaning: "عرض في Unity Catalog يخزّن معادلات المقاييس، وتستخدمه لوحات AI/BI وGenie."}
+    - {term: OWL / Turtle, en: OWL / Turtle, page: academy_ontology, section: "knowledge_graph", where: 3-semantics/generated/gdelt.ttl, meaning: "لغة W3C القياسية للأنطولوجيات، وصيغة نصية مقروءة لكتابتها."}
+    - {term: CAMEO, en: CAMEO, page: academy_ontology, section: "ontology_in_demo", where: 3-semantics/ontology.yaml, meaning: "دليل رموز أنواع الأحداث الذي يستخدمه GDELT: 20 رمزًا جذريًا في 4 فئات رئيسية."}
+    - {term: وكيل, en: Agent, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "نموذج + تعليمات + أدوات، يشغّلها إطار التشغيل في حلقة، بميزانية محددة من الأدوار."}
+    - {term: نظام متعدد الوكلاء, en: Multi-agent system, page: academy_agents, section: "multi_agent", where: src/pulse/agents/team.py, meaning: "عدة وكلاء لكل منهم مهمة منفصلة. يفوّض وكيل مشرف مهامَّ مستقلة إلى وكلاء منفذين (الموجز -> المحلل)."}
+    - {term: إطار التشغيل, en: Harness, page: academy_agents, section: "what_is_agent", where: src/pulse/agents/harness.py, meaning: "الشيفرة المحيطة بالنموذج التي تفحص استدعاءات الأدوات وتنفذها. النموذج يطلب، وإطار التشغيل يقرر."}
+    - {term: مستوى خطورة الأداة, en: Tool risk level, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "READ (بلا آثار جانبية)، WRITE (في بيئة معزولة فقط)، EXTERNAL (يغيّر النظام الحقيقي ويحتاج إلى موافقة)."}
+    - {term: الإنسان في الحلقة, en: Human in the loop, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/harness.py, meaning: "يوافق شخص على أي إجراء يغيّر النظام الحقيقي. الإجابة الافتراضية هي الرفض."}
+    - {term: حاجز أمان, en: Guardrail, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "فحص حول النموذج يمنع الإجراءات غير الآمنة. يسمح guard_sql باستعلام SELECT واحد للقراءة فقط على gold."}
+    - {term: حقن التعليمات, en: Prompt injection, page: academy_agents, section: "safety_evals", where: src/pulse/agents/harness.py, meaning: "نص داخل البيانات يحاول إعطاء النموذج تعليمات. يُحاط هنا بعلامات تجعله بيانات غير موثوقة."}
+    - {term: الحد الأدنى من الصلاحيات, en: Least privilege, page: academy_agents, section: "tools_and_risk", where: src/pulse/agents/team.py, meaning: "امنح الوكيل الأدوات التي تحتاجها مهمته فقط. ليس لدى المحلل أي أداة WRITE أو EXTERNAL."}
+    - {term: تقييم (eval), en: Eval, page: academy_agents, section: "safety_evals", where: 5-agents/evals/cases.yaml, meaning: "اختبار لسلوك الوكيل: الأدوات التي استدعاها، والأدوات التي تجنبها، والمصادر، والموافقات."}
+    - {term: هندسة الفوضى, en: Chaos engineering, page: academy_agents, section: "agents_in_demo", where: 8-ops/README.md, meaning: "كسر الأشياء عمدًا في مكان آمن لإثبات أن أجهزة الإنذار تعمل."}
+    - {term: دليل التشغيل, en: Runbook, page: academy_contracts, section: "contracts_and_agents", where: 8-ops/runbooks/corrupt_file.md, meaning: "إجراء مكتوب قصير لإنذار واحد: العَرَض، السبب، التأكيد، الإصلاح، التحقق."}
+    - {term: هندسة المتطلبات, en: Requirements engineering, page: academy_specs, section: "requirements_basics", where: 1-specs/spec.md, meaning: "اكتشاف ما يجب أن يفعله النظام وكتابته والتحقق منه، قبل تقرير طريقة بنائه."}
+    - {term: قصة مستخدم, en: User story, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "حاجة تُروى من جهة المستخدم: بصفتي <الدور>، أريد <الهدف>، حتى <الفائدة>."}
+    - {term: معايير القبول, en: Acceptance criteria, page: academy_specs, section: "user_stories", where: 1-specs/spec.md, meaning: "الفحوص التي تحدد متى يتحقق المتطلب. يستطيع أي شخص تشغيلها."}
+    - {term: التطوير الموجَّه بالمواصفات, en: Spec-driven development, page: academy_specs, section: "spec_driven", where: 1-specs/README.md, meaning: "المواصفة هي مصدر الحقيقة: تأتي المواصفة والخطة والمهام أولًا، ثم تتبعها الشيفرة والاختبارات وتُرَدّ إليها."}
+    - {term: الدستور, en: Constitution, page: academy_specs, section: "spec_kit", where: 1-specs/constitution.md, meaning: "القواعد القليلة التي يجب أن تلتزم بها كل ميزة؛ لا تتغير إلا نادرًا وعن قصد."}
+    - {term: Spec Kit, en: Spec Kit, page: academy_specs, section: "spec_kit", where: 1-specs/README.md, meaning: "مجموعة أدوات GitHub للتطوير الموجَّه بالمواصفات: constitution وspecify وplan وtasks وimplement."}
+    - {term: BMAD Method, en: BMAD Method, page: academy_specs, section: "bmad", where: 1-specs/bmad-mapping.md, meaning: "التطوير الموجَّه بالمواصفات كفريق رشيق من شخصيات ذكاء اصطناعي (محلل، مدير منتج، معماري...) يسلّم بعضها لبعض."}
+    - {term: قابلية التتبع, en: Traceability, page: academy_specs, section: "traceability", where: 1-specs/traceability.md, meaning: "تتبع كل متطلب إلى الشيفرة التي تنفذه وإلى الفحص أو الاختبار الذي يثبته. تسجّل ذلك مصفوفة التتبع."}
+    - {term: توقع, en: Forecast, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "تقدير للقيم المستقبلية من البيانات السابقة. تتوقع صفحة النظرة المستقبلية الحصة الأسبوعية لكل موضوع لـ 4 أسابيع قادمة (طريقة Holt)."}
+    - {term: نطاق الثقة, en: Confidence band, page: outlook, section: "", where: src/pulse/pipelines/forecast.py, meaning: "المدى حول التوقع الذي يُرجَّح أن تقع فيه القيمة الحقيقية (هنا نحو 95%). يتسع كلما ابتعدت الأسابيع."}
+
+reading:
+  intro: المصادر الأصلية لكل ما تعلّمه الأكاديمية، مرتبة حسب المستوى. كلها مجانية القراءة (أغلبها بالإنجليزية).
+  repo_title: هذا المستودع على GitHub
+  repo_why: كل ملف تقتبس منه الأكاديمية
+  kinds:
+    docs: وثائق
+    article: مقال
+    video: فيديو
+    course: دورة تدريبية
+    book: كتاب
+    paper: ورقة بحثية
+    repo: مستودع شيفرة
+    tool: أداة
+  items:                   # url بيانات: لا يتغير بين اللغات
+    - {title: GitHub Spec Kit, url: "https://github.com/github/spec-kit", kind: repo, level: intermediate, why: "مسار التطوير الموجَّه بالمواصفات الذي يتبعه هذا المستودع"}
+    - {title: BMAD Method, url: "https://github.com/bmad-code-org/BMAD-METHOD", kind: repo, level: advanced, why: "التطوير الموجَّه بالمواصفات مع فريق من شخصيات الذكاء الاصطناعي"}
+    - {title: Open Data Contract Standard (ODCS), url: "https://bitol-io.github.io/open-data-contract-standard/", kind: docs, level: intermediate, why: "المعيار الذي يقوم عليه المجلد 2-contracts/"}
+    - {title: مشروع GDELT, url: "https://www.gdeltproject.org/", kind: docs, level: beginner, why: "بيانات الأخبار المفتوحة المستخدمة هنا"}
+    - {title: بيانات GDELT ووثائقه, url: "https://www.gdeltproject.org/data.html", kind: docs, level: intermediate, why: "أدلة الرموز لملفات الأحداث وGKG"}
+    - {title: معمارية الميدالية في Databricks, url: "https://docs.databricks.com/aws/en/lakehouse/medallion", kind: docs, level: beginner, why: "البرونزي والفضي والذهبي على منصة lakehouse"}
+    - {title: OntoBricks (Databricks Labs), url: "https://github.com/databrickslabs/ontobricks", kind: repo, level: advanced, why: "من الجداول الذهبية إلى رسم بياني معرفي"}
+    - {title: NVIDIA auto-ontology, url: "https://github.com/NVIDIA/auto-ontology", kind: repo, level: advanced, why: "أنطولوجيات تصوغ الآلة مسودتها"}
+    - {title: مدخل W3C إلى OWL 2, url: "https://www.w3.org/TR/owl2-primer/", kind: docs, level: intermediate, why: "لغة الأنطولوجيا المستخدمة في gdelt.ttl"}
+    - {title: وثائق Mermaid, url: "https://mermaid.js.org/", kind: docs, level: beginner, why: "ارسم مخططات هذه الصفحات بنفسك"}
+    - {title: "Anthropic: Building effective agents", url: "https://www.anthropic.com/engineering/building-effective-agents", kind: article, level: beginner, why: "حلقات الوكلاء والأدوات وسير العمل"}

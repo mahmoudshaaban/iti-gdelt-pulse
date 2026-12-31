@@ -1,0 +1,80 @@
+# Shared texts of the app shell: the top bar, the sidebar, the page list and the calendar.
+# Read by i18n.t("common.<key>"). Translations: ../ar/common.yaml and ../de/common.yaml (same keys).
+app:
+  name: GDELT Pulse News Hub
+  tagline: World news from GDELT, cleaned, checked and explained. DuckDB on your laptop.
+  brand_title: ITI · Information Technology Institute
+  brand_sub: Agentic Data Engineering session · GDELT Pulse, a tutorial data product
+  page_title: GDELT Pulse News Hub · ITI
+prefs:
+  language: Language
+  theme: Theme
+  system: System
+  light: Light
+  dark: Dark
+  theme_help: System follows your computer. The page reloads once to switch (your filters stay).
+sidebar:
+  newest: "Newest article: {when} UTC"
+  no_data: No data yet
+  refresh: Get latest news
+  refresh_help: Downloads the newest GDELT files (published every 15 minutes, free) and rebuilds the warehouse.
+  refreshing: Downloading the newest GDELT files and rebuilding...
+  loaded: "Loaded {n} new files."
+  agent_mode: Agent mode
+  offline: "Offline: scripted planner, free and repeatable."
+  live_toggle: Use Claude (live)
+  live_help: "Off (default): a scripted planner plays the model. Free, offline and the same every time. On: Claude chooses the tools. Every question costs money and needs `ant auth login` or ANTHROPIC_API_KEY."
+  live: "Live: Claude decides, paid per question."
+  public_note: "Shared demo link: this part is switched off. Run the app on your laptop to try it (see README)."
+nav:
+  news: News
+  agents: Agents
+  trust: Trust
+  academy: Academy
+  feed: Latest news
+  world_map: World map
+  trends: Trends
+  outlook: Outlook (forecast)
+  events_radar: Events radar
+  ask_analyst: Ask the analyst
+  daily_briefing: Daily briefing
+  chaos_ops: Chaos lab + Ops
+  data_trust: Data trust
+  academy_start: "Start here: how we built it"
+  academy_foundations: Data engineering foundations
+  academy_ontology: Ontologies & semantic model
+  academy_contracts: Data contracts
+  academy_agents: Agentic data engineering
+  academy_specs: Requirements & spec-driven
+  learn: Project map
+  academy_quiz: Quiz & discussion
+words:                     # small words many pages need
+  all: All
+  world: World
+  today: Today
+  yesterday: Yesterday
+  min_ago: "{n} min ago"
+  h_ago: "{n} h ago"
+  just_now: just now
+  none: none
+  reset: Reset filters
+  empty: No {what} match the current filters. Widen the time window, choose World, or press Reset filters.
+  articles: articles
+  stories: stories
+  events: events
+  tone: "tone {v}"
+  tone_na: tone n/a
+  negative: negative
+  positive: positive
+  sources: "Sources the answer is based on ({n})"
+  diagram_source: Diagram source (Mermaid)
+calendar:                  # used by i18n.date(); keep 12 months and 7 days, Monday first
+  months: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+  months_long: [January, February, March, April, May, June, July, August, September, October, November, December]
+  days: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+  days_long: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+  formats:                 # word order per language; {wd} {wd_long} {d} {mon} {mon_long} {y} {hm}
+    day: "{wd} {d} {mon}"
+    long: "{wd_long} {d} {mon_long}"
+    full: "{d} {mon} {y}"
+    time: "{wd} {d} {mon}, {hm}"

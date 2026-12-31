@@ -1,0 +1,80 @@
+# الأكاديمية، "خريطة المشروع" (views/learn.py). المفاتيح مطابقة للملف ../en/learn.yaml. في Mermaid تُترجم التسميات فقط.
+
+title: "خريطة المشروع"
+concept: هندسة المتطلبات
+lesson: >-
+  المواصفات أولًا والكود أخيرًا. الأصول التصريحية (المواصفات، والعقود، والطبقة الدلالية، وSQL، والتعليمات) تعيش
+  منفصلة عن الكود الذي يشغّلها، ليقرأها البشر ويراجعوها.
+
+columns:
+  folder: المجلد
+  holds: ما يحتويه
+  teaches: ما يعلّمه
+  files: الملفات
+  metric: المقياس
+  formula: الصيغة (SQL)
+  table: الجدول
+  meaning: المعنى
+folders:
+  1-specs:
+    holds: الدستور، والمواصفة، والخطة، والمهام، والتتبع
+    teaches: "هندسة المتطلبات: ماذا نبني ولماذا، قبل أي كود"
+  2-contracts:
+    holds: عقد بيانات لكل جدول (YAML على نمط ODCS)
+    teaches: "عقود البيانات: أعمدة موعودة وفحوص جودة بـ SQL"
+  3-semantics:
+    holds: الأنطولوجيا، والمجالات، والمناطق، وصيغ المقاييس
+    teaches: "الطبقة الدلالية: معنى واحد لكل كلمة وصيغة واحدة لكل مقياس"
+  4-pipelines:
+    holds: تحويلات SQL للطبقة الفضية والذهبية والاتجاهات
+    teaches: "هندسة البيانات: برونزي ← فضي ← ذهبي، وبناء متكرر النتائج (idempotent)"
+  5-agents:
+    holds: تعليمات الوكلاء وتقييماتهم
+    teaches: "الذكاء الاصطناعي الوكيلي: نماذج في حلقة مع أدوات، تُختبر كما يُختبر الكود"
+  6-apps:
+    holds: تطبيق News Hub هذا (Streamlit)
+    teaches: "منتجات البيانات: مصدر الحقيقة الواحد الذي يستخدمه الناس فعلًا"
+  7-platforms:
+    holds: "Databricks: خطوط المعالجة، والمهام، ولوحات المعلومات، وGenie"
+    teaches: التصميم نفسه على منصة lakehouse
+  8-ops:
+    holds: أدلة تشغيل للفحوص الفاشلة، ومختبر الفوضى
+    teaches: "التشغيل: ماذا تفعل حين ينكسر عقد"
+code_caption: "يعيش الكود في src/pulse/ (المحرك، حزمة فرعية لكل طبقة) وrun.py (نقطة دخول واحدة). يحتوي data/ العينة ومستودع البيانات. تُقرأ أعداد الملفات مباشرة من القرص."
+
+connections_title: كيف تترابط الأجزاء
+specs_title: المتطلبات (1-specs)
+specs_note: تُعرض الوثائق كما هي في المستودع تمامًا (بالإنجليزية).
+no_specs: لا توجد ملفات مواصفات بعد.
+metrics_title: "المقاييس: تعريف واحد يُستخدم في كل مكان"
+metrics_caption: >-
+  غيّر صيغة في 3-semantics/ontology.yaml فيتبعها كل مخطط في هذا التطبيق، والوكلاء، ومقياس Databricks.
+lookup_title: ابحث عن كلمة كما يفعل الوكيل
+lookup_label: الكلمة
+lookup_help: يستدعي هذا semantics.lookup()، وهي أداة lookup_ontology لدى المحلل. تُطابَق الكلمات بالإنجليزية.
+not_found: "'{term}' غير معرّفة في الطبقة الدلالية. على الوكيل أن يقول ذلك بدل التخمين."
+
+diagrams:
+  connections:
+    title: من المواصفة إلى من يستخدمون البيانات
+    caption: الأسهم المتصلة تنقل بيانات أو تعريفات؛ والمنقطة تتحقق أو تُبلغ.
+    code: |
+      flowchart LR
+        SPEC["1-specs<br/>ماذا ولماذا"] --> CON["2-contracts<br/>وعود + فحوص"]
+        SPEC --> SEM["3-semantics<br/>المعنى + المقاييس"]
+        SPEC --> PIPE["4-pipelines<br/>برونزي، فضي، ذهبي"]
+        SEM -->|"جداول ref"| PIPE
+        PIPE -.->|"تتحقق منه"| CON
+        SEM -->|"بحث"| AG["5-agents<br/>المحلل، الموجز، التشغيل"]
+        SEM -->|"صيغ"| APP["6-apps<br/>News Hub"]
+        PIPE --> APP
+        PIPE -->|"يقرأ الذهبي"| AG
+        CON -.->|"إخفاقات"| OPS["8-ops<br/>أدلة التشغيل"]
+        OPS -->|"pipeline-ops"| AG
+    links:
+      - {label: "1-specs", page: academy_specs, section: specs_in_demo}
+      - {label: "2-contracts", page: academy_contracts, section: contract_anatomy}
+      - {label: "3-semantics", page: academy_ontology, section: ontology_in_demo}
+      - {label: "4-pipelines", page: academy_foundations, section: medallion}
+      - {label: "5-agents", page: academy_agents, section: agents_in_demo}
+      - {label: "8-ops", page: academy_contracts, section: contracts_and_agents}

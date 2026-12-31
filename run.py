@@ -53,7 +53,8 @@ def terminal_approval(tool: str, args: dict) -> bool:
 def main() -> None:
     p = argparse.ArgumentParser(description="GDELT Pulse laptop demo")
     p.add_argument("command", nargs="?", default="app",
-                   choices=["app", "build", "ask", "brief", "chaos", "triage", "evals", "semantics", "contracts", "sample"])
+                   choices=["app", "build", "ask", "brief", "chaos", "triage", "evals", "semantics", "contracts",
+                            "sample", "history"])
     p.add_argument("arg", nargs="?", help="question for ask, fault name (or 'clear') for chaos")
     p.add_argument("--live", action="store_true", help="use Claude instead of the offline planner (costs money)")
     p.add_argument("--online", type=int, default=0, metavar="N", help="with build: fetch the latest N GDELT files first")
@@ -120,7 +121,14 @@ def main() -> None:
         from pulse.core.config import SAMPLE_DIR
         from pulse.pipelines.fetch import build_sample
 
-        build_sample(dt.datetime(2026, 12, 14), days=7, step_hours=6, out_dir=SAMPLE_DIR, keep_one_in=4)
+        build_sample(dt.datetime(2026, 12, 24), days=7, step_hours=6, out_dir=SAMPLE_DIR, keep_one_in=2)
+
+    elif a.command == "history":                    # maintainers only: six months of daily topic counts (~2 GB download)
+        import datetime as dt
+
+        from pulse.pipelines.history import make_history
+
+        print(json.dumps(make_history(dt.date(2026, 6, 27), dt.date(2026, 12, 23)), indent=2))
 
 
 if __name__ == "__main__":

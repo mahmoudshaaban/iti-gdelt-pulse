@@ -1,0 +1,13 @@
+# Beschriftungen der gemeinsamen Akademie-Helfer (6-apps/newsroom/academy.py), auf jeder Akademie-Seite genutzt.
+# Gleiche Schlüssel wie ../en/academy.yaml.
+labels:
+  note: Hinweis für Lehrende.
+  why: Warum das wichtig ist.
+  mistake: Häufiger Fehler.
+  objectives: In dieser Lektion lernen Sie
+  takeaways: Das Wichtigste in Kürze
+  question: "F{n}."
+  correct: Richtig.
+  not_quite: Nicht ganz.
+read_live: "Live gelesen aus {link}"
+marker_missing: "(Markierung «{marker}» nicht in {path} gefunden: Die Datei hat sich geändert, öffnen Sie sie auf GitHub)"

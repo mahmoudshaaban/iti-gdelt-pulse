@@ -1,0 +1,285 @@
+# أسماء الطبقة الدلالية (semantic layer)، تقرؤها الدالة i18n.name(kind, value).
+# Keys = the English names stored in the warehouse (see ../en/semantics.yaml). Do not translate the keys.
+domain:
+  Politics: السياسة
+  Economy: الاقتصاد
+  Technology: التكنولوجيا
+  Security & Conflict: الأمن والنزاعات
+  Health: الصحة
+  Environment: البيئة
+  Society: المجتمع
+  Unclassified: غير مصنَّف
+subtopic:
+  Elections & parties: الانتخابات والأحزاب
+  Government & law: الحكومة والقانون
+  Leaders: القادة
+  Diplomacy & peace: الدبلوماسية والسلام
+  Markets & finance: الأسواق والمال
+  Prices & inflation: الأسعار والتضخم
+  Jobs & business: الوظائف والأعمال
+  Trade & transport: التجارة والنقل
+  Energy: الطاقة
+  Debt & taxes: الديون والضرائب
+  AI & automation: الذكاء الاصطناعي والأتمتة
+  Cyber & surveillance: الأمن السيبراني والمراقبة
+  Science & space: العلوم والفضاء
+  Innovation & startups: الابتكار والشركات الناشئة
+  Internet & telecom: الإنترنت والاتصالات
+  War & military: الحرب والشؤون العسكرية
+  Terrorism: الإرهاب
+  Crime & policing: الجريمة والشرطة
+  Protests: الاحتجاجات
+  Deaths & injuries: الوفيات والإصابات
+  Diseases & outbreaks: الأمراض والأوبئة
+  Hospitals & care: المستشفيات والرعاية
+  Public health & vaccines: الصحة العامة واللقاحات
+  Climate & clean energy: المناخ والطاقة النظيفة
+  Disasters & weather: الكوارث والطقس
+  Water, oceans & food: المياه والمحيطات والغذاء
+  Oil, gas & mining: النفط والغاز والتعدين
+  Wildlife: الحياة البرية
+  Education: التعليم
+  Media: الإعلام
+  Migration & refugees: الهجرة واللاجئون
+  Religion: الدين
+  Rights, women & children: الحقوق والمرأة والطفل
+  Holidays & culture: الأعياد والثقافة
+region:
+  East Asia & Pacific: شرق آسيا والمحيط الهادئ
+  Europe & Central Asia: أوروبا وآسيا الوسطى
+  Latin America & Caribbean: أمريكا اللاتينية والكاريبي
+  Middle East & North Africa: الشرق الأوسط وشمال أفريقيا
+  North America: أمريكا الشمالية
+  Oceans & International: المحيطات والمياه الدولية
+  South Asia: جنوب آسيا
+  Sub-Saharan Africa: أفريقيا جنوب الصحراء
+  Other: أخرى
+cameo:
+  Make public statement: الإدلاء بتصريح علني
+  Appeal: مناشدة
+  Express intent to cooperate: إبداء نية التعاون
+  Consult: تشاور
+  Engage in diplomatic cooperation: تعاون دبلوماسي
+  Engage in material cooperation: تعاون مادي
+  Provide aid: تقديم المساعدة
+  Yield: تراجع وتنازل
+  Investigate: تحقيق
+  Demand: مطالبة
+  Disapprove: استنكار
+  Reject: رفض
+  Threaten: تهديد
+  Protest: احتجاج
+  Exhibit force posture: استعراض القوة
+  Reduce relations: تقليص العلاقات
+  Coerce: إكراه
+  Assault: اعتداء
+  Fight: قتال
+  Use unconventional mass violence: عنف جماعي غير تقليدي
+quad:
+  Verbal Cooperation: تعاون لفظي
+  Material Cooperation: تعاون مادي
+  Verbal Conflict: نزاع لفظي
+  Material Conflict: نزاع مادي
+trend:
+  rising: صاعد
+  steady: مستقر
+  cooling: متراجع
+country:
+  Oceans: المحيطات
+  Egypt: مصر
+  Libya: ليبيا
+  Tunisia: تونس
+  Algeria: الجزائر
+  Morocco: المغرب
+  Sudan: السودان
+  Saudi Arabia: السعودية
+  United Arab Emirates: الإمارات العربية المتحدة
+  Qatar: قطر
+  Kuwait: الكويت
+  Bahrain: البحرين
+  Oman: عُمان
+  Yemen: اليمن
+  Iraq: العراق
+  Syria: سوريا
+  Lebanon: لبنان
+  Jordan: الأردن
+  Israel: إسرائيل
+  West Bank: الضفة الغربية
+  Gaza Strip: قطاع غزة
+  Iran: إيران
+  Western Sahara: الصحراء الغربية
+  United Kingdom: المملكة المتحدة
+  Ireland: أيرلندا
+  France: فرنسا
+  Germany: ألمانيا
+  Italy: إيطاليا
+  Spain: إسبانيا
+  Portugal: البرتغال
+  Netherlands: هولندا
+  Belgium: بلجيكا
+  Luxembourg: لوكسمبورغ
+  Switzerland: سويسرا
+  Austria: النمسا
+  Denmark: الدنمارك
+  Sweden: السويد
+  Norway: النرويج
+  Finland: فنلندا
+  Iceland: آيسلندا
+  Poland: بولندا
+  Czech Republic: التشيك
+  Slovakia: سلوفاكيا
+  Hungary: المجر
+  Romania: رومانيا
+  Bulgaria: بلغاريا
+  Greece: اليونان
+  Cyprus: قبرص
+  Malta: مالطا
+  Slovenia: سلوفينيا
+  Croatia: كرواتيا
+  Bosnia and Herzegovina: البوسنة والهرسك
+  Serbia: صربيا
+  Serbia (old code): صربيا (رمز قديم)
+  Montenegro: الجبل الأسود
+  Kosovo: كوسوفو
+  North Macedonia: مقدونيا الشمالية
+  Albania: ألبانيا
+  Estonia: إستونيا
+  Latvia: لاتفيا
+  Lithuania: ليتوانيا
+  Belarus: بيلاروس
+  Ukraine: أوكرانيا
+  Moldova: مولدوفا
+  Russia: روسيا
+  Turkey: تركيا
+  Azerbaijan: أذربيجان
+  Armenia: أرمينيا
+  Georgia: جورجيا
+  Kazakhstan: كازاخستان
+  Uzbekistan: أوزبكستان
+  Tajikistan: طاجيكستان
+  Kyrgyzstan: قيرغيزستان
+  Turkmenistan: تركمانستان
+  Vatican City: الفاتيكان
+  Monaco: موناكو
+  Jersey: جيرسي
+  Guernsey: غيرنزي
+  Isle of Man: جزيرة مان
+  Greenland: غرينلاند
+  Andorra: أندورا
+  Liechtenstein: ليختنشتاين
+  San Marino: سان مارينو
+  Nigeria: نيجيريا
+  Ghana: غانا
+  Kenya: كينيا
+  Ethiopia: إثيوبيا
+  South Africa: جنوب أفريقيا
+  Uganda: أوغندا
+  Tanzania: تنزانيا
+  Rwanda: رواندا
+  DR Congo: الكونغو الديمقراطية
+  Republic of the Congo: جمهورية الكونغو
+  Angola: أنغولا
+  Zambia: زامبيا
+  Zimbabwe: زيمبابوي
+  Mozambique: موزمبيق
+  Malawi: مالاوي
+  Botswana: بوتسوانا
+  Namibia: ناميبيا
+  Somalia: الصومال
+  Djibouti: جيبوتي
+  Eritrea: إريتريا
+  South Sudan: جنوب السودان
+  Chad: تشاد
+  Niger: النيجر
+  Mali: مالي
+  Burkina Faso: بوركينا فاسو
+  Senegal: السنغال
+  Gambia: غامبيا
+  Guinea: غينيا
+  Guinea-Bissau: غينيا بيساو
+  Sierra Leone: سيراليون
+  Liberia: ليبيريا
+  Cote d'Ivoire: كوت ديفوار
+  Togo: توغو
+  Benin: بنين
+  Cameroon: الكاميرون
+  Central African Republic: جمهورية أفريقيا الوسطى
+  Gabon: الغابون
+  Equatorial Guinea: غينيا الاستوائية
+  Madagascar: مدغشقر
+  Mauritius: موريشيوس
+  Seychelles: سيشل
+  Cape Verde: الرأس الأخضر
+  Mauritania: موريتانيا
+  Burundi: بوروندي
+  Lesotho: ليسوتو
+  Eswatini: إسواتيني
+  India: الهند
+  Pakistan: باكستان
+  Bangladesh: بنغلاديش
+  Sri Lanka: سريلانكا
+  Nepal: نيبال
+  Bhutan: بوتان
+  Maldives: جزر المالديف
+  Afghanistan: أفغانستان
+  China: الصين
+  Japan: اليابان
+  South Korea: كوريا الجنوبية
+  North Korea: كوريا الشمالية
+  Taiwan: تايوان
+  Hong Kong: هونغ كونغ
+  Macau: ماكاو
+  Mongolia: منغوليا
+  Vietnam: فيتنام
+  Thailand: تايلاند
+  Malaysia: ماليزيا
+  Singapore: سنغافورة
+  Indonesia: إندونيسيا
+  Philippines: الفلبين
+  Myanmar: ميانمار
+  Cambodia: كمبوديا
+  Laos: لاوس
+  Brunei: بروناي
+  Timor-Leste: تيمور الشرقية
+  Australia: أستراليا
+  New Zealand: نيوزيلندا
+  Papua New Guinea: بابوا غينيا الجديدة
+  Fiji: فيجي
+  Vanuatu: فانواتو
+  Marshall Islands: جزر مارشال
+  Cook Islands: جزر كوك
+  Solomon Islands: جزر سليمان
+  Samoa: ساموا
+  Tonga: تونغا
+  Guam: غوام
+  United States: الولايات المتحدة
+  Canada: كندا
+  Mexico: المكسيك
+  Brazil: البرازيل
+  Argentina: الأرجنتين
+  Chile: تشيلي
+  Colombia: كولومبيا
+  Peru: بيرو
+  Venezuela: فنزويلا
+  Ecuador: الإكوادور
+  Bolivia: بوليفيا
+  Paraguay: باراغواي
+  Uruguay: الأوروغواي
+  Guyana: غيانا
+  Suriname: سورينام
+  Cuba: كوبا
+  Haiti: هايتي
+  Dominican Republic: جمهورية الدومينيكان
+  Jamaica: جامايكا
+  Trinidad and Tobago: ترينيداد وتوباغو
+  Bahamas: جزر البهاما
+  Barbados: باربادوس
+  Guatemala: غواتيمالا
+  Honduras: هندوراس
+  El Salvador: السلفادور
+  Nicaragua: نيكاراغوا
+  Costa Rica: كوستاريكا
+  Panama: بنما
+  Belize: بليز
+  Puerto Rico: بورتوريكو
+  Bermuda: برمودا

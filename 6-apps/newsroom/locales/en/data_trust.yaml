@@ -1,0 +1,62 @@
+# Page "Data trust" (views/data_trust.py). Same keys in ../ar/ and ../de/.
+title: Data trust
+lesson_tag: Data contracts
+lesson: >-
+  Each table has a contract (2-contracts/*.yaml): the columns it promises and SQL checks that count bad rows.
+  bad = 0 means pass. They run after every build, and the agents read the results too.
+summary:
+  all_pass: "{n} checks, all passing"
+  all_pass_meaning: Every table kept its promise after the last build. Answers built on the gold tables can be trusted.
+  failing: "{bad} of {total} checks failing"
+  failing_meaning: >-
+    {errors} error(s) and {warnings} warning(s). An error means: do not trust answers built on that table until it is
+    fixed. A warning means: a person should take a look.
+  how: "How we know: after every build, each check counts the rows that break a rule. Zero bad rows = pass."
+details: Details
+english_note: "Check descriptions and remedies come from the contract files and stay in English."
+rebuild: Rebuild warehouse
+rebuild_help: "bronze -> silver -> gold -> checks, about 10 seconds"
+building: Building...
+last_rebuild: "Last rebuild: {passed}/{total} checks passing."
+kpi:
+  passing: Checks passing
+  errors: Failing errors
+  errors_help: error = do not trust answers built on this table
+  warnings: Failing warnings
+  warnings_help: warn = a person should look
+go_fix: Open the Chaos lab + Ops page to let the pipeline-ops agent propose a fix.
+severity:
+  error: error
+  warn: warning
+bad_rows: "{n} bad rows"
+remedy: "Remedy: {remedy}"
+result:
+  pass: pass
+  fail: fail
+per_contract: Checks per contract
+per_layer: Checks per layer
+axis:
+  checks: Checks
+  result: Result
+  contract: Contract
+  layer: Layer
+  passing: Passing
+  severity: Severity
+  passed: Passed
+  remedy: Remedy
+layers_note: Ingest checks guard files, bronze guards raw rows, silver guards types and keys, gold guards the star schema.
+all_checks: "All {n} checks"
+all_layers: All layers
+all_severities: All severities
+read_contract: Read a contract (the promise behind the checks)
+contract_file: Contract file
+lineage:
+  title: "Lineage: bronze -> silver -> gold"
+  note: >-
+    Bronze keeps each file exactly as it came. Silver adds types, removes duplicates and splits lists. Gold is a star
+    schema built for questions. Counts are live from the warehouse.
+  rows: "{n} rows"
+sql: The SQL that builds silver and gold
+ledger:
+  title: Ingest ledger (meta.ingest_log)
+  note: "One row per file. The ledger makes re-runs safe (a loaded file is skipped) and turns a bad file into a row, not a crash."

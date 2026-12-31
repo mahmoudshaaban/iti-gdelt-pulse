@@ -1,0 +1,24 @@
+# The Latest news page (views/feed.py). Read by i18n.t("feed.<key>").
+# Translations: ../ar/feed.yaml and ../de/feed.yaml (same keys, same {placeholders}).
+title: Latest world news
+lesson_concept: Data product
+lesson: "One gold table, a semantic layer for the categories, and a reader-first layout: every card links to the original article."
+how_to: "How to browse: ① pick a category ② narrow it with a subcategory ③ scan the cards ④ click a headline to open the original article in a new tab."
+count: "{n} stories · newest first · data up to {when} UTC"
+load_more: "Load more ({n} of {left} left)"
+pulse:
+  title: Category pulse
+  none: No daily counts yet.
+  caption: "Articles per category on {day}, worldwide. The arrow compares with the day before."
+trending:
+  title: Trending now
+  none: Not enough days yet to compare.
+  help: "{domain}: {now} of the news in the last 2 days, {before} in the week before."
+  caption: Share of all news in the last 2 days compared with the week before. Click a topic to read its stories.
+where:
+  title: Where
+  none: No places found for these stories.
+  tooltip: "{country}: {n} articles"
+  country: Country
+  articles: Articles
+  caption: Bubble colour = the country's main topic. Click a bubble to read only that country's news.

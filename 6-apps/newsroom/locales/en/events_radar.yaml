@@ -1,0 +1,44 @@
+# The Events radar page (views/events_radar.py). Read by i18n.t("events_radar.<key>").
+# CAMEO event types and quad classes are translated in semantics.yaml (cameo:, quad:), not here.
+# Translations: ../ar/events_radar.yaml and ../de/events_radar.yaml (same keys, same {placeholders}).
+title: Events radar
+lesson_concept: Ontology
+lesson: "The raw data says EventRootCode = 14; people say protest. The ontology writes that meaning down once (CAMEO root codes and quad classes), and every chart here uses its formulas."
+scope_note: "Events (who did what to whom, CAMEO codes) have no news category, so only region, country and time apply here."
+unknown: unknown
+country: Country
+region: Region
+day: Day
+kpi:
+  events: Events
+  conflict: Conflict share
+  goldstein: Average Goldstein
+  mentions: Article mentions
+types:
+  title: Event types
+  type: Event type
+  quad: Quad class
+conflict:
+  title: Conflict share by country
+  min: Only countries with at least N events
+  none: No country has that many events in the current scope.
+  caption: "Formula: `{formula}`. The minimum hides countries where 2 of 3 events is not a trend."
+by_region:
+  title: Events per day by region
+protest:
+  title: Protest radar
+  axis: Protest events
+  none: No protests (CAMEO root 14) in the current scope and dates.
+  caption: Top 5 countries by protest events. Protest = CAMEO root code 14, defined in 3-semantics/ontology.yaml.
+evidence:
+  title: "Evidence: the articles behind the events"
+  types: Event types
+  all_types: All event types
+  date: Date
+  actor_1: Actor 1
+  actor_2: Actor 2
+  place: Place
+  mentions: Mentions
+  goldstein_help: "-10 destabilising ... +10 stabilising"
+  source: Source
+  caption: "Every event row links to the news article GDELT coded it from: the citation an agent should give too."

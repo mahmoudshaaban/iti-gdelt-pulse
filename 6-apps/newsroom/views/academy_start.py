@@ -1,165 +1,257 @@
-"""Academy 1, start here: how GDELT Pulse was built, end to end, in eleven steps.
+"""Academy, start here: what you will learn, the learning roadmap, and how GDELT Pulse was built end to end.
 
-Each step shows its goal, the files involved (linked to GitHub), a real excerpt read live from the repository,
-a diagram and why the step matters. Pick a step with the selector; Previous / Next walk through them in order.
+The lesson of this page: a data product is built in layers, and each layer is one folder of this repository
+(1-specs -> 2-contracts -> 3-semantics -> 4-pipelines -> 5-agents -> 6-apps -> 7-platforms / 8-ops).
+The page, top to bottom:
+  1. what the reader will learn, and their level (Beginner / Intermediate / Advanced)
+  2. the learning path: one card per Academy page, with its minutes, levels and a link
+  3. the learning roadmap and the concept map, both GENERATED from the other pages' locale files
+     (their `sections` and `see_also`), so they stay correct when a lesson changes
+  4. three levelled sections: what this demo is, how we built it, where AI / ontology / semantics are used,
+     with two diagrams whose blocks link to the lessons that explain them, and one table
+  5. a step-by-step walk through the build, with a real excerpt read live from the repository files
+  6. a short check for understanding
+
+Every visible text comes from locales/<lang>/academy_start.yaml, so the page reads the same in English, Arabic and
+German. Code excerpts, file paths and folder names are data and stay as they are.
 """
 from __future__ import annotations
 
+from collections import Counter
+from typing import Any
+
 import streamlit as st
+import yaml
 
 import academy
+import learning
 import ui
+from i18n import is_rtl, t, tl, tl_dict
 
-academy.header("How we built it, end to end", "Start here",
-               "From a requirement written in plain English to a dashboard and agents you can trust. "
-               "Eleven steps, each one a folder of this repository.")
+NS = "academy_start"                               # this page's locale namespace
 
-# ----------------------------------------------------------------------------- the Academy at a glance
-st.markdown("This Academy is the self-study companion of the ITI session on **agentic data engineering**. "
-            "Read the pages in order, try the interactive parts, then test yourself in the quiz.")
-cols = st.columns(4)
-LINKS = [("views/academy_foundations.py", "Data engineering foundations", ":material/layers:"),
-         ("views/academy_ontology.py", "Ontologies & knowledge graphs", ":material/hub:"),
-         ("views/academy_contracts.py", "Data contracts", ":material/handshake:"),
-         ("views/academy_agents.py", "Agentic data engineering", ":material/smart_toy:"),
-         ("views/academy_specs.py", "Requirements & spec-driven", ":material/checklist:"),
-         ("views/learn.py", "Project map", ":material/map:"),
-         ("views/academy_quiz.py", "Quiz & discussion", ":material/quiz:"),
-         ("views/news_hub.py", "The finished product: News Hub", ":material/newspaper:")]
-for i, (page, label, icon) in enumerate(LINKS):
-    with cols[i % 4]:
-        st.page_link(page, label=label, icon=icon)
+academy.header(t(f"{NS}.title"), t(f"{NS}.concept"), t(f"{NS}.lesson"))
+learning.level_picker()
+
+# ----------------------------------------------------------------------------- 1. what you will learn
+st.markdown(t(f"{NS}.intro"))
+academy.objectives(tl(f"{NS}.outcomes"))
+
+# ----------------------------------------------------------------------------- 2. the learning path
+# One tuple per stop: (page = views/<page>.py and its locale namespace, key under academy_start.path, minutes, icon).
+# The order is the teaching order: concepts first, then this project's map, then the quiz.
+PATH = [
+    ("academy_foundations", "foundations", 20, ":material/layers:"),
+    ("academy_ontology", "ontology", 20, ":material/hub:"),
+    ("academy_contracts", "contracts", 15, ":material/handshake:"),
+    ("academy_agents", "agents", 20, ":material/smart_toy:"),
+    ("academy_specs", "specs", 20, ":material/checklist:"),
+    ("learn", "map", 10, ":material/map:"),
+    ("academy_quiz", "quiz", 10, ":material/quiz:"),
+]
+
+
+def sections_of(page: str) -> dict[str, Any]:
+    """The levelled sections a page defines in its locale file ({} until that page is written), in reading order.
+
+    The roadmap reads every lesson's file: a typo in one of them must not break this page, so it shows an empty column.
+    """
+    try:
+        sections = tl_dict(f"{page}.sections")
+    except yaml.YAMLError:                         # a broken locale file of another page: skip it here
+        return {}
+    return {key: value for key, value in sections.items() if isinstance(value, dict)}
+
+
+def levels_of(sections: dict[str, Any]) -> list[str]:
+    """Which levels (beginner, intermediate, advanced) the sections of a page cover."""
+    return [lv for lv in learning.LEVELS if any(isinstance(s.get(lv), dict) for s in sections.values())]
+
+
+def badge(number: int) -> str:
+    """A round ITI-red badge with the step number. White on red reads well on light and dark pages."""
+    return (f"<div style='width:2.4rem;height:2.4rem;border-radius:50%;background:#C3272E;color:white;"
+            f"display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem'>{number}</div>")
+
+
+st.subheader(t(f"{NS}.path_title"))
+st.caption(t(f"{NS}.path_caption", n=len(PATH), minutes=sum(minutes for _, _, minutes, _ in PATH)))
+for number, (page, key, minutes, icon) in enumerate(PATH, 1):
+    sections = sections_of(page)
+    with st.container(border=True):
+        # Three columns: the number, what the page teaches (with its level flags), and the link.
+        num_col, text_col, link_col = st.columns([1, 7, 3], vertical_alignment="center")
+        num_col.markdown(badge(number), unsafe_allow_html=True)
+        flags = " ".join(learning.level_badge(lv) for lv in levels_of(sections))
+        count = f" · {t(f'{NS}.sections_count', n=len(sections))}" if sections else ""
+        text_col.markdown(f"**{t(f'{NS}.path.{key}.title')}**{count}  \n{t(f'{NS}.path.{key}.text')}  \n{flags}")
+        with link_col:
+            learning.page_link(page, t(f"{NS}.open", minutes=minutes), icon=icon)
+learning.page_link("feed", t(f"{NS}.product_link"), icon=":material/newspaper:")
 
 st.divider()
 
-# ----------------------------------------------------------------------------- the eleven steps
-# One dict per step. `excerpt` = (file, start marker, end marker or None, max lines): read live from disk.
-STEPS = [
-    {"name": "Specs", "folder": "1-specs",
-     "goal": "Write down WHAT we build and WHY before any code: a constitution, requirements with IDs and acceptance tests.",
-     "files": ["1-specs/constitution.md", "1-specs/spec.md", "1-specs/plan.md", "1-specs/tasks.md"],
-     "excerpt": ("1-specs/spec.md", "| **FR-01**", None, 3),
-     "diagram": "flowchart LR\n  C[constitution] --> S[spec: FR / NFR] --> P[plan: decisions] --> T[tasks]\n"
-                "  T --> K[code] --> Q[checks]\n  Q -. proves .-> S",
-     "why": "Every requirement has an ID and a test. Later, when a check fails, you know which promise to the user broke."},
-    {"name": "Contracts", "folder": "2-contracts",
-     "goal": "Promise, per table, which columns exist and which rules hold. The checks are generated from the YAML.",
-     "files": ["2-contracts/silver.events.yaml", "src/pulse/contracts/quality.py"],
-     "excerpt": ("2-contracts/silver.events.yaml", "schema:", None, 16),
-     "diagram": "flowchart LR\n  Y[contract YAML] --> G[quality.py generates SQL] --> R[(meta.dq_results)]\n"
-                "  R --> A[Data trust page]\n  R --> O[pipeline-ops agent]",
-     "why": "A contract is readable by people and executable by machines: one file, two audiences."},
-    {"name": "Semantics", "folder": "3-semantics",
-     "goal": "Define every business word and metric ONCE: classes, relationships, CAMEO codes, domains, regions, formulas.",
-     "files": ["3-semantics/ontology.yaml", "3-semantics/domains.yaml", "3-semantics/regions.yaml",
-               "src/pulse/semantics/ontology.py"],
-     "excerpt": ("3-semantics/ontology.yaml", "  article_count:", None, 10),
-     "diagram": "flowchart LR\n  O[ontology.yaml] --> R[ref.* tables] --> GD[gold dims]\n  O --> L[lookup_ontology tool]\n"
-                "  O --> APP[app formulas]\n  O --> X[OWL, metric views]",
-     "why": "If the app, the agent and the dashboard each define 'tone' on their own, they will disagree."},
-    {"name": "Bronze", "folder": "src/pulse",
-     "goal": "Copy every raw file exactly (all text) with its file name, and record each file in a ledger.",
-     "files": ["src/pulse/pipelines/ingest.py", "src/pulse/core/gdelt.py", "2-contracts/meta.ingest_log.yaml"],
-     "excerpt": ("src/pulse/pipelines/ingest.py", "def ingest_file", "return status", 25),
-     "diagram": "flowchart LR\n  Z[zip file] --> L{already loaded?}\n  L -- yes --> SK[skipped]\n"
-                "  L -- no --> RR[read_rows] --> B[(bronze)]\n  RR --> LOG[(meta.ingest_log)]",
-     "why": "Raw stays raw: if silver has a bug, fix the SQL and rebuild. You never download again."},
-    {"name": "Silver", "folder": "4-pipelines",
-     "goal": "Type, clean and de-duplicate: one row per event and one per article, lists unnested.",
-     "files": ["4-pipelines/duckdb/20_silver.sql"],
-     "excerpt": ("4-pipelines/duckdb/20_silver.sql", "ranked AS (", "WHERE rn = 1", 12),
-     "diagram": "flowchart LR\n  B[(bronze text)] --> T[TRY_CAST, NULLIF] --> D[ROW_NUMBER, rn = 1] --> S[(silver)]",
-     "why": "The same event arrives in several files. Without de-duplication every count is inflated."},
-    {"name": "Gold", "folder": "4-pipelines",
-     "goal": "Shape the data for questions: a star schema with facts, dimensions and bridge tables.",
-     "files": ["4-pipelines/duckdb/30_gold.sql"],
-     "excerpt": ("4-pipelines/duckdb/30_gold.sql", "CREATE OR REPLACE TABLE gold.fct_events_daily", "GROUP BY ALL", 16),
-     "diagram": "flowchart LR\n  F[fct_articles] --- BD[bridge_article_domain] --- DD[dim_domain]\n"
-                "  F --- BC[bridge_article_country] --- DC[dim_country]\n  E[fct_events_daily] --- DC\n"
-                "  E --- DCA[dim_cameo_root]",
-     "why": "Agents, the app and dashboards read gold only, so one tested layer serves every consumer."},
-    {"name": "Quality", "folder": "src/pulse",
-     "goal": "Run every contract check after every build and store the results where people and agents can read them.",
-     "files": ["src/pulse/contracts/quality.py", "src/pulse/pipelines/build.py"],
-     "excerpt": ("src/pulse/contracts/quality.py", "if p.get(\"required\"):", "\"The de-duplication step", 10),
-     "diagram": "flowchart LR\n  B[build] --> C[run_checks] --> R[(meta.dq_results)]\n"
-                "  R -->|bad = 0| P[pass]\n  R -->|bad > 0| F[fail + remedy]",
-     "why": "A pipeline that runs is not a pipeline you can trust. Checks turn trust into a number."},
-    {"name": "Agents", "folder": "5-agents",
-     "goal": "Put a model in a loop with tools that declare their risk, a SQL guard and a human approval gate.",
-     "files": ["src/pulse/agents/harness.py", "src/pulse/agents/team.py", "5-agents/prompts/analyst.md",
-               "5-agents/evals/cases.yaml"],
-     "excerpt": ("src/pulse/agents/harness.py", "def guard_sql", "return f\"SELECT * FROM", 18),
-     "diagram": "flowchart LR\n  U[question] --> M[model] -->|tool call| H{harness checks risk}\n"
-                "  H -->|READ| T[run tool] --> M\n  H -->|EXTERNAL| HU[human approves?]\n"
-                "  M -->|final answer| A[answer + SQL + sources]",
-     "why": "The model never touches the database. It can only ask; the harness decides."},
-    {"name": "App", "folder": "6-apps",
-     "goal": "Give people one place to use the data: filters, charts, agents and data health, all from gold.",
-     "files": ["6-apps/newsroom/app.py", "6-apps/newsroom/queries.py", "6-apps/newsroom/filters.py", "6-apps/newsroom/ui.py"],
-     "excerpt": ("6-apps/newsroom/queries.py", "def _cached_query", "con.close()", 10),
-     "diagram": "flowchart LR\n  SB[sidebar filters] --> Q[queries.py: read-only, bound ?] --> W[(gold)]\n"
-                "  Q --> V[views/*.py pages]",
-     "why": "Read-only connections and bound parameters: a search box can never become a DROP TABLE."},
-    {"name": "Databricks", "folder": "7-platforms",
-     "goal": "Run the same contracts, semantics and agents on a lakehouse: Lakeflow pipeline, Unity Catalog, AI/BI, Genie.",
-     "files": ["databricks.yml", "7-platforms/databricks/README.md", "7-platforms/databricks/pipeline/02_silver.sql"],
-     "excerpt": ("7-platforms/databricks/pipeline/02_silver.sql", "CONSTRAINT event_id_present", None, 4),
-     "diagram": "flowchart LR\n  S[stage_files] --> P[Lakeflow pipeline] --> Q[quality: same contracts] --> M[metric views]\n"
-                "  M --> D[AI/BI dashboard]\n  M --> G[Genie]",
-     "why": "If specs, contracts and semantics are files, the platform is a detail you can change."},
-    {"name": "Ops", "folder": "8-ops",
-     "goal": "Break things on purpose (chaos lab), and give every alarm a runbook that people and agents follow.",
-     "files": ["8-ops/README.md", "8-ops/runbooks/corrupt_file.md", "src/pulse/ops/chaos.py"],
-     "excerpt": ("8-ops/runbooks/corrupt_file.md", "**Confirm**", None, 7),
-     "diagram": "flowchart LR\n  F[chaos fault] --> C[check fails] --> RB[runbook]\n"
-                "  RB --> AG[ops agent proposes] --> H[human approves] --> OK[checks pass]",
-     "why": "A data product is done when it fails safely and tells you what to do, not when it runs once."},
-]
-names = [f"{i}. {s['name']}" for i, s in enumerate(STEPS, 1)]
+# ----------------------------------------------------------------------------- 3. the roadmap and the concept map
+LESSONS = [stop for stop in PATH if stop[0] not in ("learn", "academy_quiz")]   # the pages that have sections
 
-# Previous / Next buttons change the selector through session_state, before the widget is drawn.
-if st.session_state.get("academy_step") not in names:     # first visit, or the selected step was clicked off
-    st.session_state["academy_step"] = names[0]
-step_index = names.index(st.session_state["academy_step"])
+
+def mm(text: str) -> str:
+    """Make a text safe inside a Mermaid label ["..."]: no double quotes, no line breaks."""
+    return " ".join(str(text).replace('"', "'").split())
+
+
+def roadmap_code() -> str:
+    """A Mermaid flowchart: one column per lesson page, its sections stacked in reading order, pages in path order."""
+    lines = ["flowchart LR"]
+    for number, (page, key, _, _) in enumerate(LESSONS, 1):
+        lines.append(f'  subgraph P{number}["{number} · {mm(t(f"{NS}.path.{key}.title"))}"]')
+        lines.append("    direction TB")
+        ids = [f"P{number}_{i}" for i in range(len(sections_of(page)))]   # short ids: section ids may clash with Mermaid words
+        for node, section in zip(ids, sections_of(page).values(), strict=True):
+            lines.append(f'    {node}["{mm(section.get("title", ""))}"]')
+        lines += [f"    {a} --> {b}" for a, b in zip(ids, ids[1:], strict=False)]   # reading order inside the page
+        if not ids:                                                               # page not written yet: one placeholder
+            lines.append(f'    P{number}_0["{mm(t(f"{NS}.roadmap_empty"))}"]')
+        lines.append("  end")
+    lines.append(" --> ".join(f"P{n}" for n in range(1, len(LESSONS) + 1)))
+    lines.append(f'  P{len(LESSONS)} --> MAP["{mm(t(f"{NS}.path.map.title"))}"] --> QUIZ["{mm(t(f"{NS}.path.quiz.title"))}"]')
+    return "\n".join(lines)
+
+
+def concept_map_code() -> str | None:
+    """A Mermaid flowchart of the cross-references (see_also) between pages; arrow label = how many. None if no links."""
+    pages = [NS] + [page for page, *_ in LESSONS]
+    edges: Counter[tuple[str, str]] = Counter()
+    for page in pages:
+        for section in sections_of(page).values():
+            for ref in section.get("see_also") or []:
+                target = str(ref.get("page", page))
+                if target != page and target in pages:                # links inside one page are not drawn
+                    edges[(page, target)] += 1
+    if not edges:
+        return None
+    nodes = [f'  {page}["{mm(t(f"common.nav.{page}"))}"]' for page in pages]
+    arrows = [f'  {a} -->|"{n}"| {b}' for (a, b), n in sorted(edges.items())]   # sorted: the same diagram every run
+    return "\n".join(["flowchart LR", *nodes, *arrows])
+
+
+st.subheader(t(f"{NS}.roadmap_title"))
+st.markdown(t(f"{NS}.roadmap_intro"))
+ui.mermaid(roadmap_code(), height=640)
+
+# Under the picture, the same roadmap as cards: every section is a link that opens the page at that section.
+st.caption(t(f"{NS}.roadmap_cards"))
+for number, (page, key, _, icon) in enumerate(LESSONS, 1):
+    sections = sections_of(page)
+    with st.expander(f"{number} · {t(f'{NS}.path.{key}.title')}", icon=icon):
+        if not sections:
+            st.caption(t(f"{NS}.roadmap_empty"))
+        cols = st.columns(2)
+        for i, (section_id, section) in enumerate(sections.items()):
+            with cols[i % 2]:
+                learning.page_link(page, str(section.get("title", section_id)), section=section_id,
+                                   icon=":material/arrow_outward:")
+
+st.markdown(f"#### {t(f'{NS}.concept_map_title')}")
+st.caption(t(f"{NS}.concept_map_intro"))
+code = concept_map_code()
+if code:
+    ui.mermaid(code, height=420)
+else:
+    st.caption(t(f"{NS}.concept_map_empty"))
+
+st.divider()
+
+# ----------------------------------------------------------------------------- 4. the levelled sections
+learning.concept(NS, "what_is_this_demo")
+learning.concept(NS, "how_we_built_it")
+learning.diagram(NS, "build_story")
+learning.table(NS, "layers")
+learning.concept(NS, "where_ai_ontology_semantics_used")
+learning.diagram(NS, "article_journey")
+
+st.divider()
+
+# ----------------------------------------------------------------------------- 5. step by step, with live excerpts
+# One tuple per step: (key under academy_start.steps, folder, files involved, excerpt, has an "AI / semantics" note).
+# `excerpt` = (file, start marker, end marker or None, max lines): read live from disk by academy.show_excerpt,
+# so the page never shows code that no longer exists.
+STEPS = [
+    ("specs", "1-specs", ["1-specs/constitution.md", "1-specs/spec.md", "1-specs/plan.md", "1-specs/tasks.md"],
+     ("1-specs/spec.md", "| **FR-01**", None, 3), True),
+    ("contracts", "2-contracts", ["2-contracts/silver.events.yaml", "src/pulse/contracts/quality.py"],
+     ("2-contracts/silver.events.yaml", "schema:", None, 16), False),
+    ("semantics", "3-semantics", ["3-semantics/ontology.yaml", "3-semantics/domains.yaml", "3-semantics/regions.yaml",
+                                  "src/pulse/semantics/ontology.py"],
+     ("3-semantics/domains.yaml", "  Economy:", None, 6), True),
+    ("bronze", "src/pulse", ["src/pulse/pipelines/ingest.py", "src/pulse/core/gdelt.py", "2-contracts/meta.ingest_log.yaml"],
+     ("src/pulse/pipelines/ingest.py", "def ingest_file", "return status", 25), False),
+    ("silver", "4-pipelines", ["4-pipelines/duckdb/20_silver.sql"],
+     ("4-pipelines/duckdb/20_silver.sql", "ranked AS (", "WHERE rn = 1", 12), False),
+    ("gold", "4-pipelines", ["4-pipelines/duckdb/30_gold.sql"],
+     ("4-pipelines/duckdb/30_gold.sql", "CREATE OR REPLACE TABLE gold.bridge_article_domain", "GROUP BY", 12), True),
+    ("quality", "src/pulse", ["src/pulse/contracts/quality.py", "src/pulse/pipelines/build.py"],
+     ("src/pulse/contracts/quality.py", "if p.get(\"required\"):", "\"The de-duplication step", 10), False),
+    ("agents", "5-agents", ["src/pulse/agents/harness.py", "src/pulse/agents/team.py", "5-agents/prompts/analyst.md",
+                            "5-agents/evals/cases.yaml"],
+     ("src/pulse/agents/team.py", "Tool(\"lookup_ontology\"", None, 3), True),
+    ("app", "6-apps", ["6-apps/newsroom/app.py", "6-apps/newsroom/queries.py", "6-apps/newsroom/filters.py"],
+     ("6-apps/newsroom/queries.py", "def metric(name: str)", None, 3), True),
+    ("databricks", "7-platforms", ["databricks.yml", "7-platforms/databricks/README.md", "3-semantics/build.py"],
+     ("7-platforms/databricks/pipeline/02_silver.sql", "CONSTRAINT event_id_present", None, 4), True),
+    ("ops", "8-ops", ["8-ops/README.md", "8-ops/runbooks/corrupt_file.md", "src/pulse/ops/chaos.py"],
+     ("8-ops/runbooks/corrupt_file.md", "**Confirm**", None, 7), True),
+]
+NUMBERS = list(range(1, len(STEPS) + 1))      # the selector's options are numbers, so they do not change with the language
+
+
+def step_name(number: int) -> str:
+    return f"{number}. {t(f'{NS}.steps.{STEPS[number - 1][0]}.name')}"
+
+
+# Previous / Next change the selector through session_state, in a callback, before the widget is drawn again.
+if st.session_state.get("academy_step") not in NUMBERS:    # first visit, or the selected step was clicked off
+    st.session_state["academy_step"] = 1
 
 
 def go(delta: int) -> None:
-    st.session_state["academy_step"] = names[(step_index + delta) % len(names)]
+    current = st.session_state["academy_step"]
+    st.session_state["academy_step"] = (current - 1 + delta) % len(STEPS) + 1   # wraps around: after the last comes 1
 
 
-st.subheader("The journey, step by step")
-st.segmented_control("Step", names, key="academy_step", label_visibility="collapsed")
-step = STEPS[step_index]
-st.progress((step_index + 1) / len(STEPS), text=f"Step {step_index + 1} of {len(STEPS)}: folder `{step['folder']}`")
+st.subheader(t(f"{NS}.steps_title"))
+st.caption(t(f"{NS}.steps_caption"))
+st.segmented_control(t(f"{NS}.step_label"), NUMBERS, format_func=step_name, key="academy_step",
+                     label_visibility="collapsed")
+number = st.session_state["academy_step"]
+key, folder, files, excerpt, has_ai = STEPS[number - 1]
+st.progress(number / len(STEPS), text=t(f"{NS}.progress", n=number, total=len(STEPS), folder=folder))
 
 with st.container(border=True):
-    left, right = st.columns([5, 6], gap="large")
-    with left:
-        st.markdown(f"### {step['name']}")
-        st.markdown(f"**Goal.** {step['goal']}")
-        st.markdown("**Files involved**  \n" + "  \n".join(academy.file_link(f) for f in step["files"]))
-        academy.why(step["why"])
-    with right:
-        ui.mermaid(step["diagram"], height=230)
-    st.markdown("**A real excerpt** (read from the file on disk, so it is never out of date)")
-    academy.show_excerpt(*step["excerpt"])
+    st.markdown(f"### {step_name(number)}")
+    st.markdown(f"**{t(f'{NS}.goal')}** {t(f'{NS}.steps.{key}.goal')}")
+    st.markdown(f"**{t(f'{NS}.files')}**  \n" + "  \n".join(academy.file_link(f) for f in files))
+    if has_ai:                                 # only steps where the ontology, the semantic model or AI play a part
+        st.info(f"**{t(f'{NS}.ai_here')}** {t(f'{NS}.steps.{key}.ai')}", icon=":material/auto_awesome:")
+    academy.why(t(f"{NS}.steps.{key}.why"))
+    st.markdown(f"**{t(f'{NS}.excerpt')}**")
+    academy.show_excerpt(*excerpt)
 
-prev_col, _, next_col = st.columns([1, 4, 1])
-prev_col.button("Previous", on_click=go, args=(-1,), width="stretch", icon=":material/arrow_back:")
-next_col.button("Next", on_click=go, args=(1,), width="stretch", icon=":material/arrow_forward:")
+# In Arabic the page reads right to left, so "previous" points right and "next" points left.
+back, forward = ":material/arrow_back:", ":material/arrow_forward:"
+if is_rtl():
+    back, forward = forward, back
+prev_col, _, next_col = st.columns([1, 3, 1])
+prev_col.button(t(f"{NS}.prev"), on_click=go, args=(-1,), width="stretch", icon=back)
+next_col.button(t(f"{NS}.next"), on_click=go, args=(1,), width="stretch", icon=forward)
 
-# ----------------------------------------------------------------------------- the whole picture
 st.divider()
-st.subheader("The whole picture in one diagram")
-ui.mermaid("""flowchart TB
-  subgraph Declarative["Declarative assets (people review them)"]
-    SPEC[1-specs] --- CON[2-contracts] --- SEM[3-semantics] --- PR[5-agents/prompts]
-  end
-  RAW[(GDELT zip files)] --> BR[(bronze)] --> SI[(silver)] --> GO[(gold)]
-  SEM --> GO
-  CON -. checks .-> BR & SI & GO
-  GO --> APP[News Hub app] & AG[agents] & DBX[Databricks AI/BI + Genie]
-  PR --> AG
-  AG -->|EXTERNAL needs a yes| HUM((human))""", height=470)
-academy.note("Ask students to name, for each box, the file that defines it. If they can, they understand the project.")
+
+# ----------------------------------------------------------------------------- 6. check your understanding
+st.subheader(t(f"{NS}.check_title"))
+questions = tl(f"{NS}.quiz")
+score = academy.quiz("start", questions)
+st.caption(t(f"{NS}.score", score=score, total=len(questions)))
+
+academy.note(t(f"{NS}.note"))
+learning.page_link(PATH[0][0], t(f"{NS}.begin"), icon=":material/play_arrow:")

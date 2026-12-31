@@ -1,0 +1,46 @@
+# Page "Chaos lab + Ops" (views/chaos_ops.py). Same keys in ../ar/ and ../de/.
+title: Chaos lab + Ops
+lesson_tag: Human in the loop
+lesson: >-
+  Break a file on purpose, watch a data contract catch it, let the pipeline-ops agent find the cause, and decide
+  yourself whether it may repair the data.
+glance:
+  what_title: What the agent does
+  what: It collects evidence about the failing checks, reads the runbook and writes a fix proposal.
+  tools_title: Tools it may call
+  decide_title: Where you decide
+  decide: "`reingest_file` is EXTERNAL: it changes the real data. The agent must stop and wait until you press **Approve** in step 3."
+  cost_offline: "Offline, scripted planner: free and the same every time."
+  cost_live: "Live, Claude: every agent run costs money."
+english_note: "In this demo the agent answers in English: the offline planner only speaks English."
+step1: 1. Break a file
+step1_note: The lab damages a copy of one sample file (the original stays safe), then rebuilds the warehouse.
+fault: Fault to inject
+faults:
+  corrupt_zip: Cut the zip file in half, so it cannot be opened.
+  schema_drift: Remove the last column from every row.
+  empty_file: Replace the file with an empty one.
+  duplicate_flood: Repeat every row three times.
+  null_spike: Blank out Actor1CountryCode in every row (events files).
+caught_by: "Caught by: `{check}`"
+inject: Inject fault + rebuild
+injecting: Breaking a file, then rebuilding...
+clear: Clear all faults
+clearing: Removing broken copies, then rebuilding...
+msg:
+  broke: "Broke `{file}` with `{fault}`. The build did not crash; failing now: {failing}"
+  cleared: "Removed {removed}; {passed}/{total} checks pass."
+status:
+  all_pass: "All {n} contract checks pass."
+  failing: "{bad} of {total} checks failing: {ids}"
+step2: 2. Let the pipeline-ops agent diagnose
+step2_note: >-
+  If the agent asks for an EXTERNAL action, the page does not answer for you: it parks the request and shows it below.
+run: Run pipeline-ops agent
+running: Collecting evidence...
+step3: 3. Your decision
+step3_note: "Approve runs exactly this request once. Decline lets the agent finish without changing the data."
+approval_needed: "Approval needed: `{tool}` with `{input}`"
+approve: Approve
+approving: Re-loading the clean file and re-checking...
+decline: Decline

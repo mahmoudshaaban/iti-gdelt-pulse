@@ -1,0 +1,34 @@
+# The World map page (views/world_map.py). Read by i18n.t("world_map.<key>").
+# Translations: ../ar/world_map.yaml and ../de/world_map.yaml (same keys, same {placeholders}).
+title: World map
+lesson_concept: Semantic layer
+lesson: "Countries come from GDELT's place names, mapped to FIPS codes and regions in 3-semantics/regions.yaml, so 'Europe' means the same here, in the agents and on Databricks."
+period: Period
+periods:
+  7d: Last 7 days
+  30d: Last 30 days
+  6m: Last 6 months
+new: new
+tooltip: "{country}\n{share} of the news · {change} vs before\n{n} articles"
+caption: "{start} to {end}. Bubble size = share of all news that mentions the country; red = more attention than the period before, blue = less, grey = about the same. Click a bubble."
+pick: Open a country
+pick_placeholder: Or choose a country from the list...
+kpi:
+  share: Share of the news
+  share_help: Of all articles in the period, the part that mentions this country.
+  change: Change
+  change_help: Share now compared with the period before of the same length.
+  articles: Articles
+latest: Latest stories
+no_stories: No stories in the current time window.
+open_feed: "Open all {name} news in the feed"
+mix: What it is in the news for
+share_line: "Share of the news mentioning {name} (weekly)"
+week: Week of
+top_title: Most in the news
+top_caption: Click a bubble or choose a country above to open its panel.
+col:
+  country: Country
+  region: Region
+  share: Share
+  change: Change %

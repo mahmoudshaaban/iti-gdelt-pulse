@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import contextlib
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -28,6 +30,35 @@ def ensure_warehouse(db_path: Path | None = None) -> None:
     db = db_path or WAREHOUSE
     if not db.exists():
         pipeline.build(db)
+
+
+_REFRESH_LOCK = threading.Lock()
+REFRESH_EVERY_S = 10 * 60                              # GDELT publishes every 15 minutes: no point asking more often
+
+
+def refresh_latest(slots: int = 4, db_path: Path | None = None) -> dict[str, Any]:
+    """'Get latest news': download the newest GDELT slots (both feeds, whole world) into data/online/ and rebuild.
+
+    Free and safe to press often: at most one refresh every 10 minutes, one at a time (DuckDB has one writer).
+    """
+    from pulse.core.gdelt import recent_timestamps
+    from pulse.pipelines.fetch import download_slot
+
+    marker = ONLINE_DIR / ".last_refresh"
+    if marker.exists() and time.time() - marker.stat().st_mtime < REFRESH_EVERY_S:
+        return {"ok": False, "reason": "refreshed less than 10 minutes ago; GDELT publishes every 15 minutes"}
+    if not _REFRESH_LOCK.acquire(blocking=False):
+        return {"ok": False, "reason": "another refresh is running"}
+    try:
+        got = [p.name for ts in recent_timestamps(slots) for p in download_slot(ts, ONLINE_DIR)]
+        ONLINE_DIR.mkdir(parents=True, exist_ok=True)
+        marker.touch()
+        result = pipeline.build(db_path or WAREHOUSE)
+        return {"ok": True, "files": got, "rows": result["rows"]}
+    except OSError as err:                              # no internet, GDELT down: the committed data stays usable
+        return {"ok": False, "reason": f"could not reach GDELT ({err.__class__.__name__})"}
+    finally:
+        _REFRESH_LOCK.release()
 
 
 def ask(agent_name: str, task: str, live: bool = False,

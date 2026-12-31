@@ -25,11 +25,25 @@ def make_llm_factory(live: bool) -> Callable[[str], LLM]:
     return lambda agent_name: ScriptedLLM(agent_name)
 
 
+_READY: set[Path] = set()                              # warehouses already brought up to date by this process
+_BUILD_LOCK = threading.Lock()
+
+
 def ensure_warehouse(db_path: Path | None = None) -> None:
-    """First run: build the warehouse from the committed sample (a few seconds)."""
+    """Bring the warehouse up to date once per process (the first page view), then do nothing.
+
+    Not only "build if missing": after a `git pull` (or a redeploy) the old warehouse file is still there, but the
+    sample, the SQL or the contracts may have changed. build() is idempotent, so running it once is cheap (about a
+    second when nothing changed) and safe: new files are loaded, a replaced sample starts from scratch, new tables
+    are created and every check runs again.
+    """
     db = db_path or WAREHOUSE
-    if not db.exists():
-        pipeline.build(db)
+    if db in _READY:
+        return
+    with _BUILD_LOCK:                                  # two first visitors at once: one builds, the other waits
+        if db not in _READY:
+            pipeline.build(db)
+            _READY.add(db)
 
 
 _REFRESH_LOCK = threading.Lock()

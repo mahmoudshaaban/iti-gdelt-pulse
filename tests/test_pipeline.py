@@ -16,6 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from pulse.apps import local  # noqa: E402
 from pulse.contracts.quality import load_checks, load_contracts  # noqa: E402
 from pulse.core.config import SAMPLE_DIR  # noqa: E402
 from pulse.ops import chaos  # noqa: E402
@@ -170,3 +171,20 @@ def test_get_latest_news_is_throttled(tmp_path, monkeypatch):
     monkeypatch.setattr(local, "ONLINE_DIR", online)
     result = local.refresh_latest(db_path=tmp_path / "w.duckdb")
     assert result["ok"] is False and "10 minutes" in result["reason"]   # no download, no rebuild
+
+
+def test_old_warehouse_is_brought_up_to_date(tmp_path: Path) -> None:
+    """After a git pull or a redeploy the old warehouse file is still there: the app must rebuild it, not trust it."""
+    db = tmp_path / "old.duckdb"
+    con = duckdb.connect(str(db))                     # a warehouse left over from last week's sample
+    con.execute("CREATE SCHEMA meta; CREATE TABLE meta.ingest_log (file VARCHAR);"
+                "INSERT INTO meta.ingest_log VALUES ('20261214000000.export.CSV.zip')")
+    con.close()
+    local.ensure_warehouse(db)
+    con = duckdb.connect(str(db), read_only=True)
+    try:
+        files = {r[0] for r in con.execute("SELECT file FROM meta.ingest_log").fetchall()}
+        assert "20261214000000.export.CSV.zip" not in files          # the old sample is gone
+        assert con.execute("SELECT count(*) FROM gold.fct_topic_daily").fetchone()[0] > 0   # new tables exist
+    finally:
+        con.close()

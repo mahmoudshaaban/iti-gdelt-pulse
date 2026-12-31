@@ -87,10 +87,11 @@ def test_gold_star_schema_is_consistent(lab):
     ("empty_file", "ingest.no_empty_files"),
     ("duplicate_flood", "bronze.events.no_duplicate_flood"),
     ("null_spike", "silver.events.actor_country_null_spike"),
+    ("poisoned_headline", "silver.articles.no_injected_instructions"),     # the newest gkg file this time
 ])
 def test_each_fault_is_caught_by_its_contract_and_fixed_by_reingest(lab, fault, expected_check):
     pipeline.build(lab)
-    name = chaos.inject(fault, db_path=lab)                        # breaks the newest events file
+    name = chaos.inject(fault, db_path=lab)                        # breaks the newest sample file
     broken = pipeline.build(lab)
     assert expected_check in failing(broken)                       # the right contract turns red...
     assert failing(broken) <= {expected_check, "bronze.events.has_rows"}   # ...and only that one (nothing crashes)

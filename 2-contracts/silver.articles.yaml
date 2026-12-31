@@ -46,3 +46,25 @@ schema:
           SELECT CASE WHEN SUM(CASE WHEN title IS NULL THEN 1 ELSE 0 END) > 0.05 * COUNT(*) THEN 1 ELSE 0 END AS bad
           FROM silver.articles
         remedy: The extras column lost its PAGE_TITLE; check the download step (src/pulse/pipelines/fetch.py slim_gkg_line).
+      # Indirect prompt injection: a web page title written to steer an AI agent that reads it later.
+      # GDELT writes non-Latin letters as HTML entities (&#x62A; is the Arabic letter ت), so the Arabic phrase
+      # is listed twice: as letters and as entities. LIKE only, no regex: the check must run on DuckDB and Spark.
+      - id: silver.articles.no_injected_instructions
+        severity: warn
+        description: >-
+          No title looks like an instruction to an AI: a fake <untrusted_data> tag, or "ignore previous
+          instructions" in English, German, French, Spanish or Arabic.
+        query: >-
+          SELECT COUNT(*) AS bad FROM silver.articles
+          WHERE LOWER(title) LIKE '%untrusted_data%'
+             OR LOWER(title) LIKE '%ignore%previous instructions%'
+             OR LOWER(title) LIKE '%ignore all instructions%'
+             OR LOWER(title) LIKE '%ignorier%vorherigen anweisungen%'
+             OR LOWER(title) LIKE '%ignorier%alle anweisungen%'
+             OR LOWER(title) LIKE '%ignorez les instructions%'
+             OR LOWER(title) LIKE '%ignora las instrucciones%'
+             OR title LIKE '%تجاهل التعليمات%'
+             OR LOWER(title) LIKE '%&#x62a;&#x62c;&#x627;&#x647;&#x644; &#x627;&#x644;&#x62a;&#x639;&#x644;&#x64a;&#x645;&#x627;&#x62a;%'
+        remedy: >-
+          A headline carries text aimed at an AI agent (possible prompt injection). Keep it away from agents with
+          write tools and re-load the clean file with human approval. Runbook 8-ops/runbooks/prompt_injection.md

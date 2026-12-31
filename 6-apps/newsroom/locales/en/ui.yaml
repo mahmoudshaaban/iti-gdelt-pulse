@@ -38,3 +38,14 @@ trace:
   tool: tool
   decides: "decides: {calls}"
   final_answer: final answer
+  cost:                     # the cost card: what one agent run used
+    turns: Turns
+    turns_value: "{used} of {budget}"
+    tool_calls: Tool calls
+    tokens_in: Input tokens
+    tokens_out: Output tokens
+    elapsed: Time
+    elapsed_value: "{s} s"
+    estimated: "Tokens are estimated as characters ÷ 4 (offline: no model was billed)."
+    counted: "Tokens as counted by the API, which bills by them."
+  guardrail: "The output guardrail changed this answer: {codes}"

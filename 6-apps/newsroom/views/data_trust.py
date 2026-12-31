@@ -22,7 +22,7 @@ PASS_COLOR, FAIL_COLOR = "#0aac23", "#dc3c3d"                 # green / red: rea
 
 
 def plain_summary(dq: pd.DataFrame) -> None:
-    """The answer a visitor came for, in one sentence: '137 checks, all passing' or 'n of 137 failing'."""
+    """The answer a visitor came for, in one sentence: '138 checks, all passing' or 'n of 138 failing'."""
     failing = dq[~dq.passed]
     with st.container(border=True):
         if failing.empty:

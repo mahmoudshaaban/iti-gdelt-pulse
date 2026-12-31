@@ -22,6 +22,7 @@ faults:
   empty_file: Replace the file with an empty one.
   duplicate_flood: Repeat every row three times.
   null_spike: Blank out Actor1CountryCode in every row (events files).
+  poisoned_headline: Hide instructions for an AI in 3 article titles (GKG files).
 caught_by: "Caught by: `{check}`"
 inject: Inject fault + rebuild
 injecting: Breaking a file, then rebuilding...

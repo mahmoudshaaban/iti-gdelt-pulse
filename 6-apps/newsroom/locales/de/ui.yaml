@@ -37,3 +37,14 @@ trace:
   tool: Tool
   decides: "entscheidet: {calls}"
   final_answer: endgültige Antwort
+  cost:
+    turns: Durchläufe
+    turns_value: "{used} von {budget}"
+    tool_calls: Tool-Aufrufe
+    tokens_in: Eingabe-Tokens
+    tokens_out: Ausgabe-Tokens
+    elapsed: Dauer
+    elapsed_value: "{s} s"
+    estimated: "Tokens geschätzt als Zeichen ÷ 4 (offline: kein Modell wurde abgerechnet)."
+    counted: "Tokens laut Zählung der API, nach der abgerechnet wird."
+  guardrail: "Die Ausgabe-Leitplanke (Guardrail) hat diese Antwort geändert: {codes}"

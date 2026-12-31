@@ -70,7 +70,7 @@
 
 ## Phase 7: Operations
 
-- [x] **T42** [FR-16] Chaos lab: five faults on a copy, `chaos clear`. -> `src/pulse/ops/chaos.py`
+- [x] **T42** [FR-16] Chaos lab: six faults on a copy, `chaos clear`. -> `src/pulse/ops/chaos.py`
 - [x] **T43** [FR-15, FR-16] One runbook per alarm, readable by people and by the ops agent. -> `8-ops/runbooks/`
 - [x] **T44** [FR-16] Operations lesson: fault -> check -> runbook -> who acts. -> `8-ops/README.md`
 - [x] **T45** [FR-03, FR-04, FR-05, FR-16] Unit tests for the pipeline: idempotent re-run, each fault caught by its check. -> `tests/test_pipeline.py`
@@ -113,3 +113,5 @@
 - [x] **T69** [FR-25] Levelled lessons: three tabs per concept, level flags, cross-references, diagrams with linked blocks, tables. -> `6-apps/newsroom/learning.py`, `views/academy_*.py`
 - [x] **T70** [FR-25] Learning roadmap and concept map generated from the lesson files. -> `views/academy_start.py`
 - [x] **T71** [FR-23..25, NFR-10] Translation and link checks. -> `tests/test_i18n.py`
+- [x] **T72** [FR-26] Fence escaping, output guardrail, usage card, poisoned-headline fault + check + runbook + evals. -> `src/pulse/agents/guardrails.py`, `harness.py`, `ops/chaos.py`, `8-ops/runbooks/prompt_injection.md`
+- [x] **T73** [FR-26] Academy page "Harness and guardrails" (Rule-of-Two board, guardrail playground, incidents, OWASP map, lab). -> `views/academy_harness.py`

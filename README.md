@@ -59,7 +59,7 @@ In the app, switch on **Use Claude (live)** in the sidebar. The model is `claude
    └─────────────────────────────────────────────────────────────────────────────┘
         ▲ ref.* tables                     │                        │
         │                                  ▼                        ▼
-   3-semantics/  (meaning)        2-contracts/ (137 checks)   5-agents/ + src/pulse/
+   3-semantics/  (meaning)        2-contracts/ (138 checks)   5-agents/ + src/pulse/
    ontology, domains, regions     -> meta.dq_results          analyst · briefing · pipeline-ops
                                                                     │
                                                                     ▼
@@ -89,7 +89,7 @@ the declarative files it runs.
 ```text
 iti-gdelt-pulse/
 ├── 1-specs/        WHY and WHAT: constitution, spec, plan, tasks, traceability (Spec Kit, BMAD)
-├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 137 quality checks
+├── 2-contracts/    one data contract per table (ODCS-style YAML) -> 138 quality checks
 ├── 3-semantics/    ontology.yaml, domains.yaml, regions.yaml + generated OWL, Unity pages, metric views
 ├── 4-pipelines/    duckdb/20_silver.sql, duckdb/30_gold.sql (the medallion SQL)
 ├── 5-agents/       prompts/*.md (one per agent), evals/cases.yaml (behaviour tests)
@@ -99,7 +99,7 @@ iti-gdelt-pulse/
 ├── src/pulse/      the engine: Python package used by both platforms, one subpackage per layer:
 │                     core/ contracts/ semantics/ pipelines/ agents/ apps/ platforms/ ops/
 ├── data/           sample/ (committed GDELT files), warehouse/ online/ faults/ (git-ignored)
-├── tests/          430 offline unit, UI and translation tests
+├── tests/          462 offline unit, UI and translation tests
 ├── sandbox/        the only folder agents may write to (git-ignored)
 ├── run.py          one entry point for every command
 └── databricks.yml  the Databricks bundle (root = this folder)
@@ -134,7 +134,7 @@ links every requirement to code and to a test. This follows [Spec Kit](https://g
 
 - **Open:** `1-specs/README.md`, then `constitution.md` (10 principles), `spec.md` (FR-01..FR-18, NFR-01..NFR-09), `traceability.md`.
 - **Try:** `python run.py contracts` and find the check IDs named in `traceability.md`.
-- **Notice:** every acceptance test is something you can run. FR-06 says "137 checks, from 9 contracts", and the command prints exactly that.
+- **Notice:** every acceptance test is something you can run. FR-06 says "138 checks, from 9 contracts", and the command prints exactly that.
 - **Exercise:** pick FR-05 in `traceability.md`. Follow it to `20_silver.sql` and to the check `silver.events.global_event_id.unique`.
 
 ### Lesson 2. Data engineering fundamentals (`4-pipelines/`, `src/pulse/pipelines/ingest.py`)
@@ -148,7 +148,7 @@ re-run never loads a file twice (**idempotent**), and a bad file becomes a row, 
 
   ```text
   "bronze.events": 13836, "bronze.gkg": 10019, "silver.events": 13836, "silver.articles": 10019,
-  "gold.fct_articles": 10019, "gold.fct_event_sources": 13444, "checks_passed": "137/137"
+  "gold.fct_articles": 10019, "gold.fct_event_sources": 13444, "checks_passed": "138/138"
   ```
 - **Notice:** GDELT files are split on TAB, not parsed as CSV (titles contain quotes). Silver de-duplicates
   with `ROW_NUMBER()`. Gold stores additive sums (`tone_sum`), never averages.
@@ -159,7 +159,7 @@ re-run never loads a file twice (**idempotent**), and a bad file becomes a row, 
 **Concept.** A data contract is a promise from the producer of a table to everyone who uses it: these
 columns exist and these rules hold. Here each contract is a YAML file in the style of
 [ODCS v3](https://bitol-io.github.io/open-data-contract-standard/). `src/pulse/contracts/quality.py` turns **9 contracts
-into 137 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
+into 138 checks**: each check is one SQL query that returns `bad`, and `bad = 0` means pass.
 
 - **Open:** `2-contracts/README.md`, `2-contracts/silver.events.yaml`, `src/pulse/contracts/quality.py`.
 - **Try:** `python run.py contracts` (129 `error` checks, 8 `warn` checks). Then open the app page **Data trust**.
@@ -229,7 +229,7 @@ a fix proposal and asks before re-loading.
   broke 20261220180000.export.CSV.zip with corrupt_zip ...  -> ingest.no_corrupt_files
   checks failing now: ['ingest.no_corrupt_files']
   $ python run.py triage            # answer n: reingest_file (EXTERNAL, declined), nothing changes
-  $ python run.py triage --yes      # reingest_file (EXTERNAL, ok) ... Quality checks passing now: 101/101.
+  $ python run.py triage --yes      # reingest_file (EXTERNAL, ok) ... Quality checks passing now: 138/138.
   $ python run.py chaos clear
   ```
   Or use the app page **Chaos lab + Ops** with its Approve and Decline buttons.
@@ -245,7 +245,7 @@ dashboard and a Genie space.
 
 - **Open:** `7-platforms/databricks/README.md` (deploy steps and the DuckDB-to-Databricks mapping table), `databricks.yml`.
 - **Try (needs a workspace):** `databricks bundle deploy`, then `databricks bundle run gdelt_pulse_job`.
-- **Notice:** "expectations prevent, contracts detect". Lakeflow drops bad rows while loading; the same 101 contract checks run afterwards in `notebooks/20_quality.py`.
+- **Notice:** "expectations prevent, contracts detect". Lakeflow drops bad rows while loading; the same 102 contract checks run afterwards in `notebooks/20_quality.py`.
 - **Exercise:** compare `4-pipelines/duckdb/20_silver.sql` with `7-platforms/databricks/pipeline/02_silver.sql`. List the three function names that differ.
 
 ---
@@ -280,6 +280,7 @@ warehouse, so the pages never go stale. Diagrams use Mermaid (loaded from a CDN;
 | **Ontologies & semantic model** | taxonomy vs ontology vs semantic layer vs knowledge graph, how `domains.yaml` classifies every article, a domain explorer and a classifier playground, metrics defined once, how the semantic layer grounds the agents | ontology, semantic layer |
 | **Data contracts** | checks by kind and severity, a contract's YAML next to the SQL generated from it, expectations vs checks, chaos faults | data contracts |
 | **Agentic data engineering** | agents that run the data product and coding agents that help build it: the loop, tools with risk levels, SQL guard and prompt-injection playgrounds, the approval gate, multi-agent, evals | agentic AI |
+| **Harness and guardrails** | the office around the model: budgets, risk levels, approval without fatigue; prompt injection, the lethal trifecta and the Rule of Two (a live board of the three agents); guardrails at four checkpoints with a playground; real incidents; the OWASP Agentic Top 10 mapped to this demo; a poisoned-headline lab | agentic AI, security |
 | **Requirements & spec-driven** | requirements basics, user stories (Given / When / Then), NFRs, traceability, GitHub Spec Kit vs the BMAD Method, the specs of this demo live, a user-story exercise | requirements engineering |
 | **Project map** | the folders, the requirements, the metric formulas, an ontology lookup box | requirements engineering |
 | **Quiz & discussion** | a final exam from every lesson's quiz (wrong answers link to the section to review), a searchable glossary in three languages, discussion questions, exercises by level, further reading | self-check |
@@ -308,9 +309,9 @@ Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/
 | GDELT 2.0 feed | Events + GKG, worldwide, every 15 minutes | `src/pulse/core/gdelt.py`, `fetch.py` | 61 + 27 columns; 56 sample files |
 | Portable lakehouse | the same bronze / silver / gold on DuckDB and Databricks | `4-pipelines/`, `7-platforms/databricks/pipeline/` | 5 schemas, 32 tables |
 | Semantic layer + CAMEO ontology | metrics, domains, subcategories, regions, event codes, written once | `3-semantics/` | 8 metrics, 7 domains, 34 subcategories, 20 CAMEO codes, 198 countries |
-| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 9 contracts, 137 checks |
+| Quality contracts | YAML contracts that generate SQL checks | `2-contracts/`, `src/pulse/contracts/quality.py` | 9 contracts, 138 checks |
 | Three agents | analyst, briefing supervisor, pipeline-ops | `src/pulse/agents/team.py`, `5-agents/` | 14 tools, 26 eval cases |
-| Chaos lab | five faults, each caught by a named check | `src/pulse/ops/chaos.py`, `8-ops/runbooks/` | 5 faults, 7 runbooks |
+| Chaos lab | six faults, each caught by a named check | `src/pulse/ops/chaos.py`, `8-ops/runbooks/` | 6 faults, 8 runbooks |
 | 1 command | build if needed, open the app | `run.py` | `python run.py`, fresh build about 9 s |
 | Specs trail | constitution -> spec -> plan -> tasks -> traceability | `1-specs/` | 10 principles, 18 FR, 9 NFR, 14 decisions |
 
@@ -322,10 +323,10 @@ Every Academy text, quiz, glossary entry and exercise lives in `6-apps/newsroom/
 
 | What | How | Result |
 |---|---|---|
-| Unit and UI tests | `python -m pytest tests -q` | 430 passed (37 agents, 30 app, 347 translations and links, 16 pipeline), about 95 s |
-| Agent behaviour evals | `python run.py evals` | 26/26 pass (18 agent cases, 8 SQL-guard cases) |
-| Data contracts | `python run.py build` | 137/137 checks pass on the sample |
-| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 137/137 again |
+| Unit and UI tests | `python -m pytest tests -q` | 462 passed (50 agents, 31 app, 364 translations and links, 17 pipeline), about 105 s |
+| Agent behaviour evals | `python run.py evals` | 29/29 pass (21 agent cases, 8 SQL-guard cases) |
+| Data contracts | `python run.py build` | 138/138 checks pass on the sample |
+| Chaos loop | `chaos corrupt_zip` -> `triage` -> `triage --yes` -> `chaos clear` | fails, declines, fixes, 138/138 again |
 | Lint and types | `ruff check`, `mypy src` | clean |
 
 **Not tested**

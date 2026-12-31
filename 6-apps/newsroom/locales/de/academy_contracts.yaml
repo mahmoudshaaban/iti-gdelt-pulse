@@ -8,7 +8,7 @@ objectives:
   - In einem Satz erklären, was ein Data Contract ist und wen er schützt.
   - Einen Contract dieses Repos lesen und seine Teile benennen (Owner, Schema, Qualitätsregeln, Engines).
   - Vorhersagen, welche SQL-Prüfungen der Generator aus einem Contract erzeugt und was „bad = 0“ bedeutet.
-  - Erklären, warum derselbe Contract auf DuckDB 137 Prüfungen ergibt und auf Databricks 101.
+  - Erklären, warum derselbe Contract auf DuckDB 138 Prüfungen ergibt und auf Databricks 102.
   - Schritt für Schritt beschreiben, was bei einer fehlgeschlagenen Prüfung passiert und wo Agent und Mensch ins Spiel kommen.
 
 diagrams:
@@ -248,7 +248,7 @@ sections:
 
   engines:
     title: Derselbe Contract, zwei Engines
-    summary: Dasselbe YAML läuft auf DuckDB (137 Prüfungen) und auf Databricks (101), weil das SQL portabel ist und das Feld engines sagt, was übersprungen wird.
+    summary: Dasselbe YAML läuft auf DuckDB (138 Prüfungen) und auf Databricks (102), weil das SQL portabel ist und das Feld engines sagt, was übersprungen wird.
     beginner:
       body: |
         Diese Demo läuft auf einem Laptop mit **DuckDB** und in der Cloud auf **Databricks**. Beide lesen dieselben

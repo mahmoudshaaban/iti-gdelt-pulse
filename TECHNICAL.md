@@ -29,7 +29,7 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 | Agents | `src/pulse/agents/team.py`, `5-agents/prompts/*.md` | analyst, briefing, pipeline-ops and their 14 tools |
 | Models | `src/pulse/agents/planner.py` (offline), `src/pulse/agents/llm.py` (Claude) | both implement the `LLM` protocol (`next()` -> `Reply`) |
 | Local wiring | `src/pulse/apps/local.py` | builds the `Context` for DuckDB, runs an agent once |
-| Chaos lab | `src/pulse/ops/chaos.py` | 5 faults on a copy of a file, `clear()` |
+| Chaos lab | `src/pulse/ops/chaos.py` | 6 faults on a copy of a file, `clear()` |
 | Evals | `src/pulse/agents/evals.py`, `5-agents/evals/cases.yaml` | grade agent traces offline |
 | App | `6-apps/newsroom/` | Streamlit News Hub: `app.py`, `filters.py`, `queries.py`, `ui.py`, `academy.py`, `views/` (15 pages) |
 | Databricks | `databricks.yml`, `7-platforms/databricks/`, `src/pulse/platforms/spark_ingest.py` | bundle, Lakeflow SQL, notebooks, dashboard, Genie |
@@ -46,7 +46,7 @@ bronze ──► silver.events, silver.articles, silver.article_themes,
 silver + ref ──► gold.dim_*, gold.bridge_*, gold.fct_*                                   (30_gold.sql)
 gold + history ──► gold.fct_topic_daily, gold.fct_country_daily                          (40_trends.sql)
 gold.fct_topic_daily ──► gold.fct_topic_forecast, gold.topic_outlook                     (forecast.py)
-every table ──► 137 checks ──► meta.dq_results                                          (quality.py)
+every table ──► 138 checks ──► meta.dq_results                                          (quality.py)
 ```
 
 One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 32 tables:
@@ -162,7 +162,7 @@ but `agents.llm` imports the Anthropic SDK. That is why the same agents run on D
 | 2. Reference data | `pipeline.load_reference` | rewrite `ref.countries` (198), `ref.domains` (7), `ref.domain_rules` (108 theme patterns), `ref.cameo_root` (20) from the YAML |
 | 3. Ingest | `ingest.ingest_folder` | for each file from `input_files()`: skip if the ledger says `loaded`; else `read_rows()` -> status `loaded`, `empty`, `corrupt` or `schema_drift`; delete that file's old bronze rows, insert the new ones, upsert one ledger row |
 | 4. Transform | `pipeline.transform` | run `4-pipelines/duckdb/*.sql` in name order: `20_silver.sql`, then `30_gold.sql` (full rebuild) |
-| 5. Check | `quality.run_checks` + `save_results` | run all 101 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
+| 5. Check | `quality.run_checks` + `save_results` | run all 138 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
 
 `input_files()` reads `data/sample/`, then `data/online/`, then `data/faults/`. A later folder wins for the same
 file name. That is how the chaos lab swaps in a broken copy without touching the original.
@@ -173,7 +173,7 @@ Output of a rebuild (nothing new to load):
 {"files": {"skipped": 56},
  "rows": {"bronze.events": 10679, "bronze.gkg": 8279, "silver.events": 10679, "silver.articles": 8279,
           "gold.fct_articles": 8279, "gold.fct_event_sources": 10379},
- "checks_passed": "101/101", "failing": []}
+ "checks_passed": "138/138", "failing": []}
 ```
 
 Timings on a laptop: a fresh build (no warehouse file, 56 files) takes about **9 seconds**; a rebuild that
@@ -243,25 +243,25 @@ again: history keeps the rules it was made with.
 | Command | What it does | Example output |
 |---|---|---|
 | `python run.py` | build if no warehouse file exists, then `streamlit run 6-apps/newsroom/app.py` | browser opens |
-| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "137/137"` |
+| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "138/138"` |
 | `python run.py build --online 8` | first download both feeds for the latest 8 slots (60-minute lag) into `data/online/` | one line per slot |
-| `python run.py contracts` | list every check: severity, id, description | `137 checks from 9 contracts in 2-contracts/` |
+| `python run.py contracts` | list every check: severity, id, description | `138 checks from 9 contracts in 2-contracts/` |
 | `python run.py ask "<question>" [--live]` | run the analyst once, print the trace and the answer | see README lesson 5 |
 | `python run.py brief [--live]` | run the briefing supervisor | writes `sandbox/briefing-2026-12-30.md` |
 | `python run.py chaos <fault>` | break a copy of the newest events file, rebuild | `checks failing now: ['ingest.no_corrupt_files']` |
 | `python run.py chaos clear` (or `chaos`) | remove every broken copy, rebuild | `removed faults: [...]` |
 | `python run.py triage [--yes] [--live]` | run pipeline-ops; ask at the approval gate (or approve with `--yes`) | `APPROVAL NEEDED: reingest_file(...)` |
-| `python run.py evals [prefix]` | offline behavioural evals, optionally only ids starting with `prefix` | `26/26 eval cases passed` |
+| `python run.py evals [prefix]` | offline behavioural evals, optionally only ids starting with `prefix` | `29/29 eval cases passed` |
 | `python run.py semantics` | regenerate `3-semantics/generated/` | `wrote 3-semantics/generated/: ...` |
 | `python run.py sample` | rebuild the committed sample from GDELT (maintainers) | one line per slot |
 | `python run.py history` | remake the six-month daily counts in `data/history/` (maintainers, about 500 MB download) | `{"days": 180, ...}` |
 
-Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`.
+Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`, `poisoned_headline`.
 
 ### 3.2 The app
 
 `6-apps/newsroom/app.py` sets up the page and a slim sidebar (Get latest news, agent mode), and runs one of 16 pages
-from `views/` (8 product pages, 8 Academy pages), with a language and theme bar above every page. The news pages start with `filters.bar()`: category tabs, subcategory
+from `views/` (8 product pages, 9 Academy pages), with a language and theme bar above every page. The news pages start with `filters.bar()`: category tabs, subcategory
 chips, search, region and time window, kept in `st.session_state` so every page sees the same choice; it returns a
 frozen `Filters` object. Pages hide the controls they cannot use (`bar(search=False, ...)`). Pages read data only through `queries.py`:
 
@@ -352,18 +352,18 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 430 passed, about 95 s, offline (347 are translation and link checks)
-.venv/bin/python run.py evals                         # 26/26, a few seconds, offline
+.venv/bin/python -m pytest tests -q                  # 462 passed, about 105 s, offline (364 are translation and link checks)
+.venv/bin/python run.py evals                         # 29/29, a few seconds, offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
-.venv/bin/python -m mypy src                          # no issues in 27 source files
+.venv/bin/python -m mypy src                          # no issues in 28 source files
 ```
 
 | Test file | Tests | Covers |
 |---|---|---|
-| `tests/test_pipeline.py` | 16 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
-| `tests/test_agents.py` | 37 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved |
-| `tests/test_app.py` | 30 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
-| `tests/test_i18n.py` | 347 | the same keys, placeholders and quiz answers in en/ar/de; calendar formats; Academy sections, https links, cross-references and diagram links resolve; every page renders in the three languages with no raw key; language, theme and reading level survive a page change |
+| `tests/test_pipeline.py` | 17 | both feeds load and every check passes; idempotent rebuild; star schema consistency; each chaos fault caught by its check and fixed by re-ingest; path rejection; contracts generate schema/required/unique checks; no YAML traps in the semantic layer. Builds its own small warehouse (4 slots) in a temp folder. |
+| `tests/test_agents.py` | 50 | SQL guard allow/refuse; prompts load; question parsing; each analyst intent cites sources; ontology formulas used; graceful default; missing data said, not guessed; bound parameters in `search_news`; path rejection; briefing dated by data; ops healthy / pending / declined / approved; data cannot close the untrusted-data fence; the output guardrail masks secrets and personal data and strips unknown links; usage numbers on the trace |
+| `tests/test_app.py` | 31 | Streamlit `AppTest`: app loads with live mode off; every page renders (Academy included); scope and domain filters; keyword search uses parameters; chart click sets filters; Chaos page approve flow; Academy step selector, quiz feedback and SQL guard playground |
+| `tests/test_i18n.py` | 364 | the same keys, placeholders and quiz answers in en/ar/de; calendar formats; Academy sections, https links, cross-references and diagram links resolve; every page renders in the three languages with no raw key; language, theme and reading level survive a page change |
 
 Run all of these before you commit. Add a test for new code and an eval case for new agent behaviour.
 
@@ -371,7 +371,7 @@ Run all of these before you commit. Add a test for new code and an eval case for
 
 1. `python run.py sample` (edit the start date in `run.py` if you want another week).
 2. Check the size: `du -sh data/sample` should stay near 16 MB. If it grows, raise `keep_one_in`.
-3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 137/137.
+3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 138/138.
    Then `python run.py history` with the new dates, so history ends the day before the sample starts. Counts in docs and specs
    (files, rows, dates) will change: update `README.md`, this file, `1-specs/spec.md` and the eval cases that
    name dates or files.
@@ -380,7 +380,7 @@ Run all of these before you commit. Add a test for new code and an eval case for
 
 Read the `remedy` (in `python run.py build` output, the Data trust page, or `meta.dq_results`). It names a
 runbook in `8-ops/runbooks/`: `corrupt_file`, `schema_drift`, `empty_file`, `duplicates`, `null_spike`,
-`unknown_region`, `domain_coverage`. Each runbook says: symptom, causes, confirm (SQL), fix, verify, prevent.
+`unknown_region`, `domain_coverage`, `prompt_injection`. Each runbook says: symptom, causes, confirm (SQL), fix, verify, prevent.
 `python run.py triage` does the confirm-and-propose steps for you and asks before re-loading.
 
 ### 4.4 Upgrading the model
@@ -543,7 +543,7 @@ break it on purpose once (for example with a chaos fault or a temporary threshol
 5. Add a case to the fault list in `tests/test_pipeline.py` and an `ops-...` eval case with `fault: <name>`.
 
 **Verify by:** `python run.py chaos <name>` shows the expected failing check; `python run.py triage --yes`
-ends with 101/101 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
+ends with 138/138 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
 
 ### 5.7 Add an agent tool
 

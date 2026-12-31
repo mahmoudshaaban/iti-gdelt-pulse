@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from pulse.agents.guardrails import check_output
 from pulse.agents.harness import EXTERNAL, LLM, READ, WRITE, Agent, Tool, Trace, guard_sql, run_agent
 from pulse.core.config import FOCUS_REGION, PROMPTS_DIR, RUNBOOKS_DIR
 from pulse.core.gdelt import EVENT_COLUMNS, feed_of
@@ -261,7 +262,9 @@ def ops_tools(ctx: Context) -> list[Tool]:
     def write_fix_proposal(file_name: str, markdown: str, trace: Trace) -> Any:
         ctx.sandbox.mkdir(parents=True, exist_ok=True)
         out = ctx.sandbox / f"fix-{Path(safe_name(file_name)).stem}.md"   # WRITE: sandbox only, always reversible
-        out.write_text(markdown, encoding="utf-8")
+        # The file leaves the agent's hands, so it gets the same output guardrail as the final answer.
+        safe, _ = check_output(markdown, sources=trace.citations if trace else ())
+        out.write_text(safe, encoding="utf-8")
         return {"written": str(out.name)}
 
     def reingest_file(file_name: str, trace: Trace) -> Any:
@@ -280,7 +283,8 @@ def ops_tools(ctx: Context) -> list[Tool]:
              {"file_name": "Bare file name only, e.g. 20261220180000.export.CSV.zip"}, READ, inspect_file),
         Tool("read_runbook", "Read the team's runbook for a failure type (8-ops/runbooks/<name>.md). Use it before writing "
              "a fix proposal, so the fix follows the agreed procedure.",
-             {"name": "Runbook name, e.g. corrupt_file, schema_drift, duplicates, null_spike, empty_file."}, READ, read_runbook),
+             {"name": "Runbook name, e.g. corrupt_file, schema_drift, duplicates, null_spike, empty_file, "
+                      "prompt_injection."}, READ, read_runbook),
         Tool("write_fix_proposal", "Save a short markdown fix proposal (cause, evidence, fix, risk) to the sandbox folder.",
              {"file_name": "The affected file name.", "markdown": "The proposal text in markdown."}, WRITE, write_fix_proposal),
         Tool("reingest_file", "Re-load one file from its clean source and rebuild silver/gold, then re-run the checks. "
@@ -304,6 +308,8 @@ def briefing_tools(ctx: Context) -> list[Tool]:
     def ask_analyst(question: str, trace: Trace) -> Any:
         sub = run_agent(analyst(ctx), question, ctx.make_llm("analyst"), ctx.approve)   # a separate, fresh run
         trace.sql.extend(sub.sql)
+        trace.input_tokens += sub.input_tokens            # the cost card counts the delegated run too:
+        trace.output_tokens += sub.output_tokens          # the supervisor pays for its analysts
         for s in sub.sources:
             trace.cite(s["url"], s["title"], s["source"], s["date"])
         return {"answer": sub.answer, "sources": sub.sources[:5]}
@@ -314,7 +320,9 @@ def briefing_tools(ctx: Context) -> list[Tool]:
         day = date or get_data_window(trace)["latest_date"]                # no date given: ask the data, not the clock
         ctx.sandbox.mkdir(parents=True, exist_ok=True)
         out = ctx.sandbox / f"briefing-{day}.md"
-        out.write_text(markdown, encoding="utf-8")
+        # The file leaves the agent's hands, so it gets the same output guardrail as the final answer.
+        safe, _ = check_output(markdown, sources=trace.citations if trace else ())
+        out.write_text(safe, encoding="utf-8")
         return {"written": out.name}
 
     return [

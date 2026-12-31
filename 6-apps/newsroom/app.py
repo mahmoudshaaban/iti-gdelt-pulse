@@ -16,7 +16,7 @@ Pages, grouped the way the lecture runs:
     News         Latest news · World map · Trends · Outlook        (data engineering, semantic layer, forecasting)
     Agents       Ask the analyst · Daily briefing · Chaos lab + Ops  (agentic AI, human in the loop)
     Trust        Data trust                                         (data contracts)
-    Academy      Start here · Foundations · Ontologies · Contracts · Agentic · Specs · Project map · Quiz
+    Academy      Start here · Foundations · Ontologies · Contracts · Agentic · Harness · Specs · Project map · Quiz
                  (self-study: how the demo was built end to end, with live excerpts, diagrams and quizzes)
 """
 from __future__ import annotations
@@ -59,7 +59,8 @@ AGENTS = [("ask_analyst", ":material/forum:"), ("daily_briefing", ":material/sum
 TRUST = [("data_trust", ":material/verified:")]
 ACADEMY = [("academy_start", ":material/flag:"), ("academy_foundations", ":material/layers:"),
            ("academy_ontology", ":material/hub:"), ("academy_contracts", ":material/handshake:"),
-           ("academy_agents", ":material/smart_toy:"), ("academy_specs", ":material/checklist:"),
+           ("academy_agents", ":material/smart_toy:"), ("academy_harness", ":material/shield:"),
+           ("academy_specs", ":material/checklist:"),
            ("learn", ":material/map:"), ("academy_quiz", ":material/quiz:")]
 
 
@@ -75,7 +76,7 @@ pages = {
     t("common.nav.trust"): _pages(TRUST),
     t("common.nav.academy"): _pages(ACADEMY),   # self-study: how the demo was built, and the ideas behind it
 }
-page = st.navigation(pages, expanded=True)            # show every page: the Academy has eight
+page = st.navigation(pages, expanded=True)            # show every page: the Academy has nine
 
 with st.sidebar:
     st.markdown(f"### {t('common.app.name')}")

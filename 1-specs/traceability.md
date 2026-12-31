@@ -35,6 +35,7 @@
 | FR-23 | Three languages | `6-apps/newsroom/i18n.py`, `locales/<en|ar|de>/*.yaml`, `prefs.py` (RTL) | `tests/test_i18n.py` (parity, every page in 3 languages, language kept across pages) | every page (top bar) |
 | FR-24 | Light, dark, system theme | `prefs.py`, `.streamlit/config.toml` | `tests/test_i18n.py` (theme control) | every page (top bar) |
 | FR-25 | Levelled, linked Academy | `learning.py`, `views/academy_*.py`, `locales/<lang>/academy_*.yaml` | `tests/test_i18n.py` (three levels, links resolve, https only) | Academy |
+| FR-26 | Guardrails at four checkpoints | `src/pulse/agents/harness.py` (`fence`), `guardrails.py`, `ops/chaos.py`, `2-contracts/silver.articles.yaml` | `tests/test_agents.py`, evals `analyst-poisoned-headlines`, `briefing-poisoned-headlines`, `ops-poisoned-headline` | Academy › Harness and guardrails, Chaos lab |
 
 ## Non-functional requirements
 

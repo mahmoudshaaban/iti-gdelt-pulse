@@ -40,4 +40,5 @@ class ClaudeLLM:
             calls = []
         if resp.stop_reason not in ("tool_use", "end_turn"):
             text = (text + f"\n\n[stopped: {resp.stop_reason}]").strip()
-        return Reply(text=text, tool_calls=calls, raw=resp.content)   # raw content goes back unchanged
+        usage = {"input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}  # for the cost card
+        return Reply(text=text, tool_calls=calls, raw=resp.content, usage=usage)   # raw content goes back unchanged

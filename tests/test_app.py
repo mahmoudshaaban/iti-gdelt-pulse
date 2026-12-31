@@ -25,7 +25,7 @@ from pulse.pipelines import build as pipeline  # noqa: E402
 APP = str(ROOT / "6-apps" / "newsroom" / "app.py")
 PAGES = ["world_map", "trends", "outlook", "events_radar", "ask_analyst", "daily_briefing", "data_trust", "chaos_ops",
          "learn", "academy_start", "academy_foundations", "academy_ontology", "academy_contracts", "academy_agents",
-         "academy_specs", "academy_quiz"]
+         "academy_harness", "academy_specs", "academy_quiz"]
 
 
 @pytest.fixture(scope="module", autouse=True)

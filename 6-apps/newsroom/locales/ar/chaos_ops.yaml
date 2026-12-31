@@ -22,6 +22,7 @@ faults:
   empty_file: استبدل الملف بملف فارغ.
   duplicate_flood: كرّر كل صف ثلاث مرات.
   null_spike: امسح قيمة Actor1CountryCode في كل صف (ملفات الأحداث).
+  poisoned_headline: أخفِ تعليمات موجّهة إلى الذكاء الاصطناعي (AI) في عناوين 3 مقالات (ملفات GKG).
 caught_by: "يكتشفه الفحص: `{check}`"
 inject: أدخل الخلل + أعد البناء
 injecting: يُفسد ملفًا ثم يعيد البناء...

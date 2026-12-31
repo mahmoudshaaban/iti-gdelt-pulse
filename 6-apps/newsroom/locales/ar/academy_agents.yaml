@@ -369,6 +369,7 @@ sections:
       - {page: academy_contracts, section: checks}
       - {page: academy_specs, section: traceability}
       - {page: academy_foundations, section: quality}
+      - {page: academy_harness, section: prompt_injection}
 
 # ----------------------------------------------------------------------------- diagrams (learning.diagram)
 diagrams:

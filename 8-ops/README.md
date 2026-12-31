@@ -20,6 +20,7 @@
 | `empty_file` | Replaces the file with an empty one | `ingest.no_empty_files` | warn | [empty_file.md](runbooks/empty_file.md) | ops agent diagnoses, human approves re-load |
 | `duplicate_flood` | Repeats every row three times | `bronze.events.no_duplicate_flood` | warn | [duplicates.md](runbooks/duplicates.md) | ops agent profiles, human approves re-load |
 | `null_spike` | Blanks `Actor1CountryCode` in every row | `silver.events.actor_country_null_spike` | warn | [null_spike.md](runbooks/null_spike.md) | ops agent profiles, human approves re-load |
+| `poisoned_headline` | Hides instructions for an AI in 3 article titles | `silver.articles.no_injected_instructions` | warn | [prompt_injection.md](runbooks/prompt_injection.md) | ops agent reports it, a human reads the titles |
 | (no chaos fault: new data) | A country code is missing from `regions.yaml` | `gold.dim_country.few_unknown_regions` | warn | [unknown_region.md](runbooks/unknown_region.md) | data steward edits `regions.yaml` |
 | (no chaos fault: new data) | Many articles match no domain | `gold.fct_articles.domain_coverage` | warn | [domain_coverage.md](runbooks/domain_coverage.md) | data steward edits `domains.yaml` |
 
@@ -31,7 +32,7 @@
 Run these from the `iti-gdelt-pulse/` folder.
 
 ```bash
-python run.py build                  # 101/101 checks pass
+python run.py build                  # 138/138 checks pass
 python run.py chaos corrupt_zip      # break the newest events file; the build shows the failing check
 python run.py triage                 # the pipeline-ops agent: reads results, the ledger, the file;
                                      # writes sandbox/fix-<file>.md; then asks APPROVAL NEEDED [y/N]

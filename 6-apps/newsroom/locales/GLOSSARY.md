@@ -59,6 +59,8 @@ Style:
 | Academy | الأكاديمية | Akademie |
 | Light / Dark / System | فاتح / داكن / حسب النظام | Hell / Dunkel / System |
 | trace (agent run) | مسار التنفيذ (trace) | Ablaufprotokoll (Trace) |
+| turn (one model call in the agent loop) | دور (turn) | Durchlauf |
+| token (what a model reads and is billed by) | رمز (token) | Token |
 | supervisor / sub-agent | وكيل مشرف / وكيل فرعي | Supervisor / Sub-Agent |
 | scripted planner (offline) / live | مخطِّط مبرمج مسبقًا (دون اتصال) / مباشر | geskripteter Planer (offline) / live |
 | runbook | دليل التشغيل (runbook) | Runbook |
@@ -83,3 +85,8 @@ Style:
 | fenced (untrusted) data | البيانات المسيّجة (fenced data) | abgeschirmte Daten |
 | data consumer | مستهلك البيانات | Datenabnehmer |
 | lakehouse | منصة lakehouse | Lakehouse |
+| lethal trifecta | الثالوث القاتل (lethal trifecta) | das tödliche Trio (Lethal Trifecta) |
+| Rule of Two | قاعدة الاثنين (Rule of Two) | Zweierregel (Rule of Two) |
+| escaping (characters) | ترميز الأحرف الخاصة (escaping) | Maskieren (Escaping) |
+| guardrail / checkpoint | ضابط أمان (guardrail) / نقطة فحص | Guardrail / Kontrollpunkt |
+| approval | الموافقة | Freigabe |

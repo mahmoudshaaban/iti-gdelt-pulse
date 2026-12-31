@@ -22,6 +22,7 @@ faults:
   empty_file: Die Datei durch eine leere ersetzen.
   duplicate_flood: Jede Zeile dreimal wiederholen.
   null_spike: Actor1CountryCode in jeder Zeile leeren (Ereignisdateien).
+  poisoned_headline: Anweisungen für eine KI in 3 Artikeltiteln verstecken (GKG-Dateien).
 caught_by: "Erkannt durch: `{check}`"
 inject: Fehler einschleusen + neu bauen
 injecting: Eine Datei wird beschädigt, dann wird neu gebaut ...

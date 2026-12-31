@@ -346,10 +346,28 @@ def ltr_box() -> Any:
     return st.container(key=f"ltr_{st.session_state['_ltr_n']}")
 
 
+def cost_card(trace: Any) -> None:
+    """One compact line: turns used of the budget, tool calls, tokens in and out, seconds. Agents cost per token."""
+    if not getattr(trace, "turns", 0):                # a trace from before the cost card existed
+        return
+    approx = "~" if trace.tokens_estimated else ""    # ~ = estimated offline, no ~ = counted by the API
+    parts = [f"{t('ui.trace.cost.turns')}: {t('ui.trace.cost.turns_value', used=trace.turns, budget=trace.max_turns)}",
+             f"{t('ui.trace.cost.tool_calls')}: {trace.tool_calls}",
+             f"{t('ui.trace.cost.tokens_in')}: {approx}{trace.input_tokens:,}",
+             f"{t('ui.trace.cost.tokens_out')}: {approx}{trace.output_tokens:,}",
+             f"{t('ui.trace.cost.elapsed')}: {t('ui.trace.cost.elapsed_value', s=f'{trace.elapsed_s:.2f}')}"]
+    note = t("ui.trace.cost.estimated") if trace.tokens_estimated else t("ui.trace.cost.counted")
+    st.caption(":material/payments: " + " · ".join(parts), help=note)
+
+
 def show_trace(trace: Any) -> None:
     """Show an agent run with nothing hidden: answer, every tool call with its risk level, the SQL and the sources."""
     with ltr_box():                                   # the agents answer in English: read left to right, also on Arabic pages
         st.markdown(trace.answer or f"_{t('ui.trace.no_answer')}_")
+    findings = getattr(trace, "guardrail_findings", []) or []
+    if findings:                                       # what the output guardrail removed (codes are code: not translated)
+        st.caption(f":material/shield: {t('ui.trace.guardrail', codes=', '.join(f'`{c}`' for c in findings))}")
+    cost_card(trace)
     citations = list(dict.fromkeys(getattr(trace, "citations", []) or []))   # de-duplicate, keep order
     if citations:
         with st.expander(t("common.words.sources", n=len(citations))):

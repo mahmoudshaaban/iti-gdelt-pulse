@@ -221,4 +221,4 @@ score = academy.quiz("agents", questions)
 st.caption(k("quiz_ui.score", score=score, total=len(questions)))
 
 st.divider()
-learning.page_link("academy_specs", k("next", page=t("common.nav.academy_specs")), icon=":material/arrow_forward:")
+learning.page_link("academy_harness", k("next", page=t("common.nav.academy_harness")), icon=":material/arrow_forward:")

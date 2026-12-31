@@ -37,3 +37,14 @@ trace:
   tool: الأداة
   decides: "يقرر: {calls}"
   final_answer: الإجابة النهائية
+  cost:
+    turns: الأدوار (turns)
+    turns_value: "{used} من {budget}"
+    tool_calls: استدعاءات الأدوات
+    tokens_in: رموز الإدخال (input tokens)
+    tokens_out: رموز الإخراج (output tokens)
+    elapsed: الزمن
+    elapsed_value: "{s} ث"
+    estimated: "عدد الرموز (tokens) تقديري: عدد الأحرف ÷ 4 (الوضع دون اتصال: لم يُحاسَب أي نموذج)."
+    counted: "عدد الرموز (tokens) كما تحسبه الواجهة البرمجية (API)، وعلى أساسه تكون المحاسبة."
+  guardrail: "عدّل حاجز الأمان للمخرجات (output guardrail) هذه الإجابة: {codes}"

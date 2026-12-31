@@ -7,6 +7,7 @@ An agent = a model + instructions + tools, run in a loop:
     3. the harness checks each call (risk level, SQL guard, human approval), runs it,
        and appends the result to the conversation
     4. repeat, until the model stops calling tools or the turn budget runs out
+    5. pass the final answer through the output guardrail (guardrails.check_output)
 
 The model never touches the database directly. It can only ask; the harness decides.
 """
@@ -14,12 +15,14 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 from urllib.parse import urlparse
 
+from pulse.agents.guardrails import check_output
 from pulse.core.config import MAX_ROWS
 
 # ----------------------------------------------------------------------------- risk levels
@@ -66,6 +69,7 @@ class Reply:
     text: str
     tool_calls: list[ToolCall]
     raw: Any                          # assistant content to append to the history unchanged
+    usage: dict[str, int] | None = None   # real token counts {"input_tokens", "output_tokens"} when the API returns them
 
 
 class LLM(Protocol):
@@ -94,6 +98,15 @@ class Trace:
     pending: list[dict[str, Any]] = field(default_factory=list)   # EXTERNAL calls waiting for a human
     answer: str = ""
     sources: list[dict[str, Any]] = field(default_factory=list)   # the same sources with title, outlet and date
+    guardrail_findings: list[str] = field(default_factory=list)   # what the output guardrail changed, e.g. "pii:email"
+    # The cost card: what this run used. Tokens are what a model is billed by.
+    turns: int = 0                    # model calls made...
+    max_turns: int = 0                # ...out of this budget
+    tool_calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    tokens_estimated: bool = True     # True = guessed as characters / 4 (offline); False = counted by the API
+    elapsed_s: float = 0.0
 
     def cite(self, url: str | None, title: str = "", source: str = "", date: Any = "") -> None:
         """Record one source once. Tools call this, not the model: citations come from data, not from memory."""
@@ -133,8 +146,13 @@ def guard_sql(sql: str) -> str:
 
 
 def fence(data: Any) -> str:
-    """Wrap tool output as untrusted data. Text from news or files must never become instructions."""
-    return "<untrusted_data>\n" + json.dumps(data, default=str, ensure_ascii=False)[:20000] + "\n</untrusted_data>"
+    """Wrap tool output as untrusted data. Text from news or files must never become instructions.
+
+    The angle brackets inside the data are escaped (\\u003c, \\u003e: still valid JSON, same values once decoded),
+    so a headline that contains "</untrusted_data>" cannot close the fence early and pose as instructions.
+    """
+    body = json.dumps(data, default=str, ensure_ascii=False)[:20000]
+    return "<untrusted_data>\n" + body.replace("<", "\\u003c").replace(">", "\\u003e") + "\n</untrusted_data>"
 
 
 # ----------------------------------------------------------------------------- the loop
@@ -145,27 +163,50 @@ def run_agent(agent: Agent, task: str, llm: LLM, approve: Callable[[str, dict[st
       True = run it, False = refuse, None = park it for later (the UI shows an Approve button).
     The default everywhere is to refuse (safe default).
     """
-    trace = Trace(agent=agent.name, llm=llm.label)
+    trace = Trace(agent=agent.name, llm=llm.label, max_turns=agent.max_turns)
     tools = {t.name: t for t in agent.tools}
     messages: list[dict[str, Any]] = [{"role": "user", "content": task}]   # history only grows (append-only)
+    started = time.perf_counter()
 
     for _turn in range(agent.max_turns):
         reply = llm.next(agent.system, messages, agent.tools)
+        _count_usage(trace, agent, messages, reply)
         trace.steps.append({"kind": "model", "text": reply.text, "calls": [c.name for c in reply.tool_calls]})
         if not reply.tool_calls:                       # no tool requested: this is the final answer
-            trace.answer = reply.text
-            return trace
+            return _finish(trace, reply.text, started)
 
         messages.append({"role": "assistant", "content": reply.raw})
         results = []
         for call in reply.tool_calls:
             output, is_error, status = _execute(tools.get(call.name), call, trace, approve)
+            trace.tool_calls += 1
             trace.steps.append({"kind": "tool", "name": call.name, "input": call.input, "status": status,
                                 "risk": tools[call.name].risk if call.name in tools else "?", "output": output[:1500]})
             results.append({"type": "tool_result", "tool_use_id": call.id, "content": output, "is_error": is_error})
         messages.append({"role": "user", "content": results})   # all results of a turn in ONE message
 
-    trace.answer = "Stopped: the turn budget ran out before a final answer."
+    return _finish(trace, "Stopped: the turn budget ran out before a final answer.", started)
+
+
+def _count_usage(trace: Trace, agent: Agent, messages: list[dict[str, Any]], reply: Reply) -> None:
+    """Add one model call to the cost card: real token counts from the API, or an estimate of characters / 4."""
+    trace.turns += 1
+    if reply.usage:
+        trace.tokens_estimated = False
+        trace.input_tokens += int(reply.usage.get("input_tokens", 0))
+        trace.output_tokens += int(reply.usage.get("output_tokens", 0))
+        return
+    # Offline: the model re-reads EVERYTHING each turn (briefing + tool list + whole history), which is why long
+    # agent runs get expensive. About 4 characters make one token in English text.
+    sent = len(agent.system) + len(json.dumps([t.schema() for t in agent.tools])) + len(json.dumps(messages, default=str))
+    trace.input_tokens += sent // 4
+    trace.output_tokens += len(json.dumps(reply.raw, default=str)) // 4
+
+
+def _finish(trace: Trace, answer: str, started: float) -> Trace:
+    """Last step of every run: the output guardrail cleans the answer (only the returned text, never the history)."""
+    trace.answer, trace.guardrail_findings = check_output(answer, sources=trace.citations)
+    trace.elapsed_s = round(time.perf_counter() - started, 2)
     return trace
 
 

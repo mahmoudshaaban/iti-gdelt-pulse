@@ -1,0 +1,91 @@
+{
+ "kind": "rss",
+ "feed": "neo4j",
+ "name": "Neo4j blog",
+ "request": "https://neo4j.com/blog/feed/",
+ "fetched_at": "2026-12-31T23:36:48Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://neo4j.com/blog/graph-database/introducing-neo4j-graph-analytics-for-self-managed-deployments/",
+   "title": "Introducing Neo4j Graph Analytics for self-managed deployments",
+   "published": "2026-12-18 10:09:12",
+   "outlet": "neo4j.com",
+   "author": "Mahdi Karabiben",
+   "tags": [
+    "Graph Data Science",
+    "Graph database",
+    "Graph Analytics",
+    "graph data science",
+    "neo4j graph analytics",
+    "self-managed deployments"
+   ],
+   "summary": "Success with Graph Data Science (GDS) has a funny side effect: the more your team runs, the more your biggest jobs start to feel like they need a little more room. That’s a natural result of how GDS works on… Read more →",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://neo4j.com/blog/agentic-ai/customer-context-graph/",
+   "title": "Customer context graphs: giving AI agents a 360-degree view of your customers",
+   "published": "2026-12-17 20:38:34",
+   "outlet": "neo4j.com",
+   "author": "brenda Muldoon",
+   "tags": [
+    "Agentic AI"
+   ],
+   "summary": "A customer messages an AI support agent about a defective product. They’ve spoken to support three times before. The earlier conversations are already in the system as chat logs and a support ticket, including the account and purchase details the… Read more →",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://neo4j.com/blog/graph-database/announcing-the-winners-of-the-relate-hackathon-2026/",
+   "title": "Announcing the Winners of the Relate Hackathon 2026",
+   "published": "2026-12-17 19:21:26",
+   "outlet": "neo4j.com",
+   "author": "Kate Smith",
+   "tags": [
+    "Developer",
+    "Graph database",
+    "Connected Data",
+    "context",
+    "Knowledge Graph",
+    "relate"
+   ],
+   "summary": "We launched Relate by Neo4j at NODES 2026, then invited developers to put it to work in the Relate Hackathon, with the theme “Context, Connected.” The response amazed us: Between November 11 and December 11, 2,000 participants from around the… Read more →",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://neo4j.com/blog/developer/graph-traversal-with-decisions/",
+   "title": "Graph traversal with decisions",
+   "published": "2026-12-17 09:09:00",
+   "outlet": "neo4j.com",
+   "author": "christoffer bergman",
+   "tags": [
+    "Cypher & GQL",
+    "Developer",
+    "GenAI",
+    "decision-model",
+    "gen ai",
+    "GraphRAG",
+    "neo4j"
+   ],
+   "summary": "Using decision models in Neo4j You suddenly find yourself materialised in the middle of Central Park. You’re not sure whether you teleported here or just woke up with amnesia. You have never been to New York before, and have no idea… Read more →",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

@@ -26,8 +26,8 @@ schema:
         remedy: Check the focus_rules table (ref.focus_rules) and the in_focus expression in 4-pipelines/duckdb/30_gold.sql.
       - id: gold.fct_articles.origin_known
         severity: error
-        description: origin is 'world' or 'focus'.
-        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE origin IS NULL OR origin NOT IN ('world', 'focus')
+        description: origin is 'world', 'focus' or 'sources' (the domain sources of 3-semantics/sources.yaml).
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE origin IS NULL OR origin NOT IN ('world', 'focus', 'sources')
         remedy: Check the origin CASE in 4-pipelines/duckdb/20_silver.sql and the file names in data/sample_focus/gkg/.
       - id: gold.fct_articles.focus_sample_on_topic
         severity: error

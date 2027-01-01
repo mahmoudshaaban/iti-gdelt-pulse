@@ -1,0 +1,95 @@
+{
+ "kind": "hn",
+ "feed": "duckdb",
+ "name": "Hacker News",
+ "request": "https://hn.algolia.com/api/v1/search_by_date?query=DuckDB&tags=story&numericFilters=created_at_i%3E%3D1797465600%2Ccreated_at_i%3C1798675200%2Cpoints%3E%3D2&restrictSearchableAttributes=title&typoTolerance=false&queryType=prefixNone&hitsPerPage=100",
+ "fetched_at": "2026-12-31T23:37:51Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://nikmarch.github.io/open-data-duck/",
+   "title": "Query public data by name, in DuckDB",
+   "published": "2026-12-30 18:36:44",
+   "outlet": "nikmarch.github.io",
+   "author": "",
+   "tags": [
+    "hn",
+    "duckdb"
+   ],
+   "summary": "",
+   "score": 2,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51122296",
+   "language": "en"
+  },
+  {
+   "url": "https://www.robinlinacre.com/duckdb_2_ec2_scaling/",
+   "title": "What size EC2 machine should you use for DuckDB?",
+   "published": "2026-12-28 09:08:18",
+   "outlet": "robinlinacre.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "duckdb"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=51084316",
+   "language": "en"
+  },
+  {
+   "url": "https://explainlab.dovafy.com/guides/browser-wasm-postgresql-17-duckdb-architecture/",
+   "title": "Running Real PostgreSQL 17 (Pg_trgm) and 120k-Row DuckDB in a Strict-CSP Worker",
+   "published": "2026-12-24 10:18:20",
+   "outlet": "explainlab.dovafy.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "duckdb"
+   ],
+   "summary": "",
+   "score": 2,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51035631",
+   "language": "en"
+  },
+  {
+   "url": "https://duckparq.com/",
+   "title": "Show HN: Duckparq – Datadog at home using single binary and DuckDB and obj store",
+   "published": "2026-12-18 01:48:03",
+   "outlet": "duckparq.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "duckdb"
+   ],
+   "summary": "",
+   "score": 6,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=50945873",
+   "language": "en"
+  },
+  {
+   "url": "https://duckdb.org/2026/12/16/dux-preview",
+   "title": "The Dux Local User Interface for DuckDB (Preview)",
+   "published": "2026-12-17 07:25:48",
+   "outlet": "duckdb.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "duckdb"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50932194",
+   "language": "en"
+  }
+ ]
+}

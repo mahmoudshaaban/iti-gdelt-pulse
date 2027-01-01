@@ -1,0 +1,93 @@
+{
+ "kind": "rss",
+ "feed": "motherduck",
+ "name": "MotherDuck blog",
+ "request": "https://motherduck.com/rss.xml",
+ "fetched_at": "2026-12-31T23:36:51Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://motherduck.com/blog/most-of-your-users-are-agents-redesigning-data-platforms",
+   "title": "Most of Your Users are Agents: Redesigning Data Platforms",
+   "published": "2026-12-30 00:00:00",
+   "outlet": "motherduck.com",
+   "author": "",
+   "tags": [],
+   "summary": "In 2026, agents overtook humans at OpenRouter, Mixpanel, Supabase and more. On MotherDuck they run over 225x more queries. How should we adapt our data platforms?",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://motherduck.com/blog/2026-the-year-of-the-data-intelligence-engineer",
+   "title": "2026: The Year of the Data Intelligence Engineer",
+   "published": "2026-12-29 00:00:00",
+   "outlet": "motherduck.com",
+   "author": "",
+   "tags": [],
+   "summary": "It feels very different to work in data than on 2026-01-01, and we've called this new role the Data Intelligence Engineer. See how the frontier AI labs already do data intelligence engineering, learn how to leverage AI in your own responsibilities, and check out the community feedback we got.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://motherduck.com/blog/motherduck-2026-recap",
+   "title": "What You Can Do With MotherDuck Now That You Couldn't in January",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "motherduck.com",
+   "author": "",
+   "tags": [],
+   "summary": "A lot happened at MotherDuck in 2026. Dives, Flights, Guides, Agent Chat, Dive Apps and DuckDB 2.0, and what each one lets you do.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://motherduck.com/blog/a-holiday-movie-picker-featuring-every-duckdb-use-case",
+   "title": "A Holiday Movie Picker Featuring Every DuckDB Use Case",
+   "published": "2026-12-24 00:00:00",
+   "outlet": "motherduck.com",
+   "author": "",
+   "tags": [],
+   "summary": "DuckDB 2.0 takes us from five core use cases to nine. One Christmas movie picker uses all of them: a Quack server, DuckLake, triggers, WASM, encryption, agent mode, and more. And yes, you can vote for Die Hard.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://motherduck.com/blog/evalmaxxing-get-the-right-answer-for-less",
+   "title": "Evalmaxxing: Get the Right Answer for Less",
+   "published": "2026-12-23 00:00:00",
+   "outlet": "motherduck.com",
+   "author": "",
+   "tags": [],
+   "summary": "Get the right answer from your data agents without overpaying for it: what to optimize for, which levers to pull, and how to start building your own evals.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://motherduck.com/blog/duckdb-ecosystem-newsletter-december-2026",
+   "title": "DuckDB Ecosystem Newsletter : December 2026",
+   "published": "2026-12-18 00:00:00",
+   "outlet": "motherduck.com",
+   "author": "",
+   "tags": [],
+   "summary": "The December 2026 DuckDB Ecosystem Newsletter: DuckDB Scales debuts in Athena, GPU-accelerated DuckDB with NVIDIA's Sirius, MotherDuck for Excel, DuckDB inside MySQL, PL/SQL on DuckDB, a $0 data stack, a DuckDB Advent calendar, plus a community spotlight on Leonardo Kuffo.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

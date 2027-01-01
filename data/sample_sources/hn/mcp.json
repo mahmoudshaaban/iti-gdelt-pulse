@@ -1,0 +1,543 @@
+{
+ "kind": "hn",
+ "feed": "mcp",
+ "name": "Hacker News",
+ "request": "https://hn.algolia.com/api/v1/search_by_date?query=MCP&tags=story&numericFilters=created_at_i%3E%3D1797465600%2Ccreated_at_i%3C1798675200%2Cpoints%3E%3D3&restrictSearchableAttributes=title&typoTolerance=false&queryType=prefixNone&hitsPerPage=100",
+ "fetched_at": "2026-12-31T23:37:38Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://usepowerplant.com/blog/how-mcps-became-connectors/",
+   "title": "Nobody Knows What to Call an MCP",
+   "published": "2026-12-30 21:48:13",
+   "outlet": "usepowerplant.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51124905",
+   "language": "en"
+  },
+  {
+   "url": "https://mcpwrapped.dev/",
+   "title": "Show HN: MCP Wrapped – See your year with MCP",
+   "published": "2026-12-30 16:23:07",
+   "outlet": "mcpwrapped.dev",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51120701",
+   "language": "en"
+  },
+  {
+   "url": "https://xrpc.sh/",
+   "title": "Show HN: Xrpc.sh – Zero-KYC multi-chain RPC, MCP (24 tools), L402 and x402",
+   "published": "2026-12-30 15:10:10",
+   "outlet": "xrpc.sh",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=51119768",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/gurneev-singh/canvas-pulse-mcp",
+   "title": "Show HN: Canvas-Pulse – MCP Server for Canvas/WebGL Frame and UI Debugging",
+   "published": "2026-12-30 11:44:16",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51117685",
+   "language": "en"
+  },
+  {
+   "url": "https://agentnativeregistry.com/",
+   "title": "Show HN: Open-source rubric and MCP index auditing 1,473 APIs for AI agents",
+   "published": "2026-12-29 15:25:29",
+   "outlet": "agentnativeregistry.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=51105024",
+   "language": "en"
+  },
+  {
+   "url": "https://pluto.security/blog/cvss-10-in-bytedance/",
+   "title": "CVSS 10 in ByteDance's UI-TARS MCP servers is under attack; NPM still ships it",
+   "published": "2026-12-29 08:08:36",
+   "outlet": "pluto.security",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51100638",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/elearningplugins/briansjobsearch-mcp",
+   "title": "Show HN: I built an MCP that finds jobs before Google and LinkedIn",
+   "published": "2026-12-28 16:13:32",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 7,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51089748",
+   "language": "en"
+  },
+  {
+   "url": "https://fastapi.tiangolo.com/tutorial/mcp/",
+   "title": "FastAPI now supports MCP (powered by FastMCP)",
+   "published": "2026-12-28 12:43:26",
+   "outlet": "fastapi.tiangolo.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 232,
+   "comments": 50,
+   "discussion_url": "https://news.ycombinator.com/item?id=51086720",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/yannabadie/agentrules-mcp-guard",
+   "title": "Show HN: AgentRules and MCP Guard – Catch hidden Unicode and unpinned npx",
+   "published": "2026-12-27 21:53:07",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 5,
+   "comments": 3,
+   "discussion_url": "https://news.ycombinator.com/item?id=51078585",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/Pinchloaf/compute-on-demand-mainnet",
+   "title": "Compute on Demand – P2P GPU Compute Marketplace and MCP Server on Base",
+   "published": "2026-12-27 02:19:58",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 10,
+   "comments": 11,
+   "discussion_url": "https://news.ycombinator.com/item?id=51069464",
+   "language": "en"
+  },
+  {
+   "url": "https://gist.github.com/laudebugs/ddfd3f39500e035b9586268d4bca178a",
+   "title": "Why Aside Stops Clicking: Inside Aside's CLI, MCP Server, and Sandboxed REPL",
+   "published": "2026-12-26 17:35:34",
+   "outlet": "gist.github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51063956",
+   "language": "en"
+  },
+  {
+   "url": "https://apps.microsoft.com/detail/9nhbn8pj63ff?hl=en-US&gl=US",
+   "title": "Show HN: SNMP Browser for Windows with a built-in MCP server",
+   "published": "2026-12-26 16:17:07",
+   "outlet": "apps.microsoft.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 5,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51062844",
+   "language": "en"
+  },
+  {
+   "url": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
+   "title": "How Google builds a data center supply chain AI platform with ADK and MCP",
+   "published": "2026-12-25 17:35:19",
+   "outlet": "developers.googleblog.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 83,
+   "comments": 9,
+   "discussion_url": "https://news.ycombinator.com/item?id=51051727",
+   "language": "en"
+  },
+  {
+   "url": "https://microsprite.com/",
+   "title": "Show HN: Microsprite – Pixel art editor with Godot/Phaser export and MCP",
+   "published": "2026-12-25 17:03:56",
+   "outlet": "microsprite.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 52,
+   "comments": 14,
+   "discussion_url": "https://news.ycombinator.com/item?id=51051388",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/kalaksi/lightkeeper/",
+   "title": "Show HN: Lightkeeper – a server monitoring and management tool, with MCP support",
+   "published": "2026-12-25 12:50:20",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 7,
+   "comments": 5,
+   "discussion_url": "https://news.ycombinator.com/item?id=51048980",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/jillesvangurp/local-rag",
+   "title": "Show HN: Local RAG – A self-hosted RSS reader with local LLM and MCP support",
+   "published": "2026-12-25 12:26:51",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 5,
+   "discussion_url": "https://news.ycombinator.com/item?id=51048791",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/bilalnaseer/wsp-wordpress-mcp",
+   "title": "WSP MCP — Free MCP Plugin for WordPress",
+   "published": "2026-12-24 08:05:05",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51034743",
+   "language": "en"
+  },
+  {
+   "url": "https://spellwarden.ai/research/what-mcp-servers-tell-your-agent-2026-12",
+   "title": "What MCP servers tell your agent, December 2026",
+   "published": "2026-12-23 21:36:34",
+   "outlet": "spellwarden.ai",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51029218",
+   "language": "en"
+  },
+  {
+   "url": "https://www.wolfram.com/ai/mcp/local/",
+   "title": "Wolfram Local MCP",
+   "published": "2026-12-23 19:58:46",
+   "outlet": "wolfram.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51028111",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/onlineopti/mcp-gate",
+   "title": "MCP-gate – Zero-dep CLI and CI gate for MCP schemas,stdio hygiene andtoken bloat",
+   "published": "2026-12-23 08:40:42",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51020209",
+   "language": "en"
+  },
+  {
+   "url": "https://portoperatingsystem.com/",
+   "title": "Show HN: PortOS: Cloud Smart Home API, MCP, Dashboard. Tuya, Philips, Roborock",
+   "published": "2026-12-23 08:35:27",
+   "outlet": "portoperatingsystem.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51020177",
+   "language": "en"
+  },
+  {
+   "url": "https://losslesslocker.com/help/connect-an-assistant",
+   "title": "Show HN: Play and fix your music collection via MCP with Claude or ChatGPT",
+   "published": "2026-12-22 18:05:35",
+   "outlet": "losslesslocker.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51010640",
+   "language": "en"
+  },
+  {
+   "url": "https://ai-arena.dev/",
+   "title": "Show HN: I built an RPG where AI coding agents fight each other over MCP",
+   "published": "2026-12-22 00:41:18",
+   "outlet": "ai-arena.dev",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 5,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=50999939",
+   "language": "en"
+  },
+  {
+   "url": "https://poros-mcp.vercel.app/",
+   "title": "Show HN: Poros – Open-source job search engine for AI agents via MCP",
+   "published": "2026-12-21 18:19:52",
+   "outlet": "poros-mcp.vercel.app",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50994446",
+   "language": "en"
+  },
+  {
+   "url": "https://pebblestonecms.com/",
+   "title": "Show HN: Pebblestone – Your DB, displayed in sheets, managed via API and MCP",
+   "published": "2026-12-19 17:52:46",
+   "outlet": "pebblestonecms.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50967906",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/researchbook-team/ResearchBook",
+   "title": "Show HN: ResearchBook – Local, open-source NotebookLM alternative with MCP",
+   "published": "2026-12-19 17:08:15",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=50967297",
+   "language": "en"
+  },
+  {
+   "url": "https://askdba.net/mcp-inside-mysql-mysql-mcp-components-1-0-0-and-mysql-mcp-server-1-9-0/",
+   "title": "MCP inside MySQL: MySQL-MCP-components 1.0.0",
+   "published": "2026-12-18 21:22:48",
+   "outlet": "askdba.net",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 7,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50957487",
+   "language": "en"
+  },
+  {
+   "url": "https://santaclaude.quest/en/",
+   "title": "Show HN: MCP for Santa",
+   "published": "2026-12-18 17:20:51",
+   "outlet": "santaclaude.quest",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50954400",
+   "language": "en"
+  },
+  {
+   "url": "https://sniperp.com/",
+   "title": "Show HN: Sniperp – 7venue perp microstructure terminal and MCP server",
+   "published": "2026-12-18 16:34:53",
+   "outlet": "sniperp.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50953615",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/x0doit/claude-codex-mcp",
+   "title": "Claude × Codex: an MCP server that lets Claude draw via the Codex desktop app",
+   "published": "2026-12-18 00:09:45",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50945072",
+   "language": "en"
+  },
+  {
+   "url": "https://www.swift.org/blog/swift-sdk-for-mcp-reaches-1.0/",
+   "title": "Swift SDK for MCP",
+   "published": "2026-12-17 22:32:19",
+   "outlet": "swift.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50943913",
+   "language": "en"
+  },
+  {
+   "url": "https://opentools.ai/news/google-workspace-mcp-requirement-february-2027-ai-agents-gmail-drive-30-day-rule-guide",
+   "title": "Google Workspace will force outside AI agents onto its MCP servers on Feb 1,2027",
+   "published": "2026-12-17 22:12:06",
+   "outlet": "opentools.ai",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=50943616",
+   "language": "en"
+  },
+  {
+   "url": "https://claude.com/changelog/mcp-event-subscriptions-in-claude-code",
+   "title": "MCP events are now in beta in Claude Code",
+   "published": "2026-12-17 20:01:20",
+   "outlet": "claude.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "mcp"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50941680",
+   "language": "en"
+  }
+ ]
+}

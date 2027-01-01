@@ -1,0 +1,1486 @@
+{
+ "kind": "arxiv",
+ "feed": "cs_db",
+ "name": "arXiv",
+ "request": "https://export.arxiv.org/api/query?search_query=%28cat%3Acs.DB%29+AND+submittedDate%3A%5B202612170000+TO+202612302359%5D&start=0&max_results=100&sortBy=submittedDate&sortOrder=descending",
+ "fetched_at": "2026-12-31T23:27:16Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://arxiv.org/abs/2612.49013",
+   "title": "The Plankton Imaging Format (PIF): A Common Format, Library and Toolkit for Harmonizing Image Data across Instruments and Deployments",
+   "published": "2026-12-30 18:08:28",
+   "outlet": "arxiv.org",
+   "author": "Ankita Vaswani, Christina Hübers, Simon-Martin Schröder et al.",
+   "tags": [
+    "cs.CV",
+    "cs.DB"
+   ],
+   "summary": "To investigate plankton and particle dynamics in terms of species diversity, ecosystem health, and carbon fluxes, a variety of in situ imaging systems and benchtop instruments have been developed and deployed worldwide, with billions of images generated to date. However, each device generates data…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47759",
+   "title": "SQLAct: SQL as the Action Space for Web Agents",
+   "published": "2026-12-30 05:02:53",
+   "outlet": "arxiv.org",
+   "author": "Renjie Liu, Jinkun Lin, Ding Ding et al.",
+   "tags": [
+    "cs.AI",
+    "cs.DB"
+   ],
+   "summary": "LLM-based web agents carry out user tasks on websites through UI actions, code, site-specific tools, or compiled programs. However, none of these action spaces is both expressive, i.e., able to express almost any task that a website supports, and succinct, i.e., the intent of a task easily maps…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47733",
+   "title": "From Next Steps to Destinations: Anticipating Analytical Interest in Exploratory Data Analysis",
+   "published": "2026-12-30 04:30:54",
+   "outlet": "arxiv.org",
+   "author": "David Adams, Nir Lipovetzky, Renata Borovica-Gajic",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Exploratory data analysis (EDA) is rarely aimless. Analysts usually have a goal in mind, even when they do not know exactly what it is. Yet the systems that assist EDA mostly predict an analyst's next step: the next query, action, or chart. Alternatively, they ask the analyst to label what they…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47525",
+   "title": "Independent Overlap-Aware Sampling on Interval Data",
+   "published": "2026-12-30 00:46:52",
+   "outlet": "arxiv.org",
+   "author": "Kaijie Zhang, Junhao Gan, Shangqi Lu",
+   "tags": [
+    "cs.DB",
+    "cs.DS"
+   ],
+   "summary": "Given a query interval $q$, an overlap reporting query returns all data intervals that intersect $q$. Such queries arise naturally in temporal, uncertain, and interval-valued data. However, the output size, i.e., the number of intervals intersecting $q$, can be very large. Independent sampling…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47003",
+   "title": "Parallel Jellyfish Merkle Tree Construction and Storage for Blockchain State Commitment",
+   "published": "2026-12-29 17:31:46",
+   "outlet": "arxiv.org",
+   "author": "Parwat Singh Anjana, Rohit Kapoor",
+   "tags": [
+    "cs.DC",
+    "cs.CR",
+    "cs.DB"
+   ],
+   "summary": "Work on blockchain throughput has mostly targeted execution and consensus, with parallel transaction execution, DAG-based ordering, and faster virtual machines. However, every block's state changes must also be Merkleized: its write set is applied to an authenticated tree whose root must be…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46474",
+   "title": "A Tractable Circuit Map For Join Queries",
+   "published": "2026-12-29 12:08:12",
+   "outlet": "arxiv.org",
+   "author": "A. Tjaden Schoell, Harry Vinall-Smeeth",
+   "tags": [
+    "cs.DB",
+    "cs.CC"
+   ],
+   "summary": "One of the most fundamental tasks in database theory is evaluating join queries. Since the answer set may be exponentially large, it is natural to represent it in a succinct data-structure; this is the framework of factorised databases. But what data-structure should we use for our representation?…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46375",
+   "title": "HotBC: A Data Hotness-Aware Blockchain Storage Mechanism through Off-Chain Offloading",
+   "published": "2026-12-29 10:46:47",
+   "outlet": "arxiv.org",
+   "author": "Chenchen Yan, Zhongming Yao, Zhiqiong Wang et al.",
+   "tags": [
+    "cs.DB",
+    "cs.CR"
+   ],
+   "summary": "Blockchain provides data security, transparency, and immutability through the synergy of decentralized ledgers, consensus protocols, and cryptographic primitives. However, the full-replication strategy incurs high storage overhead. Erasure coding-based sharding mitigates this issue by distributing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46232",
+   "title": "TS-HotIndex: Time-Series-Aware Predictive Query Indexing for Blockchain Data Retrieval",
+   "published": "2026-12-29 08:56:56",
+   "outlet": "arxiv.org",
+   "author": "Chenchen Yan, Junchang Xin, Yusen Mao et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Blockchain systems provide tamper-evident data management, and their historical data are queried repeatedly for verification, analytics, provenance tracking, and compliance auditing. Every such query leaves a trace, so the accesses to each shard constitute a time series. Existing blockchain query…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46034",
+   "title": "How the storage format of methylation knowledge affects the accuracy and efficiency of AI agents",
+   "published": "2026-12-29 06:33:06",
+   "outlet": "arxiv.org",
+   "author": "Daanish Aleem Qureshi, Syed Asad Rizvi, Jenel Armstrong et al.",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.DB",
+    "q-bio.GN"
+   ],
+   "summary": "AI agents answer biological questions by querying databases and knowledge graphs, yet how the storage format of that knowledge affects their accuracy and efficiency has not been measured. In this work, we conduct a controlled study of different data storage formats for DNA methylation data, a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46011",
+   "title": "Meaningful Probabilistic Data Deletion Under Dependencies",
+   "published": "2026-12-29 06:12:09",
+   "outlet": "arxiv.org",
+   "author": "Vishal Chakraborty, Youri Kaminsky, Sharad Mehrotra et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Deleting a sensitive value does not prevent its re-inference from retained data through dependencies. Blocking this leakage often requires additional deletions. Recent work formalizes a guarantee we call Semantic Erasure Against Leakage (Seal): the adversary's belief in the deleted value must not…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45476",
+   "title": "Zeta: One Log, Many Consumers -- A Database Family Built for AI Agents",
+   "published": "2026-12-28 19:29:55",
+   "outlet": "arxiv.org",
+   "author": "Gene Zhang",
+   "tags": [
+    "cs.DB",
+    "cs.AI",
+    "cs.DC"
+   ],
+   "summary": "AI agents are becoming a new kind of database user. They build and operate enterprise applications whose business data is as large as any, and they keep state of their own: they explore and back out, keep append-only records of what they did, run everywhere from a browser tab to a cloud fleet, and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45119",
+   "title": "PartBound: Optimizing Shared Partitions for Cardinality Bounds",
+   "published": "2026-12-28 16:36:55",
+   "outlet": "arxiv.org",
+   "author": "Chaowei He, Fanxiang Meng, Yuanjun Liu et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Degree sequences are widely used in pessimistic cardinality estimation. Sorted degree sequences capture skew but discard key identities. When frequent keys differ across relations, bounds based on these sequences can be loose. We introduce PartBound, a pessimistic cardinality estimator for…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45051",
+   "title": "Missing Value Imputation for Sensor Data Streams on Resource-constrained Devices (Extended Version)",
+   "published": "2026-12-28 15:53:57",
+   "outlet": "arxiv.org",
+   "author": "Xiao Li, Huan Li, Varun Pandey et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Sensor data streams in the Internet of Things (IoT) often encounter missing values due to factors such as sensor instability and transmission failures, which degrade the performance of downstream applications. Meanwhile, many IoT applications are deployed at the edge of the network, where only…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44661",
+   "title": "LeanDB: Verifying Synthesized Query Engines With Lean",
+   "published": "2026-12-28 11:15:39",
+   "outlet": "arxiv.org",
+   "author": "Alexandru Oltean, Mihail Stoian, Cristian Rusu et al.",
+   "tags": [
+    "cs.DB",
+    "cs.LO"
+   ],
+   "summary": "Recent work uses LLMs to synthesize query engines for SQL workloads, with substantial speedups over general-purpose query engines like DuckDB and Umbra. The question of their correctness with respect to a formal semantics of relational calculus has been less explored. We present ongoing work to…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43986",
+   "title": "Miqro: Mid-Query Re-Optimization of LLM Semantic Filters over Shared Oracle Labels",
+   "published": "2026-12-27 21:51:51",
+   "outlet": "arxiv.org",
+   "author": "Kyoungmin Kim, Eunjae Jung, Martin Catheland et al.",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "A semantic filter returns the documents of a corpus that satisfy a natural-language predicate. Calling a large language model (LLM) on every document gives the answer the user wants but is costly. Existing methods therefore answer most documents with a proxy, a cheaper component that answers in…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43859",
+   "title": "Venice: Universal Spectral Rate-Distortion Quantization Framework for Vector Search",
+   "published": "2026-12-27 18:29:42",
+   "outlet": "arxiv.org",
+   "author": "Thomas Vecchiato, Jiří Iša, Rastislav Lenhardt",
+   "tags": [
+    "cs.LG",
+    "cs.AI",
+    "cs.DB",
+    "cs.IT"
+   ],
+   "summary": "High-dimensional vector embeddings impose severe memory and latency constraints in large-scale maximum inner product search. Vector quantization has emerged as the standard compression paradigm, where existing state-of-the-art methods perform effectively under classical assumptions of uncorrelated…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43837",
+   "title": "Weight-Generative Distillation for Efficient Semantic Filtering",
+   "published": "2026-12-27 17:49:14",
+   "outlet": "arxiv.org",
+   "author": "Zijie Zhao, Ryan Marcus",
+   "tags": [
+    "cs.DB",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "summary": "Next-generation DBMSes must have the ability to process natural language semantic predicates. However, existing techniques that either evaluate an LLM on each tuple or distill a proxy model from a subset of labeled data must still pay for expensive LLM inference. We propose Weight-Generative…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43464",
+   "title": "Delivery Guarantees as a System Property: A Crash-Conformance Study of Transactional Outbox and Inbox Libraries for Microservices",
+   "published": "2026-12-27 11:32:11",
+   "outlet": "arxiv.org",
+   "author": "Serhat Har, Amar Amouri, İsmail Bütün",
+   "tags": [
+    "cs.SE",
+    "cs.DB",
+    "cs.DC"
+   ],
+   "summary": "Microservices that change a database and notify other services through a message broker often rely on transactional outbox and inbox libraries. These libraries document at-least-once or exactly-once delivery, but the guarantee must hold across the application, library, database and broker. This…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43440",
+   "title": "Kamome: Breaking the Memory Wall in Provably Exact Batched Vector Search",
+   "published": "2026-12-27 10:38:58",
+   "outlet": "arxiv.org",
+   "author": "Yinuo Deng, Ying Zhang, Hanchen Wang et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Approximate nearest neighbor (ANN) search enables fast vector retrieval at scale, with costly exact top-$k$ searches supplying ground truth for recall evaluation and parameter tuning. We observe that the memory wall remains a major performance bottleneck in batched exact search, with DRAM…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41935",
+   "title": "Engram: Verified Shared Memory and Cost-Accounted Reuse for AI Agents",
+   "published": "2026-12-25 08:30:04",
+   "outlet": "arxiv.org",
+   "author": "Jyoti Leeka",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "Engram is a shared memory, finding-matching, and verification layer for tool-using AI agents. It stores bounded topic memories, verified query lessons, cause-indexed plans and findings, commit and test coverage, and provenance. For a candidate finding, Engram returns existing, new, or needs…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41886",
+   "title": "TrajDC: Efficient Trajectory Similarity Learning with Length-Adaptive Dataset Condensation",
+   "published": "2026-12-25 07:38:28",
+   "outlet": "arxiv.org",
+   "author": "Yupu Zhang, Liwei Deng, Hao Miao et al.",
+   "tags": [
+    "cs.DB",
+    "cs.LG"
+   ],
+   "summary": "Trajectory similarity computation is a fundamental task in trajectory analytics. Learning-based similarity models are effective in practice, yet training them on large trajectory datasets can be costly, especially when models must be retrained under different settings (e.g., architectures or…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41868",
+   "title": "Dynamic-OEH: Tag-Maintained Euler-Tour Monoid Trees and Laminar-Quotient Disjoint Decomposition for Churn-Resilient Hierarchy and Dense-DAG Roll-Ups",
+   "published": "2026-12-25 07:16:11",
+   "outlet": "arxiv.org",
+   "author": "Sandeep Kunkunuru, Madhulatha Mandarapu",
+   "tags": [
+    "cs.DB",
+    "cs.DS"
+   ],
+   "summary": "Analytical and graph queries combine transitive subsumption ($x \\sqsubseteq y$) with commutative monoid roll-ups ($SUM$, $COUNT$, $MIN$, $MAX$) across taxonomies, geographies, patent schemes, and biomedical ontologies. Static Euler intervals answer tree subsumption in $O(1)$ and roll-ups in…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41778",
+   "title": "Sharp Bounds on Entity Counts from B-Cubed Scores",
+   "published": "2026-12-25 05:14:25",
+   "outlet": "arxiv.org",
+   "author": "Prashant Chaudhary, Kapil Khandelwal",
+   "tags": [
+    "cs.DB",
+    "cs.IR",
+    "math.CO"
+   ],
+   "summary": "Entity resolution systems are graded on precision and recall, and their output is then used to count. We show how much the grades say about the count. For a fixed reported partition with record-weighted B-cubed precision and recall, we derive bounds on the number of true entities that are sharp…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41641",
+   "title": "Swoosh Across Sources: Generic Entity Resolution over Duplicate-Free Data Sources",
+   "published": "2026-12-25 01:25:55",
+   "outlet": "arxiv.org",
+   "author": "Mayank Kejriwal, Zhisheng Tang",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Entity resolution (ER) is a key step in data integration, where it identifies the records that describe the same real-world entity. Data integration often combines multiple sources that are each free of duplicates, such as product catalogues or knowledge bases, so a resolved entity should hold at…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41026",
+   "title": "Information-based Invariance, Equivariance, and Expressivity for Graph Neural Networks",
+   "published": "2026-12-24 14:11:33",
+   "outlet": "arxiv.org",
+   "author": "Jasmin Mousavi, Bishwash KC, Kellen Sullivan et al.",
+   "tags": [
+    "cs.LG",
+    "cs.AI",
+    "cs.DB"
+   ],
+   "summary": "Graph Neural Networks (GNNs) leverage the topology of graphs to learn informative representations. It is known that the same information is often represented in nonisomorphic forms. In this paper, we postulate that GNNs should be invariant/equivariant and expressive with respect to these…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40938",
+   "title": "Improving DiskANN Search Throughput with Residual Quantization, Query-Dependent Entry Points, and Block Reuse",
+   "published": "2026-12-24 12:59:47",
+   "outlet": "arxiv.org",
+   "author": "Denis Zubarev, Dmitry Devyatkin, Sergey Volkov et al.",
+   "tags": [
+    "cs.DB",
+    "cs.CL"
+   ],
+   "summary": "DiskANN enables approximate nearest neighbor search on datasets that exceed main memory capacity by storing the search graph on disk. We present a set of complementary extensions to DiskANN to improve search throughput, with a focus on offline batch processing. We combine residual quantization…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40876",
+   "title": "Approximate Subgraph Counting Based on Workload-Dependent Summary",
+   "published": "2026-12-24 12:14:29",
+   "outlet": "arxiv.org",
+   "author": "Yubo Luo, Zhaonian Zou, Guangyu Sui",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Approximate subgraph counting (ASC) is important for the management and mining of graph data. In this paper, a new ASC algorithm called WavSC is proposed. WavSC depends on a workload-dependent summary called WAV. Unlike existing summaries for ASC that are query-independent or…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40863",
+   "title": "CISE: Time Series Anomaly Detection as Constrained Initial State Estimation",
+   "published": "2026-12-24 12:05:25",
+   "outlet": "arxiv.org",
+   "author": "Demao Zhao",
+   "tags": [
+    "cs.LG",
+    "cs.DB"
+   ],
+   "summary": "A central problem in time series anomaly detection is how to define an anomaly. Existing methods typically define anomalies as deviations from normal behavioral patterns via trajectory distances, prediction errors, or reconstruction errors; however, normal trajectories often differ substantially…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40797",
+   "title": "Exact sound edge filtering of directly-follows graphs for process mining: heuristic gaps and the budget-frequency frontier",
+   "published": "2026-12-24 11:19:35",
+   "outlet": "arxiv.org",
+   "author": "Krzysztof Kluza",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Directly-follows graphs (DFGs) are a common first view of an event log in process-mining tools, but on real-life logs they are too dense and need filtering. Sound filtering, unlike a frequency threshold, keeps every activity on a path from start to end. Finding the sound DFG with the fewest edges…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40654",
+   "title": "Scout: Knowledge-Grounded, Telemetry-Gated Multi-Agent Bug Finding for a Production DBMS",
+   "published": "2026-12-24 09:21:32",
+   "outlet": "arxiv.org",
+   "author": "Jyoti Leeka",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "Large database management systems accumulate faults across query optimization, execution, storage, recovery, and cloud-service boundaries. Synthetic testing provides executable oracles, while production telemetry shows customer exposure, but neither alone connects a suspicious implementation path…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40324",
+   "title": "SIEVE: Estimate-Aware Clustering in the Query-Induced Space for Sparse Attention",
+   "published": "2026-12-24 05:13:39",
+   "outlet": "arxiv.org",
+   "author": "Bao Nguyen, Dimitris Tsaras, Hieu Trung Nguyen et al.",
+   "tags": [
+    "cs.LG",
+    "cs.CL",
+    "cs.DB"
+   ],
+   "summary": "Sparse attention uses only a small part of the KV cache at each decoding step, while cluster-based indices rank and estimate groups of keys through their centroids. Existing methods cluster keys by angular similarity, even though attention depends on the inner products between keys and decoding…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41460",
+   "title": "Learning Where to Store: Query-Aware Replication for Partition-Based Nearest Neighbor Search",
+   "published": "2026-12-24 04:25:18",
+   "outlet": "arxiv.org",
+   "author": "Zachary Ives, Jiaming Liang, Ashwin Padaki et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Approximate nearest neighbor (ANN) search is a core primitive in AI systems. Partition-based ANN indexes such as IVF and ScaNN group vectors into lists and perform cache-friendly scans of selected lists at query time. Improving the recall of these indexes typically requires scanning more lists…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39600",
+   "title": "PBench - Benchmarking Relational Provenance Systems (Extended Version)",
+   "published": "2026-12-23 17:45:00",
+   "outlet": "arxiv.org",
+   "author": "Pengyuan Li, Davood Rafiei, Boris Glavic",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Data provenance is fundamental to establishing trust in data, debugging complex computations, explaining query outcomes, and supporting auditing and compliance. Over the past two decades, several relational provenance systems have been proposed, but comparing them remains difficult because they…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39154",
+   "title": "Missing Value Replacement in Strings and Applications",
+   "published": "2026-12-23 14:05:18",
+   "outlet": "arxiv.org",
+   "author": "Giulia Bernardini, Chang Liu, Grigorios Loukides et al.",
+   "tags": [
+    "cs.DS",
+    "cs.DB"
+   ],
+   "summary": "Missing values arise routinely in real-world sequential (string) datasets due to: (1) imprecise data measurements; (2) flexible sequence modeling, such as binding profiles of molecular sequences; or (3) the existence of confidential information in a dataset which has been deleted deliberately for…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38793",
+   "title": "The INTEND Ontology: An Ontology for Intent-based Data Operation in the Computing Continuum",
+   "published": "2026-12-23 10:35:36",
+   "outlet": "arxiv.org",
+   "author": "Lorenzo Balzotti, Donatella Firmani, Francesco Leotta et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "The computing continuum, including cloud, edge, and Internet of Things (IoT) domains, offers opportunities for scalable, energy efficient, and real-time data processing. However, interoperability remains a major issue in bridging people's intentions and resources, due to their dynamic, distributed…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38609",
+   "title": "PRISM: Dynamic Pricing System for Vector Retrieval Services",
+   "published": "2026-12-23 08:52:17",
+   "outlet": "arxiv.org",
+   "author": "Xueya Zhang, Guoxin Kang, Lei Wang et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Dynamic pricing can improve the reward of vector retrieval services by balancing retrieval quality, computational cost, and buyer demand. This presents two main challenges: (1) selecting an appropriate retrieval configuration for each query with low online overhead, and (2) accurately and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38503",
+   "title": "Farsight: A Database-Native Framework for LLM-Backed Query Processing",
+   "published": "2026-12-23 07:45:33",
+   "outlet": "arxiv.org",
+   "author": "Ashwin Gerard Colaco, Sarvesh Pandey, Vishal Chakraborty et al.",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "Large language and vision models now let analysts pose cross-media queries over relational data such as \"list the distinct outcomes across a corpus of dialogues\", \"join reviews of opposite sentiment\", or \"flag pricey products whose photo shows a defect\". Existing systems contribute two things at…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38366",
+   "title": "PUCS MinHash: Product-Union Consistent Sampling for Product Jaccard Similarity Estimation",
+   "published": "2026-12-23 05:25:38",
+   "outlet": "arxiv.org",
+   "author": "Raja Sunkara, Alima Subedi, Sankalpa Pokharel et al.",
+   "tags": [
+    "cs.DS",
+    "cs.DB",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Jaccard similarity underpins large-scale similarity search, and MinHash is its canonical locality-sensitive hashing (LSH) family. For real-valued vectors, existing MinHash methods target the weighted Jaccard similarity ($J_{wt}$), which uses element-wise minimum and maximum. We study a different…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38209",
+   "title": "IntentGuard: SQL Recovery When the Initial Query Is Wrong",
+   "published": "2026-12-23 02:55:42",
+   "outlet": "arxiv.org",
+   "author": "Jiaheng Huang, Dingfeng Wang, Huck Boon Soon",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "When SQL synthesized from natural language times out, preserving equivalence to the failed query can silently reproduce temporal-boundary or join-fanout errors. We present IntentGuard, a pre-execution verifier that compiles a compact structural contract from the user's question and schema DDL…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37956",
+   "title": "From Open-World Ontologies to Runtime Assurance Contracts: An Event-Sourced Knowledge Graph Architecture",
+   "published": "2026-12-22 21:35:11",
+   "outlet": "arxiv.org",
+   "author": "Serhii Zabolotnii",
+   "tags": [
+    "cs.AI",
+    "cs.DB"
+   ],
+   "summary": "Moving from file exchange at BIM Stage 2 to Digital Twin Construction at ISO 19650 Stage 3 requires machine-interpretable schemas and enforceable decision rules. Modular construction ontologies rarely reach live site control due to four mismatches: monolithic ifcOWL reasoning latency; OWL's…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37907",
+   "title": "JITHub: An Adaptive, Low-Latency, and Portable Query Compilation Framework",
+   "published": "2026-12-22 20:43:05",
+   "outlet": "arxiv.org",
+   "author": "Pei Mu, Bita Asoodeh, Antonio Barbalace et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Compiling database queries into compact and efficient machine code yields excellent performance. However, query compilation still suffers from three limitations: (1) machine code is specialized to a static plan with inaccurate cardinality estimation, (2) heavy query compilation overhead often…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37541",
+   "title": "Set-Circuits: A Unifying Perspective on Factorised Representations",
+   "published": "2026-12-22 17:31:09",
+   "outlet": "arxiv.org",
+   "author": "Cristian Riveros, Harry Vinall-Smeeth",
+   "tags": [
+    "cs.DB",
+    "cs.DS"
+   ],
+   "summary": "Factorised representations for different data models have been intensively studied over the last decades and have underpinned several results in enumerating and counting query results. Important examples include factorised databases, DNNF circuits, Path Multiset Representations and Enumerable…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37446",
+   "title": "Multimodal Unstructured Drive (MUDrive)",
+   "published": "2026-12-22 16:43:53",
+   "outlet": "arxiv.org",
+   "author": "Tim Ross, Julia Boone, Yagiz Doner et al.",
+   "tags": [
+    "cs.RO",
+    "cs.DB"
+   ],
+   "summary": "Research in autonomous driving has largely focused on structured, on-road environments in densely populated urban areas, leaving off-road autonomy comparatively underexplored despite its importance for applications such as search and rescue, agriculture, and defense. Progress in developing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37274",
+   "title": "Efficient Datalog Processing in Recursive SQL",
+   "published": "2026-12-22 15:19:58",
+   "outlet": "arxiv.org",
+   "author": "Amir Shaikhha, Anna Herlihy, Hung Ngo",
+   "tags": [
+    "cs.DB",
+    "cs.PL"
+   ],
+   "summary": "Datalog's concise, rule-based syntax makes it a natural fit for fixed-point problems such as graph analytics and static program analysis. SQL also offers fixed-point evaluation, without the concise syntax but with the advantage of decades of query optimization that make evaluation efficient in…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37231",
+   "title": "HIG: A Balanced Hierarchical IVF Index for Efficient Range-Filtered Vector Search",
+   "published": "2026-12-22 15:01:00",
+   "outlet": "arxiv.org",
+   "author": "Sangqi Zhang, Liwei Wang, Shuhao Zhang et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Filtered vector search has become a fundamental capability in modern retrieval systems, as many applications need to combine semantic nearest-neighbor search with structured constraints. Applications such as online product search and RAG systems require vector indexes to serve metadata-filtered…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.36815",
+   "title": "Long-Term Memory as a Database Workload: Foundations, Systems, and Research Frontiers",
+   "published": "2026-12-22 11:23:39",
+   "outlet": "arxiv.org",
+   "author": "Yu Wang, Bowen Qin, Xinle Wu et al.",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "Long-running AI agents and large language model (LLM) based systems require persistent, evolving memory that spans sessions and interactions over time. This tutorial proposes and reviews the current long-term memory systems as a workload for multiple database systems (i.e. polyglot persistence…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.36642",
+   "title": "Co-Versioned Audit Inverse Views: Keeping Data and Measurement Semantics in One Snapshot",
+   "published": "2026-12-22 09:36:08",
+   "outlet": "arxiv.org",
+   "author": "Yusen Wu, Xiaotie Deng",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "A historical analytic answer can preserve yesterday's records yet silently reinterpret them with today's measurement model. We call this requirement the \\emph{semantic snapshot invariant}: data and the operator giving them meaning must resolve at one system-time cutoff. We instantiate this…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.36467",
+   "title": "BridgeSQL: Bridging the Synthesis-Execution Gap in Text-to-SQL with Execution-Grounded Data Curation",
+   "published": "2026-12-22 07:42:00",
+   "outlet": "arxiv.org",
+   "author": "Yin Zhu, Yifu Liu, Teng Cao et al.",
+   "tags": [
+    "cs.CL",
+    "cs.DB"
+   ],
+   "summary": "From-scratch data synthesis has emerged as a promising approach for training Text-to-SQL models, yet a critical Synthesis-Execution Gap persists: existing pipelines produce structurally rich schemas and candidate queries but often lack sufficiently informative populated databases, limiting…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.36383",
+   "title": "CloudDBOpsBench: Fine-Grained Process Evaluation of Agents for Cloud Database Operations",
+   "published": "2026-12-22 06:29:35",
+   "outlet": "arxiv.org",
+   "author": "Zhaoyan Hong, Zhenghao Ding, Junhao Lan et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Evaluating agents for cloud database operations requires both realistic cloud-service tasks and fine-grained assessment of their execution processes. However, existing interactive benchmarks primarily focus on DBMS-level operations and end-to-end outcomes, leaving cloud-specific operations and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.36185",
+   "title": "Efficient On-Device Vector Retrieval with Matryoshka Adaptive Dimension",
+   "published": "2026-12-22 03:15:51",
+   "outlet": "arxiv.org",
+   "author": "Maoliang Li, Zimo Guo, Jiayu Chen et al.",
+   "tags": [
+    "cs.AR",
+    "cs.DB",
+    "cs.DC"
+   ],
+   "summary": "Personal on-device agents continuously accumulate embeddings that outgrow mobile DRAM, forcing approximate nearest neighbor search (ANNS) onto flash storage. Storage I/O dominates latency and exposes a fundamental tension between online adaptivity and flash efficiency: prior systems either lock…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35915",
+   "title": "The Art of Multi-Modal RAG Search in Vector-Relational Databases: a Systematic Evaluation",
+   "published": "2026-12-21 21:59:37",
+   "outlet": "arxiv.org",
+   "author": "Suchitra Roy, Suprio Ray",
+   "tags": [
+    "cs.DB",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "summary": "The ever-growing volumes of unstructured data, often associated with different modalities, necessitate efficient management of such data. Traditional relational databases are not well-suited for managing and querying multi-modal unstructured data. Advances in Large Language Model (LLM) have…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35822",
+   "title": "High-Value Compact Region Discovery via Center-of-Mass-Guided Adaptive Search",
+   "published": "2026-12-21 20:36:05",
+   "outlet": "arxiv.org",
+   "author": "Xingzhong Fan, Fatemeh Nargesian, Nikolaus Augsten",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Scientific data from weather radar, brain imaging, and molecular-cloud observations are commonly represented as three-dimensional scalar fields, where voxel values represent quantities such as radar reflectivity, functional correlation, and emission intensity. The region discovery problem involves…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35765",
+   "title": "MACS: One SSD, Many Places to Compute",
+   "published": "2026-12-21 20:01:13",
+   "outlet": "arxiv.org",
+   "author": "Alberto Lerner, Philippe Bonnet, Kibin Park et al.",
+   "tags": [
+    "cs.DB",
+    "cs.AR"
+   ],
+   "summary": "Modern SSDs rely on proprietary controllers that manage data transfers between the host and flash memory. Storage vendors design these controllers' hardware and firmware to meet performance, endurance, and cost objectives, drawing on a generic understanding of how applications use the device. This…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35735",
+   "title": "Towards a Broad View on Meaningful Data Context for Agentic AI",
+   "published": "2026-12-21 19:44:54",
+   "outlet": "arxiv.org",
+   "author": "Ralph Foorthuis",
+   "tags": [
+    "cs.AI",
+    "cs.DB",
+    "cs.IR"
+   ],
+   "summary": "Large Language Models have introduced powerful capabilities for developing AI agents that are able to reason and operate autonomously. However, they also come with non-deterministic, unpredictable and hallucinatory behavior and do not have knowledge of the specific data sources or of other…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35320",
+   "title": "Fusion.BiTab: Scalable Integration of Bi-dimensional Tables",
+   "published": "2026-12-21 17:42:52",
+   "outlet": "arxiv.org",
+   "author": "Gyanendra Shrestha, Sai Ganesh Akula, Todor Ivanov et al.",
+   "tags": [
+    "cs.AI",
+    "cs.DB"
+   ],
+   "summary": "Data Fusion, a fundamental challenge in Data Management, aims to reconcile heterogeneous information representations across data sources to enable unified access to both schema-level and instance-level data. Traditional approaches are typically tailored to specific domains, supervised, and limited…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35274",
+   "title": "Federated Multi-Relational Data Synthesis with Differential Privacy",
+   "published": "2026-12-21 17:22:51",
+   "outlet": "arxiv.org",
+   "author": "Gauri Pradhan, Antti Koskela, Tejas Kulkarni",
+   "tags": [
+    "cs.DB",
+    "cs.LG"
+   ],
+   "summary": "Traditional differentially private data synthesis algorithms predominantly assume centralized access to the protected data. This assumption overlooks the practical setting in which data is horizontally partitioned across multiple clients. If clients synthesize their data independently, combining…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35121",
+   "title": "BranchMem: A Shared Page Pool for Efficient Reads in Branching Databases",
+   "published": "2026-12-21 16:21:45",
+   "outlet": "arxiv.org",
+   "author": "Arsalan Khan, Hamid Alian, Denghong Liao et al.",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "LLM agents increasingly explore alternative actions by forking database state, and disaggregated databases make such forks cheap by sharing unchanged pages across branches in storage. Reading a branch, however, remains expensive. Each branch runs on its own compute node with a cold buffer pool, so…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.34946",
+   "title": "ImmunoGraphBench: A Large-Scale Context Graph Benchmark for Biomedical Graph Reasoning",
+   "published": "2026-12-21 14:52:56",
+   "outlet": "arxiv.org",
+   "author": "Xiaohe Wang, Binli Luo, Yunqian Zou et al.",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.DB"
+   ],
+   "summary": "Biomedical knowledge is recorded as conditional claims: a relation between two entities is observed under particular conditions, supported by specific evidence, and associated with particular measurements. A graph interface that exposes only context-free triples can make distinct candidate…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.34652",
+   "title": "QuickQuery: A Distributed SQL Engine on Serverless Functions",
+   "published": "2026-12-21 12:24:21",
+   "outlet": "arxiv.org",
+   "author": "Dmitry Kuznetsov, Assaf Natanzon",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Analytical SQL over cloud object storage runs on a cluster of virtual machines, billed even when idle, or on Amazon Athena, billed for the bytes that each query reads. Serverless functions, such as AWS Lambda, bill only while running, but each stops after 15 minutes and is killed when it exceeds…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.34638",
+   "title": "A Generative and CI-Oriented Approach to Code Impact Analysis for Database Schema Evolution",
+   "published": "2026-12-21 12:17:28",
+   "outlet": "arxiv.org",
+   "author": "Jesus García-Molina, María José Ortín Ibañez, José Ramón Hoyos Barcelo et al.",
+   "tags": [
+    "cs.SE",
+    "cs.DB"
+   ],
+   "summary": "Database schema evolution may require corresponding changes to application code. Identifying the affected code constructs remains challenging, particularly when different database paradigms and persistence technologies are involved. This paper presents OrionFlow, a generative and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.34500",
+   "title": "BiblioVALOR: Bibliometric Data Cleaning, Analysis, and Interpretation with Built-In Validation in the Web Browser",
+   "published": "2026-12-21 10:45:29",
+   "outlet": "arxiv.org",
+   "author": "Anh-Duc Hoang",
+   "tags": [
+    "cs.DL",
+    "cs.DB",
+    "cs.SI",
+    "stat.AP"
+   ],
+   "summary": "Bibliometric reviews rest on many analytic choices, such as how records from several databases are merged, which keywords enter a map, and which clustering resolution and random start are used. However, the software that produces the maps and rankings rarely reports whether a result would survive…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.34453",
+   "title": "CliSO: An Ontology for Climate Services, from Climate Data to Hazards, Impacts and Risk",
+   "published": "2026-12-21 10:11:42",
+   "outlet": "arxiv.org",
+   "author": "Miguel Ceriani, Andrea Giovanni Nuzzolese, Vito Trianni",
+   "tags": [
+    "cs.DB",
+    "cs.AI",
+    "cs.CY"
+   ],
+   "summary": "Climate services turn climate data into information for decisions on adaptation and risk management. This requires connecting kinds of knowledge that data portals, metadata standards and domain vocabularies keep apart: the datasets produced by chains of simulations, downscalings and statistical…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.35541",
+   "title": "FRESCO: Evaluating Authorization Freshness Across Independently Committing Systems in Banking and Insurance",
+   "published": "2026-12-21 01:49:04",
+   "outlet": "arxiv.org",
+   "author": "Manjari Mettu, Sathiesh Veera, Joyjit Roy",
+   "tags": [
+    "cs.SE",
+    "cs.AI",
+    "cs.CR",
+    "cs.DB",
+    "cs.DC"
+   ],
+   "summary": "Banking and insurance workflows often verify authorization evidence in one system and commit business effects in another. When the two systems commit independently, evidence may change after verification, so stale decisions can still reach the ledger. Withdrawn payment consents, retroactive…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.33805",
+   "title": "Pipette: A Self-Checking Query Language for LLM Agents -- Learned from One Page, Trained into a 4B Model",
+   "published": "2026-12-21 01:13:14",
+   "outlet": "arxiv.org",
+   "author": "Gene Zhang",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "SQL was designed for people, but much of it is now written by language models, which rarely make syntax errors yet often write queries that run and return plausible wrong answers. We ask whether a query language designed for model authors can be more accurate than SQL. Pipette is a pipeline…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.33421",
+   "title": "Large-scale Unified Integration and Structural Archive of Solid-State Electrolyte Databases Enabled by Retrieval-Augmented Generation (RAG)",
+   "published": "2026-12-20 15:59:11",
+   "outlet": "arxiv.org",
+   "author": "Igor Gabriel Ito Iwakiri, Luana P. Queiroz, Rafael Bessa Loureiro et al.",
+   "tags": [
+    "cs.DB",
+    "cond-mat.mtrl-sci",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "The development of solid-state electrolytes (SSEs) is increasingly driven by data-centric screening and machine-learning approaches, yet the experimental conductivity record remains difficult to reuse at scale because it is fragmented and often not machine-linkable to a specific crystal structure…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37156",
+   "title": "decdnnfrs: A Framework for Querying d-DNNF",
+   "published": "2026-12-20 11:50:31",
+   "outlet": "arxiv.org",
+   "author": "Jean-Marie Lagniez, Emmanuel Lonca",
+   "tags": [
+    "cs.PL",
+    "cs.DB"
+   ],
+   "summary": "Industrial automated reasoning demands the rapid, repeated extraction of insights from complex formulas. Knowledge compilation into the Deterministic Decomposable Negation Normal Form (d-DNNF) addresses this by shifting the computational effort to an offline phase, after which many natively…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.33121",
+   "title": "Diophantus Strikes Back: Undecidability of Bag Containment",
+   "published": "2026-12-20 10:46:56",
+   "outlet": "arxiv.org",
+   "author": "George Konstantinidis, Xinzhuo Li, Fabio Mogavero",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Under bag semantics, a conjunctive query (CQ) is contained in another if, on every finite database instance, each answer occurs at least as many times in the containing query as in the containee. We prove that bag containment of CQs is undecidable under both bag-set and bag-bag semantics. In fact…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.33105",
+   "title": "Many Cardinalities, One Sketch: Continuous Estimation for Temporal Kernels",
+   "published": "2026-12-20 10:28:12",
+   "outlet": "arxiv.org",
+   "author": "Alberto Ferreira, Augusto Peres, Iker Perez et al.",
+   "tags": [
+    "cs.DB",
+    "cs.DS"
+   ],
+   "summary": "Real-time stream processing demands tracking the distinct cardinality of events across complex, time-weighted profiles, including sliding windows. However, standard approximate query processing methods for cardinality estimation cannot natively expire historical data, forcing systems to rely on…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.32258",
+   "title": "Exploitation-Aware Statistics Selection for Cardinality Estimation",
+   "published": "2026-12-19 15:09:30",
+   "outlet": "arxiv.org",
+   "author": "Huiju Wang, Jiacheng Lou, Xiao Yue et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "A statistics advisor chooses which multivariate statistics to maintain. When statistics overlap, the order in which the estimator uses them can change cardinality estimates even for a fixed selection. We study exploitation-aware statistics selection (ESS) when one unknown priority governs all…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31738",
+   "title": "pricu: a Python interface to harmonized intensive care data",
+   "published": "2026-12-18 23:10:08",
+   "outlet": "arxiv.org",
+   "author": "Manuel Burger, Gunnar Rätsch",
+   "tags": [
+    "cs.DB",
+    "cs.LG",
+    "q-bio.QM"
+   ],
+   "summary": "pricu is an independent Python implementation of the concept engine of the R package ricu on the Polars data frame library. It ports the concept definitions of ricu and extends them from 121 to 208 harmonized clinical concepts for six intensive care unit databases and three openly available demo…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31687",
+   "title": "Spatiotemporal cultural scenes indicators for the United States from Google Places data",
+   "published": "2026-12-18 21:43:24",
+   "outlet": "arxiv.org",
+   "author": "Gustavo H. Santos, Daniel Silver, Terry Clark et al.",
+   "tags": [
+    "cs.CY",
+    "cs.DB"
+   ],
+   "summary": "Point-of-interest (POI) data from location-based platforms are widely used to study cities but typically describe amenities rather than their cultural meanings. Scenes Theory provides a sociologically grounded framework for representing places through fifteen cultural dimensions, yet large-scale…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31669",
+   "title": "ReFine: Reuse Framework for Private Interactive Decision Support Exploration",
+   "published": "2026-12-18 21:25:04",
+   "outlet": "arxiv.org",
+   "author": "Nada Lahjouji, Shufan Zhang, Xi He et al.",
+   "tags": [
+    "cs.DB",
+    "cs.CR"
+   ],
+   "summary": "Complex decision support queries compare multiple aggregate statistics over sensitive data against thresholds using AND/OR operators. Accuracy-first differential privacy provides a framework that offers provable accuracy guarantees for these complex queries, such as bounds on false negative or…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31621",
+   "title": "Text2EER: Evaluating Structural Recovery and EER Modeling Correctness",
+   "published": "2026-12-18 20:35:02",
+   "outlet": "arxiv.org",
+   "author": "Ali Ansari, Eduard Dragut",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "Natural-language-to-Enhanced Entity-Relationship (EER) systems must both recover schema-relevant information from text and represent that information correctly using EER constructs. Existing evaluations largely conflate these two sources of error. We introduce Text2EER, a diagnostic benchmark that…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31350",
+   "title": "Tracing Semantic Table Annotations at Scale with MammoTab 2026",
+   "published": "2026-12-18 18:55:17",
+   "outlet": "arxiv.org",
+   "author": "Marco Cremaschi",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "We present MammoTab 2026 (v3.0 alpha), a dataset of 1,640,075 English Wikipedia tables for semantic table interpretation. Its annotations link 43,244,466 cells to Wikidata entities, assign classes to 1,903,853 columns and specify Wikidata properties for 524,932 ordered pairs of columns. The…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31172",
+   "title": "Decision Certificates Without a Shared Snapshot: Budgeted Evidence Planning for Tool-Using Agents",
+   "published": "2026-12-18 17:13:42",
+   "outlet": "arxiv.org",
+   "author": "K. Bhargavi, Muralidhar Kurni",
+   "tags": [
+    "cs.AI",
+    "cs.DB"
+   ],
+   "summary": "Tool-using agents often face a decision after reading independent systems at different times. When those systems expose only aggregates, the agent must decide which additional counts to request and when the available evidence cannot justify a verdict. We introduce a certificate for threshold rules…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31092",
+   "title": "GO-KGC: A Family of Compact Open LLMs for Knowledge Graph Extraction from Text",
+   "published": "2026-12-18 16:25:44",
+   "outlet": "arxiv.org",
+   "author": "Fina Polat, Ilaria Tiddi, Paul Groth",
+   "tags": [
+    "cs.CL",
+    "cs.CE",
+    "cs.DB"
+   ],
+   "summary": "Extracting knowledge from text is central to building and maintaining knowledge graphs. This requires a number of steps ranging from relation extraction to entity linking. However, extraction is challenging in practice because: (1) existing methods can be difficult to use, and usually cover only…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31027",
+   "title": "PG-SB: Benchmarking Schema Discovery for Property Graphs",
+   "published": "2026-12-18 15:56:28",
+   "outlet": "arxiv.org",
+   "author": "Sophia Sideri, Georgia Troullinou, Elisjana Ymeralli et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Property Graphs (PGs) enable flexible and evolving data modeling, but the absence of explicit schemas hinders data management. Despite recent advances, the field lacks a shared evaluation target and a standardized benchmark for reproducible evaluation. Primarily targeting GQL graph types with…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.31443",
+   "title": "Policy-Constrained Query Placement at the Edge: A Catalog Architecture, Complexity Analysis, and Latency Trade-Offs",
+   "published": "2026-12-18 14:26:06",
+   "outlet": "arxiv.org",
+   "author": "Denys Tsomenko, Taras Panchenko",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Edge databases must coordinate replica freshness, consistency requirements, and governance restrictions despite intermittent connectivity. This study specifies an Edge-Aware Database Management System (EA-DBMS) architecture centered on the Policy-Aware Distributed Edge Catalog (PADEC). Its…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.30531",
+   "title": "Matrix query languages for graph analytics",
+   "published": "2026-12-18 11:18:59",
+   "outlet": "arxiv.org",
+   "author": "Ashkey Elizabeth Bince, Robert Brijder",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Data scientists often rely on operations from linear algebra to analyze large graphs. In order to provide scalable and principled data management systems that natively support linear algebra, a theory is needed that does the heavy lifting under the hood, akin to what relational algebra does for…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.30514",
+   "title": "Fitting Conjunctive Queries under Bag Semantics",
+   "published": "2026-12-18 11:03:47",
+   "outlet": "arxiv.org",
+   "author": "Pablo Barceló, Matthias Lanzinger, Miguel Romero",
+   "tags": [
+    "cs.DB",
+    "cs.LO"
+   ],
+   "summary": "The fitting problem for database queries is a fundamental reverse engineering task: it asks whether given data examples can be explained by a query. This problem has been studied extensively for conjunctive queries (CQs) under set semantics, whereas the case of bag semantics remains much less…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.30466",
+   "title": "Tell me about your data Data profiling with EDaM",
+   "published": "2026-12-18 10:29:32",
+   "outlet": "arxiv.org",
+   "author": "Lina Razouk, Valerie Restat, Kevin Kramer et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Data profiles have been developed to provide an abstract overview of the characteristics of datasets. In our tool EDaM (Extracting Data Metadata), we combine the calculation of statistical metrics, data type information, syntactical patterns, and semantic information. By integrating these aspects…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.30078",
+   "title": "From Search Knobs to Workload Depth: Workload-Calibrated ANNS Evaluation for Cross-Modal Retrieval",
+   "published": "2026-12-18 05:33:29",
+   "outlet": "arxiv.org",
+   "author": "Hyojeong Yun, Hyunjoon Kim, Wook-Shin Han",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Approximate Nearest Neighbor Search (ANNS) benchmarks commonly compare indexes at fixed small retrieval depths such as K=10 or K=100. This convention can misrepresent cross-modal candidate generation, where the first-stage index must retrieve a candidate pool large enough to include task positives…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.29679",
+   "title": "RYA: Doubly Oblivious Distributed Data Analytics",
+   "published": "2026-12-17 21:15:07",
+   "outlet": "arxiv.org",
+   "author": "Xiaoqi Liu, Xiaoguang Wang, Anrin Chakraborti",
+   "tags": [
+    "cs.CR",
+    "cs.DB",
+    "cs.DC"
+   ],
+   "summary": "Distributed data analytics over large databases is often outsourced to cloud services for scalability. When the cloud provider is untrusted, data analytics tasks are typically executed within trusted execution environments (TEEs) to preserve confidentiality. However, TEEs do not eliminate…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.29570",
+   "title": "AVMS-Bench: A Dataset and Benchmark for Dispatching Autonomous EV Fleets as Mobile Storage under Lossy Telemetry",
+   "published": "2026-12-17 19:26:06",
+   "outlet": "arxiv.org",
+   "author": "Taoyuan Yu, Kui Wang, Jian Zhong et al.",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Fleets of autonomous electric vehicles (AVs) could carry energy to hospitals, water facilities and shelters during distribution outages. Studying this idea needs data that couple the feeder, the road network and the fleet, and that reflect what a dispatcher actually observes when communication is…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.29270",
+   "title": "Privacy-Preserving Stream Joins",
+   "published": "2026-12-17 17:58:13",
+   "outlet": "arxiv.org",
+   "author": "Kajetan Maliszewski, Ioannis Demertzis, Volker Markl",
+   "tags": [
+    "cs.DB",
+    "cs.CR"
+   ],
+   "summary": "A growing number of cloud applications process sensitive streaming data. Yet, the existing stream processing systems lack privacy-preserving operators, particularly joins. Despite using trusted hardware, these systems are vulnerable to access pattern attacks when executing on cloud infrastructure…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.28825",
+   "title": "Statistical constraints, probabilistic repairs and non worst-case approximations",
+   "published": "2026-12-17 14:44:15",
+   "outlet": "arxiv.org",
+   "author": "Richard Lassaigne, Michel de Rougemont",
+   "tags": [
+    "cs.DB",
+    "cs.CC"
+   ],
+   "summary": "We study data warehouses as relational structures with functional dependencies and introduce statistical constraints that require the distribution defined by an OLAP query to be close to a fixed distribution ${\\mathsf d}_r$. With key errors in the auxiliary tables, these constraints induce a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.28755",
+   "title": "FlowShard: Breaking Serialization Bottlenecks in GPU Graph-Based Search",
+   "published": "2026-12-17 14:16:52",
+   "outlet": "arxiv.org",
+   "author": "Kejing Lu, Yusuke Matsui, Yoshiharu Ishikawa et al.",
+   "tags": [
+    "cs.DC",
+    "cs.AI",
+    "cs.AR",
+    "cs.DB",
+    "cs.IR"
+   ],
+   "summary": "GPU graph-based ANNS exposes abundant parallelism in neighbor expansion and distance computation, but its per-query search loop is often limited by stateful candidate management. Generated candidates must claim query-local visited state, and promising candidates must update an ordered frontier…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.28399",
+   "title": "Expressiveness Limits of GQL Path Patterns",
+   "published": "2026-12-17 11:04:00",
+   "outlet": "arxiv.org",
+   "author": "Itay Schechner, Liat Peterfreund",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Path patterns are the basic building blocks of GQL, the new ISO standard for querying property graphs. As the standard evolves, it is important to understand which path properties its patterns can express and which language-design choices dictate their limits. Earlier inexpressibility results use…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.28376",
+   "title": "AI-Powered Text-to-SQL System for Large Databases",
+   "published": "2026-12-17 10:48:15",
+   "outlet": "arxiv.org",
+   "author": "Mukesh Kumar Singh",
+   "tags": [
+    "cs.DB",
+    "cs.AI"
+   ],
+   "summary": "Enterprise Resource Planning (ERP) databases are large, highly interconnected, and encoded with domain-specific terminology, making them challenging for conventional Text-to-SQL approaches. This paper presents an end-to-end AI-powered Text-to-SQL system for a real enterprise ERP application…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.28108",
+   "title": "A Framework for Transactional Processing of Edits in Multi-Model Environments with Consistency",
+   "published": "2026-12-17 07:42:18",
+   "outlet": "arxiv.org",
+   "author": "Benedikt Jutz, Zenon Zacouris, Nathan Hagel et al.",
+   "tags": [
+    "cs.SE",
+    "cs.DB"
+   ],
+   "summary": "Modern cyber-physical systems are developed using multiple models that cover different aspects and have overlapping semantics. These overlaps give rise to complex consistency relations between models, whose fulfillment is a prerequisite for constructing the modeled systems. When domain experts…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.27775",
+   "title": "On Block Disjunctions of Dependence Atoms",
+   "published": "2026-12-17 02:28:40",
+   "outlet": "arxiv.org",
+   "author": "Arnaud Durand, Phokion G. Kolaitis",
+   "tags": [
+    "cs.LO",
+    "cs.DB"
+   ],
+   "summary": "Dependence logic is a formalism for reasoning about notions of dependence and independence encountered in different areas of science. The building blocks of dependence logic are functional dependencies, which, in the context of dependence logic, are called dependence atoms. Disjunctions of…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.27673",
+   "title": "Reducing Communication and Comparisons in Block Nested-Loop Join",
+   "published": "2026-12-17 00:13:26",
+   "outlet": "arxiv.org",
+   "author": "Arian Dehnavizadeh Zardoshti, Shiva Jahangiri",
+   "tags": [
+    "cs.DB"
+   ],
+   "summary": "Database management systems (DBMSs) use block nested-loop join (BNLJ) as a general fallback for arbitrary predicates when a specialized join algorithm or suitable index is unavailable. Although BNLJ is commonly modeled by its I/O cost, its runtime can be dominated by the product of the input…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

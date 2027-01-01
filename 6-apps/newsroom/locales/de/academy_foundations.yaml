@@ -62,6 +62,24 @@ ingest:
     - "Führen Sie im Terminal zweimal `python run.py build` aus. Der zweite Lauf meldet jede Datei als skipped und zeigt dieselben Zeilenzahlen."
     - "Öffnen Sie die Seite „Chaos-Labor + Ops“, beschädigen Sie eine Datei und kommen Sie zurück: Das Ledger oben zeigt sie als `corrupt` oder `schema_drift`."
 
+multi:
+  heading: "Die Fachquellen in diesem Warehouse"
+  text: "Zeilen pro Quelle in `gold.fct_articles` und Dateien im Ladeprotokoll `meta.source_log`. Die Weltausgabe liest nur GDELT-GKG-Zeilen."
+  col_source: Quelle
+  col_label: Angezeigt als
+  col_rows: Artikel
+  col_focus: In der Ausgabe KI & Daten
+  col_files: Dateien
+  col_bad: Fehlgeschlagene Dateien
+  none: "Noch keine Fachquellen geladen. Führen Sie `python run.py sources` und danach `python run.py build` aus."
+  excerpt_note: "Eine Form für fünf sehr unterschiedliche APIs: alles andere in der Antwort wird hier verworfen."
+  why: "Eine Quelle ist ein Blickwinkel. Presse, Praxis, Anbieter und Forschung ergeben zusammen ein volleres Bild, wenn Sie festhalten, wer was gesagt hat."
+  mistake: "Den ganzen Feed ins Warehouse kopieren, weil er kostenlos ist. Der Artikeltext gehört dem Verlag; speichern Sie den Link und eine kurze Beschreibung."
+  try:
+    - "Öffnen Sie `3-semantics/sources.yaml`, lesen Sie die fünf Arten und suchen Sie die Zeile mit der Mindestpunktzahl für Hacker News."
+    - "Wählen Sie auf der Nachrichtenseite **Hacker News**, dann **Fachartikel**: Die Karten behalten ihr Abzeichen, und alle Zahlen der Seite folgen."
+    - "Führen Sie `SELECT source, COUNT(*), SUM(in_focus::INT) FROM gold.fct_articles GROUP BY 1` in DuckDB aus und erklären Sie, warum nur gdelt_doc Zeilen außerhalb des Fokus hat."
+
 medallion:
   axis_rows: Zeilen
   legend_feed: Feed
@@ -271,6 +289,61 @@ sections:
       - {page: academy_contracts, section: checks}
       - {page: academy_agents, section: tools_and_risk}
       - {page: academy_foundations, section: batch_streaming}
+
+  multi_source:
+    title: Viele Quellen, eine Tabelle
+    summary: Blogs, Hacker News, arXiv und eine Nachrichtensuche ergänzen GDELT, in einer Form, mit der Herkunft in jeder Zeile.
+    beginner:
+      body: |
+        Eine Zeitung zeigt Ihnen, was ihre Redaktion wichtig findet. Gute Leserinnen und Leser schauen zusätzlich in
+        eine Fachzeitschrift, in ein Forum von Ingenieuren und in neue Forschung. Die Ausgabe KI & Daten macht es
+        genauso: Neben GDELT liest sie **Technik-Blogs** (Databricks, Snowflake, dbt, AWS ...), **Hacker News**,
+        **arXiv** und **Hugging-Face-Papers** sowie die **GDELT-Such-API**.
+
+        Jede Karte trägt ein kleines Abzeichen wie „Hacker News · 312 Punkte“ oder „arXiv“, damit Sie immer wissen,
+        woher eine Meldung stammt. Auf der Nachrichtenseite wählen Sie mit den Quellen-Schaltflächen eine Art aus.
+      links:
+        - {title: "RSS Advisory Board: RSS 2.0 specification", url: "https://www.rssboard.org/rss-specification", kind: docs}
+        - {title: "Hacker News Search API (Algolia)", url: "https://hn.algolia.com/api", kind: docs}
+    intermediate:
+      body: |
+        Jede Quelle spricht ihr eigenes Format: RSS- und Atom-XML, JSON von Algolia, Hugging Face und GDELT, Atom von arXiv.
+        Die **Schema-Vereinheitlichung** bildet alle auf eine Form ab (`url, title, published, outlet, author, tags,
+        summary, score, comments`), in `src/pulse/pipelines/sources.py`; Silver fügt sie `silver.articles` hinzu.
+
+        - **Herkunft** (Provenance): Die Spalte `source` (`gdelt_gkg`, `rss`, `hn`, `arxiv`, `hf_papers`, `gdelt_doc`)
+          bleibt bis Gold an jeder Zeile, sodass sich Diagramme nach Quelle aufteilen und fehlerhafte Feeds finden lassen.
+        - **Deduplizierung nach URL**: Ein Blogartikel, der auf Hacker News geteilt wird, ist ein Artikel. Tragen zwei
+          Quellen dieselbe URL, gewinnt GDELT, danach die Priorität in `sources.yaml`; die Weltausgabe ändert sich nie.
+        - **Konfiguration statt Code**: Feeds und Suchanfragen stehen in `3-semantics/sources.yaml`. Ein neuer Blog ist eine Zeile.
+      links:
+        - {title: "arXiv API User's Manual", url: "https://info.arxiv.org/help/api/user-manual.html", kind: docs}
+        - {title: "GDELT DOC 2.0 API", url: "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/", kind: docs}
+        - {title: "RFC 4287: The Atom Syndication Format", url: "https://www.rfc-editor.org/rfc/rfc4287", kind: docs}
+    advanced:
+      body: |
+        Vier Regeln machen das Laden aus vielen Quellen sicher im Betrieb und sicher in der Veröffentlichung:
+
+        - **Höflichkeit und Ratenlimits**: ein Batch-Job auf dem Laptop, nie aus der App; eine Anfrage nach der anderen
+          mit Pause (arXiv verlangt 3 s, GDELT DOC 5 s), ein Timeout, ein klarer User-Agent und Warten, wenn die API
+          „zu viele Anfragen“ meldet. Eine fehlerhafte Quelle hält die anderen nicht auf, ein fehlgeschlagener Abruf
+          behält die vorherige Datei.
+        - **Urheberrecht**: Nur Titel, Link, Zeit, Medium, Autor, Schlagwörter und eine Zusammenfassung von höchstens
+          300 Zeichen aus der Beschreibung des Verlags speichern. Nie den Artikeltext (`content:encoded`). arXiv-Metadaten sind CC0.
+        - **Nicht vertrauenswürdiger Text**: Ein Blogtitel kann geschrieben sein, um eine KI zu steuern. Dieselbe
+          Prompt-Injection-Prüfung aus den Verträgen läuft über diese Titel und Zusammenfassungen, und die Agenten
+          behandeln jede Schlagzeile weiter als Daten.
+        - **Präzision je Quelle**: Kuratierte Blogs und Papers gelten von sich aus als Thema; die GDELT-Stichwortsuche
+          ist ungenau, ihre Zeilen müssen zusätzlich die Fokusregeln erfüllen. Die Verträge in `2-contracts/sources.yaml`
+          prüfen URLs, erlaubte Quellen, die Länge der Zusammenfassung und eine Zeile pro URL.
+      links:
+        - {title: "arXiv API Terms of Use", url: "https://info.arxiv.org/help/api/tou.html", kind: docs}
+        - {title: "OWASP GenAI: LLM01 Prompt Injection", url: "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", kind: article}
+        - {title: "Hugging Face Papers (daily papers)", url: "https://huggingface.co/papers", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_harness, section: prompt_injection}
 
   medallion:
     title: Medallion-Architektur (Bronze, Silber, Gold)

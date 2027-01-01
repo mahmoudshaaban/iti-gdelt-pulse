@@ -1,0 +1,153 @@
+{
+ "kind": "rss",
+ "feed": "aws_bigdata",
+ "name": "AWS Big Data blog",
+ "request": "https://aws.amazon.com/blogs/big-data/feed/",
+ "fetched_at": "2026-12-31T23:36:24Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/query-atlan-metadata-using-catalog-federation-in-aws-glue-data-catalog/",
+   "title": "Query Atlan metadata using catalog federation in AWS Glue Data Catalog",
+   "published": "2026-12-30 16:25:28",
+   "outlet": "aws.amazon.com",
+   "author": "Gaurav Garg",
+   "tags": [
+    "Advanced (300)",
+    "AWS Glue",
+    "Customer Solutions"
+   ],
+   "summary": "Many customers run analytics on AWS while keeping metadata and governance in Atlan. This post shows how AWS Glue Data Catalog catalog federation lets you query Atlan-registered Apache Iceberg tables from Amazon Athena without copying metadata, and walks through three tested use cases plus…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/amazon-s3-tables-as-a-cold-tier-for-amazon-opensearch-service/",
+   "title": "Amazon S3 Tables as a cold tier for Amazon OpenSearch Service",
+   "published": "2026-12-30 16:08:40",
+   "outlet": "aws.amazon.com",
+   "author": "Bukhtawar Khan",
+   "tags": [
+    "Amazon OpenSearch Service",
+    "Amazon S3 Tables",
+    "Best Practices",
+    "Intermediate (200)"
+   ],
+   "summary": "Amazon OpenSearch Service can now publish aged indices from optimized-engine domains directly into Apache Iceberg tables in Amazon S3 Tables, giving you a low-cost cold tier for logs. Keep recent data searchable on the domain and query the aged data in place with DuckDB or Spark on Amazon EMR…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/when-can-an-ai-agent-benefit-from-a-lakehouse/",
+   "title": "When can an AI agent benefit from a Lakehouse?",
+   "published": "2026-12-30 16:06:07",
+   "outlet": "aws.amazon.com",
+   "author": "Siddhu Kolappan",
+   "tags": [
+    "Best Practices",
+    "Intermediate (200)"
+   ],
+   "summary": "AI agents are changing how enterprises use their data, raising a practical architecture question: when does an AI agent need a lakehouse? This post presents a decision framework, working backward from a real insurance use case, for when an agent can read directly from individual systems and when a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/monitor-amazon-mwaa-database-health-using-amazon-cloudwatch/",
+   "title": "Monitor Amazon MWAA database health using Amazon CloudWatch",
+   "published": "2026-12-28 16:32:53",
+   "outlet": "aws.amazon.com",
+   "author": "Chaitanya Shah",
+   "tags": [
+    "Advanced (300)",
+    "Amazon CloudWatch",
+    "Amazon Managed Workflows for Apache Airflow (Amazon MWAA)",
+    "Best Practices"
+   ],
+   "summary": "Learn how to deploy an Amazon CloudWatch dashboard and alarms that give you early visibility into the health of your Amazon MWAA metadata database, so you can catch connection spikes and memory pressure before they cascade into environment outages.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/announcing-amazon-redshift-metadata-discovery-help-ai-agents-find-and-query-your-data-with-aws-context/",
+   "title": "Announcing Amazon Redshift Metadata Discovery: help AI agents find and query your data with AWS Context",
+   "published": "2026-12-23 23:02:13",
+   "outlet": "aws.amazon.com",
+   "author": "Raghu Kuppala",
+   "tags": [
+    "Advanced (300)",
+    "Amazon Redshift",
+    "Announcements",
+    "AWS Glue"
+   ],
+   "summary": "Amazon Redshift now publishes metadata to the AWS Glue Data Catalog when you turn on auto-discovery, and AWS Context uses it so your agents can find your Amazon Redshift assets and learn what each one means, with no crawlers and no per-warehouse metadata queries.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/keep-business-context-and-reference-links-in-sync-across-the-aws-glue-data-catalog-and-atlan/",
+   "title": "Keep business context and reference links in sync across the AWS Glue Data Catalog and Atlan",
+   "published": "2026-12-23 19:19:18",
+   "outlet": "aws.amazon.com",
+   "author": "Gaurav Garg",
+   "tags": [
+    "Advanced (300)",
+    "AWS Glue",
+    "Technical How-to"
+   ],
+   "summary": "Business context for the AWS Glue Data Catalog is now generally available. This post shows how to add a glossary term, business description, metadata form, and reference link to a table, grant Atlan access through a cross-account IAM role, and review the imported context in Atlan as changes sync…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/announcing-data-lineage-in-aws-glue-data-catalog-from-source-tables-to-trained-models-with-impact-analysis-in-aws-context/",
+   "title": "Announcing data lineage in AWS Glue Data Catalog: From source tables to trained models, with impact analysis in AWS Context",
+   "published": "2026-12-23 16:30:13",
+   "outlet": "aws.amazon.com",
+   "author": "Shoukat Ghouse",
+   "tags": [
+    "Announcements",
+    "AWS Glue",
+    "Intermediate (200)"
+   ],
+   "summary": "AWS Glue Data Catalog now captures data lineage from source tables through transformation jobs to the Amazon SageMaker AI models built on them. You can trace a model back to its training data, run impact analysis before a schema change, query lineage with SQL in Amazon Athena, and explore it with…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/inside-the-amazon-opensearch-service-optimized-engine/",
+   "title": "Inside the Amazon OpenSearch Service optimized engine",
+   "published": "2026-12-17 16:09:17",
+   "outlet": "aws.amazon.com",
+   "author": "Bharathwaj G",
+   "tags": [
+    "Amazon OpenSearch Service",
+    "Best Practices",
+    "Intermediate (200)"
+   ],
+   "summary": "In July 2026, Amazon OpenSearch Service introduced the optimized engine, a columnar way to store and query logs. This post follows one log line through it: how the engine keeps data in Parquet and Lucene, how indexing and querying work, and how the same Parquet data serves hot nodes, warm nodes…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

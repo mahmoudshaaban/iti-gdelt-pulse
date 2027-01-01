@@ -62,6 +62,24 @@ ingest:
     - "في الطرفية شغّل `python run.py build` مرتين. التشغيل الثاني يُبلغ عن كل ملف بأنه skipped ويطبع أعداد الصفوف نفسها."
     - "افتح صفحة مختبر الفوضى، وأفسِد ملفًا، ثم عُد: السجل أعلاه يعرضه بالحالة `corrupt` أو `schema_drift`."
 
+multi:
+  heading: "المصادر المتخصصة في هذا المستودع"
+  text: "عدد الصفوف لكل مصدر في `gold.fct_articles` والملفات في سجل الإدخال `meta.source_log`. نسخة العالم تقرأ صفوف GDELT GKG فقط."
+  col_source: المصدر
+  col_label: يظهر باسم
+  col_rows: المقالات
+  col_focus: في نسخة الذكاء الاصطناعي والبيانات
+  col_files: الملفات
+  col_bad: ملفات فشل جلبها
+  none: "لم تُحمَّل أي مصادر متخصصة بعد. شغّل `python run.py sources` ثم `python run.py build`."
+  excerpt_note: "شكل واحد للعنصر لخمس واجهات برمجية مختلفة تمامًا: كل ما عداه في الاستجابة يُحذف هنا."
+  why: "المصدر الواحد وجهة نظر واحدة. الصحافة والممارسون والشركات والباحثون معًا يعطون صورة أكمل، بشرط أن تعرف من قال ماذا."
+  mistake: "نسخ الخلاصة كاملة إلى المستودع لأنها مجانية. نص المقال ملك لناشره؛ احفظ الرابط ووصفًا قصيرًا فقط."
+  try:
+    - "افتح `3-semantics/sources.yaml`، واقرأ الأنواع الخمسة، وابحث عن السطر الذي يحدد الحد الأدنى للنقاط في Hacker News."
+    - "في صفحة الأخبار اختر **Hacker News** ثم **الأوراق البحثية**: تحتفظ البطاقات بشارتها، وتتبعها كل أرقام الصفحة."
+    - "نفّذ `SELECT source, COUNT(*), SUM(in_focus::INT) FROM gold.fct_articles GROUP BY 1` في DuckDB، واشرح لماذا gdelt_doc هو المصدر الوحيد الذي له صفوف خارج التركيز."
+
 medallion:
   axis_rows: الصفوف
   legend_feed: الموجز
@@ -266,6 +284,59 @@ sections:
       - {page: academy_contracts, section: checks}
       - {page: academy_agents, section: tools_and_risk}
       - {page: academy_foundations, section: batch_streaming}
+
+  multi_source:
+    title: مصادر كثيرة وجدول واحد
+    summary: المدونات وHacker News وarXiv وبحث الأخبار تنضم إلى GDELT، بشكل واحد، ومع أصل كل صف.
+    beginner:
+      body: |
+        الصحيفة الواحدة تخبرك بما يراه محرروها مهمًا. والقارئ الجيد يطالع أيضًا مجلة متخصصة، ومنتدى يتحدث فيه
+        المهندسون، وأحدث الأبحاث. وهذا ما تفعله نسخة الذكاء الاصطناعي والبيانات: إلى جانب GDELT تقرأ **مدونات
+        هندسية** (Databricks وSnowflake وdbt وAWS...)، و**Hacker News**، و**arXiv** وأوراق **Hugging Face**،
+        و**واجهة بحث GDELT** (GDELT DOC API).
+
+        تحمل كل بطاقة شارة صغيرة مثل "Hacker News · 312 نقطة" أو "arXiv"، فتعرف دائمًا من أين جاء الخبر.
+        وفي صفحة الأخبار تتيح لك أزرار المصادر قراءة نوع واحد في كل مرة.
+      links:
+        - {title: "RSS Advisory Board: RSS 2.0 specification", url: "https://www.rssboard.org/rss-specification", kind: docs}
+        - {title: "Hacker News Search API (Algolia)", url: "https://hn.algolia.com/api", kind: docs}
+    intermediate:
+      body: |
+        لكل مصدر صيغته: ‏XML بصيغتي RSS وAtom، و‏JSON من Algolia وHugging Face وGDELT، و‏Atom من arXiv.
+        **توحيد المخطط** (schema unification) يحوّلها كلها إلى شكل عنصر واحد (`url, title, published, outlet,
+        author, tags, summary, score, comments`) في `src/pulse/pipelines/sources.py`، ثم تضيفها الطبقة الفضية إلى `silver.articles`.
+
+        - **مصدر البيانات** (provenance): العمود `source` (`gdelt_gkg` و`rss` و`hn` و`arxiv` و`hf_papers`
+          و`gdelt_doc`) يبقى على كل صف حتى الطبقة الذهبية، فيمكن تقسيم أي رسم بحسب المصدر وتتبّع خلاصة معطوبة.
+        - **إزالة التكرار بالرابط**: مقال مدونة شاركه أحدهم على Hacker News مقال واحد. وعندما يحمل مصدران
+          الرابط نفسه يفوز GDELT، ثم الأولوية في `sources.yaml`؛ لذلك لا تتغير نسخة العالم أبدًا.
+        - **إعدادات لا شيفرة**: قائمة الخلاصات والاستعلامات في `3-semantics/sources.yaml`. والمدونة الجديدة سطر واحد.
+      links:
+        - {title: "arXiv API User's Manual", url: "https://info.arxiv.org/help/api/user-manual.html", kind: docs}
+        - {title: "GDELT DOC 2.0 API", url: "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/", kind: docs}
+        - {title: "RFC 4287: The Atom Syndication Format", url: "https://www.rfc-editor.org/rfc/rfc4287", kind: docs}
+    advanced:
+      body: |
+        أربع قواعد تجعل الإدخال من مصادر متعددة آمنًا في التشغيل وآمنًا في النشر:
+
+        - **التهذيب وحدود المعدل** (rate limits): مهمة دفعية على الحاسوب، لا من التطبيق أبدًا؛ طلب واحد في كل مرة
+          مع فاصل (يطلب arXiv ‏3 ثوانٍ وGDELT DOC ‏5 ثوانٍ)، ومهلة، ووكيل مستخدم (User-Agent) واضح، وتراجع عند رد
+          "طلبات كثيرة جدًا". فشل مصدر لا يوقف الباقي، والجلب الفاشل يحتفظ بالملف السابق.
+        - **حقوق النشر**: احفظ العنوان والرابط والوقت والناشر والكاتب والوسوم وملخصًا لا يتجاوز 300 حرف من وصف
+          الناشر نفسه فقط. لا تحفظ نص المقال (`content:encoded`) أبدًا. بيانات arXiv الوصفية مرخصة CC0.
+        - **النص غير الموثوق**: قد يُكتب عنوان مدونة لتوجيه نموذج ذكاء اصطناعي. يعمل فحص عقد حقن التعليمات
+          (prompt injection) نفسه على هذه العناوين والملخصات، ويظل الوكلاء يعزلون كل عنوان بوصفه بيانات.
+        - **الدقة تختلف بحسب المصدر**: المدونات والأوراق المنتقاة تُعد ضمن الموضوع بذاتها؛ أما بحث GDELT بالكلمات
+          فكثير الضجيج، فيجب أن تجتاز صفوفه قواعد التركيز أيضًا. وتفحص العقود في `2-contracts/sources.yaml`
+          الروابط والمصادر المسموح بها وطول الملخص وصفًا واحدًا لكل رابط.
+      links:
+        - {title: "arXiv API Terms of Use", url: "https://info.arxiv.org/help/api/tou.html", kind: docs}
+        - {title: "OWASP GenAI: LLM01 Prompt Injection", url: "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", kind: article}
+        - {title: "Hugging Face Papers (daily papers)", url: "https://huggingface.co/papers", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_harness, section: prompt_injection}
 
   medallion:
     title: معمارية الميدالية (برونزي، فضي، ذهبي)

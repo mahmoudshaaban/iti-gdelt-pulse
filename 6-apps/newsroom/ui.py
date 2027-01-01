@@ -283,17 +283,66 @@ def news_link(title: str, url: str, details: str = "") -> str:
     return _link(title, url, details)
 
 
+# ----------------------------------------------------------------------------- provenance: where a story comes from
+# gold.fct_articles.source (3-semantics/sources.yaml). GDELT GKG cards carry no badge (the outlet says enough); the
+# other sources get a small one. For blogs, arXiv and HF papers the badge already names the outlet, so it is not repeated.
+_BADGE_NAMES_OUTLET = {"rss", "arxiv", "hf_papers"}
+
+
+def _number(value: Any) -> int | None:
+    try:
+        return None if value is None or pd.isna(value) else int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def source_text(row: Any) -> str:
+    """'Hacker News · 312 points', 'arXiv', 'Hugging Face Papers · 41 upvotes', 'Databricks blog', or '' for GDELT GKG."""
+    src = getattr(row, "source", None)
+    if not isinstance(src, str) or src == "gdelt_gkg":
+        return ""
+    score = _number(getattr(row, "score", None))
+    if src == "hn":
+        return "Hacker News" + (f" · {t('ui.source.points', n=score)}" if score is not None else "")
+    if src == "hf_papers":
+        return "Hugging Face Papers" + (f" · {t('ui.source.upvotes', n=score)}" if score is not None else "")
+    if src == "arxiv":
+        return "arXiv"
+    if src == "gdelt_doc":
+        return t("ui.source.gdelt_doc")
+    label = getattr(row, "source_label", None)
+    return str(label) if isinstance(label, str) and label else str(getattr(row, "source_name", "") or src)
+
+
+def source_badge(row: Any) -> str:
+    """The badge as HTML (class pulse-source), a link to the discussion page (HN, HF) when there is one."""
+    text = source_text(row)
+    if not text:
+        return ""
+    badge = (f"<span class='pulse-source' style='border:1px solid {QUIET_LINE};border-radius:.6rem;padding:0 .45rem;"
+             f"font-size:.72rem;white-space:nowrap'>{html.escape(text)}</span>")
+    link = safe_url(getattr(row, "discussion_url", None))
+    if not link:
+        return badge
+    tip = html.escape(t("ui.source.discussion"), quote=True)
+    return (f"<a href='{html.escape(link, quote=True)}' target='_blank' rel='noopener noreferrer' "
+            f"title='{tip}' style='color:inherit;text-decoration:none'>{badge}</a>")
+
+
 def _meta(row: Any) -> str:
-    """The quiet line under a headline: source · time · country · +N outlets · tone (all HTML-escaped)."""
+    """The quiet line under a headline: [source badge] · outlet · time · country · +N outlets · tone (all HTML-escaped)."""
     published = pd.Timestamp(row.published_at)
     exact = t("ui.time.exact", when=i18n.date(published, "time"))          # shown when the mouse rests on the time
     age = f"<span title='{html.escape(exact, quote=True)}'>{html.escape(when(published))}</span>"
     where = country_label(getattr(row, "country_fips", ""), getattr(row, "country_name", ""))
     outlets = int(row.outlets) if pd.notna(row.outlets) else 1
-    parts = [html.escape(str(row.source_name)) if isinstance(row.source_name, str) else "", age, html.escape(where)]
+    src = getattr(row, "source", None)
+    outlet = row.source_name if isinstance(row.source_name, str) and src not in _BADGE_NAMES_OUTLET else ""
+    parts = [source_badge(row), html.escape(outlet), age, html.escape(where)]
     if outlets > 1:
         parts.append(html.escape(t("ui.card.outlets", n=outlets - 1)))
-    parts.append(f"<span title='{html.escape(t('ui.card.tone_help'), quote=True)}'>{html.escape(tone_word(row.tone))}</span>")
+    if pd.notna(row.tone) or src in (None, "gdelt_gkg"):           # only GDELT GKG measures tone
+        parts.append(f"<span title='{html.escape(t('ui.card.tone_help'), quote=True)}'>{html.escape(tone_word(row.tone))}</span>")
     return " · ".join(f"<bdi>{p}</bdi>" for p in parts if p)   # <bdi>: each part keeps its direction (kgou.org, 20 h)
 
 
@@ -399,6 +448,9 @@ def card_details(row: Any, row_tags: list[tuple[str, str]]) -> str:
     """Quick facts for a card's hover box: outlets, tone and its tags (one per line)."""
     outlets = int(row.outlets) if pd.notna(getattr(row, "outlets", None)) else 1
     lines = [t("feed.hover.outlets", n=outlets) + " · " + tone_word(row.tone)]
+    summary = getattr(row, "summary", None)
+    if isinstance(summary, str) and summary:                     # the publisher's short description (<= 300 chars)
+        lines.append(summary)
     names = {"person": [], "org": [], "theme": []}
     for kind, value in row_tags:
         label = tag_label(kind, value)

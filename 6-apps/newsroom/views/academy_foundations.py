@@ -69,6 +69,33 @@ def live_what() -> None:
     try_it("what")
 
 
+def live_sources() -> None:
+    """The domain sources (3-semantics/sources.yaml): rows per source in gold, files and failures in their ledger."""
+    st.markdown(f"**{k('multi.heading')}**")
+    st.caption(k("multi.text"))
+    try:
+        df = queries.run("""
+            SELECT a.source, MIN(s.label) AS label, COUNT(*) AS n, SUM(CASE WHEN a.in_focus THEN 1 ELSE 0 END) AS focus,
+                   (SELECT COUNT(*) FROM meta.source_log l WHERE l.source = a.source) AS files,
+                   (SELECT COUNT(*) FROM meta.source_log l WHERE l.source = a.source AND l.status NOT IN ('loaded', 'empty'))
+                       AS bad
+            FROM gold.fct_articles a LEFT JOIN ref.sources s ON s.source = a.source
+            GROUP BY a.source ORDER BY MIN(s.priority)""")
+    except duckdb.Error:                                    # a warehouse built before the sources existed
+        df = pd.DataFrame()
+    if df.empty or set(df.source) == {"gdelt_gkg"}:
+        st.info(k("multi.none"))
+    else:
+        st.dataframe(pd.DataFrame({k("multi.col_source"): df.source, k("multi.col_label"): df.label,
+                                   k("multi.col_rows"): df.n, k("multi.col_focus"): df.focus,
+                                   k("multi.col_files"): df.files, k("multi.col_bad"): df.bad}),
+                     hide_index=True, width="stretch")
+    academy.show_excerpt("src/pulse/pipelines/sources.py", "def make_item", None, 18, note=k("multi.excerpt_note"))
+    academy.why(k("multi.why"))
+    academy.mistake(k("multi.mistake"))
+    try_it("multi")
+
+
 def live_ingest() -> None:
     """The ledger meta.ingest_log: file counts, status per feed, the code that skips, and a lineage explorer."""
     ledger = queries.run("SELECT file, feed, status, rows_loaded, reason FROM meta.ingest_log ORDER BY file")
@@ -400,6 +427,7 @@ learning.diagram(NS, "pipeline")                    # the overview: each block l
 section("what_is_de", live_what)
 section("sources_ingestion", live_ingest)
 learning.diagram(NS, "ingest_states")
+section("multi_source", live_sources)               # blogs, Hacker News, arXiv, HF papers, GDELT DOC next to GDELT
 section("medallion", live_medallion)
 learning.diagram(NS, "layers")
 learning.table(NS, "layers")

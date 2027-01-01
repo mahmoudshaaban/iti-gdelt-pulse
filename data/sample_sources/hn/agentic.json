@@ -1,0 +1,335 @@
+{
+ "kind": "hn",
+ "feed": "agentic",
+ "name": "Hacker News",
+ "request": "https://hn.algolia.com/api/v1/search_by_date?query=agentic&tags=story&numericFilters=created_at_i%3E%3D1797465600%2Ccreated_at_i%3C1798675200%2Cpoints%3E%3D3&restrictSearchableAttributes=title&typoTolerance=false&queryType=prefixNone&hitsPerPage=100",
+ "fetched_at": "2026-12-31T23:37:30Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://proofsheet.cc/",
+   "title": "Show HN: Proofsheet – open-source agentic video editing",
+   "published": "2026-12-29 20:03:03",
+   "outlet": "proofsheet.cc",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 7,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51109091",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/randomNinja64/NyoCoder",
+   "title": "Show HN: NyoCoder – Agentic AI for Visual Studio 2005-2026 (Windows XP+)",
+   "published": "2026-12-29 14:20:05",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=51104060",
+   "language": "en"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/1iT2IlCkCE8",
+   "title": "Meredith Whittaker explains risks of Agentic AI [video]",
+   "published": "2026-12-28 03:25:45",
+   "outlet": "youtube.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 6,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=51081299",
+   "language": "en"
+  },
+  {
+   "url": "https://techcrunch.com/2026/12/21/earendil-releases-pi-roam-an-open-source-agentic-operating-system/",
+   "title": "Earendil releases Pi Roam, an open source agentic operating system",
+   "published": "2026-12-27 21:40:47",
+   "outlet": "techcrunch.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51078491",
+   "language": "en"
+  },
+  {
+   "url": "https://garrettstimpson.ca/posts/2026/12/24/central-intake-non-stop-ai-agent-under-5-dollars-a-month/",
+   "title": "Agentic AI running nonstop for less than $5 a month",
+   "published": "2026-12-24 19:23:20",
+   "outlet": "garrettstimpson.ca",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51041642",
+   "language": "en"
+  },
+  {
+   "url": "https://kilatis.ai/",
+   "title": "Show HN: Kilatis – Agentic OSINT for deep, source-linked people research",
+   "published": "2026-12-24 19:09:31",
+   "outlet": "kilatis.ai",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51041483",
+   "language": "en"
+  },
+  {
+   "url": "https://blog.gaborkozar.me/2026/12/23/against-agentic-coding.html",
+   "title": "Against Agentic Coding",
+   "published": "2026-12-24 09:47:22",
+   "outlet": "blog.gaborkozar.me",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 6,
+   "comments": 4,
+   "discussion_url": "https://news.ycombinator.com/item?id=51035418",
+   "language": "en"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=51028081",
+   "title": "Ask HN: How are you staying sane with Agentic coding?",
+   "published": "2026-12-23 19:56:05",
+   "outlet": "news.ycombinator.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 44,
+   "comments": 50,
+   "discussion_url": "https://news.ycombinator.com/item?id=51028081",
+   "language": "en"
+  },
+  {
+   "url": "https://sin-music.netlify.app/",
+   "title": "Show HN: Sin - Agentic music editor with musical theory support features",
+   "published": "2026-12-23 19:53:21",
+   "outlet": "sin-music.netlify.app",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 6,
+   "comments": 7,
+   "discussion_url": "https://news.ycombinator.com/item?id=51028034",
+   "language": "en"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=51022578",
+   "title": "Ask HN: Is Google agentic coding catching up?",
+   "published": "2026-12-23 13:09:27",
+   "outlet": "news.ycombinator.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=51022578",
+   "language": "en"
+  },
+  {
+   "url": "https://smallcultfollowing.com/babysteps/blog/2026/12/22/bloom/",
+   "title": "Bloom: a (wip) design language for agentic development",
+   "published": "2026-12-22 22:26:13",
+   "outlet": "smallcultfollowing.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 5,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51014846",
+   "language": "en"
+  },
+  {
+   "url": "https://developer.apple.com/news/?id=35iax50x",
+   "title": "Apple Developer – Dive into agentic coding",
+   "published": "2026-12-22 16:23:54",
+   "outlet": "developer.apple.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51009019",
+   "language": "en"
+  },
+  {
+   "url": "https://engineering.blueberrypediatrics.blog/game-jams-as-a-playground-for-agentic-engineering",
+   "title": "Game jams as a playground for agentic engineering",
+   "published": "2026-12-22 15:39:45",
+   "outlet": "engineering.blueberrypediatrics.blog",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=51008295",
+   "language": "en"
+  },
+  {
+   "url": "https://bento.threedots.tech/",
+   "title": "Show HN: Bento, an IDE for back end devs in agentic coding era, built in Go",
+   "published": "2026-12-22 14:18:34",
+   "outlet": "bento.threedots.tech",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 7,
+   "comments": 3,
+   "discussion_url": "https://news.ycombinator.com/item?id=51007067",
+   "language": "en"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=51002971",
+   "title": "Ask HN: What will you use going forward for agentic coding?",
+   "published": "2026-12-22 07:33:00",
+   "outlet": "news.ycombinator.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 6,
+   "comments": 3,
+   "discussion_url": "https://news.ycombinator.com/item?id=51002971",
+   "language": "en"
+  },
+  {
+   "url": "https://blog.kierangill.xyz/state-of-agentic-engineering",
+   "title": "The State of Agentic Engineering",
+   "published": "2026-12-21 10:26:45",
+   "outlet": "blog.kierangill.xyz",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 3,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50988523",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/MoonlightClarity/BLACKICE",
+   "title": "Blackice – Sovereign, Ambitious Agentic Harness",
+   "published": "2026-12-20 18:03:03",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 6,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50979661",
+   "language": "en"
+  },
+  {
+   "url": "https://oskargroth.com/blog/zerokit-metal-ui",
+   "title": "ZeroKit: Direct-to-Metal UI for the Agentic Era",
+   "published": "2026-12-20 16:10:36",
+   "outlet": "oskargroth.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=50978349",
+   "language": "en"
+  },
+  {
+   "url": "https://mectors.medium.com/introducing-the-ai-party-britains-first-agentic-mps-4ba937b9e4b5",
+   "title": "The AI Party: Britain's First Agentic MPs",
+   "published": "2026-12-19 18:53:32",
+   "outlet": "mectors.medium.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 4,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50968625",
+   "language": "en"
+  },
+  {
+   "url": "https://mlq.ai/news/openais-jalapeno-posts-up-to-17x-vera-rubins-efficiency-in-agentic-test/",
+   "title": "OpenAI's Jalapeño posts up to 17x Vera Rubin's efficiency in agentic test",
+   "published": "2026-12-17 01:34:50",
+   "outlet": "mlq.ai",
+   "author": "",
+   "tags": [
+    "hn",
+    "agentic"
+   ],
+   "summary": "",
+   "score": 5,
+   "comments": 0,
+   "discussion_url": "https://news.ycombinator.com/item?id=50929224",
+   "language": "en"
+  }
+ ]
+}

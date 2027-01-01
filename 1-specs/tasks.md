@@ -135,3 +135,10 @@
 
 - [x] **T86** [FR-33] Editions config and focus rules, `in_focus` and `origin` on `gold.fct_articles`, the edition clause in `queries.article_where()`, daily-table pages follow the edition's domain, hidden pages, edition texts, visible languages per edition, edition checks. -> `3-semantics/editions.yaml`, `src/pulse/core/editions.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`, `40_trends.sql`, `2-contracts/gold.editions.yaml`, `6-apps/newsroom/queries.py`, `filters.py`, `prefs.py`, `app.py`, `tests/test_editions.py`
 - [x] **T87** [FR-33, NFR-09] The focus edition's own sample: GKG only, one slot an hour for the sample week, only on-topic rows kept at download time. -> `src/pulse/pipelines/fetch.py` (`build_focus_sample`, `focus_line`), `run.py sample-focus`, `data/sample_focus/gkg/`
+
+## Phase 14: Domain sources
+
+- [x] **T88** [FR-34] Sources config, five parsers with one item shape, the polite fetch loop and the committed bronze files. -> `3-semantics/sources.yaml`, `src/pulse/pipelines/sources.py`, `run.py sources`, `data/sample_sources/`, `tests/fixtures/sources/`
+- [x] **T89** [FR-34] Model and checks: `bronze.source_items` + `meta.source_log`, the `source` column and source rows in `silver.articles` (de-duplicated by URL, GDELT first), Technology domain and subtopics by keyword rules, `in_focus` per kind, the source contract. -> `src/pulse/pipelines/ingest.py` (`ingest_sources`), `build.py`, `4-pipelines/duckdb/20_silver.sql`, `30_gold.sql`, `2-contracts/sources.yaml`, `2-contracts/gold.editions.yaml`, `lineage.py`
+- [x] **T90** [FR-34, FR-23] App and Academy: source badge on every card, source pills on the news pages, the Academy section "Many sources, one table" (en, ar, de). -> `6-apps/newsroom/ui.py`, `filters.py`, `queries.py`, `views/academy_foundations.py`, `locales/<lang>/{ui,filters,academy_foundations}.yaml`, `tests/test_sources.py`
+- [ ] **T91** [FR-18, FR-34] Databricks ingestion of the domain sources (after management review). -> `TODO.md`

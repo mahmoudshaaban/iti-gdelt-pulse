@@ -1,0 +1,8 @@
+[
+  {"paper": {"id": "2612.12345", "title": "Agentic Data Pipelines with Knowledge Graphs", "summary": "We study agents that build and repair data pipelines.",
+             "upvotes": 41, "ai_keywords": ["agents", "data pipelines", "knowledge graphs"], "ai_summary": "MACHINE SUMMARY NOT STORED",
+             "authors": [{"name": "A. One"}, {"name": "B. Two"}], "submittedOnDailyAt": "2026-12-27T00:00:00.000Z"},
+   "title": "Agentic Data Pipelines with Knowledge Graphs", "numComments": 3, "publishedAt": "2026-12-26T19:00:00.000Z"},
+  {"paper": {"id": "2612.99999", "title": "A paper with few upvotes", "summary": "Too few upvotes.", "upvotes": 2},
+   "title": "A paper with few upvotes", "numComments": 0}
+]

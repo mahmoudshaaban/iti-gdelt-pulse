@@ -62,6 +62,24 @@ ingest:
     - "In a terminal run `python run.py build` twice. The second run reports every file as skipped and prints the same row counts."
     - "Open the Chaos lab page, break a file, and come back: the ledger above shows it as `corrupt` or `schema_drift`."
 
+multi:
+  heading: "The domain sources in this warehouse"
+  text: "Rows per source in `gold.fct_articles` and files in the ledger `meta.source_log`. The world edition reads GDELT GKG rows only."
+  col_source: Source
+  col_label: Shown as
+  col_rows: Articles
+  col_focus: In the AI & data edition
+  col_files: Files
+  col_bad: Failed files
+  none: "No domain sources loaded yet. Run `python run.py sources`, then `python run.py build`."
+  excerpt_note: "One item shape for five very different APIs: everything else in the response is dropped here."
+  why: "One source is one point of view. Press, practitioners, vendors and researchers together give a fuller picture, if you keep track of who said what."
+  mistake: "Copying the whole feed into the warehouse because it is free. The article text belongs to its publisher; store the link and a short description."
+  try:
+    - "Open `3-semantics/sources.yaml`, read the five kinds and find the line that gives Hacker News its points floor."
+    - "On the Feed, pick the pill **Hacker News**, then **Papers**: the cards keep their badge, and every number on the page follows."
+    - "Run `SELECT source, COUNT(*), SUM(in_focus::INT) FROM gold.fct_articles GROUP BY 1` in DuckDB and explain why gdelt_doc is the only curated-looking source with rows out of focus."
+
 medallion:
   axis_rows: Rows
   legend_feed: Feed
@@ -266,6 +284,60 @@ sections:
       - {page: academy_contracts, section: checks}
       - {page: academy_agents, section: tools_and_risk}
       - {page: academy_foundations, section: batch_streaming}
+
+  multi_source:
+    title: Many sources, one table
+    summary: Blogs, Hacker News, arXiv and a news search join GDELT, in one shape, with their origin on every row.
+    beginner:
+      body: |
+        One newspaper tells you what its editors find important. A good reader also checks a trade magazine,
+        a forum where engineers talk, and new research. The AI & data edition does the same: next to GDELT it reads
+        **engineering blogs** (Databricks, Snowflake, dbt, AWS...), **Hacker News**, **arXiv** and **Hugging Face
+        papers**, and the **GDELT search API**.
+
+        Every card shows a small badge, such as "Hacker News · 312 points" or "arXiv", so you always know where a
+        story comes from. On the Feed, the source pills let you read one kind at a time.
+      links:
+        - {title: "RSS Advisory Board: RSS 2.0 specification", url: "https://www.rssboard.org/rss-specification", kind: docs}
+        - {title: "Hacker News Search API (Algolia)", url: "https://hn.algolia.com/api", kind: docs}
+    intermediate:
+      body: |
+        Each source speaks its own format: RSS and Atom XML, JSON from Algolia, Hugging Face and GDELT, Atom from arXiv.
+        **Schema unification** maps them all to one item shape (`url, title, published, outlet, author, tags,
+        summary, score, comments`) in `src/pulse/pipelines/sources.py`, and silver adds them to `silver.articles`.
+
+        - **Provenance**: the column `source` (`gdelt_gkg`, `rss`, `hn`, `arxiv`, `hf_papers`, `gdelt_doc`) stays on
+          every row up to gold, so a chart can be split by source and a bad feed can be traced.
+        - **De-duplication by URL**: a blog post shared on Hacker News is one article. When two sources carry the
+          same URL, GDELT wins, then the priority in `sources.yaml`; so the world edition never changes.
+        - **Configuration, not code**: the list of feeds and queries lives in `3-semantics/sources.yaml`.
+          A new blog is one line.
+      links:
+        - {title: "arXiv API User's Manual", url: "https://info.arxiv.org/help/api/user-manual.html", kind: docs}
+        - {title: "GDELT DOC 2.0 API", url: "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/", kind: docs}
+        - {title: "RFC 4287: The Atom Syndication Format", url: "https://www.rfc-editor.org/rfc/rfc4287", kind: docs}
+    advanced:
+      body: |
+        Four rules make multi-source ingestion safe to run and safe to publish:
+
+        - **Politeness and rate limits**: a batch job on the laptop, never from the app; one request at a time with a
+          pause (arXiv asks for 3 s, GDELT DOC for 5 s), a timeout, a clear User-Agent, and a back-off when the API says
+          "too many requests". One failing source never stops the others, and a failed fetch keeps the previous file.
+        - **Copyright**: store only title, link, time, outlet, author, tags and a summary of at most 300 characters
+          from the publisher's own description. Never the article text (`content:encoded`). arXiv metadata is CC0.
+        - **Untrusted text**: a blog title can be written to steer an AI. The same prompt-injection contract check runs
+          on these titles and summaries, and the agents still fence every headline as data.
+        - **Precision is per source**: curated blogs and papers count as on topic by themselves; the GDELT keyword
+          search is noisy, so its rows must also pass the focus rules. Contracts in `2-contracts/sources.yaml` check
+          URLs, the allowed sources, the summary length and one row per URL.
+      links:
+        - {title: "arXiv API Terms of Use", url: "https://info.arxiv.org/help/api/tou.html", kind: docs}
+        - {title: "OWASP GenAI: LLM01 Prompt Injection", url: "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", kind: article}
+        - {title: "Hugging Face Papers (daily papers)", url: "https://huggingface.co/papers", kind: docs}
+    see_also:
+      - {page: academy_foundations, section: sources_ingestion}
+      - {page: academy_contracts, section: checks}
+      - {page: academy_harness, section: prompt_injection}
 
   medallion:
     title: Medallion architecture (bronze, silver, gold)

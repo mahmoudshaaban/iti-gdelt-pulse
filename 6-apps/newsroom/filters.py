@@ -40,10 +40,14 @@ ALL = "All"
 WORLD = "World"
 WINDOWS = ["24h", "3d", "7d"]                        # labels: filters.windows.<value> in locales/<lang>/filters.yaml
 WINDOW_HOURS = {"24h": 24, "3d": 72, "7d": 168}
+# Source pills (labels: filters.source.<group>): a group = one or more values of gold.fct_articles.source
+# (3-semantics/sources.yaml). Shown only when the edition has more than one group (ai_data; the world edition is GDELT).
+SOURCE_GROUPS = {"gdelt": ("gdelt_gkg", "gdelt_doc"), "blogs": ("rss",), "hn": ("hn",), "papers": ("arxiv", "hf_papers")}
 
 
 def defaults() -> dict[str, Any]:
-    return {"f_domain": ALL, "f_sub": ALL, "f_region": WORLD, "f_country": "", "f_query": "", "f_window": "7d", "f_tag": ""}
+    return {"f_domain": ALL, "f_sub": ALL, "f_region": WORLD, "f_country": "", "f_query": "", "f_window": "7d", "f_tag": "",
+            "f_source": ALL}
 
 
 def _init() -> None:
@@ -78,7 +82,9 @@ def from_state() -> Filters:
     latest = queries.latest_time()
     since = latest - dt.timedelta(hours=WINDOW_HOURS.get(s["f_window"], 168)) if latest else None
     region, domain, sub = s["f_region"] or WORLD, s["f_domain"] or ALL, s["f_sub"] or ALL   # None = a tab un-clicked
+    group = s.get("f_source") or ALL
     return Filters(regions=() if region == WORLD else (region,),
+                   source_types=SOURCE_GROUPS.get(group, ()),
                    countries=(s["f_country"],) if s["f_country"] else (),
                    domains=() if domain == ALL else (domain,),
                    subtopics=() if sub == ALL or domain == ALL else (sub,),
@@ -88,24 +94,23 @@ def from_state() -> Filters:
 def _counts(f: Filters, column: str) -> dict[str, int]:
     """Articles per domain (or per subtopic) for the current window, region and search: the numbers on the tabs."""
     if column == "domain":
-        df = queries.articles(Filters(regions=f.regions, countries=f.countries, keyword=f.keyword, since=f.since),
-                              "SELECT b.domain AS k, COUNT(DISTINCT fa.article_id) AS n "
-                              "FROM fa JOIN gold.bridge_article_domain b USING (article_id) GROUP BY 1")
-        total = queries.articles(Filters(regions=f.regions, countries=f.countries, keyword=f.keyword, since=f.since),
-                                 "SELECT COUNT(*) AS n FROM fa").n[0]
+        scope = Filters(regions=f.regions, countries=f.countries, keyword=f.keyword, since=f.since, source_types=f.source_types)
+        df = queries.articles(scope, "SELECT b.domain AS k, COUNT(DISTINCT fa.article_id) AS n "
+                                     "FROM fa JOIN gold.bridge_article_domain b USING (article_id) GROUP BY 1")
+        total = queries.articles(scope, "SELECT COUNT(*) AS n FROM fa").n[0]
         return {ALL: int(total), **dict(zip(df.k, df.n.astype(int), strict=True))}
     df = queries.articles(Filters(regions=f.regions, countries=f.countries, domains=f.domains, keyword=f.keyword,
-                                  since=f.since),
+                                  since=f.since, source_types=f.source_types),
                           "SELECT s.subtopic AS k, COUNT(DISTINCT fa.article_id) AS n FROM fa "
                           "JOIN gold.bridge_article_subtopic s USING (article_id) WHERE s.domain = ? GROUP BY 1",
                           extra=(f.domains[0],))
     total = queries.articles(Filters(regions=f.regions, countries=f.countries, domains=f.domains, keyword=f.keyword,
-                                     since=f.since), "SELECT COUNT(*) AS n FROM fa").n[0]
+                                     since=f.since, source_types=f.source_types), "SELECT COUNT(*) AS n FROM fa").n[0]
     return {ALL: int(total), **dict(zip(df.k, df.n.astype(int), strict=True))}
 
 
 def bar(window: bool = True, search: bool = True, region: bool = True, subtopics: bool = True,
-        categories: bool = True) -> Filters:
+        categories: bool = True, sources: bool = True) -> Filters:
     """Draw the filter bar and return what it selects.
 
     Pages hide what they cannot use: Trends has its own periods and no regions (history is counted per topic).
@@ -133,6 +138,8 @@ def bar(window: bool = True, search: bool = True, region: bool = True, subtopics
         chip_labels[ALL] = t("filters.all_in", domain=_domain_label(picked))   # "All Economy" / "كل الاقتصاد"
         st.pills(t("filters.subcategory"), subs, key="f_sub", label_visibility="collapsed", format_func=chip_labels.get)
 
+    if sources:
+        source_pills()
     c1, c2, c3, c4 = st.columns([4, 2, 2, 1], vertical_alignment="bottom")
     if search:
         c1.text_input(t("filters.search"), key="f_query", placeholder=t("filters.search_placeholder"),
@@ -170,9 +177,29 @@ def daily_bar(**kwargs: Any) -> Filters:
     locked = queries.trend_domain()
     if locked is None:
         return bar(**kwargs)
-    f = bar(**{**kwargs, "categories": False})
+    f = bar(**{**kwargs, "categories": False, "sources": False})
     st.caption(t("common.edition.daily_note", domain=i18n.name("domain", locked)))
-    return dataclasses.replace(f, domains=(locked,), subtopics=())
+    return dataclasses.replace(f, domains=(locked,), subtopics=(), source_types=())
+
+
+def source_pills() -> None:
+    """Pills under the categories: All · GDELT news · Blogs · Hacker News · Papers, with counts, when there is a choice.
+
+    The counts follow the other filters (category, search, region, window); the world edition holds GDELT rows only,
+    so it draws nothing.
+    """
+    s = st.session_state
+    counts = queries.source_counts(from_state())
+    groups = [g for g, kinds in SOURCE_GROUPS.items() if any(counts.get(k) for k in kinds)]
+    if s.get("f_source") not in (ALL, *groups):
+        s["f_source"] = ALL
+    if len(groups) < 2 and s.get("f_source") in (ALL, None):
+        return
+    sizes = {g: sum(counts.get(k, 0) for k in SOURCE_GROUPS[g]) for g in groups}
+    labels = {g: i18n.bidi(f"{t(f'filters.source.{g}')} {sizes[g]:,}") for g in groups}
+    labels[ALL] = t("filters.source.all")
+    st.pills(t("filters.source.label"), [ALL, *groups], key="f_source", format_func=labels.get,
+             label_visibility="collapsed", help=t("filters.source.help"))
 
 
 def country_names() -> dict[str, str]:
@@ -270,11 +297,7 @@ def feed(f: Filters, limit: int, order: str = "newest") -> pd.DataFrame:
                    ROW_NUMBER() OVER (PARTITION BY lower(trim(coalesce(fa.title, fa.url)))
                                       ORDER BY fa.published_at DESC, fa.article_id) AS rn
             FROM fa)
-        SELECT s.article_id, s.published_at, s.title, s.url, s.source_name, s.primary_domain, s.tone, s.outlets,
-               c.country_name, c.country_fips,
-               (SELECT string_agg(b.subtopic, ' · ' ORDER BY b.theme_hits DESC, b.subtopic)
-                FROM gold.bridge_article_subtopic b
-                WHERE b.article_id = s.article_id AND b.domain = s.primary_domain) AS subtopics
+        SELECT {queries.FEED_COLUMNS}
         FROM stories s LEFT JOIN gold.dim_country c ON c.country_fips = s.primary_country_fips
         WHERE s.rn = 1 ORDER BY {order_by} LIMIT ?""", extra=(limit,))
 

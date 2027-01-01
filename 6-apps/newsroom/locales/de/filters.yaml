@@ -16,3 +16,11 @@ country_chip: "Land: {name}"
 country_chip_help: Länderfilter entfernen (durch einen Klick auf die Karte gesetzt)
 tag_chip: "Schlagwort: {name}"
 tag_chip_help: Schlagwortfilter entfernen (durch einen Klick auf ein Schlagwort oder eine Blase gesetzt)
+source:
+  label: Quelle
+  all: Alle Quellen
+  gdelt: GDELT-Nachrichten
+  blogs: Blogs
+  hn: Hacker News
+  papers: Fachartikel
+  help: "Woher eine Meldung stammt: GDELT-Nachrichten, Technik- und Anbieter-Blogs, Hacker News oder Forschungsartikel (arXiv, Hugging Face)"

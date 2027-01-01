@@ -49,7 +49,7 @@ ASSETS = HERE / "assets"
 ITI_ICON = str(ASSETS / "iti-logo.png")                 # the ITI mark: browser tab, sidebar top, brand bar on every page
 
 st.set_page_config(page_title=t("common.app.page_title"), page_icon=ITI_ICON,
-                   layout="wide", initial_sidebar_state="expanded")
+                   layout="wide", initial_sidebar_state="auto")   # auto: open on desktop, closed on phones
 st.logo(ITI_ICON, size="large")                          # top of the sidebar; st.logo is max 32 px high, so the mark only
 
 local.ensure_warehouse()                                # first start: build the warehouse from the sample (a few seconds)

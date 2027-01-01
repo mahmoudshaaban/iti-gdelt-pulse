@@ -1,0 +1,335 @@
+{
+ "kind": "hn",
+ "feed": "llm",
+ "name": "Hacker News",
+ "request": "https://hn.algolia.com/api/v1/search_by_date?query=LLM&tags=story&numericFilters=created_at_i%3E%3D1797465600%2Ccreated_at_i%3C1798675200%2Cpoints%3E%3D20&restrictSearchableAttributes=title&typoTolerance=false&queryType=prefixNone&hitsPerPage=100",
+ "fetched_at": "2026-12-31T23:37:35Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://www.jonathanlhuang.com/llms/",
+   "title": "How LLMs work, an intuitive and visual guide",
+   "published": "2026-12-30 16:38:29",
+   "outlet": "jonathanlhuang.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 1121,
+   "comments": 237,
+   "discussion_url": "https://news.ycombinator.com/item?id=51120884",
+   "language": "en"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=51104172",
+   "title": "Ask HN: With cheap cracked LLMs – will jailbreaking \"freemium\" services bloom?",
+   "published": "2026-12-29 14:28:09",
+   "outlet": "news.ycombinator.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 92,
+   "comments": 81,
+   "discussion_url": "https://news.ycombinator.com/item?id=51104172",
+   "language": "en"
+  },
+  {
+   "url": "https://www.pnas.org/doi/10.1073/pnas.2625657124",
+   "title": "LLMs compel us to do more and more, faster and faster, less and less well",
+   "published": "2026-12-28 20:56:14",
+   "outlet": "pnas.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 27,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=51094140",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/Aligned-Institute/owasp-llm-procurement-checklist",
+   "title": "OWASP LLM v2.0 and NIST AI 600-1 vendor procurement kit and CLI",
+   "published": "2026-12-28 20:15:36",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 40,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=51093486",
+   "language": "en"
+  },
+  {
+   "url": "https://txt.ltdk.xyz/rusts-llm-policy-doesnt-work/",
+   "title": "Rust's LLM policy doesn't work",
+   "published": "2026-12-27 14:29:52",
+   "outlet": "txt.ltdk.xyz",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 30,
+   "comments": 73,
+   "discussion_url": "https://news.ycombinator.com/item?id=51074176",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/MuhammadSadiyev/zllm",
+   "title": "zLLM: CPU, GPU and NVMe acceleration primitives for local LLMs (Apache-2.0",
+   "published": "2026-12-26 20:11:08",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 31,
+   "comments": 4,
+   "discussion_url": "https://news.ycombinator.com/item?id=51066020",
+   "language": "en"
+  },
+  {
+   "url": "https://www.science.org/doi/10.1126/science.ael6556?referrer=https%3A%2F%2Fvix.ing%2F",
+   "title": "Abandonment of safe medical advice by LLMs under patient resistance",
+   "published": "2026-12-26 06:21:09",
+   "outlet": "science.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 221,
+   "comments": 235,
+   "discussion_url": "https://news.ycombinator.com/item?id=51058031",
+   "language": "en"
+  },
+  {
+   "url": "https://www.lesswrong.com/posts/Ya4d5kYsj4Epxo4W9/evil-attractor-states-in-llms",
+   "title": "Evil Attractor States in LLMs",
+   "published": "2026-12-25 23:17:07",
+   "outlet": "lesswrong.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 254,
+   "comments": 172,
+   "discussion_url": "https://news.ycombinator.com/item?id=51054983",
+   "language": "en"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=51053043",
+   "title": "Ask HN: How to use left over tokens of LLM subscriptions",
+   "published": "2026-12-25 19:42:37",
+   "outlet": "news.ycombinator.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 52,
+   "comments": 33,
+   "discussion_url": "https://news.ycombinator.com/item?id=51053043",
+   "language": "en"
+  },
+  {
+   "url": "https://blog.remote-mcp.com/p/the-grug-brained-ai-developer-an-e3a",
+   "title": "The Grug Brained AI-Developer: An LLM Appendix (2025)",
+   "published": "2026-12-25 14:59:14",
+   "outlet": "blog.remote-mcp.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 76,
+   "comments": 14,
+   "discussion_url": "https://news.ycombinator.com/item?id=51050198",
+   "language": "en"
+  },
+  {
+   "url": "https://www.mattkeeter.com/blog/2026-12-24-recruiters/",
+   "title": "LLMs love explaining my own work to me",
+   "published": "2026-12-25 07:19:13",
+   "outlet": "mattkeeter.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 29,
+   "comments": 11,
+   "discussion_url": "https://news.ycombinator.com/item?id=51047027",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/erfanzar/inferrex",
+   "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
+   "published": "2026-12-23 13:43:24",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 338,
+   "comments": 109,
+   "discussion_url": "https://news.ycombinator.com/item?id=51022963",
+   "language": "en"
+  },
+  {
+   "url": "https://news.ycombinator.com/item?id=51016411",
+   "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
+   "published": "2026-12-23 00:28:03",
+   "outlet": "news.ycombinator.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 841,
+   "comments": 116,
+   "discussion_url": "https://news.ycombinator.com/item?id=51016411",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.03914",
+   "title": "\"I Know Better Than You\": Evaluating Silent Instruction Overrides Across 15 LLMs",
+   "published": "2026-12-22 22:41:02",
+   "outlet": "arxiv.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 20,
+   "comments": 1,
+   "discussion_url": "https://news.ycombinator.com/item?id=51015097",
+   "language": "en"
+  },
+  {
+   "url": "https://github.com/thom-heinrich/piratecontextprotocol",
+   "title": "Show HN: Give any Web-LLM read/write access to your stuff with just a link (PCP)",
+   "published": "2026-12-22 20:11:22",
+   "outlet": "github.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 198,
+   "comments": 7,
+   "discussion_url": "https://news.ycombinator.com/item?id=51012583",
+   "language": "en"
+  },
+  {
+   "url": "https://ianbarber.blog/2026/12/21/llms-do-lossy-lookups/",
+   "title": "LLMs Do Lossy Lookups",
+   "published": "2026-12-22 09:04:40",
+   "outlet": "ianbarber.blog",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 23,
+   "comments": 3,
+   "discussion_url": "https://news.ycombinator.com/item?id=51003741",
+   "language": "en"
+  },
+  {
+   "url": "https://commontraces.org/",
+   "title": "Upload your agent logs to accelerate open-source LLM research",
+   "published": "2026-12-21 19:52:37",
+   "outlet": "commontraces.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 951,
+   "comments": 271,
+   "discussion_url": "https://news.ycombinator.com/item?id=50996047",
+   "language": "en"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=YGoV73qx12c",
+   "title": "Linux in the Land of LLMs [video]",
+   "published": "2026-12-19 16:08:32",
+   "outlet": "youtube.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 100,
+   "comments": 19,
+   "discussion_url": "https://news.ycombinator.com/item?id=50966500",
+   "language": "en"
+  },
+  {
+   "url": "https://twitter.com/Sam_McCandlish/status/2134118897267728668",
+   "title": "Anthropic Expands Blocks on LLM Research",
+   "published": "2026-12-19 04:20:40",
+   "outlet": "twitter.com",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 25,
+   "comments": 3,
+   "discussion_url": "https://news.ycombinator.com/item?id=50961357",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2611.29513",
+   "title": "Recursive Self-Editing: LLMs Program Their Own Weight Edits for Self-Improvement",
+   "published": "2026-12-18 03:46:18",
+   "outlet": "arxiv.org",
+   "author": "",
+   "tags": [
+    "hn",
+    "llm"
+   ],
+   "summary": "",
+   "score": 31,
+   "comments": 2,
+   "discussion_url": "https://news.ycombinator.com/item?id=50946711",
+   "language": "en"
+  }
+ ]
+}

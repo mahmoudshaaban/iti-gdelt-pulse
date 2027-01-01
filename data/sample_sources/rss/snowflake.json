@@ -1,0 +1,106 @@
+{
+ "kind": "rss",
+ "feed": "snowflake",
+ "name": "Snowflake blog",
+ "request": "https://www.snowflake.com/feed/",
+ "fetched_at": "2026-12-31T23:36:13Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/cortex-ai-functions-prompt-caching",
+   "title": "Faster and More Cost-Efficient AI Functions Through Caching and Query Optimizations",
+   "published": "2026-12-22 23:12:15",
+   "outlet": "snowflake.com",
+   "author": "Stacey Hou, Weicheng Zhao, Yingshi Zhu",
+   "tags": [],
+   "summary": "Prompt caching, response caching and query optimizations cut the cost and runtime of Cortex AI Functions at scale.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/cortex-ai-functions-2026-recap",
+   "title": "Snowflake AI Functions in 2026: AI at Enterprise Scale",
+   "published": "2026-12-22 20:05:19",
+   "outlet": "snowflake.com",
+   "author": "Jessie Felix, Hana Jeddy, Hanna Mykula, Stacey Hou",
+   "tags": [],
+   "summary": "See what's new in Snowflake AI Functions in 2026: lower-cost AI at scale, automated optimization, long-document parsing, video analytics and governance.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ai-trends",
+   "title": "AI Trends for 2027: What Data Teams Need to Know",
+   "published": "2026-12-21 17:20:45",
+   "outlet": "snowflake.com",
+   "author": "Snowflake",
+   "tags": [],
+   "summary": "Six AI trends for 2027 backed by 2026 data: agents in production, data readiness, a wider data stack, new data team roles, AI cost and runtime governance.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/mcp-gateway-governed-tools-snowflake-ai",
+   "title": "MCP Gateway: Connect Once, Use Everywhere | Snowflake",
+   "published": "2026-12-21 08:00:00",
+   "outlet": "snowflake.com",
+   "author": "Ryan Bradley",
+   "tags": [],
+   "summary": "Cortex AI Gateway brings governed MCP tools to CoCo, CoWork, Cortex Agents and Automations. Connect once, use everywhere with RBAC and tracing.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/campaign-performance-data-product-snowflake-coco-python",
+   "title": "Campaign Performance Data Product with Snowpark Python",
+   "published": "2026-12-18 08:00:00",
+   "outlet": "snowflake.com",
+   "author": "Mark Kromer, Ash Ubrani",
+   "tags": [],
+   "summary": "Use Snowflake CoCo and Snowpark Python to turn raw ad events into a daily campaign performance table with tested rules for conversions and attribution.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ai-data-security-prevention-recovery-controls",
+   "title": "AI Data Security: Prevention and Recovery Controls",
+   "published": "2026-12-18 08:00:00",
+   "outlet": "snowflake.com",
+   "author": "Sid Ramadoss, Prasoon Shukla",
+   "tags": [],
+   "summary": "Learn how Snowflake strengthens AI data security with Data Movement Policies, Multi-Party Approval and immutable backups that resist admin compromise.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ericsson-snowflake-telecom-data",
+   "title": "Ericsson and Snowflake: Unlock the Value of Telecom Data",
+   "published": "2026-12-17 17:00:00",
+   "outlet": "snowflake.com",
+   "author": "Joji Philip, Sreedhar Rao",
+   "tags": [],
+   "summary": "See how Ericsson Telco DataOps Platform and Snowflake turn fragmented telecom data into governed data products for analytics, AI and autonomous networks.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

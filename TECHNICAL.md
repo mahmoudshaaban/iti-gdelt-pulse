@@ -20,6 +20,7 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
 | Editions | `3-semantics/editions.yaml`, `src/pulse/core/editions.py` | the versions of the News Hub (ai_data by default, world hidden) and the focus rules behind `in_focus` |
 | Source facts | `src/pulse/core/gdelt.py` | the two feeds, their column lists (61 and 27), file names and URLs |
 | Download | `src/pulse/pipelines/fetch.py` | pull 15-minute files; slim GKG; thin the committed sample; the focus sample (on-topic rows only) |
+| Domain sources | `3-semantics/sources.yaml`, `src/pulse/pipelines/sources.py` | blogs (RSS/Atom), Hacker News, arXiv, HF papers, GDELT DOC: polite batch fetch, five parsers, one item shape, bronze JSON files |
 | Ingest | `src/pulse/pipelines/ingest.py` | zip -> bronze, the ledger `meta.ingest_log`, idempotency |
 | Pipeline | `src/pulse/pipelines/build.py` | `build()` and `reingest()`: ref tables, ingest, SQL, checks, results |
 | Lineage | `src/pulse/pipelines/lineage.py` | table-level lineage parsed from `4-pipelines/duckdb/*.sql`, plus the Python steps, as nodes and edges |
@@ -45,16 +46,18 @@ Contents: [1. Architecture](#1-architecture) · [2. How it is built](#2-how-it-i
                        ref.focus_rules (editions.yaml)                                       (load_reference)
 data/history/*.csv ──► silver.topic_daily_history, silver.country_daily_history          (build.load_history)
 data/{sample,sample_focus,online,faults}/{events,gkg}/*.zip ──► bronze.events, bronze.gkg + meta.ingest_log   (ingest.py)
+data/sample_sources/<kind>/<feed>.json ──► bronze.source_items + meta.source_log      (ingest.ingest_sources)
+3-semantics/sources.yaml ──► ref.sources, ref.source_subtopics                          (load_reference)
 bronze ──► silver.events, silver.articles, silver.article_themes,
            silver.article_countries, silver.country_centroids                           (20_silver.sql)
 silver + ref ──► gold.dim_*, gold.bridge_*, gold.fct_*                                   (30_gold.sql)
 gold + history ──► gold.fct_topic_daily, gold.fct_country_daily                          (40_trends.sql)
 gold.fct_topic_daily ──► gold.fct_topic_forecast, gold.topic_outlook                     (forecast.py)
-every table ──► 142 checks ──► meta.dq_results                                          (quality.py)
+every table ──► 164 checks ──► meta.dq_results                                          (quality.py)
 ```
 
-One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 33 tables:
-`meta` 2, `ref` 6, `bronze` 2, `silver` 9 (including the live and history daily counts), `gold` 14.
+One DuckDB file, `data/warehouse/gdelt.duckdb`, holds 5 schemas and 37 tables:
+`meta` 3, `ref` 8, `bronze` 3, `silver` 9 (including the live and history daily counts), `gold` 14.
 
 ### 1.3 Gold data model (star schema with bridges)
 
@@ -166,7 +169,7 @@ but `agents.llm` imports the Anthropic SDK. That is why the same agents run on D
 | 2. Reference data | `pipeline.load_reference` | rewrite `ref.countries` (198), `ref.domains` (7), `ref.domain_rules` (108 theme patterns), `ref.subtopic_rules`, `ref.focus_rules` (1 keyword expression + 4 theme patterns), `ref.cameo_root` (20) from the YAML |
 | 3. Ingest | `ingest.ingest_folder` | for each file from `input_files()`: skip if the ledger says `loaded`; else `read_rows()` -> status `loaded`, `empty`, `corrupt` or `schema_drift`; delete that file's old bronze rows, insert the new ones, upsert one ledger row |
 | 4. Transform | `pipeline.transform` | run `4-pipelines/duckdb/*.sql` in name order: `20_silver.sql`, then `30_gold.sql` (full rebuild) |
-| 5. Check | `quality.run_checks` + `save_results` | run all 142 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
+| 5. Check | `quality.run_checks` + `save_results` | run all 164 checks; a failing query counts as a failed check (`bad = -1`); rewrite `meta.dq_results` |
 
 `input_files()` reads `data/sample/`, then each edition's own sample (`data/sample_focus/`), then `data/online/`, then `data/faults/`. A later folder wins for the same
 file name. That is how the chaos lab swaps in a broken copy without touching the original.
@@ -175,9 +178,9 @@ Output of a rebuild (nothing new to load):
 
 ```json
 {"files": {"skipped": 224},
- "rows": {"bronze.events": 13836, "bronze.gkg": 14063, "silver.events": 13836, "silver.articles": 13730,
-          "gold.fct_articles": 13730, "gold.fct_event_sources": 13444},
- "checks_passed": "142/142", "failing": []}
+ "rows": {"bronze.events": 13836, "bronze.gkg": 14063, "bronze.source_items": 825, "silver.events": 13836,
+          "silver.articles": 14537, "gold.fct_articles": 14537, "gold.fct_event_sources": 13444},
+ "checks_passed": "164/164", "failing": []}
 ```
 
 Timings on a laptop: a fresh build (no warehouse file, 224 files) takes about **9 seconds**; a rebuild that
@@ -246,6 +249,63 @@ and one row per topic (`recent_share` of the last 4 weeks, `next_share`, `change
 `cooling` at plus or minus 10%) to `gold.topic_outlook`. If you edit `domains.yaml`, run `python run.py history`
 again: history keeps the rules it was made with.
 
+### 2.5 Domain sources (`sources.py`)
+
+The AI & data edition reads five free, keyless sources next to GDELT. Everything about them is in
+`3-semantics/sources.yaml`: the User-Agent, the window, the pauses, one block per **kind** with its feeds or queries,
+and how its rows count for the edition.
+
+**Fetch** (`python run.py sources [kind] [--days N]`, laptop only, never from the app). `sources.plan()` turns the
+config into a list of requests; `sources.run()` makes them **one at a time**:
+
+| Kind | Endpoint | Requests | Pause | Notes |
+|---|---|---|---|---|
+| `rss` | each blog's feed URL | 14 | 1.5 s | RSS 2.0, RSS 1.0 and Atom with `xml.etree` (expat with entity limits); some servers gzip without being asked, so `http_get` unzips |
+| `hn` | `hn.algolia.com/api/v1/search_by_date` | 12 | 1.5 s | `tags=story`, title only, no typo tolerance, no prefix match ("RAG" matched "rage"), a `points>=` floor per query |
+| `arxiv` | `export.arxiv.org/api/query` | 4 | 3.5 s | `submittedDate:[... TO ...]`, max 100 per query; arXiv asks for one request every 3 s |
+| `hf_papers` | `huggingface.co/api/daily_papers?date=` | 1 per day | 1.5 s | unofficial endpoint; papers with 10+ upvotes; the link is the arXiv page, so arXiv and HF give one article |
+| `gdelt_doc` | `api.gdeltproject.org/api/v2/doc/doc` (ArtList) | 8 | 10 s | `sourcelang:english`, `startdatetime`/`enddatetime`, 75 records; HTTP 429 or the plain-text "please limit requests" -> wait 120 s, then 300 s, then give up. `optional: true`: no warning when it has no data |
+
+Every request has a 30 s timeout and a 20 MB cap. A failure (network, HTTP error, bad XML or JSON, throttle) is
+logged and the next request runs; a failed request keeps the previous file, or writes an empty file with
+`status: error` that the build reports. Each response becomes `data/sample_sources/<kind>/<feed>.json`:
+`{kind, feed, name, request, fetched_at, window, status, error, items}`. Items are already reduced by `make_item()`
+to `url, title, published (UTC), outlet, author, tags, summary, score, comments, discussion_url, language`:
+HTML stripped twice (feeds escape their HTML), the summary cut at a word to 300 characters, tracking parameters and
+`#fragments` removed from links, non-http links dropped, items outside the window dropped. Not kept: RSS
+`content:encoded` and Atom `content` (article text), HN user names and post text, HF `ai_summary` (machine-written).
+
+**Window.** `window:` is 17 to 31 December 2026 (end exclusive): the sample week plus the week before, because a blog
+posts a few times a month. GDELT DOC, HN and arXiv are asked for exactly that window; RSS and HF are filtered to it.
+No row is newer than the GDELT sample, so "now" in the app (the newest article) and its 24 h / 3 d / 7 d windows
+stay as they were; older rows appear in Explore's date range. `--days N` fetches up to the current time instead.
+
+**Load and model.** `ingest.ingest_sources` rebuilds `bronze.source_items` (all text) and the ledger `meta.source_log`
+(`loaded | empty | error | corrupt | schema_drift`) on every build: the files are small and a full reload is the
+simplest idempotent choice. `20_silver.sql` adds them to `silver.articles` with `source`, `source_feed`,
+`source_label`, `author`, `summary`, `score`, `comments`, `discussion_url`, origin `sources` and tags in `themes`;
+`article_id = source || '-' || md5(url)`. One row per URL: a world GKG copy wins, then a focus GKG copy, then the
+lowest `priority` in `sources.yaml` (rss 1, hf_papers 2, arxiv 3, hn 4, gdelt_doc 5). `30_gold.sql` gives source rows
+the kind's `domain` (Technology) in `gold.bridge_article_domain`, Technology subcategories from the `subtopics`
+keyword rules (title and tags; no match = AI & automation) and `in_focus = true` for kinds with `focus: always`, the
+focus rules for `gdelt_doc`. GKG themes are matched only on GKG rows, so a blog tag never lands in a GKG domain by
+chance. Trends keep reading `origin = 'world'`, so the world edition and every daily table are unchanged.
+
+**App.** `queries.FEED_COLUMNS` carries the provenance columns; `ui.source_badge()` draws the badge (HN and HF link to
+their discussion page); `filters.source_pills()` shows All · GDELT news · Blogs · Hacker News · Papers when the
+edition has more than one group (`Filters.source_types` -> `a.source IN (...)`).
+
+**Add a feed.** One line under `kinds.rss.feeds` in `sources.yaml`: `{id: duckdb, name: DuckDB blog, url:
+"https://duckdb.org/feed.xml"}`. Check the URL answers with RSS or Atom (`curl -sI`), then
+`python run.py sources rss` and `python run.py build`. A new HN, arXiv or GDELT DOC query is one line under its kind's
+`queries`. A new **kind** needs a parser in `sources.py`, a branch in `plan()`, a block in `sources.yaml` and a pill
+group in `filters.SOURCE_GROUPS`.
+
+**Limits.** HF `daily_papers` is undocumented; GDELT DOC throttles hard (one request per 5 s, sticky penalties after
+bursts: on 2027-01-01 it answered HTTP 429 for more than an hour, so the committed sample has 7 of its 8 query files with
+`status: error` and the eighth empty (no rows); `python run.py sources gdelt_doc` then `build` adds them) and its keyword precision is mediocre; vendor blogs are marketing; HN volume over the holidays is small; none
+of this runs on Databricks yet (TODO.md, T91). Checks: `2-contracts/sources.yaml` (`engines: [duckdb]`).
+
 ---
 
 ## 3. How it is used
@@ -255,9 +315,9 @@ again: history keeps the rules it was made with.
 | Command | What it does | Example output |
 |---|---|---|
 | `python run.py` | build if no warehouse file exists, then `streamlit run 6-apps/newsroom/app.py` | browser opens |
-| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "142/142"` |
+| `python run.py build` | rebuild everything, print files, rows, checks | `"checks_passed": "164/164"` |
 | `python run.py build --online 8` | first download both feeds for the latest 8 slots (60-minute lag) into `data/online/` | one line per slot |
-| `python run.py contracts` | list every check: severity, id, description | `142 checks from 10 contracts in 2-contracts/` |
+| `python run.py contracts` | list every check: severity, id, description | `164 checks from 11 contracts in 2-contracts/` |
 | `python run.py ask "<question>" [--live]` | run the analyst once, print the trace and the answer | see README lesson 5 |
 | `python run.py brief [--live]` | run the briefing supervisor | writes `sandbox/briefing-2026-12-30.md` |
 | `python run.py chaos <fault>` | break a copy of the newest events file, rebuild | `checks failing now: ['ingest.no_corrupt_files']` |
@@ -267,6 +327,7 @@ again: history keeps the rules it was made with.
 | `python run.py semantics` | regenerate `3-semantics/generated/` (OWL, Unity pages, metric views, OntoBricks OWL + R2RML) | `wrote 3-semantics/generated/: ...` |
 | `python run.py sample` | rebuild the committed sample from GDELT (maintainers) | one line per slot |
 | `python run.py sample-focus` | download the default edition's on-topic sample into `data/sample_focus/` (maintainers) | `168 files written to .../data/sample_focus` |
+| `python run.py sources [kind] [--days N]` | fetch the domain sources (`3-semantics/sources.yaml`) into `data/sample_sources/` (maintainers, needs internet, free) | one line per feed: `rss/databricks: 10 items` |
 | `python run.py history` | remake the six-month daily counts in `data/history/` (maintainers, about 500 MB download) | `{"days": 180, ...}` |
 
 Faults: `corrupt_zip`, `schema_drift`, `empty_file`, `duplicate_flood`, `null_spike`, `poisoned_headline`.
@@ -412,10 +473,10 @@ Tests need `pytest` (commented out in `requirements.txt`: install it with `pytho
 With a virtual environment in `.venv/` (`python -m venv .venv`), the commands below use `.venv/bin/python`.
 
 ```bash
-.venv/bin/python -m pytest tests -q                  # 606 passed, about 5 min, offline (450 are translation and link checks)
+.venv/bin/python -m pytest tests -q                  # 625 passed, about 6 min, offline (450 are translation and link checks)
 .venv/bin/python run.py evals                         # 39/39 (execution accuracy 10/10), offline
 .venv/bin/python -m ruff check src run.py 6-apps 3-semantics tests   # uses ruff.toml (+ 6-apps/ruff.toml)
-.venv/bin/python -m mypy src                          # no issues in 30 source files
+.venv/bin/python -m mypy src                          # no issues in 31 source files
 ```
 
 | Test file | Tests | Covers |
@@ -433,7 +494,7 @@ Run all of these before you commit. Add a test for new code and an eval case for
 1. `python run.py sample` (edit the start date in `run.py` if you want another week), then `python run.py sample-focus`
    for the ai_data edition (same week; remove the old `data/sample_focus/gkg/` files first).
 2. Check the size: `du -sh data/sample` should stay near 16 MB. If it grows, raise `keep_one_in`.
-3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 142/142.
+3. Remove the old files with `git rm`, then `python run.py build` (it starts a fresh warehouse by itself): expect 164/164.
    Then `python run.py history` with the new dates, so history ends the day before the sample starts. Counts in docs and specs
    (files, rows, dates) will change: update `README.md`, this file, `1-specs/spec.md` and the eval cases that
    name dates or files.
@@ -560,7 +621,7 @@ This follows the spec-driven walk-through in `1-specs/README.md`.
    `src/pulse/agents/team.py` (that text lists the domains for the model).
 5. **Trace:** add the FR-19 row to `1-specs/traceability.md`.
 
-**Verify by:** `python run.py build` -> every check passes (142/142 today); `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
+**Verify by:** `python run.py build` -> every check passes (164/164 today); `SELECT COUNT(*) FROM gold.bridge_article_domain WHERE domain = 'Sports'` > 0;
 the Unclassified count in `gold.fct_articles` is not higher than before (1,778 on the sample); the News Hub
 domain filter lists Sports; `python run.py ask "latest sports news worldwide"` uses `domain: "Sports"`.
 
@@ -619,7 +680,7 @@ break it on purpose once (for example with a chaos fault or a temporary threshol
 5. Add a case to the fault list in `tests/test_pipeline.py` and an `ops-...` eval case with `fault: <name>`.
 
 **Verify by:** `python run.py chaos <name>` shows the expected failing check; `python run.py triage --yes`
-ends with 142/142 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
+ends with 164/164 (or your new total); `python run.py chaos clear`; `python run.py evals ops-`.
 
 ### 5.7 Add an agent tool
 
@@ -728,7 +789,7 @@ Python and DuckDB read the same way: keep to `\b`, groups and `(?-i:...)`), rebu
 `SELECT title FROM gold.fct_articles WHERE in_focus USING SAMPLE 40`. Then run `python run.py sample-focus` again:
 `gold.fct_articles.focus_sample_on_topic` fails while the focus sample was made with older rules.
 
-**Verify by:** `python run.py build` (142/142); `pytest tests/test_editions.py -q`; open `?edition=<name>`.
+**Verify by:** `python run.py build` (164/164); `pytest tests/test_editions.py -q`; open `?edition=<name>`.
 
 ---
 

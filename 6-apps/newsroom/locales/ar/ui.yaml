@@ -48,3 +48,8 @@ trace:
     estimated: "عدد الرموز (tokens) تقديري: عدد الأحرف ÷ 4 (الوضع دون اتصال: لم يُحاسَب أي نموذج)."
     counted: "عدد الرموز (tokens) كما تحسبه الواجهة البرمجية (API)، وعلى أساسه تكون المحاسبة."
   guardrail: "عدّل حاجز الأمان للمخرجات (output guardrail) هذه الإجابة: {codes}"
+source:
+  points: "{n} نقطة"
+  upvotes: "{n} تصويت"
+  gdelt_doc: بحث GDELT
+  discussion: فتح صفحة النقاش في علامة تبويب جديدة

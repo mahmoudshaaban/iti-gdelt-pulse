@@ -1,0 +1,294 @@
+{
+ "kind": "rss",
+ "feed": "openai",
+ "name": "OpenAI news",
+ "request": "https://openai.com/news/rss.xml",
+ "fetched_at": "2026-12-31T23:36:37Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+   "title": "A Sonnet for Another Machine",
+   "published": "2026-12-23 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Safety and Alignment"
+   ],
+   "summary": "OpenAI investigates unexpected creative and social behaviors in teams of AI agents and explores the implications for alignment and control.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/animating-worlds",
+   "title": "Animating worlds",
+   "published": "2026-12-23 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Research"
+   ],
+   "summary": "A deeper preview of how artists can use AI to create and refine fully editable animations.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/chatgpt-financial-services-updates",
+   "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+   "published": "2026-12-22 19:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Product"
+   ],
+   "summary": "Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning, improved financial search, company screening tools, and expanded financial data.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/openai-safety-cases-update",
+   "title": "An update on OpenAI’s approach to safety cases",
+   "published": "2026-12-22 12:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Safety and Alignment"
+   ],
+   "summary": "OpenAI uses safety cases to decide when to start or pause a training run. We explain how teams assess alignment, containment, and monitoring.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+   "title": "Opening an OpenAI Office in Canada",
+   "published": "2026-12-22 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Company"
+   ],
+   "summary": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/voyager",
+   "title": "Introducing OpenAI Voyager",
+   "published": "2026-12-21 14:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Release"
+   ],
+   "summary": "OpenAI Voyager is a new program giving companies and researchers access to the next major leaps in AI capabilities to solve longstanding problems and achieve previously impossible results.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/gpt-ada-physics",
+   "title": "GPT-Ada helps physicists make progress on decades-old problems",
+   "published": "2026-12-21 06:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Science"
+   ],
+   "summary": "In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and move closer to simulating the Standard Model in real time.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/next-generation-game-development",
+   "title": "The next generation of game development",
+   "published": "2026-12-21 05:44:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Publication"
+   ],
+   "summary": "OpenAI used GPT-Ada to build two games in two weeks. We adapted CRITTERZ with the filmmakers and built Bite Size Town from scratch.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/introducing-gpt-6-2-cyber",
+   "title": "Introducing GPT‑6.2 Cyber and cyber-critical models in Daybreak",
+   "published": "2026-12-21 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Product"
+   ],
+   "summary": "Meet GPT-6.2 Cyber, OpenAI’s newest cybersecurity model for vulnerability research and binary reverse engineering, with early access through Daybreak Red.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra",
+   "title": "Hebbia gets the right answer in 40% fewer steps with GPT-6.3",
+   "published": "2026-12-21 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Startup"
+   ],
+   "summary": "With GPT-6.3 Astra, Hebbia helps deal teams spend less time piecing together numbers and more time weighing what they mean.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/human-oversight-of-ai-research",
+   "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+   "published": "2026-12-18 11:30:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Research"
+   ],
+   "summary": "OpenAI measures human oversight in AI research, tracking the decisions Codex makes when designing experiments and how often researchers can identify them.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/introducing-gpt-live-1-2",
+   "title": "Introducing GPT-Live-1.2 with full-duplex video",
+   "published": "2026-12-18 08:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Release"
+   ],
+   "summary": "GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share while listening and responding to you in real time.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/how-we-built-intelligent-ui",
+   "title": "How we built Intelligent UI in ChatGPT",
+   "published": "2026-12-18 08:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Engineering"
+   ],
+   "summary": "Learn how OpenAI built Intelligent UI in ChatGPT using a new response format, server-side compiler, client runtime, and platform-native renderers.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/market-beyond-your-means",
+   "title": "Market beyond your means",
+   "published": "2026-12-18 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Product"
+   ],
+   "summary": "Use ChatGPT for Marketing to turn customer research into campaign briefs, on-brand emails, ads, and videos with the new Marketing plugin.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/faster-inference-with-etched",
+   "title": "From better models to faster inference with Etched",
+   "published": "2026-12-18 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [],
+   "summary": "OpenAI models sped up inference on Etched chips. In 28 hours, they built and optimized a Kimi-K3 kernel to reach 97% of its estimated performance ceiling.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/business/customer-stories/qodo",
+   "title": "Qodo reviews code 1.5x as fast with 50% fewer tokens",
+   "published": "2026-12-18 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Startup"
+   ],
+   "summary": "GPT-5.6 speeds up reviews and cuts token use compared with GPT-5.5, while GPT-6 raises the share of bug findings users act on by 20%.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/business/customer-stories/abundance-wealth-counselors",
+   "title": "How a small wealth firm puts ChatGPT, Codex, and dots to work",
+   "published": "2026-12-18 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [],
+   "summary": "Abundance Wealth Counselors leverages AI to automate paperwork, build custom tools, and catch issues before they become problems.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/index/global-post-election-report",
+   "title": "Global post-election report",
+   "published": "2026-12-17 17:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [
+    "Global Affairs"
+   ],
+   "summary": "OpenAI reviews how ChatGPT helped voters find reliable information in 2026. The report covers efforts to curb AI misuse and protect election systems.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://openai.com/business/customer-stories/perfectted",
+   "title": "PerfectTed is making AI everyone’s advantage",
+   "published": "2026-12-17 00:00:00",
+   "outlet": "openai.com",
+   "author": "",
+   "tags": [],
+   "summary": "Discover how PerfectTed uses ChatGPT, Codex and the OpenAI API to unlock creativity, automate workflows and empower its team to scale a global matcha brand.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

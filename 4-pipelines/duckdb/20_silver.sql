@@ -42,8 +42,12 @@ ranked AS (
 SELECT * EXCLUDE (rn) FROM ranked WHERE rn = 1;
 
 -- ---------------------------------------------------------------------------------------------- articles
+-- Two kinds of input, one article shape:
+--   GDELT GKG rows (bronze.gkg)                    source = 'gdelt_gkg', origin 'world' or 'focus'
+--   domain sources (bronze.source_items)           source = rss | hn | arxiv | hf_papers | gdelt_doc, origin 'sources'
+--     (3-semantics/sources.yaml; fetched by `python run.py sources`; tags go into `themes`; no tone, places or persons)
 CREATE OR REPLACE TABLE silver.articles AS
-WITH typed AS (
+WITH gkg AS (
     SELECT
         GKGRECORDID                                              AS article_id,
         TRY_STRPTIME(V21DATE, '%Y%m%d%H%M%S')                    AS published_at,
@@ -58,16 +62,58 @@ WITH typed AS (
         -- Which sample a row came from: files of an edition's own sample are named <time>.focus.gkg.csv.zip
         -- (data/sample_focus/, on-topic rows only). Everything else (data/sample, Get latest news) is 'world'.
         CASE WHEN _source_file LIKE '%.focus.gkg.csv.zip' THEN 'focus' ELSE 'world' END AS origin,
-        _source_file
+        _source_file,
+        'gdelt_gkg'                                              AS source,
+        CAST(NULL AS VARCHAR)                                    AS source_feed,
+        CAST(NULL AS VARCHAR)                                    AS source_label,
+        CAST(NULL AS VARCHAR)                                    AS author,
+        CAST(NULL AS VARCHAR)                                    AS summary,
+        CAST(NULL AS INTEGER)                                    AS score,
+        CAST(NULL AS INTEGER)                                    AS comments,
+        CAST(NULL AS VARCHAR)                                    AS discussion_url
     FROM bronze.gkg
     WHERE V2SourceCollectionIdentifier = '1'                     -- 1 = web news (others: broadcast, archives...)
 ),
+domain_sources AS (
+    SELECT
+        source || '-' || md5(url)                                AS article_id,    -- stable: the same URL keeps its id
+        TRY_STRPTIME(published, '%Y-%m-%d %H:%M:%S')             AS published_at,  -- UTC, written so by sources.py
+        NULLIF(outlet, '')                                       AS source_name,   -- e.g. databricks.com, arxiv.org
+        url,
+        title,
+        CAST(NULL AS DOUBLE)                                     AS tone,
+        NULLIF(tags, '')                                         AS themes,        -- 'cs.AI;cs.DB' or blog categories
+        CAST(NULL AS VARCHAR)                                    AS locations,
+        CAST(NULL AS VARCHAR)                                    AS persons,
+        CAST(NULL AS VARCHAR)                                    AS organizations,
+        'sources'                                                AS origin,
+        _source_file,
+        source,
+        feed                                                     AS source_feed,   -- feed or query id: databricks, cs_db
+        NULLIF(feed_name, '')                                    AS source_label,  -- "Databricks blog", "Hacker News"
+        NULLIF(author, '')                                       AS author,
+        NULLIF(summary, '')                                      AS summary,       -- publisher's own text, <= 300 chars
+        TRY_CAST(score AS INTEGER)                               AS score,         -- HN points, HF upvotes
+        TRY_CAST(comments AS INTEGER)                            AS comments,
+        NULLIF(discussion_url, '')                               AS discussion_url -- HN / HF discussion page
+    FROM bronze.source_items
+    WHERE (url LIKE 'https://%' OR url LIKE 'http://%') AND NULLIF(title, '') IS NOT NULL
+),
+typed AS (
+    SELECT * FROM gkg
+    UNION ALL BY NAME
+    SELECT * FROM domain_sources WHERE published_at IS NOT NULL
+),
 ranked AS (
-    -- The same URL can be re-crawled in a later file: keep the latest version of each article.
-    -- A world copy always wins over a focus copy, so the world edition keeps exactly its own rows.
-    SELECT *, ROW_NUMBER() OVER (PARTITION BY url ORDER BY origin = 'focus', published_at DESC, article_id DESC) AS rn
-    FROM typed
-    WHERE url IS NOT NULL
+    -- One row per URL. The same URL can be re-crawled in a later GKG file, or carried by several sources.
+    -- Order of who wins: a world GKG copy, then a focus GKG copy (so the world edition keeps exactly its own rows),
+    -- then the domain sources by their priority in sources.yaml; then the latest version.
+    SELECT t.*, ROW_NUMBER() OVER (
+               PARTITION BY t.url
+               ORDER BY CASE t.origin WHEN 'world' THEN 0 WHEN 'focus' THEN 1 ELSE 2 END,
+                        COALESCE(s.priority, 99), t.published_at DESC, t.article_id DESC) AS rn
+    FROM typed t LEFT JOIN ref.sources s ON s.source = t.source
+    WHERE t.url IS NOT NULL
 )
 SELECT * EXCLUDE (rn), CAST(published_at AS DATE) AS published_date FROM ranked WHERE rn = 1;
 

@@ -18,3 +18,11 @@ country_chip: "Country: {name}"
 country_chip_help: Remove the country filter (set by a click on the map)
 tag_chip: "Tag: {name}"
 tag_chip_help: Remove the tag filter (set by a click on a tag chip or a bubble)
+source:                     # the source pills (filters.source_pills); groups of gold.fct_articles.source
+  label: Source
+  all: All sources
+  gdelt: GDELT news
+  blogs: Blogs
+  hn: Hacker News
+  papers: Papers
+  help: "Where a story comes from: GDELT news coverage, engineering and vendor blogs, Hacker News, or research papers (arXiv, Hugging Face)"

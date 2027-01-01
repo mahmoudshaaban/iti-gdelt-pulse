@@ -32,7 +32,7 @@
 Run these from the `iti-gdelt-pulse/` folder.
 
 ```bash
-python run.py build                  # 142/142 checks pass
+python run.py build                  # 164/164 checks pass
 python run.py chaos corrupt_zip      # break the newest events file; the build shows the failing check
 python run.py triage                 # the pipeline-ops agent: reads results, the ledger, the file;
                                      # writes sandbox/fix-<file>.md; then asks APPROVAL NEEDED [y/N]

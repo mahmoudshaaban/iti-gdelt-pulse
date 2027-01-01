@@ -43,6 +43,7 @@
 | FR-31 | Lineage and freshness | `src/pulse/pipelines/lineage.py`, `views/data_trust.py` | `tests/test_pipeline.py` (`test_lineage_*`) | Data trust |
 | FR-32 | OntoBricks export, auto-ontology with review | `3-semantics/export_owl.py`, `auto_ontology.py`, `build.py` | `tests/test_pipeline.py` (`test_ontology_export_*`, `test_auto_ontology_*`) | Academy › Ontologies & semantic model; Databricks: not yet run (T85) |
 | FR-33 | Editions (AI & data by default, world hidden), focus sample | `3-semantics/editions.yaml`, `src/pulse/core/editions.py`, `fetch.py`, `queries.py` | `tests/test_editions.py`; `2-contracts/gold.editions.yaml` | every News page; laptop app only (the Databricks job skips `gold.editions`) |
+| FR-34 | Domain sources (blogs, Hacker News, arXiv, HF papers, GDELT DOC) | `3-semantics/sources.yaml`, `src/pulse/pipelines/sources.py`, `ingest.py`, `20_silver.sql`, `30_gold.sql`, `ui.py`, `filters.py` | `tests/test_sources.py`; `2-contracts/sources.yaml` | Feed, Explore, Knowledge graph (ai_data), Academy › Data engineering foundations; laptop only (T91) |
 
 ## Non-functional requirements
 

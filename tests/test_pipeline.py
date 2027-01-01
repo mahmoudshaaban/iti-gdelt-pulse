@@ -216,7 +216,7 @@ def test_lineage_of_the_real_pipeline_runs_from_files_to_gold():
     from pulse.pipelines import lineage
 
     steps = lineage.pipeline_steps()
-    assert steps["silver.articles"].sources == ["bronze.gkg"]
+    assert steps["silver.articles"].sources == ["bronze.gkg", "bronze.source_items", "ref.sources"]
     assert "silver.articles" in steps["gold.fct_articles"].sources
     assert "file:GDELT GKG (*.gkg.csv.zip)" in lineage.upstream(steps, "gold.fct_articles")
     assert "gold.topic_outlook" in lineage.downstream(steps, "bronze.gkg")

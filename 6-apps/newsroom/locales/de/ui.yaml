@@ -48,3 +48,8 @@ trace:
     estimated: "Tokens geschätzt als Zeichen ÷ 4 (offline: kein Modell wurde abgerechnet)."
     counted: "Tokens laut Zählung der API, nach der abgerechnet wird."
   guardrail: "Die Ausgabe-Leitplanke (Guardrail) hat diese Antwort geändert: {codes}"
+source:
+  points: "{n} Punkte"
+  upvotes: "{n} Upvotes"
+  gdelt_doc: GDELT-Suche
+  discussion: Diskussionsseite in einem neuen Tab öffnen

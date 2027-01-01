@@ -1,0 +1,54 @@
+{
+ "kind": "rss",
+ "feed": "dew",
+ "name": "Data Engineering Weekly",
+ "request": "https://www.dataengineeringweekly.com/feed",
+ "fetched_at": "2026-12-31T23:36:21Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://www.dataengineeringweekly.com/p/from-the-archives-thinking-like-a",
+   "title": "[From the Archives] Thinking Like a Data Engineer",
+   "published": "2026-12-23 04:53:20",
+   "outlet": "dataengineeringweekly.com",
+   "author": "Ananth Packkildurai",
+   "tags": [],
+   "summary": "A Journey Beyond Code — Toward Systems, Curiosity, and Confidence",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.dataengineeringweekly.com/p/from-the-archives-data-engineering",
+   "title": "[From the Archives] Data Engineering After AI",
+   "published": "2026-12-21 03:11:15",
+   "outlet": "dataengineeringweekly.com",
+   "author": "Ananth Packkildurai",
+   "tags": [],
+   "summary": "Moving Data Was Never the Point. Meaning It Is.",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.dataengineeringweekly.com/p/dew-2027-predictions-the-year-the",
+   "title": "DEW 2027 Predictions — The Year the Data Architecture Changes",
+   "published": "2026-12-18 01:38:26",
+   "outlet": "dataengineeringweekly.com",
+   "author": "Ananth Packkildurai",
+   "tags": [],
+   "summary": "In 2026, AI agents became the consumer. In 2027, the duct tape gives out",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

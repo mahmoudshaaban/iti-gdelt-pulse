@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Small hand-written arXiv API fixture for tests/test_sources.py (made-up paper). -->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title>arXiv Query</title>
+  <entry>
+    <id>http://arxiv.org/abs/2612.12345v2</id>
+    <title>Agentic Data
+      Pipelines with Knowledge Graphs</title>
+    <updated>2026-12-27T10:00:00Z</updated>
+    <published>2026-12-26T09:30:00Z</published>
+    <summary>  We study agents that build and repair data pipelines. ABSTRACT_FILLER  </summary>
+    <author><name>A. One</name></author>
+    <author><name>B. Two</name></author>
+    <author><name>C. Three</name></author>
+    <author><name>D. Four</name></author>
+    <category term="cs.DB" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <link href="https://arxiv.org/abs/2612.12345v2" rel="alternate" type="text/html"/>
+  </entry>
+</feed>

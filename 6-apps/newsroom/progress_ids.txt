@@ -466,3 +466,12 @@ s:academy_ontology.auto_ontology
 s:academy_ontology.ontology_agentic_de
 s:academy_ontology.ontology_databricks
 s:academy_ontology.ontology_end_to_end
+l:academy_foundations.multi_source.advanced.0
+l:academy_foundations.multi_source.advanced.1
+l:academy_foundations.multi_source.advanced.2
+l:academy_foundations.multi_source.beginner.0
+l:academy_foundations.multi_source.beginner.1
+l:academy_foundations.multi_source.intermediate.0
+l:academy_foundations.multi_source.intermediate.1
+l:academy_foundations.multi_source.intermediate.2
+s:academy_foundations.multi_source

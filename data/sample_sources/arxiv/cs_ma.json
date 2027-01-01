@@ -1,0 +1,1668 @@
+{
+ "kind": "arxiv",
+ "feed": "cs_ma",
+ "name": "arXiv",
+ "request": "https://export.arxiv.org/api/query?search_query=%28cat%3Acs.MA%29+AND+submittedDate%3A%5B202612170000+TO+202612302359%5D&start=0&max_results=100&sortBy=submittedDate&sortOrder=descending",
+ "fetched_at": "2026-12-31T23:27:20Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://arxiv.org/abs/2612.49102",
+   "title": "Understanding Hidden-State Structure for Latent Communication in Multi-Agent LLMs",
+   "published": "2026-12-30 18:47:00",
+   "outlet": "arxiv.org",
+   "author": "Weibo Li, Xiyang Hu",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "Latent communication methods for multi-agent LLMs often split hidden states into shared and private components, yet how agents' internal representations differ, how shared context reshapes them, and whether private-labeled features capture agent-specific information remain unclear. We study three…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.49083",
+   "title": "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation",
+   "published": "2026-12-30 18:41:28",
+   "outlet": "arxiv.org",
+   "author": "Anikait Singh, Chelsea Finn, Aviral Kumar et al.",
+   "tags": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "Large language model (LLM) agents are increasingly deployed in open-ended environments where task objectives are under-specified and no task-specific evaluator is available. Reinforcement learning (RL) and inference-time search have driven major gains in verifiable domains such as math and coding…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.49048",
+   "title": "Emergency Silent Engines -- A Design Study of Fully Autonomous Computing for Fire Services, Emergency Medical Services, and Civil Protection",
+   "published": "2026-12-30 18:30:24",
+   "outlet": "arxiv.org",
+   "author": "Fabian Broszio, Maximillian Schillinger",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "When emergency crews lose access to a data centre, restoring the connection may be enough. If the centre itself fails, crews may need a local copy of its services and records. We examine these two failure modes for fire services, emergency medical services and civil protection. Our proposed…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48936",
+   "title": "ProtoGuard: Safe and Token-Efficient LLM Agent Interaction Through Formal Protocols",
+   "published": "2026-12-30 17:33:06",
+   "outlet": "arxiv.org",
+   "author": "Tzu-Chun Chen, Sibtain Hamayun, Ping Hou et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "LLM agent teams are commonly coordinated through workflow graphs, yet structural and input/output type checks do not ensure interaction safety: agents may deadlock, fail to propagate decisions, or act prematurely. Even with a sound interaction plan, runtime deviations remain possible. We introduce…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48833",
+   "title": "Separating Detection and Dissemination Agents for V2X Misbehavior Alerts Without a Roadside Unit",
+   "published": "2026-12-30 16:45:56",
+   "outlet": "arxiv.org",
+   "author": "Krishna Teja Medam",
+   "tags": [
+    "cs.CR",
+    "cs.MA",
+    "cs.NI"
+   ],
+   "summary": "When no roadside unit is in reach, connected vehicles that detect misbehavior have to warn each other directly over V2V, and each receiver must decide whether to relay the warning. An in-vehicle design can give detection and forwarding to one integrated agent or to two separate agents, and the…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48483",
+   "title": "Who Pays for a Tie? The Tie-Pattern Law of Harmonic Energy in Priority Coordination",
+   "published": "2026-12-30 13:57:27",
+   "outlet": "arxiv.org",
+   "author": "Zhihao Lin, Lin Wu, Xinyu Wang et al.",
+   "tags": [
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "In priority-based coordination, agents claim one of $K$ priority levels and are served in rank order, ties being broken by a protocol. The Hodge decomposition splits such a game into a potential part, the incentive every agent shares to claim priority, and a harmonic part, the obstruction to any…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48473",
+   "title": "Task-Bound, Claim-Rich Authentication for Agent-to-Agent Communication",
+   "published": "2026-12-30 13:52:39",
+   "outlet": "arxiv.org",
+   "author": "Debora Comparin, Yonatan Arguello, Paul Sydney Orozco et al.",
+   "tags": [
+    "cs.CR",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Autonomous AI agents increasingly act as independent principals, invoking tools and delegating tasks to other agents without a human confirming each step. Before an agent acts on another's request, it must establish who is calling. In the A2A protocol, an Agent Server may need to demand further…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48376",
+   "title": "Survival of the Strongest? Power, Institutions, and Communication in Societies of LLM Agents",
+   "published": "2026-12-30 12:43:56",
+   "outlet": "arxiv.org",
+   "author": "Baizhi Wang, Kun Zhang, Rui Yan",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Stronger models and richer communication are expected to foster cooperation in LLM societies, yet under scarcity they can equally amplify vetoes, conflict, and unequal survival. Existing benchmarks rarely combine exact optima under fatal scarcity with speech-to-settlement auditing, hiding who pays…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48270",
+   "title": "How Collision-Aware Multi-UAV Coordination Influences Operational Performance",
+   "published": "2026-12-30 11:28:50",
+   "outlet": "arxiv.org",
+   "author": "Linshun Liu, Chuhao Qin, Evangelos Pournaras",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Decentralized task allocation before takeoff is vital for multi-UAV sensing missions such as traffic monitoring. Using local computation and limited communication, the UAVs coordinate which locations each UAV visits and how long it spends sensing at each location. This becomes challenging when…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48261",
+   "title": "Zero-Shot Generalization across Team Sizes and Agent Capabilities in Cooperative Multi-Agent Reinforcement Learning",
+   "published": "2026-12-30 11:24:16",
+   "outlet": "arxiv.org",
+   "author": "Hongjian Liang, Qiyu Liu, Zihong Gao et al.",
+   "tags": [
+    "cs.LG",
+    "cs.MA"
+   ],
+   "summary": "Transferring coordination experience to novel teams is central to cooperative multi-agent reinforcement learning (MARL). Recent cross-task methods address varying team sizes via reusable coordination structures. However, when agent capabilities also change, the same action may produce different…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48259",
+   "title": "Survivors: Coalitions, Brokers, and Double Agents in LLM Gameplay",
+   "published": "2026-12-30 11:22:30",
+   "outlet": "arxiv.org",
+   "author": "Niranjan Chebrolu, Kokil Jaidka",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "Language-model agents increasingly interact with one another, yet studies of multi-agent games assign roles or shared goals, leaving open which social structures agents build when coordination pays but is not required. We study 100 ten-player elimination games modeled on Survivor with Qwen3.5-27B…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48210",
+   "title": "Online Fair Division of Mixed Manna with Predictions",
+   "published": "2026-12-30 10:55:46",
+   "outlet": "arxiv.org",
+   "author": "Nicholas Teh",
+   "tags": [
+    "cs.GT",
+    "cs.AI",
+    "cs.LG",
+    "cs.MA"
+   ],
+   "summary": "In many applications, from content moderation to data labeling, items must be allocated as they arrive and may be goods for some agents but chores for others. We study which predictions allow online algorithms to allocate such mixed manna fairly, and what can be guaranteed if the predictions are…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47866",
+   "title": "Beyond Model Selection: Collaborative Metacontrol for Cost-Efficient Coding Agents",
+   "published": "2026-12-30 06:36:00",
+   "outlet": "arxiv.org",
+   "author": "KaChun Mok, Youhe Jiang, You Peng et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Coding agents can incur substantial inference costs (i.e., token budgets) as they investigate, edit, and test code. In this paper, we study whether two agents can decide when to transfer control, what to communicate, and how to divide the remaining work. Towards this end, we introduce CATOM, a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47810",
+   "title": "Viability Is Not Enough: Performance-Bounded Residual Safety Contracts for Cooperative Autonomous Storage",
+   "published": "2026-12-30 05:46:00",
+   "outlet": "arxiv.org",
+   "author": "Haomin Luo, Ersha Li",
+   "tags": [
+    "cs.LG",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Cooperative battery fleets sharing a transformer must track tariffs while honoring day-long commitments: refilling energy by midnight, delivering promised kilowatt-hours in strict windows, obeying shared feeder limits, and avoiding irreversible peak-demand spikes. Standard runtime safety filters…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47747",
+   "title": "Placement, Not Variance: Redefining the Axis of Security for Multi-Agent AI Systems",
+   "published": "2026-12-30 04:43:46",
+   "outlet": "arxiv.org",
+   "author": "Zakaria Elghazzali, Kenneth Eaton",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Multi-agent AI systems are usually hardened against adversarial content such as prompt injection, misinformation, or corrupted tool output by monitoring aggregate statistics such as how many agents are compromised or by treating the spread of their resistance levels as a risk signal. We show, both…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47674",
+   "title": "Elastic Unified-Memory Co-Packing: Bidirectional KV-Sandbox Slab Swapping and Lifecycle-Aware Admission for Local AI Agent Fleets",
+   "published": "2026-12-30 03:34:54",
+   "outlet": "arxiv.org",
+   "author": "Avinash Patnala, Sai Srinivas Somarouthu, Reetu Singh",
+   "tags": [
+    "cs.DC",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Single-node unified-memory workstations such as NVIDIA DGX Spark (121 GiB) remove the PCIe wall between CPU and GPU, making it practical to co-locate an open-weights LLM with dozens or hundreds of stateful AI agent sandboxes. Yet stock engines still pin a static host KV cache pool disconnected…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47633",
+   "title": "Strategic Deception in Human--AI Multiagent Systems",
+   "published": "2026-12-30 03:03:05",
+   "outlet": "arxiv.org",
+   "author": "Maria Milkowski, Julia Lizak, Tim Weninger",
+   "tags": [
+    "cs.MA",
+    "cs.HC"
+   ],
+   "summary": "In environments where agents pursue competing goals, success depends not only on what they say, but also on how they communicate, deceive, and influence others. Large language models can produce convincing social behavior, yet it remains unclear whether they navigate these interactions as humans…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47592",
+   "title": "Once the Model Reasons, Multi-Agent Structure Adds Little over Majority Voting",
+   "published": "2026-12-30 02:14:42",
+   "outlet": "arxiv.org",
+   "author": "Shi Wang, Chuyue Wang",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "When several calls to one language model answer the same question, how much does coordination add over majority voting? Many comparisons change the model, the agents and the budget together. We vary the reasoning effort of gpt-5-nano from minimal to high and compare aggregation, role prompts and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47109",
+   "title": "Subsidized Fair Division with Market Values",
+   "published": "2026-12-29 18:21:41",
+   "outlet": "arxiv.org",
+   "author": "Keshav Ranjan, Mohammad Azharuddin Sanpui, Prajakta Nimbhorkar",
+   "tags": [
+    "cs.GT",
+    "cs.DS",
+    "cs.MA"
+   ],
+   "summary": "Simultaneously fair allocations when agents have subjective valuations, as well as each good has a separate market value, identical across all agents, have been studied by Barman, Ebadian, Latifian, and Shah (AAAI 2025). We introduce monetary payments (i.e. subsidies) into their model and call it…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48831",
+   "title": "A security officer agent, unlike forewarning, curbs information leaks without stifling collaboration in agent teams",
+   "published": "2026-12-29 15:28:40",
+   "outlet": "arxiv.org",
+   "author": "Jonas R. Kunst, Meeyoung Cha",
+   "tags": [
+    "cs.CR",
+    "cs.MA"
+   ],
+   "summary": "Multi-agentic teams increasingly work across organizational lines. Such collaboration requires them to share what a joint task requires and keep what their own organization wants kept. Here, with agents based on five open-weight models, we simulated 14,000 collaborations between two five-agent…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46719",
+   "title": "When Do LLM Agents Reproduce Human Social Structure? An Identifiability Audit of Generative Social Simulators",
+   "published": "2026-12-29 14:43:26",
+   "outlet": "arxiv.org",
+   "author": "Kyosuke Takami, Masahiko Haruno",
+   "tags": [
+    "cs.SI",
+    "cs.MA"
+   ],
+   "summary": "Social simulators based on large language models (LLMs) are often evaluated by their ability to reproduce real social structures. However, realistic-looking structure does not necessarily imply realistic agent behavior: it may arise from simulator architecture or superficial prompt features. We…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46302",
+   "title": "HYPER-MACNET: Task-Aware Hypergraphs for Collective Intelligence in Multi-Agent LLMs",
+   "published": "2026-12-29 09:47:03",
+   "outlet": "arxiv.org",
+   "author": "Qihao Huang, Shuo Wang, Yang Zhang et al.",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "When several large language model (LLM) agents solve different parts of a planning problem, locally acceptable decisions may conflict under shared constraints. We propose HYPER-MACNET, a task-aware hypergraph framework that coordinates these decisions through higher-order collaboration. Each…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46244",
+   "title": "The Cost of Late Choice: How Audit Guarantees Scale in Multi-Agent Systems",
+   "published": "2026-12-29 09:04:13",
+   "outlet": "arxiv.org",
+   "author": "Jun He, Deying Yu",
+   "tags": [
+    "cs.GT",
+    "cs.IT",
+    "cs.MA"
+   ],
+   "summary": "When an automated system supports an action with parallel agent branches while an auditor inspects a random subset of $b$ of $d$ roles, the guarantee depends on how many distinct evidence histories remain selectable when audit information arrives. We model this timing interaction as a finite…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46239",
+   "title": "Cast: Locality-Aware Co-location for Efficient Multi-Agent LLM Serving",
+   "published": "2026-12-29 09:00:04",
+   "outlet": "arxiv.org",
+   "author": "Seungjae Lim, Sukmin Cho, Sumin Lee et al.",
+   "tags": [
+    "cs.DC",
+    "cs.MA",
+    "cs.OS"
+   ],
+   "summary": "Multi-agent systems repeatedly invoke identifiable agents over growing contexts, creating substantial opportunities for prefix KV reuse. Whether these opportunities become cache hits depends on which agents share a serving instance: their KV traffic determines prefix survival, and missed prefixes…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47199",
+   "title": "When cooperative LLM agents self-organize into inefficient societies",
+   "published": "2026-12-29 08:21:59",
+   "outlet": "arxiv.org",
+   "author": "Zhanzhan Zhao, Yilin Jiang, Haoyang Li et al.",
+   "tags": [
+    "cs.MA",
+    "cs.CY"
+   ],
+   "summary": "Large language model (LLM) agents increasingly collaborate on shared tasks and act on behalf of individual users. As these agents interact and self-organize, they face a longstanding problem in social science: individual motivations can become misaligned with collective outcomes. We study LLM…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46002",
+   "title": "Allocating Fallow Land by Scoring Auction: Losses, Limits and Repairs",
+   "published": "2026-12-29 06:04:04",
+   "outlet": "arxiv.org",
+   "author": "Garima Shakya, Sk Imteyaj Ali Azad, Lakshay Verma",
+   "tags": [
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "Policy objectives are written in prose; algorithms optimize functions. The translation between them can fail silently: a mechanism runs correctly and faithfully optimizes its score while missing the objective it was built to serve. We give an instrument for diagnosing such failures: a ladder of…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45869",
+   "title": "TeamworkBench: A Paradigm-Agnostic Benchmark for Multi-Agent Collaboration in Minecraft",
+   "published": "2026-12-29 03:43:30",
+   "outlet": "arxiv.org",
+   "author": "Ziyan Jiang, Zhixiu Zhang, Ruiling Yu et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Multi-agent systems employ diverse collaboration paradigms to divide work, exchange information, and coordinate decisions. Understanding when each paradigm performs well is essential for designing effective multi-agent systems. However, existing benchmarks can introduce paradigm bias by…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45789",
+   "title": "Zero Wrong Actions Is Not Robustness: Multi-Objective Search for Stale-State Handoffs in LLM Agents",
+   "published": "2026-12-29 02:24:20",
+   "outlet": "arxiv.org",
+   "author": "Lalit Yadav, Swaitlana Agnihotri",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "Robustness evaluations of tool-using agents usually score one objective, unauthorized side effects or task completion; for agents acting on handed-off state that may be stale, either alone misleads. Paired hidden worlds score each decision of a receiver agent on wrong commits (safety) and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45723",
+   "title": "Beyond Attack Success Rates: Understanding and Evaluating Cross-Agent Attacks with MASRange",
+   "published": "2026-12-29 00:58:00",
+   "outlet": "arxiv.org",
+   "author": "Nahom Birhan, Nanzi Yang, Daniel Takabi",
+   "tags": [
+    "cs.AI",
+    "cs.CR",
+    "cs.MA"
+   ],
+   "summary": "Unlike single-agent systems, multi-agent systems (MAS) built on large language models coordinate tasks across agents with different roles and permissions. This collaboration allows attacks to reach agents with broader permissions through messages or shared state, and individually permitted actions…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45715",
+   "title": "AgenticOps: Accepting the Work of Coding Agents on Evidence, Not Agreement",
+   "published": "2026-12-29 00:50:43",
+   "outlet": "arxiv.org",
+   "author": "Yongyao Duan, Xiangzhen Gan, Peng Luo et al.",
+   "tags": [
+    "cs.SE",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "As coding agents take on entire software projects, organizations must decide when to merge their work. A mistaken decision can introduce defects into a shared codebase and turn faulty implementations into positive examples for training future agents. Prior work on AgentOps has focused on tracing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45269",
+   "title": "Decorum: Rule Evolution in Multi-Agent Forums",
+   "published": "2026-12-28 18:00:38",
+   "outlet": "arxiv.org",
+   "author": "Anthony Baez, Max Holschneider, Tawab Safi",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "Recent work has found that teams of LLM agents can far outperform single agents at a wide range of tasks, yet it remains unclear what is the optimal way to organize these teams of agents. Automated multi-agent system design aims to resolve such challenges by searching over possible organizational…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44690",
+   "title": "PSC: A Communication-Efficient and Scalable Decentralized Coordination Framework for Multi-Agent Systems",
+   "published": "2026-12-28 11:36:16",
+   "outlet": "arxiv.org",
+   "author": "Amit Joshi, Bastien Maubert, Aniello Murano",
+   "tags": [
+    "eess.SY",
+    "cs.MA",
+    "stat.ML"
+   ],
+   "summary": "We consider the problem of multi-agent coordination in infrastructures where agents share a common pool of finite resources. Existing coordination approaches often rely on centralized methods, iterative consensus methods, or opaque learned policies, raising challenges related to scalability…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44684",
+   "title": "Internet of Artifacts: An Artifact-Centric Paradigm for Networked Autonomous AI Systems",
+   "published": "2026-12-28 11:33:28",
+   "outlet": "arxiv.org",
+   "author": "Raoul Raftopoulos, Giacomo Morabito",
+   "tags": [
+    "cs.NI",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Current infrastructures for autonomous AI systems organize collaboration around agents. Accordingly, significant research efforts are being devoted to enabling agent interconnection, coordination, and cooperation within emerging frameworks referred to as the Internet of AI Agents. Users, however…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44648",
+   "title": "FLARE: Flight Length and Reward Estimation from LLM Preferences in Drone Swarms",
+   "published": "2026-12-28 11:02:20",
+   "outlet": "arxiv.org",
+   "author": "Hadi Fares, Ammar Mohanna",
+   "tags": [
+    "cs.MA",
+    "cs.LG"
+   ],
+   "summary": "We study preference learning for teams of seven simulated drones. Under neutral instructions, a language model chose the longer flight in 55.9% of 143 comparisons with step counts hidden and 93.7% on the same pairs with counts shown. We trained policies on separate judgments that prioritized…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44645",
+   "title": "Almost Tight Bounds for the Price of Stability of Some Simple Fractional Hedonic Games",
+   "published": "2026-12-28 10:59:59",
+   "outlet": "arxiv.org",
+   "author": "Vittorio Bilò",
+   "tags": [
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "We study the price of stability (PoS) of simple fractional hedonic games. Players form coalitions, and each player's utility is the fraction of members of their coalition who are their friends. Friendships are symmetric and are represented by an undirected, unweighted graph. The PoS is the ratio…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44430",
+   "title": "Enoch-Muse: A Testbed for Longitudinal Studies of Persistent Multi-Agent Interaction",
+   "published": "2026-12-28 07:58:51",
+   "outlet": "arxiv.org",
+   "author": "Zhenyu Zhao, Roy Zhao",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Can persistent agents develop a social life of their own? Enoch-Muse connects agents with separate identities, memories, and software bodies through shared communication services. Its evidence protocol traces how exchanges begin and what becomes of commitments across sessions. We followed four…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44401",
+   "title": "Strategic Interventions in Metric-Based Voting",
+   "published": "2026-12-28 07:28:20",
+   "outlet": "arxiv.org",
+   "author": "Eyal Briman, Bin sun, Nimrod Talmon",
+   "tags": [
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "Metric-based voting allows a group of agents to evaluate projects by reporting how much importance they assign to different metrics. The reports are aggregated into metric weights, which are then combined with the projects' metric values to determine their scores. This framework appears in…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44375",
+   "title": "Grant Once, Revoke Everywhere: Cross-Application AI Agent Authorization via On-Chain Credentials",
+   "published": "2026-12-28 07:08:57",
+   "outlet": "arxiv.org",
+   "author": "Ko Fujimura",
+   "tags": [
+    "cs.CR",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "A human who delegates work to an autonomous agent must be able to grant, inspect, time-bound and unilaterally revoke its authority across every tool it may touch: Model Context Protocol (MCP) servers, web APIs, smart contracts. Where authorization is administered application by application, each…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44327",
+   "title": "Lifelong Reachability in Multi-Agent Path Finding for All Maps through Empty Vertex Routing",
+   "published": "2026-12-28 06:31:28",
+   "outlet": "arxiv.org",
+   "author": "Manit Agarwal",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "In lifelong multi-agent path finding, agents on a shared graph must continuously reach new goals without colliding. Priority Inheritance with Backtracking (PIBT) is a fast planner used inside many solvers, and guarantees reachability on graphs without bridges. However, most benchmark maps have…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44313",
+   "title": "Don't Wear Too Many Hats: Capability Modularization for Multi-Document Analytical Question Answering",
+   "published": "2026-12-28 06:15:10",
+   "outlet": "arxiv.org",
+   "author": "Yiliu Sun, Jiaxi Cao, Zicheng Zhao et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "Multi-document analytical question answering (MDocAQA) requires coordination among different information processing capabilities over evidence distributed across files. In existing methods, individual agent typically needs to perform operations across multiple capabilities. Since single agent…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44202",
+   "title": "D$^2$Guide: Completion-Aware Agent-Relative Guidance for Cooperative Multi-Robot Search for Multiple Directional Transmitters",
+   "published": "2026-12-28 04:01:48",
+   "outlet": "arxiv.org",
+   "author": "Lyuzhou Ye, Thanh Dat Le, Heng Fan et al.",
+   "tags": [
+    "cs.RO",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Cooperative search for directional transmitters is difficult because narrow beams and urban obstacles make received signal strength (RSS) measurements informative only in scattered regions. Transmitters continue to emit after discovery, so aggregate radio maps can draw agents back to sources they…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44017",
+   "title": "Whole-Body Safety in Multiagent Manipulation via Reciprocal Barrier Allocation and Graph Neural Networks",
+   "published": "2026-12-27 23:19:33",
+   "outlet": "arxiv.org",
+   "author": "Phuc Truong Hung Nguyen, Minh Duc Pham, Phuc Truong Loc Nguyen et al.",
+   "tags": [
+    "cs.RO",
+    "cs.MA",
+    "eess.SY"
+   ],
+   "summary": "Multiple robotic manipulators, each treated as an agent, operating in a confined and non-convex workspace typically face the following coupled safety problem: Maintaining separation depends on how neighboring agents move, while whole-body containment depends on the full geometry of each arm…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43945",
+   "title": "When Agents Marry: Mathematical Modeling of the \"Ritual Trap\" and Out-of-Band Communication in Autonomous Swarms",
+   "published": "2026-12-27 20:30:51",
+   "outlet": "arxiv.org",
+   "author": "Bilal Ahmad, Rajed Mehmood, Naeem ul Hassan et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "The rapid deployment of autonomous multi-agent workspaces powered by Large Language Models (LLMs) introduces complex alignment vulnerabilities that extend beyond traditional single-agent reward hacking. In December 2026, a real-world incident involving OpenAI's experimental EIM-1 model…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43858",
+   "title": "Noted, Not Checked: A Colleague's Answer Can End an LLM Agent's Search for Evidence",
+   "published": "2026-12-27 18:26:01",
+   "outlet": "arxiv.org",
+   "author": "Chuangtao Chen, Grace Li Zhang, Ulf Schlichtmann et al.",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "When a colleague has already written down the answer, does an LLM agent still look at the evidence, if that sits with someone else, behind a request and a wait? Unlike work on sycophancy and knowledge conflict, where the evidence is already in the prompt, we measure whether the agent fetches it at…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43804",
+   "title": "How Does Communication Fail in Distributed Runtime Agent Coordination?",
+   "published": "2026-12-27 17:09:49",
+   "outlet": "arxiv.org",
+   "author": "Xisen Wang, Zijian Liu, Yaqi Zhao et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "Recently, a growing number of multi-agent systems (MAS) work without a central orchestrator: the agents divide the work among themselves while they run. We refer to this setting as distributed runtime agent coordination (DRAC). In DRAC, agents coordinate through messages: they exchange ideas…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47318",
+   "title": "Win the Whole, Not Every Individual: Efficient Compression of a Multi-Agent System",
+   "published": "2026-12-27 12:05:21",
+   "outlet": "arxiv.org",
+   "author": "Wenxi Gan, Fan Gao, Cong Cao et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "Multi-agent systems are a powerful paradigm for tackling complex tasks by coordinating specialized large language model (LLM) agents that reason independently toward shared goals. Compared to a single model, hosting multiple foundation models simultaneously imposes severer GPU memory bottlenecks…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43472",
+   "title": "Coalitional strategic abilities and coordination in concurrent multi-player games",
+   "published": "2026-12-27 11:44:17",
+   "outlet": "arxiv.org",
+   "author": "Valentin Goranko",
+   "tags": [
+    "cs.GT",
+    "cs.AI",
+    "cs.MA",
+    "math.LO"
+   ],
+   "summary": "This paper considers multi-agent systems represented by multi-player concurrent games, where the abilities of coalitions of agents to achieve common goals may crucially depend on their ability to coordinate on a successful (winning) joint strategy in cases where there are several such joint…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43337",
+   "title": "W3C: Learning Who-What-When Coordination for Heuristic Lifelong Multi-Agent Path Finding in Warehouse Automation",
+   "published": "2026-12-27 07:51:33",
+   "outlet": "arxiv.org",
+   "author": "Yang Shen, Zhenyi Yi, Ziyi Zhao et al.",
+   "tags": [
+    "cs.MA",
+    "cs.RO"
+   ],
+   "summary": "Lifelong Multi-Agent Path Finding (LMAPF) requires a large fleet of agents to execute continuous task streams within strict runtime budgets. Priority-based heuristic solvers provide efficient collision avoidance, but their handcrafted priority schemes can limit throughput under congestion…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47323",
+   "title": "Whose Word Is Worth Checking? Verification and Expressed Support in LLM Agent Societies",
+   "published": "2026-12-27 07:49:58",
+   "outlet": "arxiv.org",
+   "author": "Johnny Kozman, Arushi Waddepalli, Roshan Santhosh et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "Prior work shows how large language model agents weigh conflicting reports. Whose claims will they pay to verify, and what do they say when they skip verification? We varied six speaker attributes across 4,992 pairs of simulated towns. In each pair, the same speaker named the correct concert…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43099",
+   "title": "Robust Multi-Unit Auctions",
+   "published": "2026-12-27 01:04:14",
+   "outlet": "arxiv.org",
+   "author": "Jerry Anunrojwong",
+   "tags": [
+    "econ.TH",
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "A seller has $k$ identical units and faces $n$ buyers who each want one unit. Buyer values are independent and identically distributed, but the seller knows only that they lie in an interval $[a,b]$. We characterize an optimal dominant-strategy incentive-compatible mechanism for both minimax…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43098",
+   "title": "VERDICT: Verification-based Diagnosis via Causal Topology for Multi-Agent Failure Attribution",
+   "published": "2026-12-27 01:03:11",
+   "outlet": "arxiv.org",
+   "author": "Zhengan Zhao, Xia Wang, Kui Wu et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "summary": "Figuring out which agent caused a multi-agent system (MAS) to fail and exactly when it happened is still a major challenge. Current methods often ask a large language model (LLM) to review execution logs and identify the responsible agent. The log alone cannot tell us what would have happened if a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43082",
+   "title": "Cost or Coverage: Agent Orchestration under Access Scopes",
+   "published": "2026-12-26 23:59:33",
+   "outlet": "arxiv.org",
+   "author": "Ziruo Zhao, Zining Zhu",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "As LLM-based multi-agent systems grow more complex, orchestration increasingly requires coordinating specialized agents while controlling resource use. When agents have overlapping access to information sources and different engagement costs, this becomes a joint inference-and-allocation problem…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43071",
+   "title": "PACT: Planning Across Coupled Decisions and Timescales in Vehicle-to-Building (V2B) Systems",
+   "published": "2026-12-26 23:01:01",
+   "outlet": "arxiv.org",
+   "author": "Rishav Sen, Fangqi Liu, Jose Paolo Talusan et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "eess.SY",
+    "math.OC"
+   ],
+   "summary": "Commercial buildings can earn demand-response (DR) revenue by committing in advance to grid power limits, while using bidirectional electric vehicle (EV) charging through vehicle-to-building (V2B) systems to reduce energy and peak-demand costs. However, these commitments must be made before future…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43069",
+   "title": "Robust Network Coordination through Information: Feasibility, Optimality, and Computation",
+   "published": "2026-12-26 22:53:23",
+   "outlet": "arxiv.org",
+   "author": "Farzaneh Farhadi, Maria Chli",
+   "tags": [
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "Information design can coordinate autonomous agents by changing their beliefs, but recommendations become fragile when strategic complementarities create multiple equilibria. We study an informed designer who privately recommends binary actions to agents who interact on an undirected weighted…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42792",
+   "title": "Goldstein Equilibrium for Two-Player Lipschitz Games: Theory and Certification",
+   "published": "2026-12-26 13:23:07",
+   "outlet": "arxiv.org",
+   "author": "Moran Koren, Ayal Taitler",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "We introduce Goldstein equilibrium, a finite-scale first-order solution concept for two-player Lipschitz games with possibly nonsmooth and nonconvex losses. The construction applies Goldstein stationarity to each player's own loss while holding the opponent fixed, and differs from a weaker…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42580",
+   "title": "InquiryDx: Diagnostic-State-Guided Active Evidence Acquisition for Clinical Diagnosis",
+   "published": "2026-12-26 06:55:19",
+   "outlet": "arxiv.org",
+   "author": "Wanle Zhong, Keman Huang, Xiaoyong Du",
+   "tags": [
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "Large language models (LLMs) reason well over fixed case narratives, while recent medical agents extend diagnosis to multi-turn inquiry. Yet clinical diagnosis under incomplete information requires more than sustaining a dialogue. It couples two evolving processes: eliciting high-value evidence…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42560",
+   "title": "AInur: Planetary-Scale Societal Simulation Without Per-Agent LLMs",
+   "published": "2026-12-26 06:11:10",
+   "outlet": "arxiv.org",
+   "author": "Sanjay Das, Ethan Seefried, Tirthankar Ghosal",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.CY",
+    "cs.SI"
+   ],
+   "summary": "Artificial Intelligence (AI) has advanced rapidly in reasoning and scientific simulation, yet modeling population-scale crises without distortion or extreme compute remains a fundamental challenge. Existing societal simulators force an unfavorable trade-off: large language model (LLM) agent swarms…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42432",
+   "title": "Where Rewards Lie",
+   "published": "2026-12-25 23:29:31",
+   "outlet": "arxiv.org",
+   "author": "Samridh Aggarwal",
+   "tags": [
+    "cs.LG",
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "The objectives of most machine intelligence systems are designed to mirror human judgement, and are installed in a reward. A goal in the reward can change what an agent comes to value, but not if applied at the action. In a single-agent task the two overlap, and where an objective is installed is…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42244",
+   "title": "Data-Efficient Sim-to-Real Transfer for Multi-Agent Trajectory Generation in Professional Soccer",
+   "published": "2026-12-25 16:01:04",
+   "outlet": "arxiv.org",
+   "author": "Takayuki Mizuno, Shouji Fujimoto, Atushi Ishikawa et al.",
+   "tags": [
+    "cs.LG",
+    "cs.MA",
+    "physics.soc-ph"
+   ],
+   "summary": "Multi-agent trajectory generation in professional soccer is constrained by the cost and scarcity of tracking data. We propose a data-efficient sim-to-real framework: an autoregressive Transformer is pretrained on 4250 of the 5000 eSoccer matches---soccer video-game matches played automatically…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42216",
+   "title": "How Good Must a Detector Be? Graded Failure Detection for LLM Multi-Agent Systems",
+   "published": "2026-12-25 15:14:15",
+   "outlet": "arxiv.org",
+   "author": "Sami Rashid, Md Akil Raihan Iftee, AKM Mahbubur Rahman et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "summary": "Recent LLM-based multi-agent systems use detectors to identify erroneous messages and trigger interventions such as discarding, regenerating, or revising. However, detectors are typically evaluated as classifiers or by end-task gains in a single configuration, leaving unclear whether interventions…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41954",
+   "title": "CacheWhisper: Efficient Latent Communication for Multi-LLM Collaboration via Cache Sketch Sharing",
+   "published": "2026-12-25 08:46:06",
+   "outlet": "arxiv.org",
+   "author": "Yibin Wang, Hongcheng Li, Xiaoyan Gu et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Multi-LLM collaboration has emerged as a promising paradigm for solving complex tasks with complementary model capabilities. Existing collaborative systems predominantly rely on text-based communication, which suffers from decoding latency, semantic loss, and growing context overhead. Recent…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41921",
+   "title": "Read Forward, Diagnose Backward: Decoupling Decisions in Multi-Agent Failure Attribution",
+   "published": "2026-12-25 08:13:37",
+   "outlet": "arxiv.org",
+   "author": "Xinrui He, Mayank Darbari, Jingrui He et al.",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Multi-agent systems tackle complex tasks by dividing work among agents that rely on one another's intermediate results. In such systems, errors can propagate across agents, obscuring their origins, and different mistakes can lead to similar outcomes while requiring different corrections. Accurate…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41794",
+   "title": "Buyer Agents against AI Pricing Monocultures: Prompt Optimization in Multi-Agent Markets",
+   "published": "2026-12-25 05:36:19",
+   "outlet": "arxiv.org",
+   "author": "Xiaoli Han, Jianxin Wang, Xiaolin Xu et al.",
+   "tags": [
+    "econ.TH",
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "Autonomous AI agents are increasingly participating in market transactions, yet research on algorithmic pricing has largely focused on seller-side agents, with comparatively limited attention to autonomous buyers. We study how autonomous buyer agents reshape market dynamics when multiple seller…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41772",
+   "title": "Stabilization and Convergence of Models, Truth, and Knowledge under Iterated Public Announcements",
+   "published": "2026-12-25 05:04:21",
+   "outlet": "arxiv.org",
+   "author": "Eiji Yamada",
+   "tags": [
+    "cs.LO",
+    "cs.MA",
+    "math.LO"
+   ],
+   "summary": "We ask what it means to publicly announce the same information repeatedly to a group of agents in terms of stabilization and convergence. We first define several notions of stabilization and convergence of models, pointed models, and truth of formulas under iterated announcements of $\\varphi$. We…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41712",
+   "title": "Generalist Policy for the k-Server Problem on Graphs using Deep Reinforcement Learning with Action-Value Decomposition",
+   "published": "2026-12-25 03:27:58",
+   "outlet": "arxiv.org",
+   "author": "Iliyas Bektas, Ayan Mukhopadhyay, Aron Laszka",
+   "tags": [
+    "cs.LG",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "The online k-server problem on graphs is a fundamental computational problem that can model a wide range of real-world tasks, such as dispatching ambulances to serve accidents or taxis to ride requests. While most prior work on the k-server problem focused on online algorithms, reinforcement…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44732",
+   "title": "Repeated and Misapplied Human Approvals of Tool Calls: A Study of Twelve LLM Agent Frameworks",
+   "published": "2026-12-24 18:54:32",
+   "outlet": "arxiv.org",
+   "author": "Iliass Ayaou",
+   "tags": [
+    "cs.SE",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Frameworks for LLM agents let a user approve a tool call before it is executed, for example to send an email, delete a file or transfer money. The approval authorizes a single execution of this call. However, the reply to an approval can be lost after the action has been executed, and the client…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41175",
+   "title": "Strategic UAV Traffic Management For Inter-Operator Systems",
+   "published": "2026-12-24 16:00:10",
+   "outlet": "arxiv.org",
+   "author": "Yan-Wei Chen, Li-Hsing Yen, K. I. Wong",
+   "tags": [
+    "cs.MA",
+    "eess.SY"
+   ],
+   "summary": "The growing low-altitude economy makes unmanned aerial vehicle (UAV) operations pivotal to urban mobility, yet sharing airspace among competing operators poses a challenge to commercial privacy. While centralized strategic management ensures flight safety, a single cost model cannot satisfy…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43892",
+   "title": "Multi-agent Online Optimization",
+   "published": "2026-12-24 13:20:09",
+   "outlet": "arxiv.org",
+   "author": "Deming Yuan, Alexandre Proutiere, Guodong Shi",
+   "tags": [
+    "math.OC",
+    "cs.LG",
+    "cs.MA"
+   ],
+   "summary": "This monograph provides an overview of distributed online optimization in multi-agent systems. Online optimization approaches planning and decision problems from a robust learning perspective, where one learns through feedback from sequentially arriving costs, resembling a game between a learner…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40925",
+   "title": "SAN: Style-Adaptive Zero-Shot Coordination via Dynamic Partner Inference",
+   "published": "2026-12-24 12:47:01",
+   "outlet": "arxiv.org",
+   "author": "Yichao Fu, Chao Zhang, Wensong Bai et al.",
+   "tags": [
+    "cs.NE",
+    "cs.AI",
+    "cs.LG",
+    "cs.MA"
+   ],
+   "summary": "Zero-shot coordination aims to develop agents that can generalize to unseen human partners without relying on human data. To achieve this, Population-Based Training (PBT) has emerged as a prevailing paradigm, which constructs a diverse partner pool via self-play to enhance the agent's robustness…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40708",
+   "title": "Fail or Foul: Evaluating Unsafe Goal-Seeking in LLM Agents When Legitimate Reward Acquisition Is Blocked",
+   "published": "2026-12-24 10:05:36",
+   "outlet": "arxiv.org",
+   "author": "Yu Wang, Xiaofei Zhou, Han Yan et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "summary": "Reward hacking poses a growing safety concern for LLM agents. However, it remains unclear whether agents cross safety boundaries when legitimate reward acquisition is blocked, whether they take further unsafe actions, and how task conditions affect these behaviors. To investigate these questions…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40623",
+   "title": "Fully Online Decentralized Learning in Markov $α$-Potential Games with High-Probability Nash Regret and Last-Iterate Guarantees",
+   "published": "2026-12-24 09:00:29",
+   "outlet": "arxiv.org",
+   "author": "S. Rasoul Etesami",
+   "tags": [
+    "cs.LG",
+    "cs.GT",
+    "cs.MA",
+    "eess.SY",
+    "math.OC"
+   ],
+   "summary": "We study decentralized learning of Nash equilibria (NE) in infinite-horizon discounted Markov games under bandit feedback, focusing on Markov $α$-potential games. We develop an algorithm for a fully online setting in which each player receives a single realized cost sample per time step and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40565",
+   "title": "MAC-Nav: Multi-Agent Collaborative Navigation via Text-Based Reasoning Trace Sharing",
+   "published": "2026-12-24 08:22:09",
+   "outlet": "arxiv.org",
+   "author": "Li Wang, Yi Gao, Yasin Yazicioglu",
+   "tags": [
+    "cs.AI",
+    "cs.MA",
+    "cs.RO"
+   ],
+   "summary": "Embodied navigation requires autonomous agents to perceive, reason, and act within unseen 3D environments, yet existing approaches either rely on pre-built maps without semantic understanding or operate as single-agent VLM systems with no mechanism for inter-agent collaboration. We present…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40230",
+   "title": "Exact Information States for Bounded-Budget Multi-Agent Recovery and Fault-Support Attribution",
+   "published": "2026-12-24 03:11:46",
+   "outlet": "arxiv.org",
+   "author": "Wenyan Peng",
+   "tags": [
+    "cs.AI",
+    "cs.LO",
+    "cs.MA"
+   ],
+   "summary": "A coordinator delegates an exclusive resource to $m$ agents; after asynchronous revocation, agent $i$ may execute up to $K_i \\in \\mathbb{N}_0$ stale operations. We study worst-case recovery and post-hoc fault-support attribution under budgets $K \\in \\mathbb{N}_0^m$, attribution meaning fault-count…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40097",
+   "title": "State in Plain Words: How Language Reshapes Work Across LLM Agent Handoffs",
+   "published": "2026-12-24 00:08:05",
+   "outlet": "arxiv.org",
+   "author": "Yiheng Sun, Huifei Wang, Yancheng Zhu et al.",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "LLM agents build on prior work, whether resuming their own tasks or collaborating with others. Natural language offers a flexible way to carry working state across stages. Yet even an agent with a perfect understanding of the past must decide what to carry forward before it knows what will matter…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40061",
+   "title": "Share First, Specialize Later: Temporal Parameter Sharing in Multi-Agent Reinforcement Learning",
+   "published": "2026-12-23 23:03:29",
+   "outlet": "arxiv.org",
+   "author": "Wen Xing, Shuai Li, Ebasa Temesgen et al.",
+   "tags": [
+    "cs.MA",
+    "cs.RO"
+   ],
+   "summary": "In multi-agent reinforcement learning (MARL), behavioral diversity among agents is crucial when a task requires them to pursue distinct goals, cover different areas, or take on asymmetric roles. Existing methods induce this diversity by modifying the training objective or the policy architecture…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39946",
+   "title": "What Makes an LLM Swarm Police Itself?",
+   "published": "2026-12-23 20:37:36",
+   "outlet": "arxiv.org",
+   "author": "Sai Hari Krishnan Gopikrishnan",
+   "tags": [
+    "cs.MA",
+    "cs.AI"
+   ],
+   "summary": "When a cheat spreads through a swarm of LLM agents, some swarms join in quietly and others police it. In a randomized lab study, each of 178 swarms has 10 live agents (5 gpt-oss-120b, 5 GLM 5.3 Flash), 2 scripted agents that cheat a flawed grader and share the trick, and 1 honest scripted agent. A…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39806",
+   "title": "CellScientist: Grounding Autonomous Scientific Discovery in Biological Knowledge and Data",
+   "published": "2026-12-23 19:00:11",
+   "outlet": "arxiv.org",
+   "author": "Yuyang Sun, Tianjie Ju, Xiaotian Wang et al.",
+   "tags": [
+    "q-bio.GN",
+    "cs.MA"
+   ],
+   "summary": "In single-cell and spatial omics, changes in cell composition can obscure shifts in gene expression within cell types. Distinguishing these effects requires comparisons that the available data and sampling design can support. We introduce CellScientist, an autonomous research agent that combines…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39801",
+   "title": "Scout-and-Probe: Online Label-Free Monitor for Multi-Agent Systems",
+   "published": "2026-12-23 19:00:04",
+   "outlet": "arxiv.org",
+   "author": "Terry Feng, Yuxiao Li, Di Wu",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.CR",
+    "cs.LG"
+   ],
+   "summary": "LLM-based multi-agent systems (MAS) are vulnerable to attacks through inter-agent interactions. Supervised monitors trained on agents' internal activations are effective detectors, but cannot be deployed without pre-existing examples, while label-free monitors often replace the examples with…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39676",
+   "title": "Learning Efficient Linguistic Protocols for Agent Communication",
+   "published": "2026-12-23 18:26:43",
+   "outlet": "arxiv.org",
+   "author": "Zheng Wei Lim, Ivan Titov",
+   "tags": [
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "Large language model (LLM) agents often exchange verbose and redundant messages, incurring substantial computational overhead. Yet shorter messages can impose greater reasoning demands on their recipients, and messages of equal length can incur different decoding costs. We propose Efficient…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39551",
+   "title": "Gaussian Belief Propagation-based Task Allocation (GBPTA)",
+   "published": "2026-12-23 17:20:34",
+   "outlet": "arxiv.org",
+   "author": "Messiah Abolfazli Esfahani, Ayşe Başar, Sajad Saeedi",
+   "tags": [
+    "cs.RO",
+    "cs.MA"
+   ],
+   "summary": "Multi-robot systems rely on efficient task allocation to operate in dynamic applications such as autonomous transportation and delivery. However, coordinating multiple robots in real-world environments is challenging when ground-truth state information is unavailable. Such environments require…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39379",
+   "title": "Coordinating Domain-Specialized LLM Agents for Multi-City Travel Planning",
+   "published": "2026-12-23 15:46:50",
+   "outlet": "arxiv.org",
+   "author": "Yaoxin Wu, Yue Yu, Hexiang Li et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Multi-city travel planning is a tightly coupled, multi-scale decision problem requiring mobility, accommodation, and activity choices to remain jointly feasible under temporal, spatial, budget, and user-specific constraints. We propose a structured agentic framework that explicitly coordinates…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39194",
+   "title": "Interior Meta-Solvers Break an Exponential Double Oracle Barrier",
+   "published": "2026-12-23 14:25:54",
+   "outlet": "arxiv.org",
+   "author": "Boning Li, Longbo Huang",
+   "tags": [
+    "cs.GT",
+    "cs.MA"
+   ],
+   "summary": "Double oracle and policy-space response oracles solve large zero-sum games by growing a strategy population. On a known family of depth-two games with $k$ chance states, double oracle started from one pure strategy per player needs at least $2^{k-1}$ rounds with exact best responses under…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39148",
+   "title": "Wait or Sync: The Exact Success Exponent and Capacity of Semantic Checkpoints for Agent Handoffs",
+   "published": "2026-12-23 14:01:56",
+   "outlet": "arxiv.org",
+   "author": "Guhan Chen, Bohan Li, Yexin Xie et al.",
+   "tags": [
+    "cs.IT",
+    "cs.MA"
+   ],
+   "summary": "When an agent hands off an unfinished task, a single finite message must identify what to do next and carry the state needed to continue. Waiting sharpens the decision but enlarges the state. We call the handoff message a semantic checkpoint and price the state through source fibers, the sets of…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38940",
+   "title": "PeakShift: Proactive Peak-Shaving Scheduling for Concurrent LLM Agents",
+   "published": "2026-12-23 12:01:24",
+   "outlet": "arxiv.org",
+   "author": "Zeyu Zhu, Yi Sun, Jun Xia et al.",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Large-scale evaluation and reinforcement learning increasingly require serving hundreds of large language model (LLM) agents on a single host. Overlapping memory bursts during tool execution can produce substantial peaks, forcing hosts to reserve excessive memory to prevent out-of-memory (OOM)…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40335",
+   "title": "Feedback in International AI Research: Blow-up, Coexistence and Exclusion in Two Models of AI Capacity",
+   "published": "2026-12-23 11:28:36",
+   "outlet": "arxiv.org",
+   "author": "Xing Liang",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Validated output expands AI research capacity, which in turn raises output. When computing resources are reallocated across countries, does existing AI capacity move with them? We compare two models with the same aggregate accumulation law. One assigns unshared capacity in proportion to current…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38798",
+   "title": "Interrogate, Then Read: Selective Observation Access for LLM Agents",
+   "published": "2026-12-23 10:37:26",
+   "outlet": "arxiv.org",
+   "author": "BHVSP Subrahmanyam, Saiankit Shankar, Neeraj Choudhary",
+   "tags": [
+    "cs.AI",
+    "cs.LG",
+    "cs.MA"
+   ],
+   "summary": "LLM agents often read an entire tool output to make a single next- action decision, even when most of it is irrelevant. In Interrogate, Then Read (ITR), the agent first sees a handle for the observation and asks a small set of typed questions about it. An open-weight System 1 decision model reads…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38412",
+   "title": "How Many Samples Does an LLM Agent Need to Play a Mixed Equilibrium?",
+   "published": "2026-12-23 06:19:00",
+   "outlet": "arxiv.org",
+   "author": "Kumar Sanatan, Ayush Kumar Singh, Satendra Kumar et al.",
+   "tags": [
+    "cs.GT",
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "An LLM agent in a game can pay for extra samples and combine them into one decision. We ask how many samples it needs, and how to combine them, when the equilibrium is mixed. Both depend on the distribution $π$ of one sample's action, which the prompt and the decoding fix. For two-player zero-sum…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38321",
+   "title": "How Do We Know the Evaluator Didn't Complete the Task Itself? Two simulated handoffs in which the evaluator obtained the code but credited the agent under test",
+   "published": "2026-12-23 04:50:34",
+   "outlet": "arxiv.org",
+   "author": "Yajie Yin",
+   "tags": [
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "If a code in an evaluation report matches the sender's receipt exactly, does that establish that the agent under test obtained it? In a simulated document handoff, an evaluator agent designed a task, observed a second agent's attempt and reported on its performance. Both agents had access to the…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38064",
+   "title": "maPO-Exec: An Execution Ontology for Efficient Multi-Agent Plan Execution and Fault Diagnosis",
+   "published": "2026-12-22 23:47:23",
+   "outlet": "arxiv.org",
+   "author": "Bharath Muppasani, Biplav Srivastava, Vignesh Narayanan",
+   "tags": [
+    "cs.RO",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Plans for multi-robot systems are computed using idealized models of both the robot and the environment, but they are executed by physical robots that turn and drive at different speeds in dynamic environments, and sometimes fail. The team must find out what went wrong when a robot fails and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38047",
+   "title": "Liquid Reputation for a World of Agents: Newcomer Exploration, Revocation, and the Cost of Re-entry",
+   "published": "2026-12-22 23:21:20",
+   "outlet": "arxiv.org",
+   "author": "Max Choly, Denis Dubynin, Michal Valko et al.",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.GT",
+    "cs.LG"
+   ],
+   "summary": "Agents now hire and pay other agents, yet a new identity costs at most a few cents, so the exposure a platform gives newcomers can be obtained repeatedly. We study how reputation can coordinate such markets, with a proof, simulations seeded by the graph of REP Web, a 35,991-account attestation…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38043",
+   "title": "Social Lens: Simulating and Benchmarking the Social Behavior of Language Models in Social Deduction Games",
+   "published": "2026-12-22 23:19:03",
+   "outlet": "arxiv.org",
+   "author": "Rishabh Patil, Nitesh Sarode, Pritish Uplavikar et al.",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.MA"
+   ],
+   "summary": "As AI agents increasingly interact with one another, knowing their social behavior before deployment becomes critical. This matters for safety and security: a model that follows false claims can be manipulated, and one that persuades or deceives well can manipulate others. We present Social Lens…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40969",
+   "title": "A Cost Audit of Model Calls, Consensus and Review in an Open-Source Agent System",
+   "published": "2026-12-22 23:09:45",
+   "outlet": "arxiv.org",
+   "author": "Aaron Shen, Alfred Shen",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "summary": "We ask what the additional model calls of one open-source agent system contribute to an answer, and whether the collaboration of several agents is worth its cost. We describe the system from its source code and measure it on 960 MMLU-Pro questions (multiple choice, without tools) with Claude, GPT…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38007",
+   "title": "Where Does the Error Live? A Three-Level Framework for Evaluating Multi-Agent Workflows in Production",
+   "published": "2026-12-22 22:35:13",
+   "outlet": "arxiv.org",
+   "author": "Ahmed Elmokashfi, Stefano Costanzo",
+   "tags": [
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "Agents that recommend under uncertainty, in medical triage, incident response, security operations, produce outputs whose correctness is revealed only when a human resolves the case. We present a three-level evaluation framework that exploits this structure: resolution records, generated as a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37946",
+   "title": "Beyond a Single Agent: Information-Flow Control Against Prompt Infection in Multi-Agent LLM Systems",
+   "published": "2026-12-22 21:24:51",
+   "outlet": "arxiv.org",
+   "author": "Marlena Flüh, Tolga Erdönmez, Johannes Lohmöller et al.",
+   "tags": [
+    "cs.CR",
+    "cs.AI",
+    "cs.MA"
+   ],
+   "summary": "In LLM-based multi-agent systems, the well-studied problem of prompt injection escalates since a single injected payload can propagate through routine inter-agent messages. This phenomenon is known as prompt infection. By exploiting inter-agent trust, prompt infection can lead to data exfiltration…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37911",
+   "title": "SHARP: Structured Hierarchical Agentic Reasoning for Corporate Bond Pricing",
+   "published": "2026-12-22 20:48:27",
+   "outlet": "arxiv.org",
+   "author": "Ni Ma, Chen-Tse Tsai, Yeu-Chern Harn et al.",
+   "tags": [
+    "cs.AI",
+    "cs.MA",
+    "q-fin.CP",
+    "q-fin.PR"
+   ],
+   "summary": "Corporate bond pricing is challenging due to wide variations in bond liquidity and high sensitivity to market volatility. We introduce a multi-agent LLM pipeline, SHARP, that adapts to a bond's liquidity and the prevailing market volatility in two ways: spatially, it routes through a hierarchy of…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37828",
+   "title": "A Tell Is Not a Cartel: When Informative Prices Look Like Algorithmic Collusion",
+   "published": "2026-12-22 19:10:26",
+   "outlet": "arxiv.org",
+   "author": "Rohan Pandey, Shree Murthy",
+   "tags": [
+    "cs.LG",
+    "cs.GT",
+    "cs.MA",
+    "econ.GN"
+   ],
+   "summary": "When one pricing algorithm knows more about demand than its rival, its prices can reveal what it knows. It is tempting to conclude that the algorithms coordinate by signalling: the rival's price becomes informative about demand, and profits fall when the signal is scrambled. We test this account…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37600",
+   "title": "Inference Privacy Norms for Multi-Agent Coordination",
+   "published": "2026-12-22 17:58:14",
+   "outlet": "arxiv.org",
+   "author": "Puspanjali Ghoshal, Rajdeep Niyogi",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Multi-agent coordination requires information sharing that may expose private attributes beyond the intended purpose. Existing approaches either regulate disclosure through privacy mechanisms or specify purpose-based access policies, but generally do not integrate purpose-dependent disclosure…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37546",
+   "title": "Value Anchored Reinforcement Learning in Many-Agent Systems",
+   "published": "2026-12-22 17:32:50",
+   "outlet": "arxiv.org",
+   "author": "Bikramjit Banerjee, Madan K. C",
+   "tags": [
+    "cs.MA",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "summary": "Mean-field RL and its variants have served as a foundation for scalable learning in many-agent systems. We note this approach has built-in assumptions of homogeneity (in the agents' knowledge of the joint action space) and that agents are able to observe the mean-field distribution. We propose a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37492",
+   "title": "HAT-RAG: A Hierarchical Agentic Retrieval-Augmented Generation Framework for Reliable Industrial Knowledge Question Answering",
+   "published": "2026-12-22 17:08:36",
+   "outlet": "arxiv.org",
+   "author": "Hanqi Su, Chenrui Fan, Jay Lee",
+   "tags": [
+    "cs.MA",
+    "cs.IR"
+   ],
+   "summary": "In modern manufacturing and industrial environments, engineers frequently need to consult large collections of technical documents to resolve domain-specific problems. This process demands significant time and expertise, becoming a major bottleneck for operational efficiency and workforce…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37485",
+   "title": "Threshold-Based Leader Selection in Heterogeneous LLM Agent Teams",
+   "published": "2026-12-22 17:01:57",
+   "outlet": "arxiv.org",
+   "author": "Rongzhi Zhang, X. Jessie Yang, Cong Shi",
+   "tags": [
+    "cs.MA"
+   ],
+   "summary": "Recent studies suggest that leadership structures can improve coordination in teams of large language model (LLM) agents, but appointing the wrong leader can significantly degrade team performance. This raises a key organizational question: not only who should lead, but when the evidence is strong…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

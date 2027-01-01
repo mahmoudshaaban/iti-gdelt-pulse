@@ -1,0 +1,135 @@
+{
+ "kind": "rss",
+ "feed": "nvidia",
+ "name": "NVIDIA Developer blog",
+ "request": "https://developer.nvidia.com/blog/feed",
+ "fetched_at": "2026-12-31T23:36:43Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://developer.nvidia.com/blog/run-any-inference-engine-in-its-own-container-with-a-more-modular-dynamo/",
+   "title": "Run Any Inference Engine in Its Own Container with a More Modular Dynamo",
+   "published": "2026-12-18 17:00:00",
+   "outlet": "developer.nvidia.com",
+   "author": "Alec Flowers",
+   "tags": [
+    "Agentic AI / Generative AI",
+    "Data Center / Cloud",
+    "Developer Tools & Techniques",
+    "AI Agent",
+    "Dynamo",
+    "featured",
+    "GB200",
+    "Kubernetes"
+   ],
+   "summary": "An optimization in vLLM, SGLang, or NVIDIA TensorRT-LLM can help the same GPUs generate more tokens per second. How much of that gain reaches users depends on...",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/",
+   "title": "Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch",
+   "published": "2026-12-17 18:00:00",
+   "outlet": "developer.nvidia.com",
+   "author": "Lavinia Ghita",
+   "tags": [
+    "Agentic AI / Generative AI",
+    "Data Science",
+    "Financial Services",
+    "Tutorial"
+   ],
+   "summary": "Domain-specific workflows need decisions that reflect their own categories and criteria. Financial news, for example, can describe an earnings surprise, a...",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://developer.nvidia.com/blog/flexible-floating-point-precision-and-analysis-in-cccl/",
+   "title": "Flexible Floating Point Precision and Analysis in CCCL",
+   "published": "2026-12-17 17:39:15",
+   "outlet": "developer.nvidia.com",
+   "author": "Daniel Rodriguez",
+   "tags": [
+    "Developer Tools & Techniques",
+    "Accelerated Computing Libraries",
+    "CUDA",
+    "RTX AI"
+   ],
+   "summary": "Choosing floating-point precision means balancing numerical accuracy and performance. But what if float isn’t precise enough, native double limits...",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://developer.nvidia.com/blog/ground-agents-in-business-context-with-nvidia-auto-ontology/",
+   "title": "Ground Agents in Business Context with NVIDIA Auto-Ontology",
+   "published": "2026-12-17 17:00:00",
+   "outlet": "developer.nvidia.com",
+   "author": "Cameron Afzal",
+   "tags": [
+    "Agentic AI / Generative AI",
+    "Data Science",
+    "Developer Tools & Techniques",
+    "AI Agent",
+    "Data Analytics / Processing",
+    "SQL"
+   ],
+   "summary": "An analytics agent can combine data from finance, sales, and operations and still misjudge whether your business is on track to meet its goals. It needs the...",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://developer.nvidia.com/blog/cut-diffusion-model-latency-on-rtx-gpus-with-torch-tensorrt-rtx/",
+   "title": "Cut Diffusion Model Latency on RTX GPUs with Torch-TensorRT-RTX",
+   "published": "2026-12-17 16:00:00",
+   "outlet": "developer.nvidia.com",
+   "author": "Victor Stone",
+   "tags": [
+    "Agentic AI / Generative AI",
+    "Developer Tools & Techniques",
+    "Edge Computing",
+    "AI Agent",
+    "Blackwell",
+    "Inference Performance",
+    "Local AI",
+    "Model Optimizer"
+   ],
+   "summary": "Diffusion models power many generative visual AI applications, including text-to-image, image editing, and video restoration. When a diffusion workload runs on...",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://developer.nvidia.com/blog/controlling-and-tracing-durable-simulation-agents-with-nvidia-openshell-and-nvidia-nemo-relay/",
+   "title": "Controlling and Tracing Durable Simulation Agents with OpenShell and NVIDIA NeMo Relay",
+   "published": "2026-12-17 16:00:00",
+   "outlet": "developer.nvidia.com",
+   "author": "William Markito Oliveira",
+   "tags": [
+    "Agentic AI / Generative AI",
+    "Simulation / Modeling / Design",
+    "AI Agent",
+    "Isaac Sim",
+    "NeMo",
+    "OpenShell"
+   ],
+   "summary": "Physical AI and simulation agents can run for hours or days. Consider an agent building a simulated warehouse packing cell. It writes code to arrange equipment,...",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

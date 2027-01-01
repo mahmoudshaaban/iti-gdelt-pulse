@@ -16,3 +16,11 @@ country_chip: "الدولة: {name}"
 country_chip_help: إزالة عامل تصفية الدولة (الذي ضُبط بالنقر على الخريطة)
 tag_chip: "الوسم: {name}"
 tag_chip_help: إزالة عامل تصفية الوسم (الذي ضُبط بالنقر على وسم أو فقاعة)
+source:
+  label: المصدر
+  all: كل المصادر
+  gdelt: أخبار GDELT
+  blogs: المدونات
+  hn: Hacker News
+  papers: الأوراق البحثية
+  help: "من أين يأتي الخبر: تغطية GDELT الإخبارية، أو مدونات الهندسة والشركات، أو Hacker News، أو الأوراق البحثية (arXiv وHugging Face)"

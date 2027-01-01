@@ -49,3 +49,8 @@ trace:
     estimated: "Tokens are estimated as characters ÷ 4 (offline: no model was billed)."
     counted: "Tokens as counted by the API, which bills by them."
   guardrail: "The output guardrail changed this answer: {codes}"
+source:                     # the provenance badge on a card (ui.source_badge); "Hacker News", "arXiv" stay as names
+  points: "{n} points"
+  upvotes: "{n} upvotes"
+  gdelt_doc: GDELT search
+  discussion: Open the discussion page in a new tab

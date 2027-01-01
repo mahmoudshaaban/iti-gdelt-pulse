@@ -35,6 +35,9 @@ GOLD_REF = re.compile(r"\bgold\.([a-z_]+)")
 PYTHON_STEPS: dict[str, tuple[tuple[str, ...], str]] = {
     "bronze.events": (("file:GDELT events (*.export.CSV.zip)",), "src/pulse/pipelines/ingest.py"),
     "bronze.gkg": (("file:GDELT GKG (*.gkg.csv.zip)",), "src/pulse/pipelines/ingest.py"),
+    "bronze.source_items": (("file:domain sources (data/sample_sources/*/*.json)",), "src/pulse/pipelines/ingest.py"),
+    "ref.sources": (("file:3-semantics/sources.yaml",), "src/pulse/pipelines/build.py"),
+    "ref.source_subtopics": (("file:3-semantics/sources.yaml",), "src/pulse/pipelines/build.py"),
     "ref.countries": (("file:3-semantics/regions.yaml",), "src/pulse/pipelines/build.py"),
     "ref.domains": (("file:3-semantics/domains.yaml",), "src/pulse/pipelines/build.py"),
     "ref.domain_rules": (("file:3-semantics/domains.yaml",), "src/pulse/pipelines/build.py"),

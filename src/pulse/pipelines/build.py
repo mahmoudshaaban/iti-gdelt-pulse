@@ -3,6 +3,7 @@
     3-semantics/*.yaml ──► ref.*        reference data (countries, domains, subtopics, CAMEO codes)
     data/history/*.csv ──► silver.*_history   six months of daily topic counts  (src/pulse/pipelines/history.py)
     data/**/*.zip      ──► bronze.*     raw copy + ledger              (src/pulse/pipelines/ingest.py)
+    data/sample_sources ──► bronze.source_items  blogs, HN, arXiv, HF papers, GDELT DOC (ingest.ingest_sources)
     bronze             ──► silver.*     typed, de-duplicated           (4-pipelines/duckdb/20_silver.sql)
     silver + ref       ──► gold.*       star schema                    (4-pipelines/duckdb/30_gold.sql)
     gold + history     ──► gold.fct_topic_daily, trends + forecast       (40_trends.sql, src/pulse/pipelines/forecast.py)
@@ -20,10 +21,11 @@ import duckdb
 
 from pulse.contracts.quality import run_checks, summary
 from pulse.core import editions
-from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SQL_DIR, WAREHOUSE
+from pulse.core.config import FAULTS_DIR, ONLINE_DIR, SAMPLE_DIR, SOURCES_DIR, SQL_DIR, WAREHOUSE
 from pulse.core.gdelt import FEEDS, feed_of
 from pulse.core.warehouse import DuckDBWarehouse
 from pulse.pipelines import forecast, ingest
+from pulse.pipelines import sources as domain_sources
 from pulse.pipelines.history import COUNTRY_FILE, TOPIC_FILE
 from pulse.semantics import ontology as semantics
 
@@ -60,6 +62,9 @@ def load_reference(con: duckdb.DuckDBPyConnection) -> None:
                            semantics.subtopic_rule_rows()),
         "focus_rules": ("kind VARCHAR, pattern VARCHAR",                   # editions.yaml: what in_focus means
                         [("keywords", editions.focus_pattern()), *(("theme", t) for t in editions.focus_themes())]),
+        "sources": ("source VARCHAR, label VARCHAR, focus VARCHAR, priority INTEGER, domain VARCHAR, optional BOOLEAN",
+                    domain_sources.kind_rows()),                           # sources.yaml: the kinds of domain source
+        "source_subtopics": ("kind VARCHAR, subtopic VARCHAR, pattern VARCHAR", domain_sources.subtopic_rows()),
         "cameo_root": ("event_root_code VARCHAR, event_root_name VARCHAR, quad_class INTEGER, quad_class_name VARCHAR",
                        semantics.cameo_rows()),
     }
@@ -102,7 +107,8 @@ def save_results(con: duckdb.DuckDBPyConnection, results: list[Any]) -> None:
 
 def row_counts(con: duckdb.DuckDBPyConnection) -> dict[str, int]:
     """Rows per main table, for the CLI and the app."""
-    tables = ["bronze.events", "bronze.gkg", "silver.events", "silver.articles", "gold.fct_articles", "gold.fct_event_sources"]
+    tables = ["bronze.events", "bronze.gkg", "bronze.source_items",
+              "silver.events", "silver.articles", "gold.fct_articles", "gold.fct_event_sources"]
     return {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in tables}  # type: ignore[index]
 
 
@@ -124,8 +130,13 @@ def reset_if_inputs_changed(con: duckdb.DuckDBPyConnection, files: list[Path]) -
     return True
 
 
-def build(db_path: Path = WAREHOUSE, files: list[Path] | None = None, with_history: bool = True) -> dict[str, Any]:
-    """Build or refresh the warehouse. Safe to run again and again (idempotent)."""
+def build(db_path: Path = WAREHOUSE, files: list[Path] | None = None, with_history: bool = True,
+          sources_dir: Path | None = None) -> dict[str, Any]:
+    """Build or refresh the warehouse. Safe to run again and again (idempotent).
+
+    sources_dir: the domain sources' bronze files (default data/sample_sources/); a missing folder loads none.
+    """
+    sources_dir = SOURCES_DIR if sources_dir is None else sources_dir
     db_path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(db_path))                      # the pipeline is the only writer
     try:
@@ -135,6 +146,7 @@ def build(db_path: Path = WAREHOUSE, files: list[Path] | None = None, with_histo
         load_reference(con)
         load_history(con, with_history)
         loaded = ingest.ingest_folder(con, inputs)
+        ingest.ingest_sources(con, sources_dir)
         transform(con)
         results = run_checks(DuckDBWarehouse(con=con))
         save_results(con, results)

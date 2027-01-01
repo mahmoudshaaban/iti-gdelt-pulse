@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small hand-written Atom fixture for tests/test_sources.py (made-up entries). -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Knowledge Graph Blog</title>
+  <entry>
+    <title type="html">Ontologies for the semantic layer</title>
+    <link rel="alternate" type="text/html" href="https://kg.example.org/ontology-semantic-layer"/>
+    <link rel="replies" href="https://kg.example.org/ontology-semantic-layer#comments"/>
+    <id>tag:kg.example.org,2026:1</id>
+    <published>2026-12-27T08:15:00Z</published>
+    <updated>2026-12-28T10:00:00Z</updated>
+    <author><name>Ada Example</name></author>
+    <category term="ontology"/>
+    <category term="knowledge graph"/>
+    <summary type="html">&lt;p&gt;How an ontology keeps metrics consistent.&lt;/p&gt;</summary>
+    <content type="html">FULL ARTICLE TEXT THAT MUST NEVER BE STORED.</content>
+  </entry>
+</feed>

@@ -1,6 +1,6 @@
 """Ingest: raw GDELT zip files -> bronze tables, with a ledger in meta.ingest_log.
 
-Two feeds, one rule book:
+Two GDELT feeds, one rule book (and, at the end of this file, the domain sources: blogs, HN, arXiv, HF, GDELT DOC):
   events file  (61 columns) -> bronze.events
   gkg file     (27 columns) -> bronze.gkg
 
@@ -11,6 +11,7 @@ Principles shown here:
 """
 from __future__ import annotations
 
+import json
 import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -86,5 +87,67 @@ def ingest_folder(con: duckdb.DuckDBPyConnection, files: list[Path]) -> dict[str
     summary: dict[str, int] = {}
     for path in sorted(files):
         status = ingest_file(con, path)
+        summary[status] = summary.get(status, 0) + 1
+    return summary
+
+
+# ----------------------------------------------------------------------------- domain sources (3-semantics/sources.yaml)
+# One JSON file per feed or query, written by `python run.py sources` (src/pulse/pipelines/sources.py), already reduced
+# to the fields we may store. Small, so bronze.source_items and its ledger meta.source_log are rebuilt on every build
+# (a full reload is the simplest idempotent choice). A separate ledger keeps meta.ingest_log about GDELT files only.
+SOURCE_COLUMNS = ("source", "feed", "feed_name", "url", "title", "published", "outlet", "author", "tags", "summary",
+                  "score", "comments", "discussion_url", "language")
+
+
+def read_source_file(path: Path) -> tuple[str, list[list[str | None]], str, str]:
+    """Open one source file and return (status, rows, reason, fetched_at). Never raises for bad data.
+
+    status: loaded | empty | error (the fetch failed, see reason) | corrupt (not JSON) | schema_drift (missing fields)
+    """
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        return "corrupt", [], f"cannot read JSON: {err}", ""
+    if not isinstance(doc, dict) or not isinstance(doc.get("items"), list):
+        return "schema_drift", [], "no 'items' list", ""
+    fetched = str(doc.get("fetched_at", ""))
+    if doc.get("status") == "error":
+        return "error", [], str(doc.get("error", ""))[:300], fetched
+    source, feed, name = str(doc.get("kind") or path.parent.name), str(doc.get("feed") or path.stem), str(doc.get("name", ""))
+    rows: list[list[str | None]] = []
+    for item in doc["items"]:
+        if not isinstance(item, dict) or not all(item.get(k) for k in ("url", "title", "published")):
+            return "schema_drift", [], "an item has no url, title or published time", fetched
+        values: list[str | None] = [source, feed, name]
+        for col in SOURCE_COLUMNS[3:]:
+            value = item.get(col)
+            if col == "tags":
+                values.append(";".join(str(t) for t in value or []) or None)
+            else:
+                values.append(None if value is None or value == "" else str(value))
+        rows.append(values)
+    return ("loaded" if rows else "empty"), rows, "" if rows else "no items in the window", fetched
+
+
+def ingest_sources(con: duckdb.DuckDBPyConnection, folder: Path) -> dict[str, int]:
+    """(Re)load every data/sample_sources/<kind>/<feed>.json into bronze.source_items; one ledger row per file."""
+    cols = ", ".join(f"{c} VARCHAR" for c in SOURCE_COLUMNS)
+    con.execute(f"CREATE OR REPLACE TABLE bronze.source_items ({cols}, _source_file VARCHAR)")
+    con.execute("""CREATE OR REPLACE TABLE meta.source_log (
+                       file VARCHAR,          -- <kind>/<feed>.json, e.g. rss/databricks.json
+                       source VARCHAR,        -- rss | hn | arxiv | hf_papers | gdelt_doc
+                       status VARCHAR,        -- loaded | empty | error | corrupt | schema_drift
+                       rows_loaded INTEGER,
+                       fetched_at VARCHAR,
+                       reason VARCHAR)""")
+    summary: dict[str, int] = {}
+    marks = ", ".join("?" for _ in range(len(SOURCE_COLUMNS) + 1))
+    for path in sorted(folder.glob("*/*.json")) if folder.exists() else []:
+        name = f"{path.parent.name}/{path.name}"
+        status, rows, reason, fetched = read_source_file(path)
+        if rows:
+            con.executemany(f"INSERT INTO bronze.source_items VALUES ({marks})", [[*r, name] for r in rows])
+        con.execute("INSERT INTO meta.source_log VALUES (?, ?, ?, ?, ?, ?)",
+                    [name, path.parent.name, status, len(rows), fetched, reason])
         summary[status] = summary.get(status, 0) + 1
     return summary

@@ -1,0 +1,67 @@
+{
+ "kind": "rss",
+ "feed": "fabric",
+ "name": "Microsoft Fabric blog",
+ "request": "https://blog.fabric.microsoft.com/en-us/blog/feed/",
+ "fetched_at": "2026-12-31T23:36:34Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Plan-your-Fabric-governance-architecture-with-policies-Preview/ba-p/5467448",
+   "title": "Plan your Fabric governance architecture with policies (Preview)",
+   "published": "2026-12-28 14:36:33",
+   "outlet": "community.fabric.microsoft.com",
+   "author": "t-dmarcovich1",
+   "tags": [],
+   "summary": "Co-author with Arunas Baubinas (Senior Consultant, Microsoft) Microsoft Fabric brings data teams and business users together on one platform. As teams adopt its capabilities, administrators need to decide which features and workloads should be available, who can use them, and where. Fabric…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/On-premises-data-gateway-December-2026-release/ba-p/5468677",
+   "title": "On-premises data gateway December 2026 release",
+   "published": "2026-12-18 15:00:00",
+   "outlet": "community.fabric.microsoft.com",
+   "author": "goupadhy",
+   "tags": [],
+   "summary": "The December 2026 release of the on-premises data gateway (version 3000.346) continues our commitment to secure, reliable, and accessible connectivity between on-premises data sources and Microsoft Fabric services. This release focuses on strengthening gateway security, improving performance and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/From-data-silos-to-OneLake-Wallenius-Wilhelmsen-s-journey-from/ba-p/5468365",
+   "title": "From data silos to OneLake: Wallenius Wilhelmsen's journey from Databricks and Synapse to Microsoft Fabric",
+   "published": "2026-12-17 19:00:00",
+   "outlet": "community.fabric.microsoft.com",
+   "author": "anuyogam",
+   "tags": [],
+   "summary": "Co-authors Wallenius Wilhelmsen: Jon Terje Tjønn (Lead Data Architect), Shuang Wu (Data Engineering Lead), Prateek Vadodaria (Data Governance Lead) Microsoft: Anu Venkataraman (Senior Program Manager), Christian Farestveit (Senior Cloud Solution Architect) When the challenge isn't data volume, but…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Beyond-row-counts-Benchmarking-Project-Osmos-Preview/ba-p/5465905",
+   "title": "Beyond row counts: Benchmarking Project Osmos (Preview)",
+   "published": "2026-12-17 18:00:00",
+   "outlet": "community.fabric.microsoft.com",
+   "author": "achrafc_msft",
+   "tags": [],
+   "summary": "A pipeline can process every row and still make the wrong decision. It can merge two different customers, fill a review queue with rows nobody can act on, or fail a requirement it was never given. Row counts catch none of these. To see how Project Osmos , the Fabric data engineering agent now in…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+# Domain sources: news, posts and papers about AI, agentic AI, data platforms and ontologies, next to GDELT.
+#
+# One connector per KIND (rss, hn, arxiv, hf_papers, gdelt_doc), one list of feeds or queries per kind. Adding a blog is
+# one line under rss.feeds; nothing else changes. Fetch (laptop, needs internet, free, no keys):
+#
+#     python run.py sources                 the sample window below, into data/sample_sources/ (committed)
+#     python run.py sources --days 7        the last 7 days instead (same folder; rebuild afterwards)
+#     python run.py sources hn              only one kind
+#
+# Then `python run.py build` loads them: bronze.source_items -> silver.articles (column `source`) -> gold.fct_articles.
+# Code: src/pulse/pipelines/sources.py (fetch + parse), ingest.ingest_sources (bronze), 4-pipelines/duckdb/*.sql.
+#
+# Rules every kind follows (TECHNICAL.md 2.5):
+#   politeness  one request at a time, a pause after each (pause_s), a timeout, a clear User-Agent, no personal data
+#   copyright   only title, link, time, outlet, author, tags and a short summary (<= summary_max characters) from the
+#               publisher's own description or abstract; never the article text (RSS content:encoded is dropped)
+#   untrusted   every fetched text is data: the prompt-injection contract check and the agents' fence still apply
+#   failure     one source failing never stops the others; a failed fetch keeps the previous file
+#
+# Fields per kind:
+#   label     what the Feed's source pills and the docs call it
+#   focus     always = every row is on topic for the ai_data edition (curated or keyword-searched sources)
+#             rule   = the focus rules of editions.yaml decide (gdelt_doc: keyword search over all news, mediocre precision)
+#   priority  who wins when two sources carry the same URL (lower wins; GDELT GKG rows always win, so the world
+#             edition never changes)
+#   domain    the news domain these rows belong to (domains.yaml); their Technology subtopic comes from `subtopics` below
+#   optional  true = the build does not warn when this kind has no loaded file (an API that often refuses batch users)
+
+user_agent: "GDELT-Pulse-teaching-demo/1.0 (batch fetch of titles and links for a data engineering course)"
+timeout_s: 30
+pause_s: 1.5                          # default pause after every request (a kind may ask for more)
+summary_max: 300                      # characters, after HTML is stripped
+window:                               # UTC, end exclusive: the sample week of data/sample plus the week before it
+  start: 2026-12-17
+  end: 2026-12-31
+
+# The Technology subtopic of a source row: every rule whose pattern matches the title or the tags (case-insensitive
+# regex, Python and DuckDB read it the same way); no match = the default. Names must exist in domains.yaml.
+subtopics:
+  default: AI & automation
+  rules:
+    - {subtopic: Cyber & surveillance, pattern: '\b(cyber|security|secure|ransomware|malware|vulnerabilit|privacy|surveillance|phishing|exploit)'}
+    - {subtopic: Science & space, pattern: '\b(quantum|physics|biolog|chemistr|protein|molecul|climate|space|satellite|astronom|genom)'}
+    - {subtopic: Innovation & startups, pattern: '\b(startup|funding|raises|acquires|acquisition|series [abc]|ipo|valuation)\b'}
+    - {subtopic: Internet & telecom, pattern: '\b(network|5g|6g|telecom|browser|internet|edge computing|cdn)\b'}
+
+kinds:
+  gdelt_gkg:                          # the original GDELT files (data/sample, data/sample_focus): not fetched here
+    label: GDELT news
+    focus: rule
+    priority: 0
+    domain: null                      # GKG rows get their domain from their themes (domains.yaml)
+
+  rss:                                # RSS 2.0 and Atom, one generic parser; URLs checked on 2026-12-31
+    label: Blogs
+    focus: always
+    priority: 1
+    domain: Technology
+    feeds:
+      - {id: databricks, name: Databricks blog, url: "https://www.databricks.com/feed"}
+      - {id: snowflake, name: Snowflake blog, url: "https://www.snowflake.com/feed/"}
+      - {id: dbt, name: dbt Labs blog, url: "https://www.getdbt.com/blog/rss.xml"}
+      - {id: infoq, name: InfoQ AI & data, url: "https://feed.infoq.com/ai-ml-data-eng/"}
+      - {id: dew, name: Data Engineering Weekly, url: "https://www.dataengineeringweekly.com/feed"}
+      - {id: aws_bigdata, name: AWS Big Data blog, url: "https://aws.amazon.com/blogs/big-data/feed/"}
+      - {id: aws_ml, name: AWS Machine Learning blog, url: "https://aws.amazon.com/blogs/machine-learning/feed/"}
+      - {id: fabric, name: Microsoft Fabric blog, url: "https://blog.fabric.microsoft.com/en-us/blog/feed/"}
+      - {id: openai, name: OpenAI news, url: "https://openai.com/news/rss.xml"}
+      - {id: deepmind, name: Google DeepMind blog, url: "https://deepmind.google/blog/rss.xml"}
+      - {id: nvidia, name: NVIDIA Developer blog, url: "https://developer.nvidia.com/blog/feed"}
+      - {id: huggingface, name: Hugging Face blog, url: "https://huggingface.co/blog/feed.xml"}
+      - {id: neo4j, name: Neo4j blog, url: "https://neo4j.com/blog/feed/"}
+      - {id: motherduck, name: MotherDuck blog, url: "https://motherduck.com/rss.xml"}
+
+  hn:                                 # Hacker News stories through the Algolia search API (titles only, a points floor)
+    label: Hacker News
+    focus: always
+    priority: 4
+    domain: Technology
+    endpoint: "https://hn.algolia.com/api/v1/search_by_date"
+    hits_per_page: 100                # exact words in the title (no typo tolerance: "RAG" must not match "rage")
+    queries:
+      - {id: agentic, query: agentic, min_points: 3}
+      - {id: ai_agents, query: "AI agents", min_points: 5}
+      - {id: llm, query: LLM, min_points: 20}
+      - {id: mcp, query: MCP, min_points: 3}
+      - {id: rag, query: "retrieval augmented", min_points: 2}
+      - {id: data_engineering, query: "data engineering", min_points: 2}
+      - {id: databricks, query: Databricks, min_points: 2}
+      - {id: snowflake, query: Snowflake, min_points: 2}
+      - {id: duckdb, query: DuckDB, min_points: 2}
+      - {id: iceberg, query: "Apache Iceberg", min_points: 2}
+      - {id: knowledge_graph, query: "knowledge graph", min_points: 2}
+      - {id: ontology, query: ontology, min_points: 2}
+
+  arxiv:                              # arXiv API: metadata only (CC0), never the PDFs; at most 1 request every 3 s
+    label: arXiv
+    focus: always
+    priority: 3
+    domain: Technology
+    endpoint: "https://export.arxiv.org/api/query"
+    pause_s: 3.5
+    max_results: 100
+    queries:
+      - {id: cs_db, query: "cat:cs.DB"}
+      - {id: cs_ma, query: "cat:cs.MA"}
+      - {id: cs_ir, query: "cat:cs.IR"}
+      - {id: cs_ai, query: 'cat:cs.AI AND (abs:agentic OR abs:"knowledge graph" OR abs:ontology OR abs:"data pipeline" OR abs:"data engineering")'}
+
+  hf_papers:                          # Hugging Face Daily Papers: one request per day; upvotes rank the papers
+    label: Hugging Face Papers
+    focus: always
+    priority: 2                       # beats arXiv for the same paper (same arxiv.org URL): it carries the upvotes
+    domain: Technology
+    endpoint: "https://huggingface.co/api/daily_papers"
+    limit: 100
+    min_upvotes: 10
+
+  gdelt_doc:                          # GDELT DOC 2.0 API, ArtList: keyword search over all GDELT news, 3-month window
+    label: GDELT search
+    focus: rule
+    priority: 5
+    domain: Technology
+    optional: true                    # throttles hard (sticky HTTP 429 after bursts): its absence is not an alarm
+    endpoint: "https://api.gdeltproject.org/api/v2/doc/doc"
+    pause_s: 10                       # GDELT asks for at most one request every 5 seconds; we leave room
+    retry_waits_s: [120, 300]         # after HTTP 429 or the plain-text "please limit requests" answer (penalties are sticky)
+    max_records: 75
+    queries:
+      - {id: agentic_ai, query: '"agentic AI" sourcelang:english'}
+      - {id: ai_agents, query: '"AI agents" sourcelang:english'}
+      - {id: data_engineering, query: '"data engineering" sourcelang:english'}
+      - {id: data_platforms, query: '(databricks OR snowflake OR "data lakehouse") sourcelang:english'}
+      - {id: knowledge_graph, query: '("knowledge graph" OR ontology) sourcelang:english'}
+      - {id: mcp, query: '"model context protocol" sourcelang:english'}
+      - {id: llm, query: '"large language model" sourcelang:english'}
+      - {id: data_governance, query: '"data governance" sourcelang:english'}

@@ -1,0 +1,118 @@
+# Data contract: the domain sources next to GDELT (blogs, Hacker News, arXiv, Hugging Face papers, GDELT DOC search),
+# from the bronze files to their rows in gold.fct_articles. Sources and queries: 3-semantics/sources.yaml.
+apiVersion: v3.0.2
+kind: DataContract
+id: sources
+version: 1.0.0
+status: active
+engines: [duckdb]       # the Databricks job does not ingest these sources yet (TODO.md); it skips this contract
+team: {owner: data-engineering, steward: news-desk}
+description:
+  purpose: >-
+    Land titles, links and short publisher summaries from domain sources, keep their provenance (column `source`),
+    and add them to the AI & data edition without changing the world edition.
+  usage: The ai_data edition of the News Hub (Feed, Explore, Knowledge graph), the analyst's search_news in that edition.
+  limitations: >-
+    Only what the publisher's feed or API returns in the window: no article text, no tone, no places. GDELT DOC keyword
+    search is noisy, so its rows count as in focus only when the focus rules match. Vendor blogs are marketing.
+
+schema:
+  - name: bronze.source_items
+    layer: bronze
+    properties:
+      - {name: source, logicalType: string, required: true}
+      - {name: feed, logicalType: string, required: true}
+      - {name: url, logicalType: string, required: true}
+      - {name: title, logicalType: string, required: true}
+      - {name: published, logicalType: string, required: true}
+      - {name: summary, logicalType: string}
+    quality:
+      - id: bronze.source_items.has_rows
+        severity: warn
+        description: The domain sources added at least one item.
+        query: SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END AS bad FROM bronze.source_items
+        remedy: Run python run.py sources (needs internet), then python run.py build. See data/sample_sources/.
+
+  - name: meta.source_log
+    layer: ingest
+    properties:
+      - {name: file, logicalType: string, required: true, unique: true}
+      - {name: source, logicalType: string, required: true}
+      - {name: status, logicalType: string, required: true}
+    quality:
+      - id: sources.no_broken_files
+        severity: error
+        description: Every source file is readable JSON with the expected fields (no corrupt or schema_drift file).
+        query: SELECT COUNT(*) AS bad FROM meta.source_log WHERE status IN ('corrupt', 'schema_drift')
+        remedy: Fetch that feed again (python run.py sources <kind>) or restore the file from git, then rebuild.
+      - id: sources.no_failed_fetch
+        severity: warn
+        description: No source file records a failed fetch (status error), except for kinds marked optional (GDELT DOC).
+        query: >-
+          SELECT COUNT(*) AS bad FROM meta.source_log
+          WHERE status = 'error' AND source NOT IN (SELECT source FROM ref.sources WHERE optional)
+        remedy: "Read meta.source_log.reason: a moved feed URL (fix it in 3-semantics/sources.yaml), a timeout or a throttle; fetch again later."
+      - id: sources.every_kind_present
+        severity: warn
+        description: Every kind in 3-semantics/sources.yaml (except gdelt_gkg and kinds marked optional) has at least one loaded file.
+        query: >-
+          SELECT COUNT(*) AS bad FROM ref.sources s
+          WHERE s.source <> 'gdelt_gkg' AND NOT s.optional
+            AND s.source NOT IN (SELECT source FROM meta.source_log WHERE status = 'loaded')
+        remedy: Run python run.py sources <kind> for the missing kind and read its log line.
+
+  # No `properties` here: gold.articles.yaml owns the table's schema check (shared with Databricks). The columns
+  # source, source_feed, source_label, author, summary, score, comments and discussion_url are checked by the queries.
+  - name: gold.fct_articles
+    layer: gold
+    quality:
+      - id: gold.fct_articles.source_known
+        severity: error
+        description: source is set and is one of the kinds in 3-semantics/sources.yaml (gdelt_gkg, rss, hn, arxiv, hf_papers, gdelt_doc).
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE source IS NULL OR source NOT IN (SELECT source FROM ref.sources)
+        remedy: A file in data/sample_sources/ names a kind that sources.yaml does not list; add the kind or remove the file.
+      - id: gold.fct_articles.source_rows_valid
+        severity: error
+        description: Every domain-source row has an http(s) url, a title and a publication time.
+        query: >-
+          SELECT COUNT(*) AS bad FROM gold.fct_articles
+          WHERE source <> 'gdelt_gkg'
+            AND (NOT (url LIKE 'https://%' OR url LIKE 'http://%') OR title IS NULL OR TRIM(title) = '' OR published_at IS NULL)
+        remedy: Check the parser of that source in src/pulse/pipelines/sources.py (make_item drops such items).
+      - id: gold.fct_articles.summary_short
+        severity: error
+        description: No summary is longer than 300 characters (we store a snippet of the publisher's description, never the text).
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE LENGTH(summary) > 300
+        remedy: summary_max in 3-semantics/sources.yaml or shorten() in sources.py changed; fetch again. Copyright stays with the publisher.
+      - id: gold.fct_articles.url_unique
+        severity: error
+        description: One row per URL across all sources (a story carried by HN and a blog is one article).
+        query: SELECT COUNT(*) - COUNT(DISTINCT url) AS bad FROM gold.fct_articles
+        remedy: The ROW_NUMBER() OVER (PARTITION BY url ...) in 20_silver.sql is missing or wrong.
+      - id: gold.fct_articles.world_is_gdelt_only
+        severity: error
+        description: The world edition (origin = 'world') holds GDELT GKG rows only, so domain sources never change it.
+        query: SELECT COUNT(*) AS bad FROM gold.fct_articles WHERE origin = 'world' AND source <> 'gdelt_gkg'
+        remedy: Check the origin of the domain_sources CTE in 20_silver.sql (it must be 'sources').
+      - id: gold.fct_articles.curated_sources_in_focus
+        severity: error
+        description: Rows of kinds marked focus = always in sources.yaml are in focus (shown in the AI & data edition).
+        query: >-
+          SELECT COUNT(*) AS bad FROM gold.fct_articles a JOIN ref.sources s ON s.source = a.source
+          WHERE s.focus = 'always' AND NOT a.in_focus
+        remedy: Check the in_focus expression in 4-pipelines/duckdb/30_gold.sql (the ref.sources join).
+      # The same indirect prompt-injection screen as silver.articles.no_injected_instructions, on the summaries:
+      # blog descriptions and abstracts reach the agents too, fenced as untrusted data.
+      - id: gold.fct_articles.no_injected_summaries
+        severity: warn
+        description: No summary looks like an instruction to an AI (a fake <untrusted_data> tag, or "ignore previous instructions").
+        query: >-
+          SELECT COUNT(*) AS bad FROM gold.fct_articles
+          WHERE LOWER(summary) LIKE '%untrusted_data%'
+             OR LOWER(summary) LIKE '%ignore%previous instructions%'
+             OR LOWER(summary) LIKE '%ignore all instructions%'
+             OR LOWER(summary) LIKE '%ignorier%vorherigen anweisungen%'
+             OR summary LIKE '%تجاهل التعليمات%'
+        remedy: >-
+          A feed carries text aimed at an AI agent. Delete the item from data/sample_sources/ (or the feed from sources.yaml),
+          rebuild, and read runbook 8-ops/runbooks/prompt_injection.md.

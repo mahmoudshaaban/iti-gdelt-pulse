@@ -33,13 +33,20 @@ SELECT event_root_code, event_root_name, quad_class, quad_class_name FROM ref.ca
 
 -- ---------------------------------------------------------------------------------------------- bridges
 -- An article covers a domain when at least min_hits of its themes match that domain's patterns.
+-- Only GDELT GKG rows have GKG themes; a domain source's row gets the domain its kind names in sources.yaml
+-- (Technology), so a blog tag can never match a GKG theme pattern by accident.
 CREATE OR REPLACE TABLE gold.bridge_article_domain AS
 SELECT t.article_id, r.domain, COUNT(DISTINCT t.theme) AS theme_hits
 FROM silver.article_themes t
 JOIN ref.domain_rules r ON t.theme LIKE r.theme_pattern
 JOIN ref.domains d ON d.domain = r.domain
+WHERE t.article_id IN (SELECT article_id FROM silver.articles WHERE source = 'gdelt_gkg')
 GROUP BY t.article_id, r.domain, d.min_hits
-HAVING COUNT(DISTINCT t.theme) >= d.min_hits;
+HAVING COUNT(DISTINCT t.theme) >= d.min_hits
+UNION ALL
+SELECT a.article_id, s.domain, 1 AS theme_hits
+FROM silver.articles a JOIN ref.sources s ON s.source = a.source
+WHERE a.source <> 'gdelt_gkg' AND s.domain IS NOT NULL;
 
 -- Subtopics: the second row of chips in the feed (Economy -> Markets & finance, Prices & inflation...).
 -- An article gets a subtopic of a domain it already belongs to when ONE of its themes matches that subtopic.
@@ -47,12 +54,29 @@ CREATE OR REPLACE TABLE gold.dim_subtopic AS
 SELECT r.domain, r.subtopic, MIN(r.sort_order) AS sort_order
 FROM ref.subtopic_rules r GROUP BY ALL;
 
+-- Domain sources: every keyword rule of sources.yaml (`subtopics`) that matches the title or the tags, else the default.
 CREATE OR REPLACE TABLE gold.bridge_article_subtopic AS
+WITH source_rows AS (
+    SELECT a.article_id, s.domain, lower(coalesce(a.title, '') || ' ' || coalesce(a.themes, '')) AS words
+    FROM silver.articles a JOIN ref.sources s ON s.source = a.source
+    WHERE a.source <> 'gdelt_gkg' AND s.domain IS NOT NULL
+),
+source_hits AS (
+    SELECT x.article_id, x.domain, r.subtopic
+    FROM source_rows x JOIN ref.source_subtopics r ON r.kind = 'rule' AND regexp_matches(x.words, r.pattern, 'i')
+)
 SELECT t.article_id, r.domain, r.subtopic, COUNT(DISTINCT t.theme) AS theme_hits
 FROM silver.article_themes t
 JOIN ref.subtopic_rules r ON t.theme LIKE r.theme_pattern
 JOIN gold.bridge_article_domain b ON b.article_id = t.article_id AND b.domain = r.domain
-GROUP BY ALL;
+WHERE t.article_id IN (SELECT article_id FROM silver.articles WHERE source = 'gdelt_gkg')
+GROUP BY ALL
+UNION ALL
+SELECT article_id, domain, subtopic, 1 FROM source_hits
+UNION ALL
+SELECT x.article_id, x.domain, r.subtopic, 1
+FROM source_rows x JOIN ref.source_subtopics r ON r.kind = 'default'
+WHERE x.article_id NOT IN (SELECT article_id FROM source_hits);
 
 CREATE OR REPLACE TABLE gold.bridge_article_country AS
 SELECT article_id, country_fips, mentions FROM silver.article_countries;
@@ -62,7 +86,9 @@ SELECT article_id, country_fips, mentions FROM silver.article_countries;
 -- (Use the bridges when you need "every article that mentions Egypt", not only "mostly about Egypt".)
 -- in_focus: the article is about AI, data or related tech, by the focus rules in 3-semantics/editions.yaml
 --   (ref.focus_rules: one case-insensitive keyword expression on title + URL, and a few GKG theme patterns).
--- origin:   'world' (data/sample, Get latest news) or 'focus' (data/sample_focus, on-topic rows only).
+-- origin:   'world' (data/sample, Get latest news), 'focus' (data/sample_focus, on-topic rows only) or 'sources'.
+-- source:   gdelt_gkg, rss, hn, arxiv, hf_papers, gdelt_doc (3-semantics/sources.yaml). A kind with `focus: always`
+--           (curated blogs, keyword-searched HN, arXiv, HF papers) is in focus by itself; gdelt_doc follows the rules.
 -- The app's edition picks the rows: ai_data reads `in_focus`, world reads `origin = 'world'` (queries.article_where).
 CREATE OR REPLACE TABLE gold.fct_articles AS
 WITH focus_by_theme AS (
@@ -77,15 +103,25 @@ SELECT
     a.url,
     a.title,
     a.tone,
-    COALESCE(d.domain, 'Unclassified') AS primary_domain,
+    COALESCE(d.domain, src.domain, 'Unclassified') AS primary_domain,
     c.country_fips                     AS primary_country_fips,
     a.persons,
     a.organizations,
-    regexp_matches(coalesce(a.title, '') || chr(10) || a.url,
-                   (SELECT pattern FROM ref.focus_rules WHERE kind = 'keywords'), 'i')
+    COALESCE(src.focus = 'always', FALSE)
+        OR regexp_matches(coalesce(a.title, '') || chr(10) || a.url,
+                          (SELECT pattern FROM ref.focus_rules WHERE kind = 'keywords'), 'i')
         OR a.article_id IN (SELECT article_id FROM focus_by_theme) AS in_focus,
-    a.origin
+    a.origin,
+    a.source,
+    a.source_feed,
+    a.source_label,
+    a.author,
+    a.summary,
+    a.score,
+    a.comments,
+    a.discussion_url
 FROM silver.articles a
+LEFT JOIN ref.sources src ON src.source = a.source
 LEFT JOIN (   -- the domain with most theme hits; ties broken by the order in domains.yaml
     SELECT b.article_id, b.domain,
            ROW_NUMBER() OVER (PARTITION BY b.article_id ORDER BY b.theme_hits DESC, dd.sort_order) AS rn

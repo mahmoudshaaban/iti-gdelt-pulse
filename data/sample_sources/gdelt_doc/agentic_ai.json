@@ -1,0 +1,14 @@
+{
+ "kind": "gdelt_doc",
+ "feed": "agentic_ai",
+ "name": "GDELT search",
+ "request": "https://api.gdeltproject.org/api/v2/doc/doc?query=%22agentic+AI%22+sourcelang%3Aenglish&mode=ArtList&format=json&maxrecords=75&sort=DateDesc&startdatetime=20261217000000&enddatetime=20261231000000",
+ "fetched_at": "2026-12-31T23:28:23Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "error",
+ "error": "HTTPError: HTTP Error 429: Too Many Requests",
+ "items": []
+}

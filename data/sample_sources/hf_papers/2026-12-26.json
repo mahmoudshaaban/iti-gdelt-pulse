@@ -1,0 +1,14 @@
+{
+ "kind": "hf_papers",
+ "feed": "2026-12-26",
+ "name": "Hugging Face Papers",
+ "request": "https://huggingface.co/api/daily_papers?date=2026-12-26&limit=100",
+ "fetched_at": "2026-12-31T23:27:55Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": []
+}

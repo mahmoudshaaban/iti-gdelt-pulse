@@ -12,6 +12,8 @@
     python iti-gdelt-pulse/run.py semantics       regenerate 3-semantics/generated/ (OWL, Unity pages, metric views)
     python iti-gdelt-pulse/run.py contracts       list every data contract check (id, severity, description)
     python iti-gdelt-pulse/run.py sample-focus    maintainers: download the ai_data edition's on-topic sample
+    python iti-gdelt-pulse/run.py sources [kind] [--days 7]   fetch blogs, Hacker News, arXiv, HF papers, GDELT DOC
+                                                 (3-semantics/sources.yaml) into data/sample_sources/, then run build
 
 --live uses Claude (needs `ant auth login` or ANTHROPIC_API_KEY, costs money). Without it, a scripted
 offline planner plays the model, for free.
@@ -55,11 +57,12 @@ def main() -> None:
     p = argparse.ArgumentParser(description="GDELT Pulse laptop demo")
     p.add_argument("command", nargs="?", default="app",
                    choices=["app", "build", "ask", "brief", "chaos", "triage", "evals", "semantics", "contracts",
-                            "sample", "sample-focus", "history"])
-    p.add_argument("arg", nargs="?", help="question for ask, fault name (or 'clear') for chaos")
+                            "sample", "sample-focus", "history", "sources"])
+    p.add_argument("arg", nargs="?", help="question for ask, fault name (or 'clear') for chaos, kind for sources")
     p.add_argument("--live", action="store_true", help="use Claude instead of the offline planner (costs money)")
     p.add_argument("--online", type=int, default=0, metavar="N", help="with build: fetch the latest N GDELT files first")
     p.add_argument("--yes", action="store_true", help="with triage: approve the re-load without asking")
+    p.add_argument("--days", type=int, default=0, metavar="N", help="with sources: the last N days instead of the sample window")
     a = p.parse_args()
 
     if a.command == "app":
@@ -136,6 +139,15 @@ def main() -> None:
             sys.exit(f"edition {edition.name} has no sample in 3-semantics/editions.yaml")
         got = build_focus_sample(dt.datetime(2026, 12, 24), days=7, out_dir=folder, step_minutes=edition.sample.step_minutes)
         print(f"{len(got)} files written to {folder}")
+
+    elif a.command == "sources":                    # maintainers: the domain sources (needs internet, free, no keys)
+        from pulse.pipelines import sources
+
+        kinds = (a.arg,) if a.arg else sources.KINDS
+        if not set(kinds) <= set(sources.KINDS):
+            sys.exit(f"unknown kind {a.arg!r}; choose from {', '.join(sources.KINDS)}")
+        print(json.dumps(sources.run(kinds, days=a.days or None), indent=2))
+        print("now run: python run.py build")
 
     elif a.command == "history":                    # maintainers only: six months of daily topic counts (~2 GB download)
         import datetime as dt

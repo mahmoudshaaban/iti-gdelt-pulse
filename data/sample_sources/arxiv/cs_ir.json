@@ -1,0 +1,1631 @@
+{
+ "kind": "arxiv",
+ "feed": "cs_ir",
+ "name": "arXiv",
+ "request": "https://export.arxiv.org/api/query?search_query=%28cat%3Acs.IR%29+AND+submittedDate%3A%5B202612170000+TO+202612302359%5D&start=0&max_results=100&sortBy=submittedDate&sortOrder=descending",
+ "fetched_at": "2026-12-31T23:27:25Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://arxiv.org/abs/2612.48925",
+   "title": "Learning What to Keep: Online Semantic Retention for Long-Horizon LLM Contexts",
+   "published": "2026-12-30 17:30:08",
+   "outlet": "arxiv.org",
+   "author": "William Watson, Nicole Cho",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "summary": "Long-horizon LLM agents continually accumulate interaction history, but active context is finite: to continue operating, agents must decide what information to retain as context is compacted, before knowing what future tasks will need. We study this decision as bounded online semantic retention…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48888",
+   "title": "Reproducing Three Knowledge Tracing Models",
+   "published": "2026-12-30 17:10:46",
+   "outlet": "arxiv.org",
+   "author": "Haiwei Yu",
+   "tags": [
+    "cs.LG",
+    "cs.CY",
+    "cs.IR"
+   ],
+   "summary": "Offline AUC is informative only if a model cannot see the answer that it is asked to predict. We rerun three recent knowledge tracing (KT) models from released code, KeenKT, FINER and DenoiseKT, with sparseKT and AT-DKT as anchors from IR venues, and trace three routes by which an answer reaches…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48820",
+   "title": "FrontierScholar: Mapping Scientific Progress to Navigate Research Frontiers",
+   "published": "2026-12-30 16:40:34",
+   "outlet": "arxiv.org",
+   "author": "Angqing Jiang, Jianlyu Chen, Changxiong Liu et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Scientific discovery depends on high-quality ideation targeting open knowledge gaps. Yet as literature expands, conventional search over unstructured collections narrows exploration, especially for AI research agents that must repeatedly synthesize fragmented sources within finite context windows…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48794",
+   "title": "Rethinking Visual Document Retrieval with Agentic Search using Learned Sparse Representations",
+   "published": "2026-12-30 16:32:03",
+   "outlet": "arxiv.org",
+   "author": "Tz-Huan Hsu, Jimmy Lin",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Visual document retrieval is dominated by dense retrievers that map textual queries and page images into a shared embedding space for semantic matching. While learned sparse retrievers may offer greater search efficiency and require less storage than their dense counterparts, a substantial gap in…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48768",
+   "title": "Simeron Recall pairs dual-plane retrieval with encrypted and one-bit memory",
+   "published": "2026-12-30 16:20:24",
+   "outlet": "arxiv.org",
+   "author": "Konstantinos Sarantinos, Gregory Sarantinos",
+   "tags": [
+    "cs.LG",
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "Language models keep their weights fixed after pretraining and cannot absorb new documents on their own. Continued fine-tuning and weight editing risk overwriting earlier skills and leave traces after deletion, and standard retrieval systems store readable text beside large dense indexes and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48582",
+   "title": "RoboDB: Retrieval-Augmented Robot In-Context Learning from Internet Demonstrations",
+   "published": "2026-12-30 14:57:04",
+   "outlet": "arxiv.org",
+   "author": "Wenqi Jiang, Qi Wen",
+   "tags": [
+    "cs.RO",
+    "cs.IR"
+   ],
+   "summary": "Frontier models such as GPT-6 Astra and Claude Opus 5.6 have shown strong robotics capabilities, controlling real robots directly without robot-specific training. While they already perform well on simple tasks, recent work shows that on more complex tasks they benefit from in-context learning…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48404",
+   "title": "From Pretrained LLMs to Industrial Generative Retrieval: Adaptation, Personalization, and Efficiency",
+   "published": "2026-12-30 13:07:31",
+   "outlet": "arxiv.org",
+   "author": "Zida Liang, Shuhang Chen, Wencai Ye et al.",
+   "tags": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "summary": "Pretrained large language models (LLMs) offer new opportunities for industrial generative retrieval by generating semantic identifiers (SIDs) directly from user context. However, adapting them to production systems presents three challenges: acquiring domain knowledge and recommendation…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48366",
+   "title": "CMR: Content-Anchored Selective Memory Retrieval for Long-Sequence Recommendation",
+   "published": "2026-12-30 12:35:27",
+   "outlet": "arxiv.org",
+   "author": "Pinbo Wang, Zhijie Lai, Yimei Zhang et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Long interaction histories are cheap to store and expensive to read. A user's record may hold thousands of entries, most of which bear on none of the next clicks, and every identifier in it is tied to the catalog that issued it. We study next-item prediction under a limited readout budget. The…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.48268",
+   "title": "Replacing Serial Denoising with Parallel Mixtures for Generative Recommendation",
+   "published": "2026-12-30 11:28:02",
+   "outlet": "arxiv.org",
+   "author": "Siran Chen, Songming Zhang, Yunqi Mi et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "The dominant generative recommenders rely on serial decoding. They either emit discrete semantic identifiers (SIDs) autoregressively or recover them via multi-step denoising. Discrete diffusion improves generation consistency under bidirectional context. Yet inference remains sequential, requiring…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47996",
+   "title": "Choosing Pseudonym Scope for Text Deduplication",
+   "published": "2026-12-30 08:30:44",
+   "outlet": "arxiv.org",
+   "author": "Chang Xu, Junyuan Tan",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Different pseudonyms for the same name can hide shared wording across copies of a court judgment. We test matching on 1,268 judgments and 400 constructed copies. All releases use document-specific pseudonyms. At a similarity cutoff of 0.70, original text recovered 364 copies and document-specific…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47959",
+   "title": "SparseMem: LLM-Free Sparse Retrieval for Long-Term Conversational Agent Memory",
+   "published": "2026-12-30 07:59:30",
+   "outlet": "arxiv.org",
+   "author": "Zhizhuo Yin, Yuyang Wang, Pan Hui",
+   "tags": [
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "Long-term memory for conversational agents can be formulated as retrieval under a budget, which selects evidence for a question from an extensive history. However, evidence is not always semantically similar to the question, so retrieval requires both semantic and structural information, including…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47634",
+   "title": "Query Expansion with Knowledge Graphs via Activation Steering in Dense Retrievers",
+   "published": "2026-12-30 03:03:43",
+   "outlet": "arxiv.org",
+   "author": "Seungwon Ha, Mujeen Sung, Donghee Choi",
+   "tags": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "summary": "Query expansion helps retrieval by adding external knowledge to the query. Knowledge graphs (KGs) offer such knowledge as individual facts. However, expansion knowledge is often appended to the query. The appended text can dilute the original query and cause query drift, a shift away from the…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47471",
+   "title": "Reason2Vec: Dense Retrievers Can Teach Themselves with LLM Reasoning",
+   "published": "2026-12-29 23:25:21",
+   "outlet": "arxiv.org",
+   "author": "Abdelrahman Abdallah, Mohammed Ali, Amit Agarwal et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Retrievers for reasoning-intensive search get their strongest results by calling a large language model (LLM) for every query, either to write out the reasoning behind the query or to search as an agent. We study whether a dense retriever can instead learn this reasoning during training, so that…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.47363",
+   "title": "ATLAS - Actionable Topic Learning At Scale: Distilling LLM Expertise into Actionable Insights",
+   "published": "2026-12-29 20:59:49",
+   "outlet": "arxiv.org",
+   "author": "Jay Desai, Srinivasan H. Sengamedu",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Practitioners across domains - healthcare, legal, finance, customer analytics - need topic models matched to their vocabulary and granularity, yet unsupervised methods produce generic labels while labeling every document with an LLM is expensive and non-deterministic. We present ATLAS, a system…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46836",
+   "title": "Evaluation Targets, Source Composition, and Candidate Limits in FEVER Retrieval",
+   "published": "2026-12-29 15:49:21",
+   "outlet": "arxiv.org",
+   "author": "Takahiro Tsuchiya",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "When a retrieval system misses evidence, how often can a better ranking help? We evaluate BM25 and MiniLM on FEVER, counting a claim as a success if the top five text windows cover every sentence in at least one annotated evidence set. Across 109,810 training claims with evidence, MiniLM succeeds…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46741",
+   "title": "A Comparative Study of Recommendation Algorithms for E-commerce Under Data Sparsity",
+   "published": "2026-12-29 14:56:18",
+   "outlet": "arxiv.org",
+   "author": "Phuong-Giang Vu, Hieu T. Nguyen, Phuong Le-Hong",
+   "tags": [
+    "cs.IR",
+    "cs.AI"
+   ],
+   "summary": "Data sparsity is a major challenge for e-commerce recommender systems, particularly for users with short interaction histories and for long-tail items. Its effects on different algorithm families in implicit-feedback Top-$K$ ranking are not fully understood. We benchmark seven methods, namely the…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46721",
+   "title": "The Surface-Similarity Bias in Mind and Machine: A Two-Stage Test of Analogical Retrieval in Criminal Intelligence Reports",
+   "published": "2026-12-29 14:44:53",
+   "outlet": "arxiv.org",
+   "author": "Fabiano C. Rocha",
+   "tags": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "summary": "Vast intelligence archives make analogical recall a hard problem for both humans and machines. Humans tend to retrieve cases by superficial features instead of relational structures like modus operandi (MO). This paper presents a two-stage pipeline, modeled on MAC/FAC, over a synthetic criminal…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46667",
+   "title": "CompanySim: Beyond Industry Taxonomies with Open Embeddings for Comparable-Company Retrieval",
+   "published": "2026-12-29 14:21:36",
+   "outlet": "arxiv.org",
+   "author": "Sebastian Erhardt",
+   "tags": [
+    "cs.IR",
+    "cs.CL",
+    "q-fin.CP",
+    "q-fin.GN"
+   ],
+   "summary": "Industry codes miss most economically comparable companies: in US SEC filings, 66.5% of board-selected compensation peers and 56.4% of M&A fairness-opinion peers cross four-digit SIC boundaries. We introduce CompanySim, an open-weight 8B embedding model for comparable-company retrieval trained…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46613",
+   "title": "PECO ontology for food safety domain applied in systems automating systematic literature reviews",
+   "published": "2026-12-29 13:46:01",
+   "outlet": "arxiv.org",
+   "author": "Radosław Pytlak, Barbara Bukhvalova, Bartłomiej Fajdek et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Systematic literature reviews (SLRs) are widely used in human health research. The reviews aim to systematize medical knowledge by formulating specific questions related to human health, identifying literature sources related to these questions, and then synthesizing the collected materials. One…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46361",
+   "title": "PatentSim: Improving Global Prior-Art Retrieval with Citation-Informed Embeddings",
+   "published": "2026-12-29 10:38:28",
+   "outlet": "arxiv.org",
+   "author": "Sebastian Erhardt",
+   "tags": [
+    "cs.IR",
+    "cs.CL",
+    "cs.DL"
+   ],
+   "summary": "PatentSim, a general-purpose 8-billion-parameter embedding model adapted with examiner X and Y citations, outperforms dedicated patent encoders on held-out prior-art retrieval and the public PaECTER index across the global archive of 74.2 million English patent families. Adaptation uses LoRA on…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46318",
+   "title": "ColdCast: Building and Operating a Generative Audience Index for Cold-Start Commerce Videos",
+   "published": "2026-12-29 09:57:56",
+   "outlet": "arxiv.org",
+   "author": "Ling Li, Liu Chenxu, Chi Zhang et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "A new commerce video needs an audience before it can collect feedback. We present ColdCast, a deployed system that predicts audiences from video transcripts, product details and any early interactions. A language model generates audience codes for a requested behaviour. We invert these predictions…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.46070",
+   "title": "TFM-Rank: Efficient In-Context Learning to Rank with Tabular Foundation Models",
+   "published": "2026-12-29 06:59:07",
+   "outlet": "arxiv.org",
+   "author": "Maojun Sun, Yancheng Yuan, Binyan Jiang et al.",
+   "tags": [
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Tabular foundation models (TFMs) enable in-context learning to rank, but their limited context windows hinder applications in large-scale search and recommendation. Per-query retrieval preserves local relevance but repeatedly encodes overlapping historical data, whereas a single shared context…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45997",
+   "title": "After Cold Start: Why Post-Cutoff Items Still Miss the Candidate List",
+   "published": "2026-12-29 06:03:16",
+   "outlet": "arxiv.org",
+   "author": "Xiang Chen, Kong Wang",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "We replay 575,488 daily recommendation requests across six domains to ask why items first seen after training still miss the candidate list. Of 148,869 target events with at least 20 prior interactions, 54.62% miss the top 120 when we read 32 neighbors per anchor and enable two-hop retrieval. No…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45938",
+   "title": "The Closed-World Fallacy in User Simulation: What Chat-Only Evaluation Misses",
+   "published": "2026-12-29 04:52:22",
+   "outlet": "arxiv.org",
+   "author": "Michael Iannelli, Alan Ai",
+   "tags": [
+    "cs.IR",
+    "cs.CL",
+    "cs.HC"
+   ],
+   "summary": "Simulated users are usually judged only on what they do inside the chat. But a chat is often only one part of a larger task. People go on to search or visit other sites, and the chat log doesn't record that. We call the assumption that the task ends with the chat the closed-world fallacy, and we…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45916",
+   "title": "Learning spatiotemporal preferences from online travelogues for tourist itinerary planning",
+   "published": "2026-12-29 04:29:21",
+   "outlet": "arxiv.org",
+   "author": "Xinxi Yang, Lei Qin, Zhan Zhao et al.",
+   "tags": [
+    "cs.LG",
+    "cs.IR"
+   ],
+   "summary": "Tourist itinerary planning involves selecting points of interest (POIs) and organizing them into coherent routes within a limited time budget. Although individual POI preferences have been widely studied, how tourists organize visits into spatially coherent routes remains less understood, partly…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45895",
+   "title": "ClaimPilot: An Agentic System for Auditable Healthcare Claims Anomaly Investigation",
+   "published": "2026-12-29 04:12:24",
+   "outlet": "arxiv.org",
+   "author": "Xiangyu Wen, Xuchen Li, Ronald Hagan et al.",
+   "tags": [
+    "cs.AI",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Healthcare claims fraud detection seeks to identify suspicious billing and prevent fraudulent payments. Graph-based methods capture relationships among healthcare entities, but anomaly scores alone do not provide interactive explanations, integrate billing statistics, time series, and policy text…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45805",
+   "title": "LIMUNE: Likelihood-Integrated Multi-Scale Neighbour Embedding for Local and Global Structure",
+   "published": "2026-12-29 02:42:54",
+   "outlet": "arxiv.org",
+   "author": "Omid Shams Solari",
+   "tags": [
+    "cs.LG",
+    "cs.IR",
+    "stat.ME",
+    "stat.ML"
+   ],
+   "summary": "Two-dimensional embeddings of high-dimensional data traditionally prioritise either local neighbourhood preservation (t-SNE, UMAP) or macro-scale metric fidelity (MDS, Isomap). Recent hybrid methods (DREAMS, AnchorMap, MERIDIAN) combine a t-SNE core with global regularisers or multi-phase…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45681",
+   "title": "TitleBridge: Recovering Missing Documents for Two-Hop Retrieval with Title Mentions",
+   "published": "2026-12-28 23:53:14",
+   "outlet": "arxiv.org",
+   "author": "Xiao Yue",
+   "tags": [
+    "cs.IR",
+    "cs.AI"
+   ],
+   "summary": "A retrieved passage often names a second document that never appears in the question. In collections with canonical page titles, exact title mentions can recover that missing evidence without extra training, generative models, named entity recognizers, or graph propagation. TitleBridge scans the…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45640",
+   "title": "A Second Look at System One: What Reranking Benchmarks Miss",
+   "published": "2026-12-28 22:51:36",
+   "outlet": "arxiv.org",
+   "author": "Michael Iannelli, Alan Ai",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Standard scoring gives no credit for unjudged passages. How much can this affect a comparison between retrieval systems? We reproduced the matched System One comparison at 8B. A dedicated reranker beat the decision model Kev on all ten collections. Across the eight we audited, Kev returned about…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45628",
+   "title": "Presentation Moves the Judge, and Obscurity Is Not Novelty: Preregistered Tests of Language-Model Novelty Judges",
+   "published": "2026-12-28 22:31:15",
+   "outlet": "arxiv.org",
+   "author": "Soroush Mehri, Mehrdad Mehrbod, Mojtaba Ebadi et al.",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "summary": "Language models are increasingly used as judges of whether a text carries new information, or originality. We report ten preregistered experiments on such LLM-as-a-judge novelty scores, built on a bank of true, unpublished quantitative findings whose absence from the web holds by construction…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45621",
+   "title": "Context-Slot Priors in AI Source Selection for AEO and GEO: Controlled Measurements on One Model",
+   "published": "2026-12-28 22:24:27",
+   "outlet": "arxiv.org",
+   "author": "Soroush Mehri, Mehrdad Mehrbod, Mojtaba Ebadi et al.",
+   "tags": [
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "When an AI answer engine composes an answer from several retrieved sources, the order in which those sources sit in the model's context may affect which ones it cites. For answer engine optimization (AEO) and generative engine optimization (GEO) this context slot is often confused with search…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45303",
+   "title": "Q-PAIR: Questions as Predictions for Acquiring and Integrating Relational Evidence in Symbolic World Models",
+   "published": "2026-12-28 18:23:00",
+   "outlet": "arxiv.org",
+   "author": "Aniruddha Chattopadhyay, Ashraf Abdul-Muumin, Kaushik Roy",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "In multi-hop question answering, an agent must combine facts from different passages to answer a user's question. As the agent builds a world model from these passages, its predictions can influence which facts it records. Greater agreement between predictions and recorded facts may therefore…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.45122",
+   "title": "Guaranteed Adaptive-K in Recommendations",
+   "published": "2026-12-28 16:38:54",
+   "outlet": "arxiv.org",
+   "author": "Nitin Bisht, Linjiang Guo, Guandong Xu",
+   "tags": [
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Recommender systems (RS) are crucial in offering personalized suggestions tailored to user preferences. While conventionally, Top-K recommendation approach is widely adopted to constitute a recommendation list, its reliance on fixed recommendation sizes overlooks the diverse needs of users…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44931",
+   "title": "The Company You Keep: Modeling Product Context for Search Advertising Image Generation",
+   "published": "2026-12-28 14:38:06",
+   "outlet": "arxiv.org",
+   "author": "Wenhong Huang, Weizhen Wang, Wei Feng et al.",
+   "tags": [
+    "cs.CV",
+    "cs.IR"
+   ],
+   "summary": "In e-commerce search systems, an advertising image is displayed alongside competing products-the company it keeps, yet existing methods generate ad images from the target product alone, ignoring contextual impact. We formulate a context-aware advertising image generation paradigm for e-commerce…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44930",
+   "title": "When Images Speak with Titles: Cooperative Diffusion and Autoregressive Models for Multimodal Advertisement Generation",
+   "published": "2026-12-28 14:37:28",
+   "outlet": "arxiv.org",
+   "author": "Wenhong Huang, Shen Zhang, Jiahao Fan et al.",
+   "tags": [
+    "cs.CV",
+    "cs.IR"
+   ],
+   "summary": "Multimodal advertisement generation aims to synthesize coordinated and user-engaging advertisement image-title pairs. However, existing decoupled paradigms often suffer from limited multimodal synergy and unimodal reward bias. Motivated by the insight that images speak with titles, we propose…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44877",
+   "title": "Will This Answer Survive More Search? Forecasting Evidence Fragility in Generative Search",
+   "published": "2026-12-28 14:01:47",
+   "outlet": "arxiv.org",
+   "author": "Xingfu Zhou, Pengfei Wang",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Generative search answers questions from a handful of top-ranked pages, implicitly treating the retrieved context as sufficient evidence. Yet Web evidence is a selected view: query wording, ranking, duplication, and source accessibility determine what becomes visible. We formulate directional…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44695",
+   "title": "KíLín: An Open Framework for Private AI Assistants",
+   "published": "2026-12-28 11:39:36",
+   "outlet": "arxiv.org",
+   "author": "Iok-uí Tiunn, Anoop C. Patil, Sreekanth K. Manikandan et al.",
+   "tags": [
+    "cs.SE",
+    "cond-mat.dis-nn",
+    "cs.CL",
+    "cs.IR",
+    "physics.comp-ph"
+   ],
+   "summary": "Artificial intelligence (AI) is transforming scientific research, but its growing reliance on commercial cloud services raises concerns about data privacy, reproducibility, transparency, and user control. Here, we introduce KíLín, an open-source framework for building private AI assistants. KíLín…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44477",
+   "title": "Retrieval Layers: Fast End-to-End Retrieval with Sparse Attention",
+   "published": "2026-12-28 08:31:00",
+   "outlet": "arxiv.org",
+   "author": "Rohun Agrawal, Hongfei Zhang, Venkata Anoop Suhas Kumar Morisetty et al.",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Language model applications commonly require handling massive amounts of external information such as when querying internal documentation, reasoning over codebases, or personalizing responses based on past user interaction history. Retrieval-augmented generation (RAG) is the dominant mechanism…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44468",
+   "title": "Label-Efficient Semantic Annotation of Driving Behavior",
+   "published": "2026-12-28 08:25:25",
+   "outlet": "arxiv.org",
+   "author": "Osho Osho, Suchetana Chakraborty",
+   "tags": [
+    "cs.LG",
+    "cs.IR"
+   ],
+   "summary": "Annotating driving behavior in naturalistic settings is critical for road safety and driver monitoring systems, yet it is constrained by the scarcity of labeled data and the cost of manual annotation. Driving data record high-frequency, multivariate sensor streams rich in behavioral information…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44256",
+   "title": "Weaving the Web at Scale: A Data Probing Study on Document Relations for Long-Context and Beyond",
+   "published": "2026-12-28 05:01:34",
+   "outlet": "arxiv.org",
+   "author": "Hamed Bonab, Sanket Lokegaonkar, Colin Lockard et al.",
+   "tags": [
+    "cs.CL",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Documents can be connected by authored references, such as hyperlinks and citations, or by shared content. Both kinds of connection have been used to build training sequences, but most studies examine them separately, leaving their relative value at scale unclear. We construct WebGraph from 593M…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44087",
+   "title": "Pushes in a Burst Share Their Clicks: Randomized Evidence from a Notification Filter",
+   "published": "2026-12-28 01:26:21",
+   "outlet": "arxiv.org",
+   "author": "Yufan Liu, Bharath Narasimhan",
+   "tags": [
+    "cs.IR",
+    "cs.SI"
+   ],
+   "summary": "Push notification filters decide which pushes to send by predicting the clicks each will receive. On a social network, pushes arrive in bursts, and pushes in a burst are substitutes: a click on one is often a click another would have received. We measure this substitution with a randomized holdout…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44061",
+   "title": "Learning to Walk Knowledge Graphs for Long-Document Retrieval",
+   "published": "2026-12-28 00:34:55",
+   "outlet": "arxiv.org",
+   "author": "Rahul Rampure, Anindya Das, Adil Ashique et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Answering questions over long documents often requires combining evidence distributed across multiple pages, tables, and figures. Conventional dense retrieval partitions documents into chunks and ranks them independently based on their vector similarity to the question. This approach overlooks…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.44000",
+   "title": "Blocking Is Not Enough: Real-Time Item Filtering for Generative Recommendation",
+   "published": "2026-12-27 22:34:10",
+   "outlet": "arxiv.org",
+   "author": "Jie Li, Dudu Luo, Jiayang Niu et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "A generative recommender writes the semantic ID of the next item digit by digit with beam search. In production, items sell out, close or leave the catalog at any moment, and the list must not contain them. Deployed systems block the branches that hold no available item, but a surviving branch…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43880",
+   "title": "Auditing RAG and Agent-Memory Evaluations with Measured Error Rates",
+   "published": "2026-12-27 19:00:09",
+   "outlet": "arxiv.org",
+   "author": "Jason McInerney",
+   "tags": [
+    "cs.CL",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "The accuracy reported for a retrieval-augmented generation or agent-memory system can mislead when its questions are answerable without retrieval, when its judge or answer key grades incorrectly, or when the comparison gives competing systems different token budgets. ProvGauge is an open-source…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43558",
+   "title": "Responsible Consumption as an Information and Communication Problem for Search Engines",
+   "published": "2026-12-27 13:43:45",
+   "outlet": "arxiv.org",
+   "author": "Frans van der Sluis",
+   "tags": [
+    "cs.IR",
+    "cs.CY"
+   ],
+   "summary": "Search engines increasingly shape which products become visible, comparable, and actionable, yet responsible-consumption concerns often fail to translate into purchase behaviour. This work-in-progress paper argues that this gap is also a problem of search. Drawing on survey, task-based…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43458",
+   "title": "Decision Models in Web Crawling: A Case Study on Low-Resource Languages",
+   "published": "2026-12-27 11:19:55",
+   "outlet": "arxiv.org",
+   "author": "Michael Dinzinger, Kanishka Ghosh Dastidar, Michael Granitzer",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Decision models, also called System 1 models, return a calibrated probability for a typed question about a text, and they are increasingly used for zero-shot classification and ranking. A focused crawler faces such a question for every link it finds: does this link lead to a page that we want? We…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43341",
+   "title": "Beyond Two-Tower, Back to Local: Reproducing and Benchmarking ContextGNN for Top-K Recommendation",
+   "published": "2026-12-27 07:57:55",
+   "outlet": "arxiv.org",
+   "author": "Cosimo Curri, Selma Jawhari Idrissi, Daniele Malitesta et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "ContextGNN is a recent recommendation framework that extends standard two-tower architectures by explicitly incorporating contextual information. It combines local pair-wise scoring over sampled user contexts with global two-tower scoring across the full item space. Although the original work…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43339",
+   "title": "Mitigating Reward Hacking in LLM-based Recommendation: A Preference Optimization Approach",
+   "published": "2026-12-27 07:54:46",
+   "outlet": "arxiv.org",
+   "author": "Heyu Chen, Junkang Wu, Guoqing Hu et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Post-training adaptation has become the central paradigm for leveraging large language models (LLMs) in recommendation. While recent preference optimization methods, such as Direct Preference Optimization (DPO), enhance pairwise preference discrimination, they remain vulnerable to reward hacking…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.43014",
+   "title": "Small Vectors, Lost Meaning: Why Embedding Compression Reverses Fine-Grained Decisions that Benchmarks Miss",
+   "published": "2026-12-26 20:08:31",
+   "outlet": "arxiv.org",
+   "author": "Muhammad Imran, Tayyab Rasheed, Carlos Gómez-Rodríguez",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Embedding indexes are shrunk by truncation and quantization, justified by small benchmark losses. We ask whether benchmarks hide damage to fine-grained meaning. We score minimal pairs for negation, exclusion, negation scope, numbers and antonyms next to identically scored coarse controls, under 57…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42869",
+   "title": "DriveMem: Graph Memory for Experience-Guided Trajectory Selection in Autonomous Driving",
+   "published": "2026-12-26 15:08:28",
+   "outlet": "arxiv.org",
+   "author": "Haipeng Liu, Ben Lu, Huimin Wang et al.",
+   "tags": [
+    "cs.RO",
+    "cs.IR"
+   ],
+   "summary": "Autonomous driving planners often generate multiple plausible trajectory proposals for the same scene. The challenge is to select the safest and most effective proposal when these candidates lead to different driving outcomes. We introduce DriveMem, a graph-memory framework for experience-guided…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42831",
+   "title": "The Shape of Robustness: Understanding and Mitigating Corpus Poisoning Through Embedding Geometry",
+   "published": "2026-12-26 14:18:59",
+   "outlet": "arxiv.org",
+   "author": "Matan Ben-Tov, Yoray Herzberg, Mahmood Sharif",
+   "tags": [
+    "cs.CR",
+    "cs.IR"
+   ],
+   "summary": "Dense text embeddings underpin retrieval applications from semantic search to Retrieval-Augmented Generation (RAG). Such systems are vulnerable to corpus poisoning, where adversaries insert malicious passages crafted to rank highly for many target queries. Susceptibility to corpus poisoning varies…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42790",
+   "title": "SAGE-I: Salience-Aware, Geometry-Free Compression of Multi-Vector Document Indexes",
+   "published": "2026-12-26 13:19:21",
+   "outlet": "arxiv.org",
+   "author": "Souhil Ouchene, Bilal Faye, Mustapha Lebbah et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL",
+    "cs.CV"
+   ],
+   "summary": "Late-interaction vision-language retrievers such as ColPali achieve strong visual document retrieval by representing each page with hundreds of patch-level vectors. This fine-grained representation, however, makes indexing and query-time scoring substantially more expensive, while existing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42692",
+   "title": "SMARTool: Structured Memory-Augmented Retrieval for Realistic Multi-Turn Tool Selection",
+   "published": "2026-12-26 10:08:44",
+   "outlet": "arxiv.org",
+   "author": "Guancen Li, Kailong Wang, Ling Shi et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Large tool libraries require information retrieval (IR) models to narrow tool candidates before LLM processing. In realistic multi-turn tool-use interactions, the current user request may omit evidence needed for the tool call, making accurate tool retrieval depend on whole context. Existing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42468",
+   "title": "FlowBD-R1: Ontology-guided evidence retrieval for redox flow-battery research",
+   "published": "2026-12-26 01:45:11",
+   "outlet": "arxiv.org",
+   "author": "Xiangru Wang, Xuan Zhou, Runfa Zhao et al.",
+   "tags": [
+    "cs.IR",
+    "cond-mat.mtrl-sci",
+    "cs.CL"
+   ],
+   "summary": "Redox flow-battery literature spans several chemistries, and results obtained under different processing and operating conditions are not necessarily transferable. We developed FlowBD-R1, a retrieval-augmented generation (RAG) system that combines a source-linked, ontology-guided knowledge graph…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42339",
+   "title": "DriftSID-Bench: Measuring Semantic-ID Codebook Drift, Head-vs-Cold Trade-Offs, and Serving Physics in Generative Recommendation",
+   "published": "2026-12-25 19:00:54",
+   "outlet": "arxiv.org",
+   "author": "Rishabh Misra",
+   "tags": [
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Generative recommenders replace flat million-scale item embedding tables with compact $L$-token Semantic IDs (SIDs) from residual quantization of pretrained content embeddings. Existing offline evaluations share a structural flaw: the SID tokenizer is fit on the full multi-year item catalog before…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42192",
+   "title": "Enhancing Learned Relevance Eviction with Temporal Optimization and Semantic Decision Models",
+   "published": "2026-12-25 14:44:34",
+   "outlet": "arxiv.org",
+   "author": "Bahadır Tatar, Cevat Şener, Selahattin Çamiçi et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Long-horizon agents must decide which records to retain under a fixed storage budget before future queries are known. We extend Learned Relevance Eviction (LRE) by neutralizing its fitted log-length term, reallocating the token budget through temporal record exchanges, and using semantic decision…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42165",
+   "title": "Exposure-Aware Generative Creator Ranking",
+   "published": "2026-12-25 14:12:58",
+   "outlet": "arxiv.org",
+   "author": "Niloufar Naeeni, Shayan Alipour, Mehdi Kargar et al.",
+   "tags": [
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "LLM-based generative rankers can produce ordered creator identifiers from project descriptions, but standard next-token prediction provides little control over how exposure is allocated across creators with different levels of prior visibility. We propose \\textsc{REDS}, an exposure-aware…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42157",
+   "title": "Who Gets Seen? Creator Visibility from Ranking to Generation",
+   "published": "2026-12-25 14:05:05",
+   "outlet": "arxiv.org",
+   "author": "Niloufar Naeeni, Shayan Alipour, Mehdi Kargar et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CY"
+   ],
+   "summary": "Generative search increasingly shapes online visibility by deciding not only which sources are retrieved and ranked, but also which of them are ultimately selected and presented in generated responses. We study this problem in creator search, where prior attention is accumulated at the creator…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42124",
+   "title": "A Chirp Never Sent: Virtual FMCW Sensing via Rainbow Beamforming for LEO Satellite ISAC",
+   "published": "2026-12-25 13:19:27",
+   "outlet": "arxiv.org",
+   "author": "Haejung Kim, Wonjae Shin",
+   "tags": [
+    "cs.IT",
+    "cs.IR",
+    "eess.SY"
+   ],
+   "summary": "Low Earth orbit (LEO) communications satellites provide wide-area coverage. In bistatic LEO integrated sensing and communications (ISAC), a ground radar receiver exploits the echoes of the satellites communication signals from aerial targets without dedicated sensing transmissions, but cannot…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.42011",
+   "title": "What Stays the Same in Generative Search? A 103-Day Study of Answer Content, Entity Rankings, and Cited Sources",
+   "published": "2026-12-25 10:00:36",
+   "outlet": "arxiv.org",
+   "author": "Ruoyi Song",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Suppose two answers a week apart list the same ten singers in exactly the same order. How informative is that agreement if two lists drawn at random from the same pool of answers often agree just as closely? We followed DeepSeek, Qwen, and Tencent Yuanbao for 103 days, scheduling eight…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41899",
+   "title": "Geo-Scenic Affect Coding: A Music Recommendation Method That Estimates the Atmosphere of a Scene from Location and Time",
+   "published": "2026-12-25 07:50:14",
+   "outlet": "arxiv.org",
+   "author": "Riku Hayashi, Asako Uraki, Yusuke Takahashi",
+   "tags": [
+    "cs.IR",
+    "cs.HC",
+    "cs.MM"
+   ],
+   "summary": "People sense the atmosphere of a time and place from its landscape, weather, time of day, and season and imagine music that fits it. However, current maps mostly hold static attributes, making it difficult to quantify the dynamically changing atmosphere and link it to music. We propose Geo-Scenic…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41879",
+   "title": "Rank-1 Fails First: Lower-Tail Margins in Dimension-Reduced Dense Retrieval",
+   "published": "2026-12-25 07:30:47",
+   "outlet": "arxiv.org",
+   "author": "Noriyuki Yamamoto",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Reducing embedding dimensionality can preserve candidate retrieval while changing which document ranks first. We examine this difference in three embedding models using prefix truncation, document-fit principal component analysis (PCA), and Gaussian random projection. On the BEIR SciFact and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41843",
+   "title": "GR-MARC: Group-Robust Multi-Attribution Reward Calibration for Long-Term User Retention in Short-Video Recommendation",
+   "published": "2026-12-25 06:46:16",
+   "outlet": "arxiv.org",
+   "author": "Dezhao Yang, Jingnan Bai, Xiping Ni et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Long-term user retention is a critical objective in short-video recommendation. However, accurately optimizing retention remains challenging because users exhibit diverse behavioral patterns with different pathways toward long-term engagement. The same interaction signal may reflect different…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41820",
+   "title": "What Does Personalization Buy a Small RAG Writer? Topic, Length and Judges in Personalized Long-Form Generation",
+   "published": "2026-12-25 06:10:54",
+   "outlet": "arxiv.org",
+   "author": "Ghadir Alselwi, Basem Suleiman, Hakim Hacid et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Personalized generation often places a user's retrieved past writing in the prompt. We study what this context contributes to small open language models and whether agentic inference or training improves user-specific generation. Across LongLaMP and LaMP, we compare target-user profiles…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41778",
+   "title": "Sharp Bounds on Entity Counts from B-Cubed Scores",
+   "published": "2026-12-25 05:14:25",
+   "outlet": "arxiv.org",
+   "author": "Prashant Chaudhary, Kapil Khandelwal",
+   "tags": [
+    "cs.DB",
+    "cs.IR",
+    "math.CO"
+   ],
+   "summary": "Entity resolution systems are graded on precision and recall, and their output is then used to count. We show how much the grades say about the count. For a fixed reported partition with record-weighted B-cubed precision and recall, we derive bounds on the number of true entities that are sharp…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41739",
+   "title": "AMScale-D Technical Report",
+   "published": "2026-12-25 04:09:07",
+   "outlet": "arxiv.org",
+   "author": "Jiahua Luo, Liangbo Ning, Jushuo Chen et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "In this paper, we propose Advertising Model Scaling for Knowledge Distillation (AMScale-D), a comprehensive teacher-student distillation architecture that explores how to obtain stronger recommendation capability within practical serving constraints. We investigate three complementary scaling…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41543",
+   "title": "AGE: Aggregating Generations as Evidence for Composed Image Retrieval",
+   "published": "2026-12-24 21:14:52",
+   "outlet": "arxiv.org",
+   "author": "Yizheng Huang, Yueting Chen, Jimmy X. Huang",
+   "tags": [
+    "cs.CV",
+    "cs.IR"
+   ],
+   "summary": "Zero-shot composed image retrieval (ZS-CIR) retrieves a target image from a reference image and modification text without task-specific training. A common training-free pipeline asks a multimodal large language model (MLLM) to generate a target description and then retrieves images by CLIP…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41137",
+   "title": "Shared Sparse Semantic IDs for Autoregressive and Parallel Generative Recommendation",
+   "published": "2026-12-24 15:37:35",
+   "outlet": "arxiv.org",
+   "author": "Fengshi Zhang, Cong Xu, Xiyan Ding et al.",
+   "tags": [
+    "cs.IR",
+    "cs.AI"
+   ],
+   "summary": "Semantic IDs (SIDs) allow generative recommenders to share information across items. With only a few tokens per item, each token should capture information that the others miss. Residual quantization can assign multiple tokens to similar attributes, while separate codebooks at successive levels…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41080",
+   "title": "Clarification Timing under a Fixed Search Budget",
+   "published": "2026-12-24 14:51:07",
+   "outlet": "arxiv.org",
+   "author": "Zhimei Chen, Mu Chen",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Top-leading solutions for deep search let an agent issue many searches on behalf of a user and return a grounded answer, and increasingly let it ask a clarifying question when a request admits several readings. The agent must then decide when to ask: before the first search, or after a round of…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40880",
+   "title": "SARAF: Review-guided Sequence Augmentation with Reasoning and AI Feedback",
+   "published": "2026-12-24 12:18:26",
+   "outlet": "arxiv.org",
+   "author": "Zixuan Li, Yunshan Ma, Lizi Liao et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "User behavior sequences, typically logged in chronological order, are fundamental to many e-commerce tasks such as sequential recommendation and purchase intention prediction. However, these sequences are often short, which poses challenges for sequence modeling methods that rely on longer input…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40698",
+   "title": "The Scalpel Edit: Targeted Weight Editing for LLM Rankers in Tencent Yuanbao Search",
+   "published": "2026-12-24 09:59:17",
+   "outlet": "arxiv.org",
+   "author": "Ganglin Bao, Dezhi Ye, Jiahao Cao et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Tencent Yuanbao Search serves general queries alongside specialist requests in finance, medicine, and law. Adapting a shared search ranker to one vertical can hurt ranking quality on general queries. We introduce the Scalpel Edit, a post-training method that updates selected weights of an LLM…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40566",
+   "title": "Generalizable Generative Recommendation with Relationship-Aware Code Indices",
+   "published": "2026-12-24 08:22:32",
+   "outlet": "arxiv.org",
+   "author": "Jujia Zhao, Xinyu Lin, Suzan Verberne et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Generative recommendation casts item retrieval as sequence generation, often representing each item as a semantic identifier (SID) composed of discrete codes from learned codebooks. Within each codebook, proximity between code embeddings provides a basis for identifying related codes. However…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40372",
+   "title": "Deriving Actionable Insights from Hybrid Enterprise Data: An LLM-Augmented Analytics Framework at Production Scale",
+   "published": "2026-12-24 05:46:31",
+   "outlet": "arxiv.org",
+   "author": "Anantharaman Janakiraman",
+   "tags": [
+    "cs.AI",
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "Enterprise conversational data is hybrid: unstructured transcripts arrive attached to structured business metadata, and analysts ask questions that need both. We present a framework that answers such questions by extracting structure offline instead of retrieving text at query time. A batch…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40309",
+   "title": "Beezy: A Hybrid DNA Storage Architecture for Strand Order Recovery",
+   "published": "2026-12-24 04:46:54",
+   "outlet": "arxiv.org",
+   "author": "Guanjin Qu, Tao Han, Huaming Wu",
+   "tags": [
+    "cs.IR",
+    "q-bio.GN"
+   ],
+   "summary": "DNA offers high information density and stability, but synthesis length limits require dividing files into short strands. Therefore, recovering block positions from unordered reads commonly requires indices whose length increases with storage scale, reducing space for data. Here we present Beezy…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40121",
+   "title": "GraphRAG Without a Graph Database: Dual-Index Triplet Retrieval on a Standard Search Engine",
+   "published": "2026-12-24 00:50:41",
+   "outlet": "arxiv.org",
+   "author": "Yeongji Noh, Mintae Kim, Youngsub Han et al.",
+   "tags": [
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "Production RAG teams that already operate a text-search engine are reluctant to add a graph database just to get GraphRAG-style gains. We ask whether LLM-extracted (S,R,O) triplets can instead be stored as a second index in the same standard text-search engine and retrieved by the same hybrid…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40118",
+   "title": "Exploring the Patent Landscape of Data Center Power Technologies Using LLMs",
+   "published": "2026-12-24 00:40:48",
+   "outlet": "arxiv.org",
+   "author": "Jaiwin Mehta, Prasad Enjeti",
+   "tags": [
+    "eess.SY",
+    "cs.DL",
+    "cs.IR"
+   ],
+   "summary": "In this article, we look at why searching US patent databases is a daunting task for a university researcher, industry engineer, expert witness, investor or patent attorney, and how an AI tool can make it simple. Furthermore, in emerging areas such as data center power requirements/architectures…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39997",
+   "title": "Grounded Entity-Attribute-Value Extraction from Operational Documents",
+   "published": "2026-12-23 21:29:43",
+   "outlet": "arxiv.org",
+   "author": "Yasmin Salehi, Neda Kordjazi, Mariam Dundua et al.",
+   "tags": [
+    "cs.CL",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Extracting reusable entity-attribute-value (EAV) records from operational documents requires locating the relevant text, associating the fields correctly, and avoiding extraction from passages that make no claim. We evaluate an encoder-based pipeline with a fine-tuned span highlighter, four…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39876",
+   "title": "TENANT: Tenant-specific Evolution of Nomenclature for Accurate Network Triggering in Agentic Enterprise Search",
+   "published": "2026-12-23 19:26:36",
+   "outlet": "arxiv.org",
+   "author": "Subhadip Maji",
+   "tags": [
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Enterprise search intent detection suffers from a \"vernacular gap\" where static admin-defined metadata fails to capture tenant-specific aliases, and privacy constraints prohibit manually tuned per-tenant models. We propose TENANT (Tenant-specific Evolution of Nomenclature for Accurate Network…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39682",
+   "title": "The Hidden Cost of Telling a Retrieval-Augmented Model Its Own Answer",
+   "published": "2026-12-23 18:28:40",
+   "outlet": "arxiv.org",
+   "author": "Talal Ashraf Butt, Muhammad Iqbal",
+   "tags": [
+    "cs.CL",
+    "cs.CR",
+    "cs.IR"
+   ],
+   "summary": "Retrieval-augmented models can be steered to a wrong answer by poisoned passages. Recent defences resist this by drawing on what the model knows without retrieval, most simply by stating its closed-book answer in the prompt. That answer helps only on questions the model knows. Elsewhere it is the…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39555",
+   "title": "Defending Digital Democracy: Mitigating Redundancy Attacks in Voting Advice Applications",
+   "published": "2026-12-23 17:22:33",
+   "outlet": "arxiv.org",
+   "author": "Damien Berriaud, Liv Weiss, Frederic Berdoz et al.",
+   "tags": [
+    "cs.CY",
+    "cs.IR",
+    "cs.SI"
+   ],
+   "summary": "Voting Advice Applications (VAAs) match voters with candidates based on policy preferences, but their default recommendation algorithms weight all survey questions equally. Malicious actors can exploit this vulnerability by injecting redundant or correlated questions to artificially amplify…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39298",
+   "title": "Quantize, Repair, Check: How Far LLM Embedders and Rerankers Can Go Below 16 Bits",
+   "published": "2026-12-23 15:11:41",
+   "outlet": "arxiv.org",
+   "author": "Lorenz Wendlinger, Wissal Messikh, Michael Dinzinger et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Quantizing a generative language model's weights to 4 bits reduces memory to a third at little cost in accuracy. Retrieval pipelines now run LLM rerankers and embedders alongside the generator and may quantize them the same way. For sixteen such models, we ask how far they can be quantized while…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39258",
+   "title": "Evaluating Domain-Specific Language Models for Medical Report-Trial Linkage on a Large Expert-Curated Dataset: A Case Study on Schizophrenia Trials",
+   "published": "2026-12-23 14:55:23",
+   "outlet": "arxiv.org",
+   "author": "Joshua Oehms, Alessandro Rodolico, Juraj Vladika et al.",
+   "tags": [
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "In evidence-based medicine, published reports on clinical trials are often never linked to their corresponding trial, a gap that undermines the systematic reviews and meta-analyses built on this evidence. Because no suitable benchmark existed to study this problem, we constructed one from a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39255",
+   "title": "From Static Compression to Query-Adaptive Representation for Efficient Visual Document Retrieval",
+   "published": "2026-12-23 14:53:04",
+   "outlet": "arxiv.org",
+   "author": "Ao Zhou, Zechen Sun, Zhiwei Jiang et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Visual document retrieval aims to efficiently identify fine-grained query-relevant evidence from long and visually rich documents. Multi-vector retrieval models are effective at localizing such evidence through fine-grained late interaction, but storing and matching hundreds of vectors per page…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39079",
+   "title": "Causal Hypergraph Memory for Self-Evolving Multimodal Multilingual Agentic RAG",
+   "published": "2026-12-23 13:21:44",
+   "outlet": "arxiv.org",
+   "author": "Tendai Mukande, Blessed Ziyambe, Ruvimbo Maud Munetsi et al.",
+   "tags": [
+    "cs.IR",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "summary": "Multimodal multilingual Retrieval-Augmented Generation (MMRAG) seeks to retrieve relevant information across diverse modalities and languages. Most existing approaches rely on pairwise similarity and static memories, limiting their ability to capture higher-order relationships and adapt to…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39071",
+   "title": "When Combining Sources Improves Estimation but Hurts Retrieval",
+   "published": "2026-12-23 13:17:30",
+   "outlet": "arxiv.org",
+   "author": "Anuar Aimoldin, Ayana Mussabayeva, Yankai Chen et al.",
+   "tags": [
+    "cs.LG",
+    "cs.IR",
+    "stat.ML"
+   ],
+   "summary": "Combining a few relevant examples with an independent source can improve our estimate of what to look for yet leave us with fewer relevant results. We study few-shot retrieval in a high-dimensional Gaussian model. In the large-pool limit, we show when competition from irrelevant records creates…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38955",
+   "title": "DocLayout-MM-RAG Bench: A Provenance-Linked Benchmark for Document-Structure Representation, Supporting-Evidence Retrieval, and Answer Generation",
+   "published": "2026-12-23 12:11:58",
+   "outlet": "arxiv.org",
+   "author": "Andrew Brown, Christopher Baker, Karen Rafferty et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL",
+    "cs.CV"
+   ],
+   "summary": "Purpose: We present DocLayout-MM-RAG Bench, a provenance-linked benchmark for evaluating retrieval-augmented generation (RAG) over visually structured documents across document-structure representation, supporting-evidence retrieval, and answer generation. Methods: The benchmark contains 80…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38836",
+   "title": "The Style-Authorship Trade-off: Stopping Contrastive Content-Robust Authorship learning before style degrades",
+   "published": "2026-12-23 11:06:07",
+   "outlet": "arxiv.org",
+   "author": "Javier Huertas-Tato, Adrián Girón, Pablo Miralles-González et al.",
+   "tags": [
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "While contrastive authorship learning teaches effective style representations, there is a misalignment between style and authorship. Prior work frequently points out that models wrongly correlate authorship with topic preference but few look at a degrading style direction. Authorship embeddings…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38698",
+   "title": "Revision-Adaptive Patent Classification: Assigning Newly Introduced IPC Symbols without Task-Specific Retraining",
+   "published": "2026-12-23 09:31:14",
+   "outlet": "arxiv.org",
+   "author": "I-Lin Ho, Tsai-Kuo Tu, Yu-Hua Chiang et al.",
+   "tags": [
+    "cs.AI",
+    "cs.IR"
+   ],
+   "summary": "Revision of the International Patent Classification (IPC) introduces symbols that fixed-label classifiers cannot directly emit and that memory-based large language models (LLMs) may not reliably identify. We evaluate revision-adaptive classification without task-specific retraining or…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38643",
+   "title": "EviCompose: Budget-Constrained Evidence Composition for Weak-Signal Risk Discovery over Long-Span, Cross-Session Histories",
+   "published": "2026-12-23 09:09:16",
+   "outlet": "arxiv.org",
+   "author": "Xin Chen, Zhongliang Zhou, Weipeng Zhang et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Large language models (LLMs) have greatly advanced signal discovery from large-scale text, enabling the detection of high-stakes risks on citizen service platforms. These signals are weak as their evidence is faint, scattered and easily overlooked, yet missing them can have severe consequences…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38552",
+   "title": "When Does Symbolic Structure Help Retrieval from Meeting Archives? Comparing Evidence Gathering and Precedent Search",
+   "published": "2026-12-23 08:20:42",
+   "outlet": "arxiv.org",
+   "author": "Takumi Yamaguchi, Kazuki Takasan, Daisuke Hashimoto",
+   "tags": [
+    "cs.IR",
+    "cs.AI"
+   ],
+   "summary": "Advances in large language models (LLMs) and retrieval-augmented generation (RAG) have made grounded question answering widely practical. In enterprise settings, a natural application is supporting decision-making over meeting archives. Such archives face two distinct retrieval needs: gathering…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38531",
+   "title": "Right Paper, Wrong Answer: Evidence Use and Computational Intelligence in Scientific Question Answering",
+   "published": "2026-12-23 08:03:03",
+   "outlet": "arxiv.org",
+   "author": "Vanessander De Matos Muinge, Ufuk Tanrıverdi, Maula Ahmad Syakur",
+   "tags": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "summary": "Retrieval-augmented systems often find the right scientific paper and still answer wrongly. The IEEE CIS Technical Challenge requires every team to use the same model, Olmo-3.1-32B-Instruct. In our entry, the needed fact was already in the prompt for most wrong answers, so we treated the task as a…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38501",
+   "title": "Adaptive Calibration for Reliable Recommendations",
+   "published": "2026-12-23 07:41:50",
+   "outlet": "arxiv.org",
+   "author": "Nitin Bisht, Huan Huo, Xiuwen Gong et al.",
+   "tags": [
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Modern recommender systems are typically trained offline and deployed with parameters held fixed between periodic refreshes, yet user behavior can evolve substantially during deployment. This can cause ranking utility to degrade over time and makes it difficult to provide formal guarantees about…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38366",
+   "title": "PUCS MinHash: Product-Union Consistent Sampling for Product Jaccard Similarity Estimation",
+   "published": "2026-12-23 05:25:38",
+   "outlet": "arxiv.org",
+   "author": "Raja Sunkara, Alima Subedi, Sankalpa Pokharel et al.",
+   "tags": [
+    "cs.DS",
+    "cs.DB",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Jaccard similarity underpins large-scale similarity search, and MinHash is its canonical locality-sensitive hashing (LSH) family. For real-valued vectors, existing MinHash methods target the weighted Jaccard similarity ($J_{wt}$), which uses element-wise minimum and maximum. We study a different…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38365",
+   "title": "Do Recommender Systems Serve Users with Accessibility Needs? Introducing the AccessRec Benchmark",
+   "published": "2026-12-23 05:25:30",
+   "outlet": "arxiv.org",
+   "author": "Van Quoc Chuong Nguyen, Tong Chen, Hung Vinh Tran et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "Recommender systems (RSs) are the algorithmic backbone for various personalization applications, and location-based services are no exception. Although a core task in such services is recommending points of interest like hotels and restaurants that users will visit, discussions are scarce on…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38339",
+   "title": "Composed Document Image Retrieval via Edit-Localized Patch Prediction",
+   "published": "2026-12-23 05:03:39",
+   "outlet": "arxiv.org",
+   "author": "Samyak Rawlekar, Yuanwei Wu, Zhiyuan Ruan et al.",
+   "tags": [
+    "cs.CV",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "summary": "Composed image retrieval (CIR) uses a reference image and a short modification text to retrieve a target image. Existing CIR benchmarks pair separately collected images of natural scenes or fashion products, with text describing their differences. We study composed document image retrieval, where…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38304",
+   "title": "Overview of the NTCIR-19 R2C2 (RAG Responses: Confident and Correct?) Task",
+   "published": "2026-12-23 04:34:27",
+   "outlet": "arxiv.org",
+   "author": "Sijie Tao, Hanpei Fang, Atsuya Ishikawa et al.",
+   "tags": [
+    "cs.IR"
+   ],
+   "summary": "This paper provides an overview of the NTCIR-19 R2C2 (RAG Responses: Confident and Correct) task, a new pilot task that evaluates the confidence scores of responses returned by RAG (Retrieval-Augmented Generation) systems. The task hosted two subtasks: PR (Passage Retrieval) and AC (Answering with…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.38114",
+   "title": "Robust Causal Predict-Then-Optimize: Linking Short-Term and Long-Term Metrics in E-Commerce for Cost-Aware Impression Allocation",
+   "published": "2026-12-23 01:04:01",
+   "outlet": "arxiv.org",
+   "author": "Keerthi Gopalakrishnan, Yiming Che, Parisa Kaghazgaran et al.",
+   "tags": [
+    "cs.LG",
+    "cs.IR"
+   ],
+   "summary": "E-commerce platforms allocate scarce impressions across member benefits and campaigns using short-term engagement signals, yet the business cares about long-term outcomes such as gross merchandise value (GMV) and retention. Optimizing the short-term proxy directly, or plugging correlational…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37952",
+   "title": "A Parsing Benchmark's Scorer Is a Measuring Instrument: OmniParseBench",
+   "published": "2026-12-22 21:30:44",
+   "outlet": "arxiv.org",
+   "author": "Hunter Heidenreich, Vikas Paruchuri, Paul Scemama",
+   "tags": [
+    "cs.CV",
+    "cs.CL",
+    "cs.IR"
+   ],
+   "summary": "Public document-parsing benchmarks disagree: two of them order a pair of parsers the same way 58% of the time on average, and they differ in how they score outputs. Edit distance can charge more for rewriting a correct table from HTML to Markdown than for a wrong price, model judges change between…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37936",
+   "title": "Mapper-Based Chunking for Retrieval-Augmented Generation: A Topological Approach to Text Segmentation",
+   "published": "2026-12-22 21:14:36",
+   "outlet": "arxiv.org",
+   "author": "Yilber Díaz Morera, Julián Bojaca Mejía, Fernando Díaz Morera et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "This work evaluates the Mapper algorithm from Topological Data Analysis (TDA) as a text segmentation strategy for Retrieval-Augmented Generation (RAG) over Spanish-language documents that lack explicit structure. Fixed-size chunking, the predominant technique in frameworks such as LangChain, is…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37853",
+   "title": "Multimodal Retrieval-Augmented Generation for Brazilian Regulatory Documents: A Case Study with Multi-Hop, Table and Image Questions",
+   "published": "2026-12-22 19:41:45",
+   "outlet": "arxiv.org",
+   "author": "Thiago B. Pereira, Maria Laura P. V. Lima, Frederico L. Strey et al.",
+   "tags": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "summary": "Retrieval-augmented generation (RAG) is a natural approach for chatbots that answer questions about public regulations. Normative collections, however, constitute a particularly challenging domain because they usually combine running text with tables and figures, and their answers often depend on…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

@@ -77,7 +77,7 @@ def aggregate_week(files: list[Path]) -> tuple[list[tuple], list[tuple]]:
 
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / "history.duckdb"
-        build(db_path=db, files=files, with_history=False)
+        build(db_path=db, files=files, with_history=False, sources_dir=db.parent / "no-sources")  # GDELT only
         con = duckdb.connect(str(db), read_only=True)
         try:
             topics = con.execute(f"SELECT {', '.join(TOPIC_COLUMNS)} FROM silver.topic_daily_live ORDER BY ALL").fetchall()

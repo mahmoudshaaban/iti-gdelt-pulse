@@ -1,0 +1,216 @@
+{
+ "kind": "hf_papers",
+ "feed": "2026-12-28",
+ "name": "Hugging Face Papers",
+ "request": "https://huggingface.co/api/daily_papers?date=2026-12-28&limit=100",
+ "fetched_at": "2026-12-31T23:27:59Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://arxiv.org/abs/2612.41456",
+   "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Yiran Guan, Cheng Wang, Yuhan Liu et al.",
+   "tags": [
+    "multimodal large language models (MLLMs)",
+    "3D reconstruction",
+    "streaming spatial reasoning",
+    "prediction heads",
+    "dense depth",
+    "camera pose",
+    "hidden states",
+    "causal pass"
+   ],
+   "summary": "Answering spatial questions about a video stream requires understanding its geometry, and recovering depth and camera pose makes this understanding explicit. Yet 3D reconstruction models only recover geometry without reasoning, whereas multimodal large language models (MLLMs) output no or only…",
+   "score": 101,
+   "comments": 3,
+   "discussion_url": "https://huggingface.co/papers/2612.41456",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.41334",
+   "title": "NumericBridge: Mitigating Numerical Discrepancies in Existing GPU and NPU Stacks at Scale",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Xinyuan Xie, Zheng Yu, Ruijie Zhang et al.",
+   "tags": [],
+   "summary": "Moving large language models between existing GPU and NPU stacks can change their predictions and parameter updates. For AI infrastructure engineers, reproducing, diagnosing, and fixing these discrepancies across software versions can be time-consuming. Users with limited NPU experience may be…",
+   "score": 18,
+   "comments": 3,
+   "discussion_url": "https://huggingface.co/papers/2612.41334",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40783",
+   "title": "Obs2Act: Co-Evolving Reusable Tools and Task Experience from Structured Execution Feedback",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Weiyao Zhang, Guojin Zhong, Yue Han et al.",
+   "tags": [
+    "embodied manipulation",
+    "agentic methods",
+    "long-horizon manipulation",
+    "multi-turn visual logs",
+    "co-evolution framework",
+    "text memory",
+    "self-checking executable tools",
+    "Blackboard"
+   ],
+   "summary": "Reusing execution experience is valuable in embodied manipulation because it lets agents improve across episodes without exploring from scratch. However, existing agentic methods mostly summarize past trajectories as text while keeping sensing and control primitives fixed, leaving agents unable to…",
+   "score": 12,
+   "comments": 4,
+   "discussion_url": "https://huggingface.co/papers/2612.40783",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.40074",
+   "title": "Love an Elephant, Write Larger Numbers: Subliminal Traces Carry the Meaning of a Trait",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Keuntae Kim, Beomseok Lee, Yong Suk Choi",
+   "tags": [
+    "language models",
+    "Qwen3-4B",
+    "Llama-3.2-3B",
+    "weights",
+    "vocabulary",
+    "attention heads",
+    "MLP",
+    "last layers"
+   ],
+   "summary": "Language models leave hidden traces of their traits in data that never mention them. These traces are usually described as statistical patterns with no semantic relation to the trait. Here we show that they carry what the trait means, and that the meaning can be read from the data. We told…",
+   "score": 12,
+   "comments": 2,
+   "discussion_url": "https://huggingface.co/papers/2612.40074",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.39241",
+   "title": "Don't Just Flag Errors, Show Models a Way Forward - SteerGen: Steering LLM agents with data-temporal policies",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Debangshu Banerjee, Hrishi Sunder, Changming Xu et al.",
+   "tags": [
+    "large language model agents",
+    "tool calls",
+    "guardrails",
+    "declarative policy language",
+    "write-once temporal data logic",
+    "WO-TDL",
+    "corrective feedback",
+    "online monitoring"
+   ],
+   "summary": "Large language model (LLM) agents increasingly perform tasks such as resolving customer support requests and making bookings. These tasks require agents to follow domain-specific policies across multiple tool calls. Existing guardrails can miss the future consequences of proposed actions, and many…",
+   "score": 19,
+   "comments": 5,
+   "discussion_url": "https://huggingface.co/papers/2612.39241",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37610",
+   "title": "Speak, Plan, Switch: A Benchmark and Interactive Agent Harness for Acting on Evolving User Intent",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Geyi Fan, Yuji Wang, Yi Su et al.",
+   "tags": [
+    "vision-language-action (VLA)",
+    "task-switching",
+    "audio-conditioned robotic systems",
+    "LIBERO-Goal-Switch",
+    "Audio-Switch",
+    "Instruction Success Rate",
+    "Interaction Success Rate",
+    "SHINE"
+   ],
+   "summary": "When users speak to revise ongoing tasks, robots must plan from the state left by prior actions and switch tasks without resetting the environment. Existing vision-language-action (VLA) task-switching methods typically lack spoken interaction, while audio-conditioned robotic systems remain limited…",
+   "score": 33,
+   "comments": 3,
+   "discussion_url": "https://huggingface.co/papers/2612.37610",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.37545",
+   "title": "Basil 1B: Building a Reasoning Diffusion Language Model with Resource-Efficient Training",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Andrea Miele, Riccardo Tripodi, Robin Faro et al.",
+   "tags": [
+    "block diffusion language model",
+    "uniform-state diffusion",
+    "diffusion transformer",
+    "looped middle layers",
+    "self-conditioning",
+    "denoising passes",
+    "supervised fine-tuning",
+    "reinforcement learning"
+   ],
+   "summary": "We present Basil 1B, a one-billion-parameter block diffusion language model trained from scratch to reason about mathematics, code and science. Pretraining and fine-tuning used about 89B tokens and 1,500 H200 GPU-hours on a single node, and the whole pipeline, reinforcement learning included…",
+   "score": 17,
+   "comments": 5,
+   "discussion_url": "https://huggingface.co/papers/2612.37545",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.34357",
+   "title": "Angle-Scheduled Muon: Replacing Implicit Step Decay with an Explicit Schedule",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Chengxiang Huang, Haopeng Zhang, Rui Dai et al.",
+   "tags": [
+    "Muon",
+    "orthogonalized momentum",
+    "matrix update",
+    "learning rate",
+    "weight norms",
+    "update norms",
+    "implicit step decay",
+    "angular step"
+   ],
+   "summary": "Muon orthogonalizes momentum so that the norm of each matrix update is fixed by the learning rate and the matrix shape. However, we observe that weight norms keep growing during training while update norms remain nearly constant, so each update moves the weights by a shrinking fraction even at a…",
+   "score": 62,
+   "comments": 2,
+   "discussion_url": "https://huggingface.co/papers/2612.34357",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.32646",
+   "title": "Towards Everyday Egocentric Assistants: Benchmarking Memory Across Recurring Daily Experiences",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Juhyun Park, Hyunjun Jang, Seungwon Lim et al.",
+   "tags": [
+    "multimodal large language models",
+    "egocentric assistants",
+    "memory methods",
+    "grounded question-answer pairs",
+    "evidence frames",
+    "EgoSandbox",
+    "EgoDays"
+   ],
+   "summary": "Powered by multimodal large language models, egocentric assistants on smart glasses promise to extend human memory by recalling details of daily life that people have forgotten. Yet everyday life is full of familiar routines whose details change from day to day. An assistant must distinguish these…",
+   "score": 15,
+   "comments": 2,
+   "discussion_url": "https://huggingface.co/papers/2612.32646",
+   "language": "en"
+  },
+  {
+   "url": "https://arxiv.org/abs/2612.27098",
+   "title": "Skydive Duo: Bridge, Don't Swallow -- Differentiable Latent Bridging for Drift-Free Multimodality and Full-Duplex Speech",
+   "published": "2026-12-28 00:00:00",
+   "outlet": "huggingface.co",
+   "author": "Qize Yu, Ziteng Cui, Yue Chen et al.",
+   "tags": [],
+   "summary": "Bridging modalities matters. It determines how a large language model (LLM) perceives, reasons over, and acts upon continuous sensory streams without sacrificing post-trained intelligence. Yet prevailing designs either force the LLM to swallow raw tokens via brute-force alignment that degrades…",
+   "score": 15,
+   "comments": 2,
+   "discussion_url": "https://huggingface.co/papers/2612.27098",
+   "language": "en"
+  }
+ ]
+}

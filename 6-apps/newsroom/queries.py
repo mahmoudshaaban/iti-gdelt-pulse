@@ -108,6 +108,7 @@ class Filters:
     sources: tuple[str, ...] = ()
     tone: tuple[float, float] = (TONE_MIN, TONE_MAX)
     since: dt.datetime | None = None       # only articles published at or after this time (the Feed's time window)
+    source_types: tuple[str, ...] = ()     # values of gold.fct_articles.source (gdelt_gkg, rss, hn ...); empty = all
 
 
 def article_where(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[str, list[Any]]:
@@ -143,6 +144,9 @@ def article_where(f: Filters, domains: tuple[str, ...] | None = None) -> tuple[s
     if f.sources:
         clauses.append(f"a.source_name IN ({marks(f.sources)})")
         params += list(f.sources)
+    if f.source_types:  # provenance: GDELT, blogs, Hacker News, papers (3-semantics/sources.yaml)
+        clauses.append(f"a.source IN ({marks(f.source_types)})")
+        params += list(f.source_types)
     if f.keyword.strip():  # contains() has no wildcards, so a typed % or _ means itself
         kw = f.keyword.strip().lower()
         clauses.append("(contains(lower(coalesce(a.title, '')), ?) OR contains(coalesce(a.persons, ''), ?) "
@@ -233,6 +237,23 @@ def latest_time() -> dt.datetime | None:
 
 
 # ----------------------------------------------------------------------------- the feed
+# What one story card needs (alias s = the story row, c = its country). Shared with filters.feed().
+# source ... discussion_url: the provenance badge of a card ("Hacker News · 312 points", "arXiv", "Databricks blog").
+FEED_COLUMNS = """s.article_id, s.published_at, s.title, s.url, s.source_name, s.primary_domain, s.tone, s.outlets,
+               c.country_name, c.country_fips, s.source, s.source_label, s.score, s.comments, s.discussion_url, s.summary,
+               (SELECT string_agg(b.subtopic, ' · ' ORDER BY b.theme_hits DESC, b.subtopic)
+                FROM gold.bridge_article_subtopic b
+                WHERE b.article_id = s.article_id AND b.domain = s.primary_domain) AS subtopics"""
+
+
+def source_counts(f: Filters) -> dict[str, int]:
+    """Articles per source (gdelt_gkg, rss, hn ...) for the current filters, without the source filter itself."""
+    import dataclasses
+
+    df = articles(dataclasses.replace(f, source_types=()), "SELECT source, COUNT(*) AS n FROM fa GROUP BY 1")
+    return {str(k): int(v) for k, v in zip(df.source, df.n, strict=True)}
+
+
 def feed(f: Filters, limit: int, order: str = "newest") -> pd.DataFrame:
     """One row per story: the same title from several outlets is shown once, with a count (`outlets`).
 
@@ -249,11 +270,7 @@ def feed(f: Filters, limit: int, order: str = "newest") -> pd.DataFrame:
                    ROW_NUMBER() OVER (PARTITION BY lower(trim(coalesce(fa.title, fa.url)))
                                       ORDER BY fa.published_at DESC, fa.article_id) AS rn
             FROM fa)
-        SELECT s.article_id, s.published_at, s.title, s.url, s.source_name, s.primary_domain, s.tone, s.outlets,
-               c.country_name, c.country_fips,
-               (SELECT string_agg(b.subtopic, ' · ' ORDER BY b.theme_hits DESC, b.subtopic)
-                FROM gold.bridge_article_subtopic b
-                WHERE b.article_id = s.article_id AND b.domain = s.primary_domain) AS subtopics
+        SELECT {FEED_COLUMNS}
         FROM stories s LEFT JOIN gold.dim_country c ON c.country_fips = s.primary_country_fips
         WHERE s.rn = 1
         ORDER BY {order_by}

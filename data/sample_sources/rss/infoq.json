@@ -1,0 +1,260 @@
+{
+ "kind": "rss",
+ "feed": "infoq",
+ "name": "InfoQ AI & data",
+ "request": "https://feed.infoq.com/ai-ml-data-eng/",
+ "fetched_at": "2026-12-31T23:36:18Z",
+ "window": [
+  "2026-12-17 00:00:00",
+  "2026-12-31 00:00:00"
+ ],
+ "status": "ok",
+ "error": "",
+ "items": [
+  {
+   "url": "https://www.infoq.com/presentations/apache-fluss-streamhouse-streaming-lakehouse/",
+   "title": "Presentation: The Rise of the Streamhouse: Idea, Trade-Offs, and Evolution",
+   "published": "2026-12-30 11:00:00",
+   "outlet": "infoq.com",
+   "author": "Giannis Polyzos, Anton Borisov",
+   "tags": [
+    "Data Lake",
+    "Apache Flink",
+    "Transcripts",
+    "Streaming",
+    "Change Data Capture",
+    "Apache Arrow",
+    "QCon London 2026",
+    "Real-Time Data"
+   ],
+   "summary": "Giannis Polyzos and Anton Borisov explore Apache Fluss, an open-source streaming storage engine designed for the Streamhouse architecture. They explain how modeling streams as queryable tables backed by Apache Arrow, RocksDB, and zero-copy lakehouse tiering simplifies stateful Flink processing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/future-engineering-org/",
+   "title": "QCon AI New York 2026: The Future of the Engineering Org",
+   "published": "2026-12-29 18:06:00",
+   "outlet": "infoq.com",
+   "author": "Daniel Dominguez",
+   "tags": [
+    "QCon AI 2026",
+    "Agents",
+    "AI coding agents",
+    "Software Development",
+    "Artificial Intelligence",
+    "AI, ML & Data Engineering",
+    "news"
+   ],
+   "summary": "At QCon AI New York 2026, Peter Bell, Founder and CTO of Gather.dev, presented how AI coding agents are reshaping the software development lifecycle, organizational knowledge, team structures, and engineering careers. By Daniel Dominguez",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/articles/feeding-enterprise-knowledge-rag-systems/",
+   "title": "Article: Feeding Enterprise Knowledge Into RAG Systems: From Confluence to Markdown to AI Search",
+   "published": "2026-12-29 11:00:00",
+   "outlet": "infoq.com",
+   "author": "Gabor Koos",
+   "tags": [
+    "Retrieval-Augmented Generation",
+    "AI, ML & Data Engineering",
+    "article"
+   ],
+   "summary": "This article presents a pipeline that turns enterprise Confluence content into an interlinked Markdown corpus for human search and retrieval-augmented generation. It details graph-aware crawling, ADF conversion, link rewriting, and incremental synchronization, followed by SQLite-based chunking and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/netflix-ml-inference-platform/",
+   "title": "Netflix at QCon AI NY 2026: One Infrastructure, Every Model",
+   "published": "2026-12-26 20:19:00",
+   "outlet": "infoq.com",
+   "author": "Andrew Hoblitzell",
+   "tags": [
+    "Model Inference",
+    "Kubernetes",
+    "Netflix",
+    "Large language models",
+    "QCon AI New York 2026",
+    "AI Architecture",
+    "Architecture & Design",
+    "AI, ML & Data Engineering"
+   ],
+   "summary": "At QCon AI New York 2026, Netflix's Rajat Shah and Fan Yang described five years of consolidating ML inference onto one platform that serves about one million requests per second across more than 300 models. They covered moving inference out of the JVM, replacing the Switchboard router with…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/cloudflare-infire-rust-inference/",
+   "title": "Cloudflare Infire is a Rust Inference Engine Designed for More Efficient GPU Utilization",
+   "published": "2026-12-26 10:00:00",
+   "outlet": "infoq.com",
+   "author": "Sergio De Simone",
+   "tags": [
+    "Model Inference",
+    "Rust",
+    "AI coding agents",
+    "Development",
+    "AI, ML & Data Engineering",
+    "news"
+   ],
+   "summary": "Cloudflare open-sourced Infire, a Rust-based LLM inference engine built for Workers AI with the aim to improve GPU utilization, reduce inference costs, and increase throughput without compromising latency. Although Infire does not support the latest LLM architectures, Cloudflare is open-sourcing…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/aurora-database-cluster-groups/",
+   "title": "AWS Previews Database Cluster Groups for Aurora MySQL and PostgreSQL",
+   "published": "2026-12-25 07:09:00",
+   "outlet": "infoq.com",
+   "author": "Renato Losio",
+   "tags": [
+    "Sharding",
+    "MySQL",
+    "AWS",
+    "Postgres",
+    "Cloud",
+    "Amazon RDS",
+    "Relational Databases",
+    "Architecture & Design"
+   ],
+   "summary": "AWS recently introduced Database Cluster Groups in preview for Aurora MySQL and PostgreSQL, allowing multiple independent database clusters to be managed as a single group. The feature coordinates upgrades, maintenance, telemetry, and backups, including point-in-time recovery across clusters. By…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/java-parquet-writer/",
+   "title": "Hardwood 1.1 Evolves the AI-Native Parquet Reader into a Parallel Writer for Local and S3 Storage",
+   "published": "2026-12-25 06:06:00",
+   "outlet": "infoq.com",
+   "author": "Olimpiu Pop",
+   "tags": [
+    "Data Lake",
+    "Java",
+    "AI Coding",
+    "Apache Parquet",
+    "S3",
+    "Performance & Scalability",
+    "Architecture & Design",
+    "Development"
+   ],
+   "summary": "Hardwood 1.1, a JVM library for Apache Parquet, adds multi-threaded writing to local storage and S3 alongside its existing reader. It includes faster reads, new format features such as ALP encoding, and automated benchmarks that caught a performance regression. Upgrading requires handling breaking…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/openfrognano-4b-coding-agent/",
+   "title": "OpenFrogNano-4B is a Tiny Coding Agents Built Using Loop RL Outperforming its Qwen3.5-4 Foundation",
+   "published": "2026-12-24 21:00:00",
+   "outlet": "infoq.com",
+   "author": "Sergio De Simone",
+   "tags": [
+    "Large language models",
+    "AI coding agents",
+    "AI Harness",
+    "Development",
+    "AI, ML & Data Engineering",
+    "news"
+   ],
+   "summary": "OpenFrogNano-4B is an open-source, 4-billion-parameter coding agent based on Qwen3.5-4. It reproduces and extends Microsoft's FrogNano-4B research by releasing the complete training pipeline, synthetic task datasets, and evaluation harness. By Sergio De Simone",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/hashicorp-terraform-ibm-concert/",
+   "title": "HashiCorp Connects Terraform and IBM Concert to Turn Infrastructure Risk Insights into Action",
+   "published": "2026-12-24 12:00:00",
+   "outlet": "infoq.com",
+   "author": "Craig Risi",
+   "tags": [
+    "IBM",
+    "AI Policy",
+    "Terraform",
+    "Policy as Code",
+    "AI Security",
+    "Hashicorp",
+    "Infrastructure as Code",
+    "DevOps"
+   ],
+   "summary": "HashiCorp and IBM are looking to close a persistent gap in enterprise security: turning infrastructure vulnerability findings into controlled, verifiable remediation By Craig Risi",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/databricks-software-factory/",
+   "title": "QCon AI NY 2026: from One Agent to a Software Factory: Scaling AI Coding Agents across Your Org",
+   "published": "2026-12-23 22:00:00",
+   "outlet": "infoq.com",
+   "author": "Mark Silvester",
+   "tags": [
+    "QCon AI New York 2026",
+    "Agentic AI Architecture",
+    "Architecture & Design",
+    "Development",
+    "AI, ML & Data Engineering",
+    "news"
+   ],
+   "summary": "Databricks engineers described a software factory in which a lead agent coordinates role-based coding agents through a shared ticket board. They reported about 30% average cost savings from smart routing and named codebase readiness as the main bottleneck. By Mark Silvester",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/articles/your-evals-are-lying-to-you-debugging-llm-as-judge-and-rag/",
+   "title": "Article: Your Evals Are Lying to You: Debugging LLM-as-Judge and RAG Evaluations before Wrong Answers Ship",
+   "published": "2026-12-23 09:00:00",
+   "outlet": "infoq.com",
+   "author": "Tejas Kumar",
+   "tags": [
+    "Retrieval-Augmented Generation",
+    "Large language models",
+    "Artificial Intelligence",
+    "AI, ML & Data Engineering",
+    "article"
+   ],
+   "summary": "As software development teams start to leverage AI software factories, how fast code gets written stops being the problem. The problem is whether anybody can tell that the code is right. In this article, author Tejas Kumar discusses the failures an LLM judge can hide, the experiments that expose…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  },
+  {
+   "url": "https://www.infoq.com/news/2026/12/strands-harness-optimizer/",
+   "title": "Strands Evals Harness Optimization Improves Agent Success Rates While Reducing Token Usage",
+   "published": "2026-12-22 13:00:00",
+   "outlet": "infoq.com",
+   "author": "Anthony Alford",
+   "tags": [
+    "AWS",
+    "Agents",
+    "AI, ML & Data Engineering",
+    "news"
+   ],
+   "summary": "AWS released harness optimization for Strands Evals, a feature that automatically tunes agent harness settings and prompts to maximize a target objective subject to constraints. By applying the optimizer on a baseline agent, AWS showed it improved pass rate and token usage on τ²-bench telecom and…",
+   "score": null,
+   "comments": null,
+   "discussion_url": "",
+   "language": "en"
+  }
+ ]
+}

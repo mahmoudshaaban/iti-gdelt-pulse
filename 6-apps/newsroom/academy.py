@@ -66,7 +66,7 @@ def show_excerpt(path: str, start: str, end: str | None = None, max_lines: int =
     st.caption(t("academy.read_live", link=file_link(path)) + (f". {note}" if note else ""))
 
 
-# ----------------------------------------------------------------------------- comments for students
+# ----------------------------------------------------------------------------- comments for learners
 # The page passes text that is already translated; the helper adds the translated label in bold.
 def note(text: str) -> None:
     """A tip for the person teaching (or self-studying) this page."""
@@ -74,12 +74,12 @@ def note(text: str) -> None:
 
 
 def why(text: str) -> None:
-    """The reason behind a design choice: the part students should remember."""
+    """The reason behind a design choice: the part learners should remember."""
     st.success(f"**{t('academy.labels.why')}** {text}", icon=":material/lightbulb:")
 
 
 def mistake(text: str) -> None:
-    """A trap that real teams fall into, so students recognise it."""
+    """A trap that real teams fall into, so learners recognise it."""
     st.warning(f"**{t('academy.labels.mistake')}** {text}", icon=":material/warning:")
 
 

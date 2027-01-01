@@ -104,7 +104,7 @@ tables:
       - ["dbt tests and model contracts", "column tests (not_null, unique) and enforced model schemas", the generated required and unique checks]
       - ["Great Expectations, Soda", "libraries and services that run data quality rules and keep results", "meta.dq_results and the Data trust page"]
       - [Lakeflow pipeline expectations (Databricks), row-level rules applied while a pipeline writes, CONSTRAINT lines in 7-platforms/databricks/pipeline/]
-    caption: Similar ideas, not the same products. This demo keeps the generator to about 30 lines so students can read all of it.
+    caption: Similar ideas, not the same products. This demo keeps the generator to about 30 lines so you can read all of it.
 
 sections:
   what_is_contract:

@@ -14,7 +14,7 @@ How the page is built (read it top to bottom, like the page itself):
        databricks_demo   the Databricks demo step by step, from the bundle to the job DAG
        status            what ran and what is next, with dates
        reproduce         the commands to run both demos yourself, and the Free Edition limits
-       why_two           what a student learns from porting a data product
+       why_two           what a learner takes away from porting a data product
   -> exercises -> common mistakes -> takeaways -> quiz -> link to the next lesson
 
 Golden rule of the Academy: nothing is copied by hand. Excerpts are read from the files on disk, counts are computed

@@ -9,7 +9,7 @@
 
 ## 1. Problem
 
-People who follow the news for work (analysts, editors, students) jump between TV channels, news
+People who follow the news for work (analysts, editors, data professionals) jump between TV channels, news
 sites, social feeds and newsletters. The picture is scattered, the same story appears ten times, and
 nobody can say "how much was written about the economy this week, where, and is it growing?".
 
@@ -29,7 +29,7 @@ any region (for example the Middle East & North Africa) is one click away.
 | **Analyst** | Numbers with sources, in plain language | "Which MENA countries had the most conflict news this week?" |
 | **Editor** | A short daily briefing and a feed they can browse like a news reader | "What are today's top economy stories, worldwide?" |
 | **Data engineer on call** | To know why a load failed and fix it safely | "Which file broke, which rule caught it, what do I do?" |
-| **Student** | To see every layer of a real data product and change it | "How does a theme like `ECON_INFLATION` become the domain Economy?" |
+| **Learner** (trainee, graduate or working data engineer) | To see every layer of a real data product and change it | "How does a theme like `ECON_INFLATION` become the domain Economy?" |
 
 ## 3. User stories
 
@@ -41,13 +41,13 @@ any region (for example the Middle East & North Africa) is one click away.
   answers, each with its sources.
 - **US-4** As an engineer on call, when a file is corrupt, empty, drifted, duplicated or half empty,
   the hub tells me which file, which rule failed and what to do, and nothing is re-loaded without my approval.
-- **US-5** As a student, I can add a news domain or a country by editing one YAML file, rebuild,
+- **US-5** As a learner, I can add a news domain or a country by editing one YAML file, rebuild,
   and see it everywhere: filters, agents and dashboards.
 - **US-6** As an analyst, I see which topics and countries got more or less attention over the last week,
   month and six months, and which topics are likely to grow in the next weeks, with an honest range.
 - **US-7** As a reader, I switch the whole hub between English, Arabic and German, and between a light, a dark and my
   system's theme, at any moment and from any page, and my choice stays when I move between pages or reload.
-- **US-8** As a student, I choose my level (beginner, intermediate or advanced) and learn each concept of the Academy
+- **US-8** As a learner, I choose my level (beginner, intermediate or advanced) and learn each concept of the Academy
   at that depth, then go deeper; every concept links to the related concepts, to the code that implements it and to
   good outside learning material.
 
@@ -83,7 +83,7 @@ any region (for example the Middle East & North Africa) is one click away.
 | **FR-26** | Agents are **guarded at four checkpoints** (input, tool call, tool result, output): untrusted data cannot close its fence, the final answer and any saved file pass an output guardrail (secrets, personal data, unknown links), every trace shows its usage, and a chaos fault plants a prompt injection in headlines. An Academy page teaches the harness and guardrails. | `tests/test_agents.py` (fence, guardrail); evals `*-poisoned-headline*` pass; `python run.py chaos poisoned_headline` then build: `silver.articles.no_injected_instructions` warns; the Harness page renders in en/ar/de. |
 | **FR-27** | The reader **explores the news visually**: a treemap from category to subcategory to country to story that drills down, back up and through to the stories; people, organisations and themes as tags with their trend, where a chosen tag filters the Explore page and the feed; a knowledge graph of topics, places, people, organisations and outlets linked by shared articles; and charts on Trends, Outlook, World map and Events radar that explain a point on hover and drill through on click. | `tests/test_app.py`: the Explore, Knowledge graph, Trends, Outlook, World map and Events radar pages render; `tests/test_i18n.py`: they render in en/ar/de with no raw key. A link with `?tag=` opens the feed filtered. |
 | **FR-28** | The hub shows **the whole lifecycle** of the demo and teaches how it was built: a Lifecycle page links the data lifecycle (real row counts from files to gold to the pages) to the agentic development lifecycle (counts read from the repository); an Academy roadmap gives the agentic data engineer path in nine stages, a self-check and a skills radar, and maps two books to the Academy; an Academy page explains both technical demos (laptop and Databricks) and marks every Databricks step that has not run as "not yet run". | `tests/test_app.py` and `tests/test_i18n.py`: Lifecycle, Academy Roadmap and Academy Demos render in en/ar/de. No count on these pages is typed by hand. |
-| **FR-29** | A student can **track learning progress**: every Academy section, learning link, lab, roadmap stage and book chapter has a checkbox; the Academy shows one weighted percentage, per page and overall; the progress survives a page change, a reload and a shared link, and nothing is sent to a server. | `tests/test_i18n.py`: `test_progress_catalogue_is_stable_and_not_empty` (stable order, the `?p=` parameter round-trips, a damaged link is ignored), `test_ticked_item_survives_a_page_change` (also after a reload from the URL). |
+| **FR-29** | A learner can **track learning progress**: every Academy section, learning link, lab, roadmap stage and book chapter has a checkbox; the Academy shows one weighted percentage, per page and overall; the progress survives a page change, a reload and a shared link, and nothing is sent to a server. | `tests/test_i18n.py`: `test_progress_catalogue_is_stable_and_not_empty` (stable order, the `?p=` parameter round-trips, a damaged link is ignored), `test_ticked_item_survives_a_page_change` (also after a reload from the URL). |
 | **FR-30** | The analyst's **numbers are measured, not only its behaviour**: questions with human-verified SQL are graded by execution accuracy (same result set, rows in any order, small rounding allowed), and the reader can see what the model reads on every turn (context layers, stable vs changing). | `python run.py evals` prints `Execution accuracy (verified queries): 10/10` and `39/39 eval cases passed`; `tests/test_agents.py` (`test_same_result_ignores_order_and_small_rounding`, `test_verified_queries_pass_and_fail_without_the_ontology_metric`). |
 | **FR-31** | The reader can **trace a number to its source**: table-level lineage is read from the pipeline's own SQL, coloured by the contract results, and a failing check can be traced back to the file or step it comes from; the data age is shown against a freshness target, as information only. | `tests/test_pipeline.py` (`test_lineage_parser_reads_targets_and_sources_but_not_ctes_or_comments`, `test_lineage_of_the_real_pipeline_runs_from_files_to_gold`); the Data trust page renders in en/ar/de. |
 | **FR-32** | The reviewed ontology is **exported for a knowledge-graph tool** with the table behind each class (OWL + R2RML), and a machine may **propose** new classes and relations from the data, with their evidence, but only a person can accept them. | `python run.py semantics` writes `gdelt_ontobricks.ttl` and `gdelt_r2rml.ttl`; `tests/test_pipeline.py` (`test_ontology_export_is_turtle_with_a_unity_catalog_mapping`, `test_ontology_export_refuses_a_class_without_a_mapping`, `test_auto_ontology_proposes_candidates_with_support_and_waits_for_review`). Running on Databricks (OntoBricks, Unity Ontology) is not yet done. |
@@ -95,7 +95,7 @@ any region (for example the Middle East & North Africa) is one click away.
 | ID | Requirement | Acceptance test |
 |---|---|---|
 | **NFR-01** | One command starts everything on a laptop. | `python run.py` builds the warehouse if needed and opens the hub. |
-| **NFR-02** | A full build from the sample takes under 30 seconds on a student laptop. | A fresh build measured about 9 seconds (56 files, 101 checks). |
+| **NFR-02** | A full build from the sample takes under 30 seconds on an ordinary laptop. | A fresh build measured about 9 seconds (56 files, 101 checks). |
 | **NFR-03** | Offline and free by default: no account, no API key, no network. | `python run.py build`, `ask`, `brief` and `triage` work with the network off (scripted planner). |
 | **NFR-04** | An agent query returns at most 200 rows. | `guard_sql` wraps every query in `LIMIT 200`. |
 | **NFR-05** | Agents read gold only, through a read-only connection. | `guard_sql` rejects a query on `silver.*`, `bronze.*` or a write; the DuckDB connection is opened `read_only=True`. |

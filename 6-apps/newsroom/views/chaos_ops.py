@@ -1,6 +1,6 @@
 """Chaos lab + Ops: break a file on purpose, watch a contract catch it, let an agent propose the fix, approve it.
 
-Lesson for students (human in the loop): the pipeline-ops agent collects evidence with READ tools, writes a fix
+Lesson for learners (human in the loop): the pipeline-ops agent collects evidence with READ tools, writes a fix
 proposal with a WRITE tool (a local file) and must ASK before it re-loads data, because reingest_file is EXTERNAL.
 The page parks that request and shows Approve / Decline: nothing external happens until a person decides.
 """

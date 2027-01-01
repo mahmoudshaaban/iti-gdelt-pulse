@@ -389,7 +389,7 @@ with `beginner`, `intermediate` and `advanced` parts, `links` and `see_also`), `
 block) and `tables`. `learning.py` draws them: `concept()`, `diagram()`, `table()`, `level_picker()`, `page_link()`.
 The Start page builds its roadmap and concept map from every lesson's `sections` and `see_also`, so they never go stale.
 
-**Learning progress (`progress.py`).** The catalogue of things a student can tick is read from the English locale
+**Learning progress (`progress.py`).** The catalogue of things a learner can tick is read from the English locale
 files, so it is the same in every language: sections (weight 3), learning links (1), labs (2), roadmap stages (3) and
 book chapters from `books.yaml` (2). The percentage is the ticked weight over the total weight, for a page, a skill
 area or the whole Academy. Ticks live in `st.session_state["progress"]` and in the URL as one parameter, `?p=`, a

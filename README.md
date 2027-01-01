@@ -279,7 +279,7 @@ charts (graphs, treemaps, Sankey flows, heat maps; hover for details, click to d
 | **Data trust** | a data-age (freshness) badge, contract results per contract and per layer, a lineage graph parsed from the pipeline SQL and coloured by check results, "Trace a failure" back to its source file, the ingest ledger, a Rebuild button | data contracts, lineage |
 | **Data & agent lifecycle** | the data lifecycle as a Sankey of real row counts (files -> bronze -> silver -> gold -> pages and agents), the agentic development lifecycle as a ring with counts from the repository, and a matrix of how each agentic stage acts on each data stage | data engineering, agentic AI |
 
-**Academy** (sidebar group): a self-study course on how this demo was built, for students, in three languages. Pick
+**Academy** (sidebar group): a self-study course on how this demo was built, for data professionals at every stage, in three languages. Pick
 **My level** (🌱 beginner, 🌿 intermediate, 🌳 advanced): every concept is explained in three tabs, one per level, with
 curated learning links and "Connected ideas" that jump to the related concept on another page. Diagram blocks link to
 the section that explains them. Excerpts are read live from the repository files and every number is computed from the

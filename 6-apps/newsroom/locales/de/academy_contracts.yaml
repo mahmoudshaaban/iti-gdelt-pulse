@@ -104,7 +104,7 @@ tables:
       - ["dbt tests and model contracts", "Spaltentests (not_null, unique) und erzwungene Modell-Schemas", "die erzeugten required- und unique-Prüfungen"]
       - ["Great Expectations, Soda", "Bibliotheken und Dienste, die Datenqualitätsregeln ausführen und Ergebnisse speichern", "meta.dq_results und die Seite Datenvertrauen"]
       - ["Lakeflow pipeline expectations (Databricks)", "Regeln auf Zeilenebene, angewendet während eine Pipeline schreibt", "CONSTRAINT-Zeilen in 7-platforms/databricks/pipeline/"]
-    caption: Ähnliche Ideen, nicht dieselben Produkte. Diese Demo hält den Generator bei etwa 30 Zeilen, damit Studierende alles lesen können.
+    caption: Ähnliche Ideen, nicht dieselben Produkte. Diese Demo hält den Generator bei etwa 30 Zeilen, damit Sie alles lesen können.
 
 sections:
   what_is_contract:

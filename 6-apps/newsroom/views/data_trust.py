@@ -1,6 +1,6 @@
 """Data trust: can I believe the numbers? A plain answer first, then freshness, the contract results, lineage and ledger.
 
-Lesson for students (data contracts): each table has a contract (2-contracts/*.yaml) that lists the columns it
+Lesson for learners (data contracts): each table has a contract (2-contracts/*.yaml) that lists the columns it
 promises and SQL checks that count bad rows. bad = 0 means pass. The checks run after every build, and the agents
 read the same results, so a person and an agent see the same truth about the data.
 

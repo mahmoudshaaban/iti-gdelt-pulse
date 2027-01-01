@@ -577,7 +577,7 @@ MERMAID_THEME_DARK = {                 # dark page: dark boxes with light text, 
 
 
 def mermaid(code: str, height: int = 360, source: bool = True) -> None:
-    """Draw a Mermaid diagram, with an expander that shows its source (students learn the syntax from it)."""
+    """Draw a Mermaid diagram, with an expander that shows its source (readers learn the syntax from it)."""
     dark = prefs.is_dark()
     variables = MERMAID_THEME_DARK if dark else MERMAID_THEME
     natural = {"useMaxWidth": False}                   # natural size; the CSS below shrinks it to fit the frame

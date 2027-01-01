@@ -11,7 +11,7 @@ How it works (one idea per line):
   are translated with name("domain", "Economy"), from locales/<lang>/semantics.yaml
 - the language lives in the URL (?lang=ar), so a link keeps its language and a reload does not lose it
 
-Why YAML files and not a library such as gettext? Students (and translators) can open the file, see the
+Why YAML files and not a library such as gettext? Learners (and translators) can open the file, see the
 English next to the key, and change a word without touching Python. Arabic is written right-to-left:
 prefs.py flips the page direction when the language is Arabic.
 

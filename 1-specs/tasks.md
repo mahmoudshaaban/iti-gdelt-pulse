@@ -27,7 +27,7 @@
 - [x] **T11** [FR-06] One ODCS-style contract per table (8 files). -> `2-contracts/*.yaml`
 - [x] **T12** [FR-06, NFR-08] Generate checks from contracts (schema, required, unique, quality SQL). -> `src/pulse/contracts/quality.py`
 - [x] **T13** [FR-06] Store results in `meta.dq_results`; list checks with `python run.py contracts`. -> `src/pulse/pipelines/build.py`, `run.py`
-- [x] **T14** [FR-06] Explain contracts for students. -> `2-contracts/README.md`
+- [x] **T14** [FR-06] Explain contracts for learners. -> `2-contracts/README.md`
 
 ## Phase 3: Semantic layer and ontology
 
@@ -39,7 +39,7 @@
 - [x] **T20** [FR-17] Make `build.py` write every output into `3-semantics/generated/` (done: TTL, Unity pages and both metric views). -> `3-semantics/build.py`
 - [x] **T21** [FR-17] NVIDIA auto-ontology instructions and comparison script. -> `3-semantics/auto-ontology/`
 - [ ] **T22** [FR-17] Run auto-ontology against a live stack and record the comparison. -> `3-semantics/auto-ontology/`
-- [x] **T23** Explain the semantic layer for students. -> `3-semantics/README.md`
+- [x] **T23** Explain the semantic layer for learners. -> `3-semantics/README.md`
 
 ## Phase 4: Silver and gold (DuckDB)
 
@@ -47,7 +47,7 @@
 - [x] **T25** [FR-07, FR-08] Unnest themes and locations into `silver.article_themes`, `silver.article_countries`. -> `4-pipelines/duckdb/20_silver.sql`
 - [x] **T26** [FR-07, FR-08, FR-11] Gold dims, bridges and facts (additive daily events, reported date). -> `4-pipelines/duckdb/30_gold.sql`
 - [x] **T27** [FR-02, NFR-01, NFR-02] Orchestrate ingest -> ref -> SQL -> checks in one call. -> `src/pulse/pipelines/build.py`
-- [x] **T28** Explain the medallion pipeline for students. -> `4-pipelines/README.md`
+- [x] **T28** Explain the medallion pipeline for learners. -> `4-pipelines/README.md`
 
 ## Phase 5: Agents
 

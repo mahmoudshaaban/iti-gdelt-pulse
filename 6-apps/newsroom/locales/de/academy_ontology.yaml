@@ -186,7 +186,7 @@ tables:
       - ["W3C OWL und RDF", "eine Standardsprache für Ontologien und Linked Data", "3-semantics/generated/gdelt.ttl"]
       - ["W3C SKOS", "ein Standard für Taxonomien und Thesauri (broader / narrower)", "der Baum Domäne -> Unterkategorie"]
       - ["Graphdatenbanken (Neo4j und andere)", "speichern Wissensgraphen und fragen sie ab", "die Verknüpfungen Artikel -> Land -> Region in Gold"]
-    caption: Diese Demo hält bewusst alles in kleinen YAML-Dateien, damit Studierende das ganze semantische Modell in zehn Minuten lesen können.
+    caption: Diese Demo hält bewusst alles in kleinen YAML-Dateien, damit Sie das ganze semantische Modell in zehn Minuten lesen können.
   stack_compare:
     title: Taxonomie, Ontologie, semantische Schicht und Wissensgraph im Vergleich
     columns: [Konzept, Beantwortet, Struktur, Formale Sprache, Wer es nutzt, Wo es in Pulse liegt, Wie es einem Agenten hilft]
@@ -1128,7 +1128,7 @@ live:
     hits: "{hits} passende(s) Theme(s), {need} nötig"
     subtopics: "Unterkategorien: {names}"
     no_subtopic: keine
-    note: Lassen Sie die Studierenden ein Theme finden, das zu zwei Domänen gleichzeitig passt. Fragen Sie dann, warum die Bridge-Tabelle und nicht eine einzelne Spalte das richtige Modell ist.
+    note: Lassen Sie die Teilnehmenden ein Theme finden, das zu zwei Domänen gleichzeitig passt. Fragen Sie dann, warum die Bridge-Tabelle und nicht eine einzelne Spalte das richtige Modell ist.
   metrics:
     title: "Die semantische Schicht: {n} Kennzahlen, je eine Formel"
     col_metric: Kennzahl

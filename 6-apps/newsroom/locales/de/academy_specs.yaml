@@ -137,7 +137,7 @@ sections:
         - **Validierung**: den Nutzern vorlesen: „Haben Sie das gemeint?“
         - **Änderungskontrolle**: Wenn sich Bedarfe ändern, ändern Sie das Dokument bewusst, nicht aus Versehen.
 
-        In dieser Demo sind die Nutzer Analysten, Redakteure, Engineers in Rufbereitschaft und Studierende (Abschnitt 2 von `1-specs/spec.md`).
+        In dieser Demo sind die Nutzer Analysten, Redakteure, Engineers in Rufbereitschaft und Lernende (Abschnitt 2 von `1-specs/spec.md`).
       links:
         - {title: "Wikipedia: Requirements Engineering", url: "https://en.wikipedia.org/wiki/Requirements_engineering", kind: article}
         - {title: "Wikipedia: Anforderungserhebung", url: "https://en.wikipedia.org/wiki/Requirements_elicitation", kind: article}
@@ -245,7 +245,7 @@ sections:
         Anforderungen (NFRs)** beschreiben die Qualitäten: **wie schnell, wie sicher, wie günstig, wie leicht änderbar**.
 
         In dieser Demo:
-        - **NFR-02**: Ein kompletter Build dauert auf einem Studenten-Laptop unter 30 Sekunden;
+        - **NFR-02**: Ein kompletter Build dauert auf einem gewöhnlichen Laptop unter 30 Sekunden;
         - **NFR-03**: standardmäßig offline und kostenlos, ohne Konto und ohne API-Key;
         - **NFR-05**: Agenten lesen nur Gold, über eine Read-only-Verbindung.
 

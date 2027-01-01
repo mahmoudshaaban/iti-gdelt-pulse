@@ -1,8 +1,8 @@
-"""Learning progress across the whole Academy: one checkbox per part the student reads, one percentage for the roadmap.
+"""Learning progress across the whole Academy: one checkbox per part the learner reads, one percentage for the roadmap.
 
 How the progress is computed (read top to bottom):
 
-1. THE CATALOGUE (all_items). Everything a student can tick is one Item, read from the ENGLISH locale files, so the
+1. THE CATALOGUE (all_items). Everything a learner can tick is one Item, read from the ENGLISH locale files, so the
    catalogue is the same in every language:
        concept  s:<page>.<section>                   one Academy section (learning.concept)              weight 3
        link     l:<page>.<section>.<level>.<n>       one "learn more" resource (course, repo, article)   weight 1
@@ -65,7 +65,7 @@ MILESTONES = (25, 50, 75, 100)
 
 @dataclass(frozen=True)
 class Item:
-    """One thing a student can tick. `section` is the anchor on its page ('' when there is none)."""
+    """One thing a learner can tick. `section` is the anchor on its page ('' when there is none)."""
     id: str
     kind: str
     page: str

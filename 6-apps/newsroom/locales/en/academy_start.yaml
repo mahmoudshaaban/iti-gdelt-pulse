@@ -127,7 +127,7 @@ steps:
 # ----------------------------------------------------------------------------- check and close
 check_title: Check your understanding
 score: "{score} of {total} correct so far."
-note: "Ask students to name, for each box of the build diagram, the file that defines it. If they can, they understand the project."
+note: "Ask participants to name, for each box of the build diagram, the file that defines it. If they can, they understand the project."
 begin: "Begin with lesson 1: Data engineering foundations"
 quiz:
   - question: Which folder do you open first to learn WHAT this demo must do and WHY?

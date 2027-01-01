@@ -1,6 +1,6 @@
 """Ask the analyst: chat with a read-only agent. Every answer shows the tools it called, the SQL and the sources.
 
-Lesson for students: an agent is a model in a loop with tools. This agent may only READ (look up the ontology,
+Lesson for learners: an agent is a model in a loop with tools. This agent may only READ (look up the ontology,
 list tables, run a guarded SELECT, search headlines). With no WRITE or EXTERNAL tool there is nothing for a human
 to approve: the worst it can do is answer badly, and the trace under each answer lets you check every step.
 """

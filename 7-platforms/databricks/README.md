@@ -62,7 +62,7 @@ databricks bundle validate                                                    # 
 databricks bundle deploy                                                      # uploads files, creates pipeline, jobs, dashboard
 ```
 
-`mode: development` prefixes every resource with `[dev <your name>]`, so several students can share a workspace.
+`mode: development` prefixes every resource with `[dev <your name>]`, so several people can share a workspace.
 
 **Can't create a catalog?** (common on Free Edition) Use the catalog you already have:
 `databricks bundle deploy --var catalog=workspace`, and pass the same `--var` to `bundle run`.

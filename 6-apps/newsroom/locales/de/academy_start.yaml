@@ -125,7 +125,7 @@ steps:
 # ----------------------------------------------------------------------------- Prüfen und Abschluss
 check_title: Prüfen Sie Ihr Verständnis
 score: "Bisher {score} von {total} richtig."
-note: "Lassen Sie die Studierenden zu jedem Kasten des Aufbau-Diagramms die Datei nennen, die ihn definiert. Gelingt das, haben sie das Projekt verstanden."
+note: "Lassen Sie die Teilnehmenden zu jedem Kasten des Aufbau-Diagramms die Datei nennen, die ihn definiert. Gelingt das, haben sie das Projekt verstanden."
 begin: "Mit Lektion 1 beginnen: Grundlagen des Data Engineering"
 quiz:
   - question: Welchen Ordner öffnen Sie zuerst, um zu erfahren, WAS diese Demo leisten muss und WARUM?

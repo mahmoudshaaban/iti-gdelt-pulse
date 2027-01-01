@@ -186,7 +186,7 @@ tables:
       - [W3C OWL and RDF, "a standard language for ontologies and linked data", 3-semantics/generated/gdelt.ttl]
       - [W3C SKOS, "a standard for taxonomies and thesauri (broader / narrower)", the domain -> subtopic tree]
       - ["Graph databases (Neo4j and others)", store and query knowledge graphs, the article -> country -> region links in gold]
-    caption: This demo keeps everything in small YAML files on purpose, so students can read the whole semantic model in ten minutes.
+    caption: This demo keeps everything in small YAML files on purpose, so you can read the whole semantic model in ten minutes.
   stack_compare:
     title: Taxonomy, ontology, semantic layer, knowledge graph, compared
     columns: [Concept, What it answers, Structure, Formal language, Who uses it, Where it is in Pulse, How it helps an agent]
@@ -1115,7 +1115,7 @@ live:
     hits: "{hits} matching theme(s), {need} needed"
     subtopics: "subtopics: {names}"
     no_subtopic: none
-    note: Ask students to find a theme that matches two domains at once. Then ask why the bridge table, not a single column, is the right model.
+    note: Ask participants to find a theme that matches two domains at once. Then ask why the bridge table, not a single column, is the right model.
   metrics:
     title: "The semantic layer: {n} metrics, one formula each"
     col_metric: Metric

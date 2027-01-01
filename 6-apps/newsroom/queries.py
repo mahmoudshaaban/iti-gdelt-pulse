@@ -1,6 +1,6 @@
 """Data access for the News Hub: every number on every page comes through this file.
 
-Three ideas students should take away:
+Three ideas to take away:
 
 1. Read-only, short-lived connections. The pipeline writes the same DuckDB file and DuckDB allows
    one writer, so we open, read and close for every query instead of holding a connection open.

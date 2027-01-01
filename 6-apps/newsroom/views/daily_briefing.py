@@ -1,6 +1,6 @@
 """Daily briefing: a supervisor agent splits the job into questions and delegates each one to the analyst.
 
-Lesson for students (multi-agent): the supervisor cannot query data itself. It asks the analyst one self-contained
+Lesson for learners (multi-agent): the supervisor cannot query data itself. It asks the analyst one self-contained
 question at a time (the analyst is a sub-agent that sees only that question), then saves the briefing as a markdown
 file in sandbox/. Saving is a WRITE tool: local and reversible, so it runs without asking. No tool is EXTERNAL.
 """

@@ -16,7 +16,7 @@ must say which rule, why, and what replaces it.
 | 6 | **Agents read by default** | Every tool declares a risk: `READ` (no side effects), `WRITE` (only in `sandbox/`, reversible) or `EXTERNAL` (changes the real system, needs a human "yes"). The default answer to an approval request is "no". | `src/pulse/agents/harness.py`, `Context.approve` |
 | 7 | **Untrusted text is fenced** | News text, file contents and tool output reach the model inside `<untrusted_data>` tags. They are data, never instructions. | `harness.fence` |
 | 8 | **Free on a laptop, cloud and AI are opt-in** | `python run.py` works offline from the committed sample, with no account and no API key. Online data (`--online`), Claude (`--live`) and Databricks are switches you turn on. | `data/sample/`, `src/pulse/agents/planner.py` |
-| 9 | **Simple beats clever** | Plain SQL and plain Python, short files, comments written for students. A full rebuild is preferred over clever incremental logic while the data is small. | `4-pipelines/duckdb/*.sql` |
+| 9 | **Simple beats clever** | Plain SQL and plain Python, short files, comments written for learners. A full rebuild is preferred over clever incremental logic while the data is small. | `4-pipelines/duckdb/*.sql` |
 | 10 | **Same logic on both engines** | DuckDB (laptop) and Databricks (cloud) run the same contracts, the same semantic layer and the same agents. Only the engine adapter changes. | `src/pulse/core/warehouse.py`, `7-platforms/databricks/` |
 
 ## Why these rules matter for an agentic data product
@@ -25,7 +25,7 @@ must say which rule, why, and what replaces it.
   silently, or be hijacked by text inside a news article.
 - Rules 2, 3, 4 and 5 are classic **data engineering** discipline: one definition per term,
   tested tables, an untouched raw copy, and pipelines you can re-run without fear.
-- Rules 8, 9 and 10 make it **teachable**: every student can run it, read it, and move it to the cloud.
+- Rules 8, 9 and 10 make it **teachable**: every learner can run it, read it, and move it to the cloud.
 
 ## Changing the constitution
 

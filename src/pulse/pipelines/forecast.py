@@ -4,7 +4,7 @@ Input : gold.fct_topic_daily (six months of daily shares per domain and subtopic
 Output: gold.fct_topic_forecast  weekly share per topic: the actual weeks, then 4 forecast weeks with a band
         gold.topic_outlook       one row per topic: recent share, expected share, change, rising / steady / cooling
 
-Method: Holt's damped trend (exponential smoothing), written out below in a dozen lines so students can follow it.
+Method: Holt's damped trend (exponential smoothing), written out below in a dozen lines so learners can follow it.
   level  = what the share is now, smoothed      (ALPHA: how fast it follows new weeks)
   trend  = how fast it is changing, smoothed    (BETA:  how fast the slope adapts)
   damped = the slope fades out week by week     (PHI:   no topic grows forever)

@@ -1,6 +1,6 @@
 """Data & agent lifecycle: one picture of the whole demo, with live numbers from this repository and the warehouse.
 
-Lesson for students: two lifecycles run side by side.
+Lesson for learners: two lifecycles run side by side.
 
 1. The DATA lifecycle (Reis & Housley, Fundamentals of Data Engineering): generation -> ingestion -> storage ->
    transformation -> serving, carried by undercurrents (security, data quality, orchestration, ops, governance).

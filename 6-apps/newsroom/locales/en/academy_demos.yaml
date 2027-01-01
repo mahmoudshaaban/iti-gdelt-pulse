@@ -393,7 +393,7 @@ sections:
     advanced:
       body: |
         - **`mode: development`** prefixes every resource with `[dev <your name>]` and pauses schedules, so several
-          students can share one workspace without clashing.
+          people can share one workspace without clashing.
         - **Pass the same `--var catalog=...` to `deploy` and `run`.** The dashboard's `dataset_catalog` and the job
           parameter both come from it; a mismatch gives "table not found".
         - **Live agents** need an Anthropic key in a secret scope (`gdelt_pulse`, key `anthropic_api_key`), never in
@@ -418,13 +418,13 @@ sections:
         - What had to be **rewritten** (three SQL functions, file staging, deployment) is the part that depends on
           the platform. Now you know exactly where it is.
 
-        Students meet both worlds at work: a laptop or a small server for prototypes, and a managed platform for
+        Data professionals meet both worlds at work: a laptop or a small server for prototypes, and a managed platform for
         teams, permissions and scale. This demo shows that you can learn the ideas once and use them in both.
       links:
         - {title: "Fundamentals of Data Engineering (O'Reilly)", url: "https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/", kind: book}
     intermediate:
       body: |
-        Four lessons a student takes from the port:
+        Four lessons to take from the port:
 
         1. **Portable SQL.** Keep transformations in plain SQL and isolate engine-specific functions. Here the list
            is three: dates, unnesting, column exclusion.

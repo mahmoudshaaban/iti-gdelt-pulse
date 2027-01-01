@@ -402,7 +402,7 @@ sections:
     advanced:
       body: |
         - **`mode: development`** stellt jeder Ressource `[dev <Ihr Name>]` voran und pausiert Zeitpläne, sodass
-          mehrere Studierende einen Workspace ohne Konflikte teilen können.
+          mehrere Personen einen Workspace ohne Konflikte teilen können.
         - **Übergeben Sie dasselbe `--var catalog=...` an `deploy` und `run`.** Das `dataset_catalog` des Dashboards und
           der Job-Parameter stammen beide daraus; eine Abweichung ergibt „table not found“.
         - **Live-Agenten** brauchen einen Anthropic-Schlüssel in einem Secret Scope (`gdelt_pulse`, Schlüssel
@@ -427,7 +427,7 @@ sections:
         - Was **neu geschrieben** werden musste (drei SQL-Funktionen, Datei-Staging, Bereitstellung), ist der Teil, der
           von der Plattform abhängt. Jetzt wissen Sie genau, wo er liegt.
 
-        Im Beruf begegnen Studierende beiden Welten: einem Laptop oder kleinen Server für Prototypen und einer
+        Im Beruf begegnen Datenfachleute beiden Welten: einem Laptop oder kleinen Server für Prototypen und einer
         verwalteten Plattform für Teams, Berechtigungen und Skalierung. Diese Demo zeigt, dass Sie die Ideen einmal
         lernen und in beiden anwenden können.
       links:

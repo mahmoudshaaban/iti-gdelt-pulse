@@ -3,7 +3,7 @@
 Used three times:
   - by the maintainer, to build the committed sample:   python run.py sample
   - by the maintainer, for an edition's own sample:     python run.py sample-focus   (ai_data: on-topic GKG rows only)
-  - by students, to pull the latest files:              python run.py build --online 4
+  - by learners, to pull the latest files:              python run.py build --online 4
 
 The events file is kept byte-for-byte. The gkg file is "slimmed": heavy columns we never use
 (GCAM word counts, image lists...) are emptied, so a file shrinks from ~14 MB to ~1 MB.

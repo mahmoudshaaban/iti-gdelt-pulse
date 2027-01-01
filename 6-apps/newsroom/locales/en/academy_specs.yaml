@@ -133,7 +133,7 @@ sections:
         - **Validation**: read it back to the users: "is this what you meant?"
         - **Change control**: when needs change, change the document on purpose, not by accident.
 
-        In this demo, the users are analysts, editors, on-call engineers and students (section 2 of `1-specs/spec.md`).
+        In this demo, the users are analysts, editors, on-call engineers and learners (section 2 of `1-specs/spec.md`).
       links:
         - {title: "Wikipedia: Requirements engineering", url: "https://en.wikipedia.org/wiki/Requirements_engineering", kind: article}
         - {title: "Wikipedia: Requirements elicitation", url: "https://en.wikipedia.org/wiki/Requirements_elicitation", kind: article}
@@ -241,7 +241,7 @@ sections:
         describe the qualities: **how fast, how safe, how cheap, how easy to change**.
 
         In this demo:
-        - **NFR-02**: a full build takes under 30 seconds on a student laptop;
+        - **NFR-02**: a full build takes under 30 seconds on an ordinary laptop;
         - **NFR-03**: offline and free by default, no account and no API key;
         - **NFR-05**: agents read gold only, through a read-only connection.
 

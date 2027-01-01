@@ -104,7 +104,7 @@ tables:
       - ["dbt tests and model contracts", "اختبارات الأعمدة (not_null, unique) ومخططات نماذج مفروضة", "فحوص required وunique المولَّدة"]
       - ["Great Expectations, Soda", "مكتبات وخدمات تشغّل قواعد جودة البيانات وتحفظ النتائج", "meta.dq_results وصفحة الثقة في البيانات"]
       - ["Lakeflow pipeline expectations (Databricks)", "قواعد على مستوى الصف تُطبَّق أثناء كتابة خط المعالجة", "أسطر CONSTRAINT في 7-platforms/databricks/pipeline/"]
-    caption: أفكار متشابهة، لا منتجات متطابقة. يُبقي هذا العرض المولّد في نحو 30 سطرًا كي يقرأه الطلاب كاملًا.
+    caption: أفكار متشابهة، لا منتجات متطابقة. يُبقي هذا العرض المولّد في نحو 30 سطرًا كي تقرأه كاملًا.
 
 sections:
   what_is_contract:
